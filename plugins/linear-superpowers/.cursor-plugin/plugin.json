@@ -1,0 +1,18 @@
+{
+  "name": "linear-superpowers",
+  "displayName": "Linear Superpowers",
+  "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
+  "version": "1.0.0",
+  "author": {
+    "name": "prokizzle",
+    "url": "https://github.com/prokizzle"
+  },
+  "homepage": "https://github.com/prokizzle/linear-superpowers",
+  "repository": "https://github.com/prokizzle/linear-superpowers",
+  "license": "MIT",
+  "keywords": ["skills", "linear", "triage", "project-management", "issue-tracking", "workflows", "cycles"],
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "linear-superpowers",
+  "description": "Linear integration skills for Claude Code: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
+  "version": "1.0.0",
+  "author": {
+    "name": "prokizzle",
+    "url": "https://github.com/prokizzle"
+  },
+  "homepage": "https://github.com/prokizzle/linear-superpowers",
+  "repository": "https://github.com/prokizzle/linear-superpowers",
+  "license": "MIT",
+  "keywords": ["skills", "linear", "triage", "project-management", "issue-tracking", "workflows", "cycles"]
+}

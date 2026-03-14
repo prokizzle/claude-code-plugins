@@ -1,0 +1,20 @@
+{
+  "name": "linear-superpowers",
+  "description": "Linear-powered development workflow skills for Claude Code",
+  "owner": {
+    "name": "prokizzle",
+    "url": "https://github.com/prokizzle"
+  },
+  "plugins": [
+    {
+      "name": "linear-superpowers",
+      "description": "Linear integration skills for Claude Code: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "prokizzle",
+        "url": "https://github.com/prokizzle"
+      }
+    }
+  ]
+}
