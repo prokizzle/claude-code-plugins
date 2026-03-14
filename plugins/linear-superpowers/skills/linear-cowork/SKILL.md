@@ -41,7 +41,7 @@ digraph process {
     rankdir=TB;
 
     "Read plan, extract all tasks" [shape=box];
-    "Haiku: Check Linear for existing project/issues" [shape=box];
+    "CLI: Check Linear for existing project/issues" [shape=box];
     "Create or select Linear project" [shape=box];
     "Preview project + all issues to user" [shape=box];
     "User approves?" [shape=diamond];
@@ -50,22 +50,22 @@ digraph process {
     subgraph cluster_per_task {
         label="Per Task";
         "Main: Draft issue (title, description, criteria)" [shape=box];
-        "Haiku: Create issue in Linear" [shape=box];
+        "CLI: Create issue in Linear" [shape=box];
         "Mark task complete in TodoWrite" [shape=box];
     }
 
     "More tasks?" [shape=diamond];
     "Summary: List all created issues with IDs" [shape=box style=filled fillcolor=lightgreen];
 
-    "Read plan, extract all tasks" -> "Haiku: Check Linear for existing project/issues";
-    "Haiku: Check Linear for existing project/issues" -> "Create or select Linear project";
+    "Read plan, extract all tasks" -> "CLI: Check Linear for existing project/issues";
+    "CLI: Check Linear for existing project/issues" -> "Create or select Linear project";
     "Create or select Linear project" -> "Preview project + all issues to user";
     "Preview project + all issues to user" -> "User approves?" ;
     "User approves?" -> "Revise based on feedback" [label="no"];
     "Revise based on feedback" -> "Preview project + all issues to user";
     "User approves?" -> "Main: Draft issue (title, description, criteria)" [label="yes"];
-    "Main: Draft issue (title, description, criteria)" -> "Haiku: Create issue in Linear";
-    "Haiku: Create issue in Linear" -> "Mark task complete in TodoWrite";
+    "Main: Draft issue (title, description, criteria)" -> "CLI: Create issue in Linear";
+    "CLI: Create issue in Linear" -> "Mark task complete in TodoWrite";
     "Mark task complete in TodoWrite" -> "More tasks?";
     "More tasks?" -> "Main: Draft issue (title, description, criteria)" [label="yes"];
     "More tasks?" -> "Summary: List all created issues with IDs" [label="no"];
@@ -81,12 +81,23 @@ digraph process {
 3. Create a TodoWrite with all tasks
 4. Note the plan's Goal, Architecture, and Tech Stack for project context
 
-### Step 2: Check Linear Context (Haiku Subagent)
+### Step 2: Check Linear Context
 
-Dispatch a Haiku subagent to:
-- List existing projects on the team — check if one already covers this work
-- List recent issues — check for duplicates
-- Get team context (team ID, available labels, members)
+Check for existing projects and issues. Use `linear` CLI if available, falling back silently to MCP:
+
+**CLI (preferred):**
+```bash
+# List projects
+linear project list --no-pager
+
+# List recent issues on the team
+linear issue list --team <TEAM_KEY> --all-states --all-assignees --no-pager --limit 20
+
+# Get team labels
+linear label list --no-pager
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to query via MCP tools.
 
 ### Step 3: Create or Select Linear Project
 
@@ -135,10 +146,31 @@ For each approved task, sequentially:
    - Map plan task type to label (Feature/Bug/Improvement)
    - Priority defaults to Medium (3) unless plan indicates otherwise
 
-2. **Haiku subagent** creates the issue in Linear:
-   - Set title, description, label, priority, status (Todo), assignee (me)
-   - Add to the project
-   - Return the issue ID
+2. **Create the issue in Linear.** Use `linear` CLI if available, falling back silently to MCP:
+
+   **CLI (preferred):**
+   ```bash
+   cat > /tmp/linear-issue-desc.md <<'EOF'
+   ## Background
+   [from plan task context]
+
+   ## Acceptance Criteria
+   - [ ] [from plan task steps]
+   EOF
+
+   linear issue create \
+     --team <TEAM_KEY> \
+     --title "[Type] Short description" \
+     --description-file /tmp/linear-issue-desc.md \
+     --label "Feature" \
+     --priority 3 \
+     --state "Todo" \
+     --assignee self \
+     --project "Project Name" \
+     --no-interactive
+   ```
+
+   **MCP fallback:** Dispatch a Haiku subagent to create via MCP tools.
 
 3. Mark the task complete in TodoWrite
 
@@ -228,18 +260,22 @@ Assign all issues to "me" (the current authenticated user) unless the user speci
 
 All new issues default to **Todo**. Do not set to Backlog unless the user requests it.
 
-## Subagent Strategy
+## Execution Strategy
 
-| Task | Model | Why |
-|------|-------|-----|
-| Read from Linear (projects, issues, team) | Haiku subagent | Cheap, fast, repetitive |
-| Write to Linear (create project/issues) | Haiku subagent | Simple API calls |
-| Explore codebase for issue context | Explore subagent | Efficient file search |
-| Draft issue content (title, description, criteria) | Main model | Requires quality writing |
+| Task | Method | Fallback |
+|------|--------|----------|
+| List projects | `linear project list` | Haiku subagent via MCP |
+| List recent issues | `linear issue list --team <KEY>` | Haiku subagent via MCP |
+| List labels | `linear label list` | Haiku subagent via MCP |
+| Create project | Haiku subagent via MCP | — |
+| Create issue | `linear issue create --team <KEY>` | Haiku subagent via MCP |
+| Explore codebase | Explore subagent | — |
+| Draft issue content | Main model | — |
+
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 **Key rules:**
 - Always preview ALL issue content before submission
-- Simple reads and writes go through Haiku to save context tokens
 - Content that users will see must be drafted by the main model for quality
 - One issue created at a time (sequential, not parallel) to maintain ordering
 
@@ -251,7 +287,7 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Use Backlog status for new issues (use Todo)
 - Create duplicate issues without checking existing ones first
 - Skip the project creation step when plan has 3+ tasks
-- Guess at team IDs or label IDs — always read from Linear first
+- Guess at team IDs or label IDs — always read from Linear first (use `linear team list` / `linear label list`)
 - Create all issues in parallel (ordering matters for dependencies)
 
 ## Quick Reference
