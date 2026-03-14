@@ -1,0 +1,13 @@
+{
+  "name": "trello-superpowers",
+  "description": "Trello-driven development workflows with MCP servers for board management",
+  "version": "1.0.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": ["trello", "kanban", "scrum", "mcp", "automation"],
+  "license": "MIT"
+}

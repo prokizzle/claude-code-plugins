@@ -1,0 +1,25 @@
+{
+  "name": "trello-ralph",
+  "description": "Autonomous Trello board execution via Taskwarrior and Ralph loops",
+  "version": "0.1.0",
+  "commands": [
+    {
+      "name": "trello-groom",
+      "description": "Interactive backlog grooming with codebase investigation"
+    },
+    {
+      "name": "trello-refine",
+      "description": "Generate implementation plans from groomed specs"
+    },
+    {
+      "name": "trello-ralph",
+      "description": "Autonomous execution loop through refined tasks"
+    }
+  ],
+  "hooks": [
+    {
+      "event": "Stop",
+      "script": "hooks/stop-hook.sh"
+    }
+  ]
+}
