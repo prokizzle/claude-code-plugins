@@ -15,11 +15,11 @@ Work through Linear issues in a continuous loop. Pull the highest-priority fully
 digraph cycle {
     rankdir=TB;
 
-    "Haiku: Check triage queue" [shape=box];
+    "CLI: Check triage queue" [shape=box];
     "Triage empty?" [shape=diamond];
     "Invoke linear-triage" [shape=box];
-    "Haiku: List active projects" [shape=box];
-    "Haiku: Pull next Todo issue by priority" [shape=box];
+    "CLI: List active projects" [shape=box];
+    "CLI: Pull next Todo issue by priority" [shape=box];
     "Any issues left?" [shape=diamond];
     "Sprint complete" [shape=box style=filled fillcolor=lightgreen];
     "Fully spec'd?" [shape=diamond];
@@ -29,22 +29,22 @@ digraph cycle {
     "Execute issue" [shape=box];
     "Done — pull next" [shape=box];
 
-    "Haiku: Check triage queue" -> "Triage empty?";
-    "Triage empty?" -> "Haiku: List active projects" [label="yes"];
+    "CLI: Check triage queue" -> "Triage empty?";
+    "Triage empty?" -> "CLI: List active projects" [label="yes"];
     "Triage empty?" -> "Invoke linear-triage" [label="no"];
-    "Invoke linear-triage" -> "Haiku: List active projects";
-    "Haiku: List active projects" -> "Haiku: Pull next Todo issue by priority";
-    "Haiku: Pull next Todo issue by priority" -> "Any issues left?";
+    "Invoke linear-triage" -> "CLI: List active projects";
+    "CLI: List active projects" -> "CLI: Pull next Todo issue by priority";
+    "CLI: Pull next Todo issue by priority" -> "Any issues left?";
     "Any issues left?" -> "Sprint complete" [label="no"];
     "Any issues left?" -> "Fully spec'd?" [label="yes"];
     "Fully spec'd?" -> "Flag issue, skip to next" [label="no"];
-    "Flag issue, skip to next" -> "Haiku: Pull next Todo issue by priority";
+    "Flag issue, skip to next" -> "CLI: Pull next Todo issue by priority";
     "Fully spec'd?" -> "Issue too large?" [label="yes"];
     "Issue too large?" -> "Decompose via brainstorming\nthen create sub-issues" [label="yes"];
-    "Decompose via brainstorming\nthen create sub-issues" -> "Haiku: Pull next Todo issue by priority";
+    "Decompose via brainstorming\nthen create sub-issues" -> "CLI: Pull next Todo issue by priority";
     "Issue too large?" -> "Execute issue" [label="no — right-sized"];
     "Execute issue" -> "Done — pull next";
-    "Done — pull next" -> "Haiku: Pull next Todo issue by priority";
+    "Done — pull next" -> "CLI: Pull next Todo issue by priority";
 }
 ```
 
@@ -52,11 +52,29 @@ digraph cycle {
 
 ### Step 1: Clear Triage First
 
-Dispatch a Haiku subagent to check the team's triage queue. If items exist, invoke **linear-superpowers:linear-triage** to process them before starting the cycle. The cycle does not begin until triage is empty.
+Check the team's triage queue. Use `linear` CLI if available, falling back silently to MCP:
+
+**CLI (preferred):**
+```bash
+linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager --limit 5
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
+
+If items exist, invoke **linear-superpowers:linear-triage** to process them. The cycle does not begin until triage is empty.
 
 ### Step 2: Review Active Projects
 
-Dispatch a Haiku subagent to list active Linear projects. This informs priority decisions throughout the cycle:
+List active Linear projects. Use `linear` CLI if available, falling back silently to MCP:
+
+**CLI (preferred):**
+```bash
+linear project list --no-pager
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to list projects via MCP tools.
+
+This informs priority decisions throughout the cycle:
 
 - Issues in **in-progress projects** get a priority boost
 - Within the same priority level, prefer issues that unblock other work
@@ -65,7 +83,16 @@ Keep project context in mind for the entire cycle, not just the first issue.
 
 ### Step 3: Pull Next Issue
 
-Dispatch a Haiku subagent to get the highest-priority **Todo** issue, factoring in project context. If no Todo issues remain, the cycle is complete.
+Get the highest-priority **Todo** issue. Use `linear` CLI if available, falling back silently to MCP:
+
+**CLI (preferred):**
+```bash
+linear issue list --team <TEAM_KEY> --state unstarted --sort priority --all-assignees --no-pager --limit 10
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to list Todo issues via MCP tools.
+
+Factor in project context when selecting. If no Todo issues remain, the cycle is complete.
 
 ### Step 4: Spec Check
 
@@ -133,6 +160,17 @@ Within the same priority level:
 | Priority | Set | Not "No priority" |
 
 If any required element is missing, the issue is **not ready** and gets flagged.
+
+## Execution Strategy
+
+| Task | Method | Fallback |
+|------|--------|----------|
+| Check triage queue | `linear issue list --team <KEY> --state triage` | Haiku subagent via MCP |
+| List active projects | `linear project list` | Haiku subagent via MCP |
+| Pull next Todo issue | `linear issue list --team <KEY> --state unstarted --sort priority` | Haiku subagent via MCP |
+| Flag incomplete issue | `linear issue update <ID> --label needs-spec --state backlog` | Haiku subagent via MCP |
+
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 ## Red Flags
 
