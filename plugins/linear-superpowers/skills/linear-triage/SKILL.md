@@ -15,35 +15,35 @@ Process the Linear triage queue by brainstorming each item into a fully spec'd i
 digraph triage {
     rankdir=TB;
 
-    "Haiku: Read triage queue" [shape=box];
+    "CLI: Read triage queue" [shape=box];
     "Any items?" [shape=diamond];
     "Triage complete" [shape=box style=filled fillcolor=lightgreen];
     "Present item to user" [shape=box];
     "User decision?" [shape=diamond];
-    "Haiku: Cancel with comment" [shape=box];
-    "Haiku: Mark Duplicate, link original" [shape=box];
+    "CLI: Cancel with comment" [shape=box];
+    "CLI: Mark Duplicate, link original" [shape=box];
     "Brainstorm into spec" [shape=box];
-    "Haiku: Update issue with spec" [shape=box];
+    "CLI: Update issue with spec" [shape=box];
     "Issue too large?" [shape=diamond];
     "Decompose into sub-issues\nvia linear-cowork Part 2" [shape=box];
-    "Haiku: Set status, priority, label, assignee" [shape=box];
+    "CLI: Set status, priority, label, assignee" [shape=box];
     "Next item" [shape=box];
 
-    "Haiku: Read triage queue" -> "Any items?";
+    "CLI: Read triage queue" -> "Any items?";
     "Any items?" -> "Triage complete" [label="no"];
     "Any items?" -> "Present item to user" [label="yes"];
     "Present item to user" -> "User decision?";
-    "User decision?" -> "Haiku: Cancel with comment" [label="reject"];
-    "User decision?" -> "Haiku: Mark Duplicate, link original" [label="duplicate"];
+    "User decision?" -> "CLI: Cancel with comment" [label="reject"];
+    "User decision?" -> "CLI: Mark Duplicate, link original" [label="duplicate"];
     "User decision?" -> "Brainstorm into spec" [label="accept"];
-    "Haiku: Cancel with comment" -> "Next item";
-    "Haiku: Mark Duplicate, link original" -> "Next item";
-    "Brainstorm into spec" -> "Haiku: Update issue with spec";
-    "Haiku: Update issue with spec" -> "Issue too large?";
+    "CLI: Cancel with comment" -> "Next item";
+    "CLI: Mark Duplicate, link original" -> "Next item";
+    "Brainstorm into spec" -> "CLI: Update issue with spec";
+    "CLI: Update issue with spec" -> "Issue too large?";
     "Issue too large?" -> "Decompose into sub-issues\nvia linear-cowork Part 2" [label="yes"];
-    "Issue too large?" -> "Haiku: Set status, priority, label, assignee" [label="no"];
-    "Decompose into sub-issues\nvia linear-cowork Part 2" -> "Haiku: Set status, priority, label, assignee";
-    "Haiku: Set status, priority, label, assignee" -> "Next item";
+    "Issue too large?" -> "CLI: Set status, priority, label, assignee" [label="no"];
+    "Decompose into sub-issues\nvia linear-cowork Part 2" -> "CLI: Set status, priority, label, assignee";
+    "CLI: Set status, priority, label, assignee" -> "Next item";
     "Next item" -> "Any items?";
 }
 ```
@@ -52,7 +52,16 @@ digraph triage {
 
 ### Step 1: Read the Triage Queue
 
-Dispatch a Haiku subagent to list all issues in triage (issues without a status or in the triage/inbox state). Present the full queue to the user:
+List all issues in the triage state. Use the `linear` CLI if available (with team from session context), falling back silently to Linear MCP if not:
+
+**CLI (preferred):**
+```bash
+linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to list triage issues via MCP tools.
+
+Present the full queue to the user:
 
 ```markdown
 ## Triage Queue (N items)
@@ -115,12 +124,28 @@ Wait for user approval before updating the issue.
 
 ### Step 4: Update the Issue
 
-After user approves, use a Haiku subagent to:
-- Update the title to the approved format
-- Replace the description with the Background + Acceptance Criteria
-- Set the label (Feature / Bug / Improvement)
-- Set the priority (default Medium unless brainstorming suggests otherwise)
-- Set the assignee (default "me")
+After user approves, update the issue. Use `linear` CLI if available, falling back silently to MCP:
+
+**CLI (preferred):**
+```bash
+# Write description to temp file for proper markdown formatting
+cat > /tmp/linear-desc.md <<'EOF'
+## Background
+[approved background]
+
+## Acceptance Criteria
+- [ ] [criterion 1]
+EOF
+
+linear issue update <ISSUE_ID> \
+  --title "[Type] Short description" \
+  --description-file /tmp/linear-desc.md \
+  --label "Feature" \
+  --priority 3 \
+  --assignee self
+```
+
+**MCP fallback:** Dispatch a Haiku subagent to update via MCP tools.
 
 ### Step 5: Size Check
 
@@ -153,14 +178,16 @@ Every issue leaving triage must have:
 | Assignee | Set (default "me") |
 | Status | Todo or Backlog (never remains in triage) |
 
-## Subagent Strategy
+## Execution Strategy
 
-| Task | Model |
-|------|-------|
-| Read triage queue | Haiku subagent |
-| Update issues (status, labels, comments) | Haiku subagent |
-| Explore codebase for context | Explore subagent |
-| Brainstorm spec content | Main model |
+| Task | Method | Fallback |
+|------|--------|----------|
+| Read triage queue | `linear issue list --team <KEY> --state triage` | Haiku subagent via MCP |
+| Update issues (status, labels, comments) | `linear issue update` / `linear issue comment add` | Haiku subagent via MCP |
+| Explore codebase for context | Explore subagent | — |
+| Brainstorm spec content | Main model | — |
+
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 ## Red Flags
 
