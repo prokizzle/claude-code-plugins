@@ -1,0 +1,29 @@
+{
+  "name": "feeling-mindful-plugins",
+  "owner": {
+    "name": "feeling-mindful"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by feeling-mindful — legal docs, Trello workflows, and Linear integration",
+    "version": "1.0.0",
+    "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
+  },
+  "plugins": [
+    {
+      "name": "trello-superpowers",
+      "source": "./plugins/trello-superpowers",
+      "description": "Trello-driven development workflows: card-based dev loops, autonomous board processing, scrum ceremonies, and MCP servers",
+      "version": "1.0.0",
+      "category": "workflow",
+      "keywords": ["trello", "kanban", "scrum", "mcp", "project-management", "automation"]
+    },
+    {
+      "name": "linear-superpowers",
+      "source": "./plugins/linear-superpowers",
+      "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
+      "version": "1.0.0",
+      "category": "workflow",
+      "keywords": ["linear", "triage", "project-management", "issue-tracking", "workflows", "cycles"]
+    }
+  ]
+}
