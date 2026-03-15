@@ -1,0 +1,3 @@
+[submodule "plugins/font-tools/font-mcp"]
+	path = plugins/font-tools/font-mcp
+	url = https://github.com/Microck/font-mcp.git
