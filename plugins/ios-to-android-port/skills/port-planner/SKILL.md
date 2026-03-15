@@ -1,0 +1,258 @@
+---
+name: port-planner
+description: Use when planning an iOS-to-Android port. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates Linear issues. Triggers on 'port to Android', 'iOS to Android', 'Android version of my app', 'cross-platform planning', 'migrate to Android'
+---
+
+# iOS to Android Port Planner
+
+Plans an Android port of an existing iOS app. Does NOT write Android code — it analyzes the iOS codebase, maps features to Android-native equivalents, and creates Linear issues for implementation.
+
+**Core principle:** This is NOT a 1:1 copy. Every feature gets adapted to Android idioms using Material 3, Compose, and platform-native patterns.
+
+## Prerequisites
+
+- iOS project source code accessible in the working directory (or a sibling directory)
+- Linear CLI configured (`linear-config` skill)
+- `premium-android-setup` plugin enabled (referenced in generated issues)
+- `marketing-skills` plugin enabled (referenced for CRO issues)
+
+## Orchestration Flow
+
+```dot
+digraph phases {
+    rankdir=TB;
+    "Phase 1: Scan iOS Codebase" -> "Phase 2: Identify Shared Backend";
+    "Phase 2: Identify Shared Backend" -> "Phase 3: Map Features";
+    "Phase 3: Map Features" -> "Phase 4: Generate Plan";
+    "Phase 4: Generate Plan" -> "Phase 5: Create Linear Issues";
+}
+```
+
+---
+
+## Phase 1 — Scan iOS Codebase
+
+Use sequential-thinking to systematically inventory the iOS app.
+
+### 1.1 Project Structure
+
+Scan for:
+- `.xcodeproj` / `.xcworkspace` / `Project.swift` (Tuist)
+- Source directories and file counts
+- SPM dependencies (`Package.swift` / `Package.resolved`)
+- CocoaPods (`Podfile`) if present
+
+### 1.2 Feature Inventory
+
+For each feature/screen, document:
+- **Screen name** and purpose
+- **Data model** (what state it manages)
+- **API calls** (what endpoints it hits)
+- **Local storage** (SwiftData, Core Data, UserDefaults, Keychain)
+- **System integrations** (push notifications, location, camera, etc.)
+- **Monetization touchpoints** (paywalls, feature gates)
+
+### 1.3 Architecture Detection
+
+Identify:
+- Current architecture pattern (MVI, MVVM, MVC, none)
+- DI approach (Factory, Swinject, manual, none)
+- Navigation pattern (NavigationStack, coordinator, UIKit)
+- Design system (custom tokens, SwiftUI-Design-System-Pro, vanilla)
+
+### 1.4 Third-Party Dependencies
+
+For each SPM/CocoaPod dependency, classify:
+- **Has Android equivalent** — e.g., Lottie, Firebase, Sentry
+- **No Android equivalent** — e.g., Pow (use Compose animations instead)
+- **iOS-only SDK** — e.g., StoreKit (use Play Billing), CloudKit (use Firebase/Supabase)
+- **Backend SDK** — same SDK exists for both platforms (Firebase, Supabase, Amplitude)
+
+---
+
+## Phase 2 — Identify Shared Backend
+
+The Android app should connect to the SAME backend. Do NOT re-implement backend services.
+
+### 2.1 API Endpoints
+
+Scan for:
+- `URLSession` / `Alamofire` / networking layer calls
+- Base URLs, endpoint paths, auth headers
+- GraphQL queries/mutations if applicable
+- Document the complete API surface the Android app needs to call
+
+### 2.2 Backend Services
+
+Identify which services are already cross-platform:
+- **Firebase** (Auth, Firestore, FCM, Analytics) — reuse directly
+- **Supabase** — reuse directly, Kotlin client available
+- **Custom REST/GraphQL API** — reuse directly, just need Retrofit/Ktor client
+- **CloudKit** — CANNOT reuse. Flag for migration to Firebase/Supabase.
+- **RevenueCat** — reuse directly, Android SDK available
+
+### 2.3 Auth Flow
+
+Document the authentication flow:
+- Sign in with Apple → map to Google Sign-In + Credential Manager
+- Email/password → same backend, different UI
+- OAuth providers → same backend
+- Token storage: Keychain → EncryptedSharedPreferences
+
+---
+
+## Phase 3 — Map Features to Android Native
+
+Use sequential-thinking for each feature. Reference `references/pattern-mapping.md` for the translation table.
+
+For EACH feature from the inventory, produce:
+
+```
+### Feature: [Name]
+
+**iOS implementation:** [brief description of current approach]
+
+**Android-native adaptation:**
+- UI: [Compose equivalent, NOT a copy]
+- State: [data class State with Orbit]
+- Navigation: [how this screen fits Android nav patterns]
+- Backend: [reuse existing API / needs new endpoint]
+
+**What changes from iOS:**
+- [specific adaptation, e.g., "bottom sheet instead of full-screen modal"]
+- [specific adaptation, e.g., "Material 3 DatePicker instead of custom wheel picker"]
+
+**What stays the same:**
+- [e.g., "same API endpoint /api/v1/profile"]
+- [e.g., "same Lottie animation files"]
+```
+
+### Adaptation Rules
+
+Follow these rules strictly:
+
+1. **Navigation:** iOS uses push/pop stacks. Android uses bottom nav + back button. Redesign navigation hierarchy for Android.
+2. **Modals:** iOS uses sheets and full-screen covers. Android prefers bottom sheets and dialogs. Only use full-screen for complex flows (onboarding, checkout).
+3. **Design:** Do NOT copy iOS design tokens. Use Material 3 with custom theme from `premium-android-setup`.
+4. **Permissions:** iOS requests permissions at point of use. Android has a different permission flow — adapt timing and rationale dialogs.
+5. **Monetization:** StoreKit → Play Billing. Different product types, purchase flow, and verification.
+6. **Typography:** iOS custom fonts via file bundling → Android runtime Google Fonts download.
+7. **Animations:** Pow effects → Compose animation APIs. Lottie files can be reused.
+
+---
+
+## Phase 4 — Generate Implementation Plan
+
+Organize features into a prioritized implementation plan:
+
+### Priority Tiers
+
+**Tier 1 — Foundation (do first):**
+- Run `premium-android-setup` orchestrator (Tuist, Gradle, Hilt, Material 3 theme)
+- Set up networking layer (Retrofit/Ktor) pointing to existing backend
+- Auth flow implementation
+- Core navigation structure
+
+**Tier 2 — Core Features:**
+- Main app screens in priority order
+- Features that define the app's primary value
+
+**Tier 3 — Secondary Features:**
+- Settings, profile, preferences
+- Social features, sharing
+- Notifications setup (FCM)
+
+**Tier 4 — Monetization & Growth:**
+- Play Billing subscriptions (via `premium-android-setup` Phase 4)
+- Paywall screens (reference `paywall-upgrade-cro` skill)
+- Onboarding CRO (reference `onboarding-cro` skill)
+- Referral program
+
+**Tier 5 — Polish:**
+- Lottie animations integration
+- Compose animation recipes for micro-interactions
+- Humanizer pass on all copy
+- Widget (Glance) if iOS has WidgetKit
+- Accessibility audit
+
+### Shared Assets
+
+List assets that can be reused without modification:
+- Lottie animation `.json` files
+- Backend API — no changes needed
+- Bedrock-generated illustrations (same images, load via Coil)
+- Product analytics events (same event names, different SDK)
+
+---
+
+## Phase 5 — Create Linear Issues
+
+Use the `linear-cowork` skill to create a Linear project with issues.
+
+### Project Setup
+
+Create a Linear project named: `[App Name] Android Port`
+
+### Issue Template
+
+Each feature becomes one Linear issue with this structure:
+
+```
+Title: [Android] [Feature Name]
+
+## Context
+Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native patterns.
+
+## iOS Reference
+- Screen: [iOS screen name/file]
+- API endpoints used: [list]
+- Backend services: [reuse existing]
+
+## Android Implementation
+- UI: [Compose approach from pattern mapping]
+- Architecture: MVI with Orbit + Hilt (see premium-android-setup)
+- Design: Material 3 custom theme tokens
+
+## What changes from iOS
+- [specific adaptations]
+
+## What stays the same
+- [reusable backend, assets, etc.]
+
+## Acceptance Criteria
+- [ ] Feature works with existing backend (no new API endpoints)
+- [ ] Uses Compose + Material 3 custom theme (not default purple)
+- [ ] Follows MVI pattern with Orbit + Hilt
+- [ ] Android-native navigation (not iOS nav copied)
+- [ ] Accessibility: contentDescription, 48dp touch targets
+- [ ] No AI-sounding copy (run humanizer)
+```
+
+### Issue Labels
+
+Apply these labels:
+- `tier-1` through `tier-5` based on priority
+- `port` to identify all port-related issues
+- `backend-reuse` for features that use existing backend
+- `needs-new-backend` for features that need backend changes (e.g., CloudKit migration)
+
+### Dependencies
+
+Set blocking relationships:
+- Tier 1 issues block Tier 2
+- Foundation (premium-android-setup) blocks everything else
+- Auth blocks any feature that requires authentication
+
+---
+
+## Quick Reference
+
+| Step | Skill/Tool Used |
+|---|---|
+| Scan iOS codebase | Sequential-thinking + file exploration |
+| Map patterns | `references/pattern-mapping.md` |
+| Android setup | `premium-android-setup` (referenced in issues) |
+| CRO optimization | `onboarding-cro`, `paywall-upgrade-cro` (referenced in issues) |
+| Copy cleanup | `humanizer` (referenced in issues) |
+| Create Linear issues | `linear-cowork` |
+| Create Linear project | `linear-projects` |
