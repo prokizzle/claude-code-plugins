@@ -206,7 +206,11 @@ val fontFamily = FontFamily(
 
 Map to Material 3 Typography in the theme.
 
-### 3.5 Custom Illustrations (Bedrock)
+### 3.5 Humanize All Copy
+
+Invoke `humanizer` to audit all in-app text (onboarding, empty states, error messages, button labels, paywall copy, Play Store description) and remove AI writing patterns. The skill identifies 24 categories of AI-isms and rewrites them to sound natural. Run this AFTER writing all copy but BEFORE finalizing the design.
+
+### 3.6 Custom Illustrations (Bedrock)
 
 Use sequential-thinking to plan illustration needs, then use nova-canvas MCP:
 - Define prompt templates per category (onboarding, empty states, headers, errors)

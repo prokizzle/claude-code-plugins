@@ -171,7 +171,11 @@ Use sequential-thinking to plan illustration needs, then use nova-canvas MCP:
 
 See `references/bedrock-assets.md` for prompt templates and optimization.
 
-### 3.5 Navigation Transitions
+### 3.5 Humanize All Copy
+
+Invoke `humanizer` to audit all in-app text (onboarding, empty states, error messages, button labels, paywall copy, App Store description) and remove AI writing patterns. The skill identifies 24 categories of AI-isms and rewrites them to sound natural. Run this AFTER writing all copy but BEFORE finalizing the design.
+
+### 3.6 Navigation Transitions
 
 Apply swiftui-navigation-transitions to NavigationStack:
 ```swift
