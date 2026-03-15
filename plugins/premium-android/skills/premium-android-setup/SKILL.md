@@ -210,14 +210,25 @@ Map to Material 3 Typography in the theme.
 
 Invoke `humanizer` to audit all in-app text (onboarding, empty states, error messages, button labels, paywall copy, Play Store description) and remove AI writing patterns. The skill identifies 24 categories of AI-isms and rewrites them to sound natural. Run this AFTER writing all copy but BEFORE finalizing the design.
 
-### 3.6 Custom Illustrations (Bedrock)
+### 3.6 Custom Icons + Illustrations (Bedrock)
 
-Use sequential-thinking to plan illustration needs, then use nova-canvas MCP:
-- Define prompt templates per category (onboarding, empty states, headers, errors)
+**Icons first.** AI-coded apps rely heavily on `Icons.Default.*` and emojis. Premium apps use original artwork.
+
+Use nova-canvas MCP to generate a complete custom icon set:
+- Bottom navigation icons (NEVER use Material Icons defaults for these)
+- Feature section icons
+- Settings menu icons
+- Generate ALL icons in one batch for visual consistency
+- Only keep Material Icons for system-standard actions (back arrow, share, search)
+
+**Then illustrations.** Use sequential-thinking to plan illustration needs:
+- Onboarding, empty states, headers, error states
 - Include theme color palette in all prompts
 - Cache with Coil, display with `AsyncImage`
 
-See `references/bedrock-assets.md` for prompt templates and optimization.
+**No emojis.** Never use emojis anywhere in the UI.
+
+See `references/bedrock-assets.md` for prompt templates and `references/premium-material3-theme.md` for the complete iconography rules.
 
 ---
 

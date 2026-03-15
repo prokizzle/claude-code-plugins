@@ -160,16 +160,25 @@ Use the `google-font-downloader` skill to:
 3. Register in Tuist config (UIAppFonts)
 4. Map to DesignSystemPro typography tokens via WhiteLabelConfiguration
 
-### 3.4 Custom Illustrations (Bedrock)
+### 3.4 Custom Icons + Illustrations (Bedrock)
 
-Use sequential-thinking to plan illustration needs, then use nova-canvas MCP:
+**Icons first.** AI-coded apps rely heavily on SF Symbols and emojis. Premium apps use original artwork.
 
-- Define prompt templates per category (onboarding, empty states, headers, errors)
+Use nova-canvas MCP to generate a complete custom icon set:
+- Tab bar icons (NEVER use SF Symbols for these)
+- Feature section icons
+- Settings menu icons
+- Generate ALL icons in one batch for visual consistency
+- Only keep SF Symbols for system-standard actions (back arrow, share, search)
+
+**Then illustrations.** Use sequential-thinking to plan illustration needs:
+- Onboarding, empty states, headers, error states
 - Include theme color palette in all prompts
-- Generate consistent illustration style
 - Cache with Nuke, display with LazyImage
 
-See `references/bedrock-assets.md` for prompt templates and optimization.
+**No emojis.** Never use emojis anywhere in the UI.
+
+See `references/bedrock-assets.md` for prompt templates and `references/premium-design-system.md` for the complete iconography rules.
 
 ### 3.5 Humanize All Copy
 

@@ -55,6 +55,37 @@ Use Pow effects at these touchpoints:
 3. Register in `Info.plist` `UIAppFonts` (via Tuist config)
 4. Map to DesignSystemPro typography tokens via `WhiteLabelConfiguration` `fontFamily`
 
+## Iconography: No SF Symbols, No Emojis
+
+AI-coded apps are instantly recognizable by their heavy reliance on SF Symbols and emoji. Premium apps use original artwork.
+
+**Rules:**
+- NEVER use emojis in UI (no headings, buttons, labels, or list items)
+- MINIMIZE SF Symbols usage — only acceptable for system-standard actions (back arrow, share, settings gear) where users expect the system icon
+- PREFER custom icons generated with Nova Canvas or sourced from a custom icon set
+- PREFER Lottie animated icons over static ones for key actions
+- For tab bars, toolbars, and feature icons: generate custom vector-style icons via Bedrock
+
+**Where SF Symbols are acceptable:**
+- Navigation bar back/forward arrows
+- System share sheet icon
+- Standard toolbar actions (compose, delete, search)
+- Accessibility-critical system icons
+
+**Where SF Symbols must be replaced:**
+- Tab bar icons (generate custom set via Bedrock)
+- Feature/section icons throughout the app
+- Onboarding step icons
+- Settings menu icons
+- Empty state illustrations (use Lottie or Bedrock instead)
+- Any icon that defines the app's visual identity
+
+**Generation approach:**
+- Use Nova Canvas to generate a consistent icon set matching the theme
+- Prompt: "minimal vector icon, single color, [theme-accent-color], transparent background, [subject], app icon style, no text"
+- Generate all icons in one session for visual consistency
+- Export as PDF vector for resolution independence
+
 ## What Makes It "Premium" (Not Vibe-Coded)
 
 - [ ] Intentional spacing using 8pt grid tokens, not arbitrary padding
@@ -65,3 +96,6 @@ Use Pow effects at these touchpoints:
 - [ ] Pow micro-interactions on every interactive element
 - [ ] Category-specific theme applied via tokens, not manual styling
 - [ ] Custom illustrations (Bedrock) not stock photos
+- [ ] No emojis anywhere in the UI
+- [ ] Custom icons instead of SF Symbols for app-defining visuals
+- [ ] Tab bar uses custom icon set, not SF Symbols

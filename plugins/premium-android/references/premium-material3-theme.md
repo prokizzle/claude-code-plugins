@@ -128,6 +128,35 @@ fun PremiumTheme(
 }
 ```
 
+## Iconography: No Material Icons Defaults, No Emojis
+
+AI-coded apps are instantly recognizable by their heavy reliance on `Icons.Default.*` and emoji. Premium apps use original artwork.
+
+**Rules:**
+- NEVER use emojis in UI (no headings, buttons, labels, or list items)
+- MINIMIZE `Icons.Default.*` / `Icons.Outlined.*` usage — only for system-standard actions (back arrow, share, settings) where users expect the platform icon
+- PREFER custom icons generated with Nova Canvas or sourced from a custom icon set
+- PREFER Lottie animated icons over static ones for key actions
+- For bottom nav, toolbars, and feature icons: generate custom icons via Bedrock
+
+**Where Material Icons are acceptable:**
+- Navigation back/up arrows
+- System share icon
+- Standard toolbar actions (search, more options)
+
+**Where Material Icons must be replaced:**
+- Bottom navigation bar icons (generate custom set via Bedrock)
+- Feature/section icons throughout the app
+- Onboarding step icons
+- Settings menu icons
+- Empty state illustrations (use Lottie or Bedrock instead)
+
+**Generation approach:**
+- Use Nova Canvas to generate a consistent icon set matching the theme
+- Prompt: "minimal vector icon, single color, [theme-accent-color], transparent background, [subject], app icon style, no text"
+- Generate all icons in one session for visual consistency
+- Export as SVG or WebP for Android
+
 ## Premium vs Vibe-Coded Checklist
 
 - Custom color scheme (not Material default purple/pink)
@@ -137,6 +166,9 @@ fun PremiumTheme(
 - Dynamic color support for Android 12+ with fallback to custom seed
 - Dark theme that is hand-tuned, not auto-inverted
 - Color roles mapped correctly: onPrimary, onSecondary, surfaceVariant
+- No emojis anywhere in the UI
+- Custom icons instead of Material Icons defaults for app-defining visuals
+- Bottom nav uses custom icon set, not Icons.Default
 
 ## Lottie Integration Points
 

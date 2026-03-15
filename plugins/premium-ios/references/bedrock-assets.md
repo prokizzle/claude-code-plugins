@@ -24,6 +24,14 @@ Define prompt templates for each category:
 - Style: "empathetic minimal illustration, warm tones, [theme-color-palette]"
 - Subjects: connection error, server error, not found, expired session
 
+### Custom Icon Set (replaces SF Symbols / Material Icons)
+- Style: "minimal vector icon, single color, [theme-accent-color], transparent background, app icon style, no text, no gradients"
+- Generate ALL app icons in one batch session for visual consistency
+- Subjects: tab bar icons, feature section icons, settings menu icons, action icons
+- Dimensions: 1024x1024 (scale down to @2x/@3x or mdpi-xxxhdpi)
+- Export: PDF vector (iOS) or SVG/WebP (Android)
+- Generate a complete set of 15-30 icons covering all app sections
+
 ## Style Guide for Consistency
 - Always include theme color palette in prompt
 - Use consistent style keywords across all prompts
