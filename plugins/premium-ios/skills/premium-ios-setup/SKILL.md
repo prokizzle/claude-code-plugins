@@ -1,0 +1,248 @@
+---
+name: premium-ios-setup
+description: Use when setting up a premium iOS app from scratch or upgrading an existing one. Triggers on 'premium iOS setup', 'design system', 'tuist setup', 'premium app', 'MVI architecture', 'StoreKit subscriptions', 'make my app look premium', 'stop looking like a vibe coded app'
+---
+
+# Premium iOS Setup
+
+Master orchestrator for transforming any iOS project into a premium, production-ready app. Walks through infrastructure, architecture, design system, monetization, and final audit.
+
+## Prerequisites
+
+Before starting, verify:
+- Tuist installed (`tuist version`)
+- Xcode with valid development team
+- nova-canvas MCP configured (for Bedrock asset generation)
+- Run `setup.sh` from this plugin if CLI tools are missing
+
+## Orchestration Flow
+
+Follow these phases in order. Use sequential-thinking MCP for design decisions and `/axiom:ask` for iOS-specific guidance at each step.
+
+```dot
+digraph phases {
+    rankdir=TB;
+    "Phase 1: Infrastructure" -> "Phase 2: Architecture";
+    "Phase 2: Architecture" -> "Phase 3: Design System";
+    "Phase 3: Design System" -> "Phase 4: Monetization";
+    "Phase 4: Monetization" -> "Phase 5: Audit";
+}
+```
+
+---
+
+## Phase 1 — Infrastructure Setup
+
+### 1.1 Install Tuist Skills
+
+Check if Tuist skills are installed. If not:
+```
+/find-skills tuist
+```
+Install: `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`
+
+### 1.2 Setup Tuist Project
+
+Use `/axiom:ask` to determine the right Tuist configuration for this project.
+
+Create or update `Project.swift` and `Tuist/Package.swift` using the template in `references/tuist-config.md`. Key settings:
+- `DEVELOPMENT_TEAM` in build settings (persists across generate)
+- Automatic code signing
+- All 6 SPM dependencies declared
+- `UIAppFonts` in Info.plist for custom fonts
+- StoreKit configuration file reference
+- Tuist cache enabled
+
+### 1.3 Configure CLAUDE.md
+
+Add to the project's CLAUDE.md:
+```
+## Build Commands
+- Install dependencies: tuist install
+- Generate project: tuist generate
+- Build: tuist build
+- Test: tuist test
+- Cache dependencies: tuist cache
+
+Do NOT open .xcodeproj directly. Always use tuist generate first.
+```
+
+### 1.4 Verify
+
+Run `tuist install && tuist generate` to confirm clean setup.
+
+---
+
+## Phase 2 — Architecture (MVI + Factory)
+
+### 2.1 Detect Project State
+
+Use sequential-thinking to evaluate:
+- New project or existing?
+- Current architecture pattern (if existing)?
+- Number of screens/features?
+
+### 2.2 Select DI Pattern
+
+- **New projects:** Use Factory. See `references/mvi-pattern.md` for setup.
+- **Existing projects:** Claude evaluates current DI and recommends migration path or coexistence.
+
+### 2.3 Implement MVI
+
+For each feature, create the 4-file structure. Use `/axiom:ask` for each architectural decision:
+
+```
+Feature/
+├── FeatureModel.swift      # @Observable state
+├── FeatureIntent.swift     # Actions + @Injected services
+├── FeatureView.swift       # Pure SwiftUI
+└── FeatureContainer.swift  # Wiring
+```
+
+See `references/mvi-pattern.md` for complete patterns and examples.
+
+---
+
+## Phase 3 — Premium Design System
+
+This is the longest phase. Use sequential-thinking MCP extensively.
+
+### 3.1 Create Design System Foundation
+
+Use `/brainstorming` + sequential-thinking to define:
+- Which theme preset fits the app category (serene/bold/vivid/custom)
+- Color palette using SwiftUI-Design-System-Pro tokens
+- Typography scale with custom Google Fonts
+
+See `references/premium-design-system.md` for token reference.
+
+Setup:
+```swift
+import DesignSystemPro
+
+@main
+struct MyApp: App {
+    var body: some Scene {
+        WindowGroup {
+            DSApp {
+                ContentView()
+            }
+        }
+    }
+}
+```
+
+### 3.2 Integrate Lottie + Pow
+
+Use sequential-thinking to plan animation integration points:
+
+**Lottie animations for:**
+- Onboarding flow illustrations
+- Loading states (replacing stock shimmer for hero sections)
+- Success/error feedback
+- Empty states
+- Celebration moments (subscription purchase)
+
+**Pow effects for:**
+- Screen transitions: `.movingParts.blur`, `.movingParts.swoosh`
+- Button feedback: `.changeEffect(.spray)`, `.changeEffect(.rise)`
+- Card interactions: `.changeEffect(.glow)`
+- Tab switching: `.transition(.movingParts.iris)`
+- Delete/destructive: `.changeEffect(.shake)`
+
+### 3.3 Custom Typography
+
+Use the `google-font-downloader` skill to:
+1. Download fonts from Google Fonts
+2. Convert woff2 to ttf
+3. Register in Tuist config (UIAppFonts)
+4. Map to DesignSystemPro typography tokens via WhiteLabelConfiguration
+
+### 3.4 Custom Illustrations (Bedrock)
+
+Use sequential-thinking to plan illustration needs, then use nova-canvas MCP:
+
+- Define prompt templates per category (onboarding, empty states, headers, errors)
+- Include theme color palette in all prompts
+- Generate consistent illustration style
+- Cache with Nuke, display with LazyImage
+
+See `references/bedrock-assets.md` for prompt templates and optimization.
+
+### 3.5 Navigation Transitions
+
+Apply swiftui-navigation-transitions to NavigationStack:
+```swift
+import NavigationTransitions
+
+NavigationStack {
+    // ...
+}
+.navigationTransition(.slide(.horizontal))
+```
+
+---
+
+## Phase 4 — Monetization
+
+### 4.1 StoreKit 2 Setup
+
+Prompt user to create `.storekit` configuration file in Xcode if it does not exist.
+
+Populate with subscription products and implement `StoreManager` with Factory DI. See `references/storekit-config.md` for complete implementation.
+
+### 4.2 Paywall View
+
+Build paywall using:
+- DesignSystemPro DSCard for plan options
+- Lottie animation for premium badge
+- Pow celebration on purchase success
+- Design system tokens for consistent styling
+
+### 4.3 Tuist Completeness
+
+Ensure all config is populated so `tuist generate` works without manual setup:
+- Signing configuration
+- Capabilities (In-App Purchase, etc.)
+- Entitlements
+- Build configurations (Debug, Release, Staging)
+- All resource files referenced
+
+---
+
+## Phase 5 — Audit
+
+### 5.1 Run Axiom Audit
+
+```
+/axiom:audit
+```
+
+This checks:
+- Concurrency safety (Swift 6 readiness)
+- Accessibility compliance (VoiceOver, Dynamic Type)
+- Performance patterns (memory, energy)
+- SwiftUI best practices
+- Security and privacy
+
+### 5.2 Final Verification
+
+- `tuist generate && tuist build` succeeds
+- All features follow MVI pattern
+- Design system tokens applied consistently
+- Lottie + Pow animations integrated
+- StoreKit subscriptions testable
+- No critical audit findings
+
+---
+
+## Quick Reference
+
+| Dependency | Import | Key API |
+|---|---|---|
+| SwiftUI-Design-System-Pro | `import DesignSystemPro` | `DSApp`, `DSButton`, `DSCard`, `ColorTokens`, `SpacingScale` |
+| Lottie | `import Lottie` | `LottieView`, `LottieAnimation` |
+| Pow | `import Pow` | `.changeEffect()`, `.transition(.movingParts.*)` |
+| Factory | `import Factory` | `@Injected`, `Container`, `Factory<T>` |
+| Nuke | `import NukeUI` | `LazyImage`, `ImagePipeline` |
+| NavigationTransitions | `import NavigationTransitions` | `.navigationTransition()` |
