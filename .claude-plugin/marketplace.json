@@ -64,6 +64,14 @@
       "version": "1.0.0",
       "category": "planning",
       "keywords": ["ios", "android", "port", "migration", "planning", "linear", "cross-platform"]
+    },
+    {
+      "name": "premium-nextjs",
+      "source": "./plugins/premium-nextjs",
+      "description": "Premium Next.js web app: Turborepo, tRPC + Server Actions, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, CMS + Content Link, realtime + push, Bedrock assets",
+      "version": "1.0.0",
+      "category": "web",
+      "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system"]
     }
   ]
 }

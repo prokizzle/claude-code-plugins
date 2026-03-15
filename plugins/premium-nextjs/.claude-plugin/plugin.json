@@ -1,0 +1,39 @@
+{
+  "name": "premium-nextjs",
+  "description": "Premium Next.js web app infrastructure: Turborepo, tRPC + Server Actions, multi-tenant architecture, Tailwind v4 + shadcn/ui design system, Stripe/Clerk billing, Sentry + PostHog observability, CMS with Vercel Content Link, realtime + push notifications, and AWS Bedrock asset generation",
+  "version": "1.0.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": [
+    "nextjs", "premium", "turborepo", "trpc", "drizzle", "neon",
+    "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
+    "inngest", "vercel", "design-system", "multi-tenant", "bedrock"
+  ],
+  "license": "MIT",
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "env": {}
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "env": {}
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp"],
+      "env": {}
+    },
+    "better-icons": {
+      "command": "npx",
+      "args": ["-y", "better-icons"],
+      "env": {}
+    }
+  }
+}
