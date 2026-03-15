@@ -14,6 +14,7 @@ Before starting, verify:
 - Xcode with valid development team
 - nova-canvas MCP configured (for Bedrock asset generation)
 - Run `setup.sh` from this plugin if CLI tools are missing
+- **Marketing skills installed:** Add `coreyhaines31/marketingskills` as a marketplace in Claude Code settings. These skills are invoked during Phases 3-4 for conversion optimization.
 
 ## Orchestration Flow
 
@@ -24,7 +25,8 @@ digraph phases {
     rankdir=TB;
     "Phase 1: Infrastructure" -> "Phase 2: Architecture";
     "Phase 2: Architecture" -> "Phase 3: Design System";
-    "Phase 3: Design System" -> "Phase 4: Monetization";
+    "Phase 3: Design System" -> "Phase 3.5: Growth & Conversion";
+    "Phase 3.5: Growth & Conversion" -> "Phase 4: Monetization";
     "Phase 4: Monetization" -> "Phase 5: Audit";
 }
 ```
@@ -180,6 +182,84 @@ NavigationStack {
 }
 .navigationTransition(.slide(.horizontal))
 ```
+
+---
+
+## Phase 3.5 — Growth & Conversion (Marketing Skills)
+
+These steps use skills from the `coreyhaines31/marketingskills` marketplace. Invoke each skill at the appropriate point.
+
+### 3.6 Product Positioning
+
+Invoke `product-marketing-context` to create the foundational positioning document:
+- Target audience, personas, pain points
+- Differentiation and competitive landscape
+- Brand voice that aligns with the chosen design system theme
+
+This document informs all subsequent marketing and UX decisions.
+
+### 3.7 Onboarding Optimization
+
+Invoke `onboarding-cro` to optimize the first-run experience:
+- Permission request timing and framing
+- Time-to-value optimization (quick wins)
+- Habit loop design for retention
+- Onboarding checklist patterns
+- Apply marketing-psychology principles (endowment effect, IKEA effect)
+
+### 3.8 Signup Flow
+
+Invoke `signup-flow-cro` for mobile-specific signup optimization:
+- Touch targets, keyboard types, autofill
+- Social auth integration (Sign in with Apple, Google)
+- Single-step vs multi-step evaluation
+- Progressive profiling
+
+### 3.9 Paywall Design
+
+Invoke `paywall-upgrade-cro` to design the upgrade experience:
+- Feature gate trigger points
+- Paywall UI component hierarchy
+- Timing and frequency rules
+- Apply `marketing-psychology` principles (anchoring, social proof, scarcity, loss aversion)
+
+### 3.10 Pricing Strategy
+
+Invoke `pricing-strategy` to validate subscription tiers:
+- Freemium vs trial evaluation
+- Price anchoring across tiers
+- Value metric alignment
+- Regional pricing considerations
+
+### 3.11 Churn Prevention
+
+Invoke `churn-prevention` to design retention flows:
+- Cancel flow with save offers (discount, pause, downgrade)
+- Exit survey for insights
+- Dunning for failed payments
+- Health scoring for proactive intervention
+
+### 3.12 Growth Mechanics
+
+Invoke `referral-program` to design viral loops:
+- Incentive structure (single/double-sided)
+- In-app share mechanisms
+- Trigger moments for referral prompts
+
+### 3.13 A/B Testing Plan
+
+Invoke `ab-test-setup` to plan experiments:
+- Paywall variant tests
+- Onboarding flow experiments
+- Pricing display tests
+- Sample size and statistical rigor
+
+### 3.14 Launch/Relaunch Strategy
+
+Invoke `launch-strategy` for phased rollout:
+- TestFlight beta program
+- Phased App Store release
+- Launch marketing coordination
 
 ---
 
