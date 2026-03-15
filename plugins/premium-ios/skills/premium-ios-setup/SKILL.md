@@ -14,7 +14,7 @@ Before starting, verify:
 - Xcode with valid development team
 - nova-canvas MCP configured (for Bedrock asset generation)
 - Run `setup.sh` from this plugin if CLI tools are missing
-- **Marketing skills installed:** Add `coreyhaines31/marketingskills` as a marketplace in Claude Code settings. These skills are invoked during Phases 3-4 for conversion optimization.
+- **Marketing skills plugin enabled:** Enable the `marketing-skills` plugin from this marketplace. These skills are invoked during Phase 3.5 for conversion optimization.
 
 ## Orchestration Flow
 
@@ -187,7 +187,7 @@ NavigationStack {
 
 ## Phase 3.5 — Growth & Conversion (Marketing Skills)
 
-These steps use skills from the `coreyhaines31/marketingskills` marketplace. Invoke each skill at the appropriate point.
+These steps use skills from the `marketing-skills` plugin in this marketplace. Invoke each skill at the appropriate point.
 
 ### 3.6 Product Positioning
 
