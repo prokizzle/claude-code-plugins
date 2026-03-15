@@ -4,8 +4,8 @@
     "name": "feeling-mindful"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful — legal docs, Trello workflows, and Linear integration",
-    "version": "1.0.0",
+    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android development, marketing/CRO, legal docs, font tools, and project management",
+    "version": "2.0.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -24,6 +24,46 @@
       "version": "1.0.0",
       "category": "workflow",
       "keywords": ["linear", "triage", "project-management", "issue-tracking", "workflows", "cycles"]
+    },
+    {
+      "name": "font-tools",
+      "source": "./plugins/font-tools",
+      "description": "Download and manage Google Fonts for iOS and web projects, with an AI font advisor MCP server",
+      "version": "1.0.0",
+      "category": "design",
+      "keywords": ["fonts", "google-fonts", "typography", "ios", "woff2", "ttf", "font-mcp"]
+    },
+    {
+      "name": "premium-ios",
+      "source": "./plugins/premium-ios",
+      "description": "Premium iOS app infrastructure and design system: Tuist, MVI + Factory, design tokens, Lottie/Pow animations, StoreKit 2, and AWS Bedrock asset generation",
+      "version": "1.0.0",
+      "category": "ios",
+      "keywords": ["ios", "premium", "design-system", "tuist", "mvi", "storekit", "lottie", "swiftui"]
+    },
+    {
+      "name": "premium-android",
+      "source": "./plugins/premium-android",
+      "description": "Premium Android app infrastructure and design system: Tuist for Gradle, MVI with Orbit + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, and Bedrock assets",
+      "version": "1.0.0",
+      "category": "android",
+      "keywords": ["android", "premium", "design-system", "gradle", "tuist", "mvi", "orbit", "hilt", "compose"]
+    },
+    {
+      "name": "marketing-skills",
+      "source": "./plugins/marketing-skills",
+      "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
+      "version": "1.0.0",
+      "category": "marketing",
+      "keywords": ["marketing", "cro", "onboarding", "paywall", "pricing", "churn", "referral", "humanizer"]
+    },
+    {
+      "name": "ios-to-android-port",
+      "source": "./plugins/ios-to-android-port",
+      "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates Linear issues",
+      "version": "1.0.0",
+      "category": "planning",
+      "keywords": ["ios", "android", "port", "migration", "planning", "linear", "cross-platform"]
     }
   ]
 }
