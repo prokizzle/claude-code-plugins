@@ -257,14 +257,22 @@ Cache invalidation strategy (wired to event bus from day one):
 - CMS publish webhook → on-demand ISR → surgical `revalidateTag()` (not full rebuild)
 - Agent rule in CLAUDE.md: "Every `'use cache'` entry MUST have a `cacheTag()`. Every mutation MUST call `revalidateTag()` for affected tags via the event bus."
 
-**2.5 Architecture decision framework** (sequential-thinking):
+**2.5 Search infrastructure** (sequential-thinking):
+- Drizzle doesn't handle vector search — plan this early to avoid expensive retrofits
+- pgvector in Neon: free, native Postgres extension, good for semantic/vector search
+- Algolia: managed, instant search UI, typo-tolerant, expensive at scale ($1/1K searches)
+- Typesense: self-hosted, open source, instant search, low cost
+- Meilisearch: self-hosted, open source, great DX
+- Decision based on: search complexity, budget, self-hosted preference
+
+**2.6 Architecture decision framework** (sequential-thinking):
 - Monolith vs microservice evaluation based on app complexity
 - Microfrontend evaluation: team size, deploy cadence, cross-cutting concerns
 - If microfrontend recommended: `microfrontends.json` + `@vercel/microfrontends`
 - God module detection rules in CLAUDE.md
 - Orthogonality checklist: each package has one reason to change
 
-**2.6 API documentation:**
+**2.7 API documentation:**
 - tRPC panel for development
 - Auto-generated OpenAPI spec from tRPC router
 - API versioning strategy for mobile consumers
