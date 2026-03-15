@@ -72,6 +72,14 @@
       "version": "1.0.0",
       "category": "web",
       "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system"]
+    },
+    {
+      "name": "premium-astro",
+      "source": "./plugins/premium-astro",
+      "description": "Premium Astro 5 web app: content-first islands architecture, Astro Actions + tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Content Collections + CMS, View Transitions, Bedrock assets",
+      "version": "1.0.0",
+      "category": "web",
+      "keywords": ["astro", "premium", "islands", "vercel", "content-collections", "view-transitions", "design-system"]
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "name": "premium-astro",
+  "description": "Premium Astro 5 web app infrastructure: content-first islands architecture, Astro Actions + tRPC, multi-tenant, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Sentry + PostHog observability, Content Collections + CMS, View Transitions, and AWS Bedrock asset generation",
+  "version": "1.0.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": [
+    "astro", "premium", "islands", "trpc", "drizzle", "neon",
+    "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
+    "inngest", "vercel", "design-system", "multi-tenant", "bedrock",
+    "content-collections", "view-transitions"
+  ],
+  "license": "MIT",
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "env": {}
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "env": {}
+    },
+    "better-icons": {
+      "command": "npx",
+      "args": ["-y", "better-icons"],
+      "env": {}
+    }
+  }
+}
