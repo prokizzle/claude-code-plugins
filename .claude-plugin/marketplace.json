@@ -44,10 +44,10 @@
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
-      "description": "Premium iOS app infrastructure and design system: Tuist, MVI + Factory, design tokens, Lottie/Pow animations, StoreKit 2, and AWS Bedrock asset generation",
-      "version": "1.0.0",
+      "description": "Premium iOS app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
+      "version": "2.0.0",
       "category": "ios",
-      "keywords": ["ios", "premium", "design-system", "tuist", "mvi", "storekit", "lottie", "swiftui"]
+      "keywords": ["ios", "premium", "design-system", "tuist", "mvi", "storekit", "swiftui", "research", "refactor", "audit"]
     },
     {
       "name": "premium-android",

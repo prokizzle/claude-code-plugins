@@ -1,161 +1,203 @@
 ---
 name: swiftui-ui-kit
-description: Use when building SwiftUI UI components, adding screens, creating forms/lists/cards, scaffolding reusable views, or making an app look premium. Triggers on 'add a button', 'create a card', 'build a settings screen', 'premium components', 'UI kit', 'design system components', 'reusable views'
+description: Use when building SwiftUI screens, adding UI components, creating forms/lists/cards, or making an app look premium. Triggers on 'add a card', 'build a settings screen', 'premium components', 'UI kit', 'design system components', 'empty state', 'toast notification', 'dashboard'
 ---
 
-# SwiftUI UI Kit
+# SwiftUI UI Kit — Native-First
 
-Scaffolds production-ready, theme-aware SwiftUI components using native design tokens. All components read from `@Environment(\.colors)` and use the token system from `references/native-design-tokens.md`.
+Scaffolds production-ready, theme-aware SwiftUI screens using **native controls wherever possible** and custom Premium components only where SwiftUI has no equivalent. This preserves free Liquid Glass on iOS 26+ and keeps the app aligned with platform conventions.
+
+## Core Principle: Native First, Premium Where It Matters
+
+### Use Native (free Liquid Glass, platform behavior, accessibility built-in)
+
+| Need | Use Native | NOT Custom |
+|---|---|---|
+| Buttons | `Button` + `.buttonStyle()` + `.tint()` | ~~PremiumButton~~ |
+| Toggles | `Toggle` + `.tint(colors.primary)` | ~~PremiumToggle~~ |
+| Sliders | `Slider` + `.tint(colors.primary)` | ~~PremiumSlider~~ |
+| Steppers | `Stepper` | ~~PremiumStepper~~ |
+| Pickers | `Picker` with `.segmented` / `.menu` / `.wheel` | ~~PremiumSegmentedControl~~ |
+| Search | `.searchable(text:)` modifier | ~~PremiumSearchBar~~ |
+| Tab bar | `TabView` | ~~PremiumTabBar~~ |
+| Navigation bar | `NavigationStack` + `.navigationTitle()` | ~~PremiumNavBar~~ |
+| Toolbar | `.toolbar { }` | ~~custom toolbar~~ |
+| Sheets | `.sheet()` + `.presentationDetents()` | ~~PremiumBottomSheet~~ |
+| Action sheets | `.confirmationDialog()` | ~~PremiumActionSheet~~ |
+| Alerts | `.alert()` | ~~custom alert~~ |
+| Progress | `ProgressView` + `.tint(colors.primary)` | ~~custom spinner~~ |
+| Text fields | `TextField` / `SecureField` | (use `PremiumTextField` only when validation states needed) |
+| Lists | `List` + `.listStyle(.insetGrouped)` | ~~custom list~~ |
+
+**Why:** These controls get automatic Liquid Glass on iOS 26, automatic accessibility, and platform-correct behavior. Wrapping them in custom views loses all of that.
+
+### Premium Components (no native equivalent — worth customizing)
+
+| Component | Why Custom | Reference |
+|---|---|---|
+| `PremiumCard` | SwiftUI has no card view; containers need themed elevation/borders | `native-components.md` §2 |
+| `PremiumTextField` | Validation states (idle/valid/error), leading/trailing icons | `native-components.md` §3 |
+| `PremiumBadge` | Status dots, counters, labels — no native equivalent | `native-components.md` §4 |
+| `PremiumAvatar` | Initials fallback, online indicator — no native equivalent | `native-components.md` §5 |
+| `PremiumSkeleton` | Shimmer loading placeholders — no native equivalent | `native-components.md` §6 |
+| `ToastManager` + `PremiumToast` | Transient notifications — no native equivalent | `native-components.md` §7 |
+| `PremiumProgressBar` | Themed color-coded progress — beyond native ProgressView | `native-components.md` §9 |
+| `PremiumStatCard` | Dashboard metric display — no native equivalent | `native-components.md` §10 |
+| `PremiumEmptyState` | Icon + title + message + CTA — no native equivalent | `native-ui-kit.md` §Content |
+| `PremiumChip` | Dismissible filter tags — no native equivalent | `native-ui-kit.md` §Content |
+| `PremiumBanner` | Persistent info/warning/error messages — no native equivalent | `native-ui-kit.md` §Feedback |
+| `PremiumLoadingOverlay` | Fullscreen blocking overlay — no native equivalent | `native-ui-kit.md` §Feedback |
+| `PremiumListRow` | Styled row with icon badge + subtitle + chevron | `native-ui-kit.md` §Content |
+| `PremiumSectionHeader` | Title + action button + badge count | `native-ui-kit.md` §Content |
+| `SettingsRow` | Icon-badged settings label (used inside native `List`) | `native-ui-kit.md` §Navigation |
 
 ## Prerequisites
 
-Before scaffolding components, ensure the app has the token + theme foundation:
-1. **Design tokens** — `ColorTokens`, `Spacing`, `TypographyTokens`, `ShadowTokens`, `CornerRadius`, `AnimationTokens` from `references/native-design-tokens.md`
-2. **Theme engine** — `ThemeManager`, `ThemeProvider`, `@Environment(\.colors)` from `references/native-theme-engine.md`
-3. **Animations** — micro-interaction modifiers from `references/native-animations.md`
+Before scaffolding, ensure the token + theme foundation exists:
+1. **Design tokens** — `ColorTokens`, `Spacing`, `TypographyTokens`, `ShadowTokens`, `CornerRadius`, `AnimationTokens` → `references/native-design-tokens.md`
+2. **Theme engine** — `ThemeManager`, `ThemeProvider`, `@Environment(\.colors)` → `references/native-theme-engine.md`
+3. **Animations** — micro-interaction modifiers → `references/native-animations.md`
 
-If missing, scaffold the foundation first using the patterns in those references.
+## How to Use
 
-## How to Use This Skill
+1. **Check the native-first table above.** If the need maps to a native control, use it with `.tint(colors.primary)` and token-based spacing. Done.
+2. **If no native equivalent exists,** find the Premium component in the catalog and read its reference file for full implementation.
+3. **Adapt to the app** — wire to data model, rename if needed.
+4. **Apply accessibility** — VoiceOver labels, Dynamic Type, color contrast.
 
-When the user asks for a UI component or screen:
+## ButtonStyle Over Custom Button Views
 
-1. **Identify the component category** from the catalog below
-2. **Read `references/native-ui-kit.md`** for the full implementation code
-3. **Adapt to the app's context** — rename, adjust variants, wire to their data model
-4. **Apply accessibility** — every component must support Dynamic Type, VoiceOver, and color contrast
+Instead of a custom `PremiumButton` view, define `ButtonStyle` conformances. This keeps native `Button` (preserving Liquid Glass) while adding consistent styling:
 
-## Component Catalog
+```swift
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.colors) private var colors
+    @Environment(\.isEnabled) private var isEnabled
 
-### Foundation Layer (always scaffold first if missing)
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .typography(TypographyTokens.buttonLabel)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(colors.primary)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.5)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(AnimationTokens.fast, value: configuration.isPressed)
+    }
+}
 
-| Component | Purpose | Reference Section |
-|---|---|---|
-| `ColorTokens` + `Spacing` + `CornerRadius` | Design token enums | `native-design-tokens.md` §1-5 |
-| `TypographyTokens` + `TypographyModifier` | Type scale with Dynamic Type | `native-design-tokens.md` §3 |
-| `ThemeProvider` + `ThemeManager` | Environment-based theming | `native-theme-engine.md` §1-4 |
-| `HapticManager` | Haptic feedback integration | `native-animations.md` §4 |
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.colors) private var colors
 
-### Interactive Components
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .typography(TypographyTokens.buttonLabel)
+            .foregroundStyle(colors.primary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(colors.surface)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
+            .overlay(RoundedRectangle(cornerRadius: CornerRadius.md).stroke(colors.border))
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(AnimationTokens.fast, value: configuration.isPressed)
+    }
+}
 
-| Component | Variants | When to Use |
-|---|---|---|
-| `PremiumButton` | primary, secondary, destructive, ghost | Any tappable action |
-| `PremiumTextField` | idle, valid, error states | Form inputs |
-| `PremiumToggle` | on/off with spring | Settings switches |
-| `PremiumCheckbox` | checked/unchecked | Multi-select |
-| `PremiumRadio` | selected group | Single-select |
-| `PremiumSegmentedControl` | 2-5 segments | Filter/mode switching |
-| `PremiumStepper` | increment/decrement | Numeric input |
-| `PremiumSlider` | continuous/stepped | Range selection |
-| `PremiumSearchBar` | idle, active, with suggestions | Searchable lists |
+struct DestructiveButtonStyle: ButtonStyle {
+    @Environment(\.colors) private var colors
 
-### Content Components
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .typography(TypographyTokens.buttonLabel)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(colors.error)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(AnimationTokens.fast, value: configuration.isPressed)
+    }
+}
 
-| Component | Variants | When to Use |
-|---|---|---|
-| `PremiumCard` | elevated, outlined, filled | Content containers |
-| `PremiumListRow` | standard, subtitle, leading icon, trailing accessory | List items |
-| `PremiumSectionHeader` | title, title+action, title+badge | Section labels |
-| `PremiumBadge` | status, counter, label | Status indicators |
-| `PremiumAvatar` | image, initials, online indicator | User representations |
-| `PremiumStatCard` | value, trend, icon | Dashboard metrics |
-| `PremiumEmptyState` | icon, title, message, CTA | Empty collections |
-| `PremiumChip` | label, icon+label, dismissible | Tags/filters |
-
-### Feedback Components
-
-| Component | Variants | When to Use |
-|---|---|---|
-| `PremiumSkeleton` | line, card, avatar, custom | Loading placeholders |
-| `PremiumToast` + `ToastManager` | success, error, warning, info | Transient messages |
-| `PremiumProgressBar` | determinate with color coding | Task progress |
-| `PremiumLoadingOverlay` | fullscreen with message | Blocking operations |
-| `PremiumBanner` | info, warning, error, success | Persistent messages |
-
-### Navigation Components
-
-| Component | Variants | When to Use |
-|---|---|---|
-| `PremiumTabBar` | 3-5 tabs with animation | App-level navigation |
-| `PremiumBottomSheet` | fixed, expandable | Secondary content |
-| `PremiumActionSheet` | actions with icons | Contextual menus |
-| `PremiumSettingsRow` | toggle, navigation, value display | Settings screens |
-
-### Screen Patterns
-
-| Pattern | Composition | When to Use |
-|---|---|---|
-| Settings Screen | `PremiumSettingsRow` + sections | App settings |
-| Dashboard | `PremiumStatCard` + `PremiumCard` grid | Overview/home |
-| Detail View | Hero + metadata + actions | Item detail |
-| Form Screen | `PremiumTextField` + validation + submit | Data entry |
-| List Screen | `PremiumSearchBar` + `PremiumListRow` + empty state | Browsable content |
-| Onboarding | Paged with illustrations + CTA | First-run |
+// Usage — still a native Button, gets Liquid Glass in toolbars
+Button("Continue") { /* action */ }
+    .buttonStyle(PrimaryButtonStyle())
+```
 
 ## Scaffolding Rules
 
-### 1. Every component MUST read colors from environment
+### 1. Prefer native controls with `.tint()` over custom views
+```swift
+// Native toggle — gets Liquid Glass, accessibility, platform behavior
+Toggle("Notifications", isOn: $enabled)
+    .tint(colors.primary)
+
+// Native picker — adapts to context automatically
+Picker("Sort", selection: $sort) {
+    ForEach(SortOption.allCases, id: \.self) { Text($0.label) }
+}
+.pickerStyle(.segmented)
+```
+
+### 2. Premium components MUST read colors from environment
 ```swift
 @Environment(\.colors) private var colors
 ```
 
-### 2. Typography MUST support Dynamic Type
+### 3. Typography MUST support Dynamic Type
 ```swift
-// For system fonts — use TypographyModifier
+// System fonts — use TypographyModifier
 Text("Title").typography(.headingH2)
 
-// For custom fonts — ALWAYS use relativeTo for Dynamic Type scaling
+// Custom fonts — ALWAYS use relativeTo for scaling
 .font(.custom("Poppins-Bold", size: 28, relativeTo: .title))
 ```
 
-### 3. Interactive components MUST include haptic feedback
+### 4. Layout MUST use spacing tokens
 ```swift
-Button(action: {
-    HapticManager.impact(.light)
-    // action
-}) { /* label */ }
-```
-
-### 4. Animations MUST use token timing
-```swift
-.animation(AnimationTokens.springSmooth, value: isExpanded)
-```
-
-### 5. All components MUST be accessible
-```swift
-.accessibilityLabel("Delete item")
-.accessibilityHint("Double tap to remove this item from your list")
-.accessibilityAddTraits(.isButton)
-```
-
-### 6. Layout MUST use spacing tokens
-```swift
-.padding(Spacing.lg)          // not .padding(16)
+.padding(Spacing.lg)               // not .padding(16)
 .padding(.horizontal, Spacing.md)  // not .padding(.horizontal, 12)
 ```
 
-### 7. Shapes MUST use corner radius tokens
+### 5. Shapes MUST use corner radius tokens
 ```swift
-.clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg))  // not cornerRadius: 12
+.clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg))
 ```
 
-## Customization Points
+### 6. Animations MUST use token timing + respect Reduce Motion
+```swift
+.animation(AnimationTokens.springSmooth, value: isExpanded)
 
-When scaffolding for a specific app, adapt these:
+// Or with Reduce Motion support:
+.motionSafe(AnimationTokens.springSmooth)
+```
 
-1. **Color palette** — Swap `ColorTokens.light/dark` hex values or use themed presets (ocean, forest, sunset, lavender)
-2. **Typography** — Replace system fonts with custom fonts via `TypographyModifier(style:customFont:)`
-3. **Corner radius scale** — Adjust `CornerRadius` enum for rounder or sharper aesthetic
-4. **Animation feel** — Tune `AnimationTokens` spring response/damping for bouncy vs. smooth
-5. **Haptic intensity** — Adjust `HapticManager` feedback styles per interaction type
-6. **Component variants** — Add app-specific variants to any component enum (e.g., `PremiumButton.Variant.premium`)
+### 7. Interactive elements MUST include haptic feedback
+```swift
+Button { HapticManager.impact(.light); doAction() } label: { /* ... */ }
+```
+
+## Screen Patterns
+
+Use native containers + Premium content components:
+
+| Pattern | Native Container | Premium Components Inside |
+|---|---|---|
+| Settings | `NavigationStack` + `List(.insetGrouped)` + native `Toggle`/`NavigationLink` | `SettingsRow` for icon badges |
+| Dashboard | `NavigationStack` + `ScrollView` + `LazyVGrid` | `PremiumStatCard`, `PremiumCard`, `PremiumSectionHeader` |
+| List | `NavigationStack` + `List` + `.searchable()` | `PremiumEmptyState`, `PremiumListRow` |
+| Detail | `NavigationStack` + `ScrollView` | `PremiumCard`, `PremiumBadge` |
+| Form | `NavigationStack` + `Form` | `PremiumTextField` (validation), native `Picker`/`Toggle` |
+
+See `references/native-ui-kit.md` for full pattern implementations.
 
 ## Anti-Patterns (Never Do)
 
-- Raw color values: `Color.blue`, `Color(hex: "...")` in views — use `colors.primary`
+- Wrapping `Button`, `Toggle`, `Slider`, `Picker` in custom views — loses Liquid Glass
+- Using `.sheet` alternatives when `.sheet` + `.presentationDetents` works — loses glass
+- Using custom search bar when `.searchable` works — loses glass + platform search behavior
+- Using custom tab bar when `TabView` works — loses glass + iPad sidebar adaptation
+- Raw color values in views: `Color.blue` — use `colors.primary`
 - Raw spacing: `.padding(16)` — use `Spacing.lg`
-- Fixed font sizes without Dynamic Type: `.font(.system(size: 16))` — use `.typography(.bodyMedium)`
+- Fixed font sizes: `.font(.system(size: 16))` — use `.typography(.bodyMedium)`
 - Missing accessibility labels on interactive elements
-- Animations without `AnimationTokens` timing
-- Components that don't read `@Environment(\.colors)`

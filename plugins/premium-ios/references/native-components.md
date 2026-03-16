@@ -2,71 +2,22 @@
 
 Production-ready components for iOS 17+. All read colors from `@Environment(\.colors)` (see native-design-tokens.md and native-theme-engine.md).
 
-## 1. PremiumButton
+**Native-first principle:** Use native `Button`, `Toggle`, `Slider`, `Picker`, `.searchable`, `.sheet`, `.confirmationDialog`, `TabView` directly — they get free Liquid Glass on iOS 26+ and built-in accessibility. Custom components below exist only where SwiftUI has no equivalent. See `native-ui-kit.md` for ButtonStyles and additional components.
+
+## 1. ButtonStyles (use with native Button)
+
+Prefer `ButtonStyle` conformances over custom button views to preserve native `Button` behavior and Liquid Glass:
 
 ```swift
-struct PremiumButton: View {
-    enum Variant { case primary, secondary, destructive, ghost }
-    enum Size: CGFloat { case small = 32, medium = 40, large = 48 }
+// See native-ui-kit.md for full implementations:
+// PrimaryButtonStyle, SecondaryButtonStyle, DestructiveButtonStyle, GhostButtonStyle
 
-    let title: String
-    var variant: Variant = .primary
-    var size: Size = .medium
-    var isLoading: Bool = false
-    var isDisabled: Bool = false
-    let action: () -> Void
+// Usage:
+Button("Continue") { doAction() }
+    .buttonStyle(PrimaryButtonStyle())
 
-    @Environment(\.colors) private var colors
-    @State private var isPressed = false
-
-    init(_ title: String, variant: Variant = .primary, size: Size = .medium,
-         isLoading: Bool = false, isDisabled: Bool = false, action: @escaping () -> Void) {
-        self.title = title; self.variant = variant; self.size = size
-        self.isLoading = isLoading; self.isDisabled = isDisabled; self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Group {
-                if isLoading {
-                    ProgressView().tint(fgColor)
-                } else {
-                    Text(title).typography(TypographyTokens.buttonLabel)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: size.rawValue)
-        }
-        .foregroundStyle(fgColor)
-        .background(bgColor)
-        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
-        .overlay(variant == .ghost || variant == .secondary
-            ? RoundedRectangle(cornerRadius: CornerRadius.md).stroke(borderColor) : nil)
-        .scaleEffect(isPressed ? 0.98 : 1)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
-        .disabled(isDisabled || isLoading)
-        .opacity(isDisabled ? 0.5 : 1)
-        .onLongPressGesture(minimumDuration: .infinity, pressing: { isPressed = $0 }, perform: {})
-    }
-
-    private var bgColor: Color {
-        switch variant {
-        case .primary: colors.primary
-        case .secondary: colors.surface
-        case .destructive: colors.error
-        case .ghost: .clear
-        }
-    }
-    private var fgColor: Color {
-        switch variant {
-        case .primary, .destructive: .white
-        case .secondary: colors.primary
-        case .ghost: colors.foreground
-        }
-    }
-    private var borderColor: Color {
-        variant == .secondary ? colors.border : colors.border.opacity(0.3)
-    }
-}
+Button("Delete", role: .destructive) { delete() }
+    .buttonStyle(DestructiveButtonStyle())
 ```
 
 ## 2. PremiumCard
@@ -344,46 +295,26 @@ struct ToastContainer: View {
 // Usage: ZStack { ContentView().overlay(ToastContainer(manager: toastManager)) }
 ```
 
-## 8. PremiumToggle, PremiumCheckbox, PremiumRadio
+## 8. Native Controls (use directly)
+
+Use native `Toggle`, `Picker`, and `Slider` with `.tint(colors.primary)` — they get free Liquid Glass on iOS 26+:
 
 ```swift
-struct PremiumToggle: View {
-    @Binding var isOn: Bool
-    @Environment(\.colors) private var colors
-    var body: some View {
-        Capsule().fill(isOn ? colors.primary : colors.border).frame(width: 50, height: 30)
-            .overlay(alignment: isOn ? .trailing : .leading) {
-                Circle().fill(.white).frame(width: 26, height: 26).padding(2)
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isOn)
-            .onTapGesture { isOn.toggle() }
-    }
-}
+// Toggle — replaces custom PremiumToggle
+Toggle("Notifications", isOn: $enabled)
+    .tint(colors.primary)
 
-struct PremiumCheckbox: View {
-    @Binding var isChecked: Bool
-    @Environment(\.colors) private var colors
-    var body: some View {
-        RoundedRectangle(cornerRadius: CornerRadius.sm).fill(isChecked ? colors.primary : .clear)
-            .frame(width: 22, height: 22)
-            .overlay(RoundedRectangle(cornerRadius: CornerRadius.sm).stroke(isChecked ? colors.primary : colors.border, lineWidth: 2))
-            .overlay(isChecked ? Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) : nil)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isChecked)
-            .onTapGesture { isChecked.toggle() }
-    }
+// Picker as radio group — replaces custom PremiumRadio
+Picker("Option", selection: $selected) {
+    ForEach(options, id: \.self) { Text($0.label) }
 }
+.pickerStyle(.inline)
 
-struct PremiumRadio: View {
-    let isSelected: Bool
-    var onTap: () -> Void = {}
-    @Environment(\.colors) private var colors
-    var body: some View {
-        Circle().stroke(isSelected ? colors.primary : colors.border, lineWidth: 2).frame(width: 22, height: 22)
-            .overlay(isSelected ? Circle().fill(colors.primary).frame(width: 12, height: 12) : nil)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
-            .onTapGesture { onTap() }
-    }
+// Multi-select — use native List with selection
+List(items, selection: $selectedItems) { item in
+    Text(item.title)
 }
+.environment(\.editMode, .constant(.active))
 ```
 
 ## 9. PremiumProgressBar

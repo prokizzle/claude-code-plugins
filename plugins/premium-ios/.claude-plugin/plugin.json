@@ -1,7 +1,7 @@
 {
   "name": "premium-ios",
-  "description": "Premium iOS app infrastructure and design system: Tuist setup, MVI architecture, design tokens, Lottie/Pow animations, StoreKit 2, and AWS Bedrock asset generation",
-  "version": "1.0.0",
+  "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets. Requires premium-core plugin.",
+  "version": "2.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -10,8 +10,8 @@
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
     "ios", "premium", "design-system", "tuist", "mvi", "factory",
-    "lottie", "pow", "storekit", "bedrock", "nova-canvas",
-    "swiftui", "design-tokens", "theming", "animations"
+    "storekit", "bedrock", "nova-canvas", "swiftui", "design-tokens",
+    "theming", "animations", "research", "refactor", "audit"
   ],
   "license": "MIT",
   "mcpServers": {
