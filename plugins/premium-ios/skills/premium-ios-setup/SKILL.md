@@ -43,14 +43,33 @@ Check if Tuist skills are installed. If not:
 ```
 Install: `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`
 
-### 1.2 Setup Tuist Project
+### 1.2 Verify SwiftUI-Design-System-Pro Availability
+
+**Before setting up dependencies**, check if SwiftUI-Design-System-Pro resolves:
+
+```bash
+swift package resolve --package-url https://github.com/muhittincamdali/SwiftUI-Design-System-Pro
+```
+
+**Known issue (as of March 2026):** The README says `from: "2.0.0"` but the v2.0.0 tag may not exist. If resolution fails:
+
+1. **Try `branch: "main"`** instead of a version tag:
+   ```swift
+   .package(url: "https://github.com/muhittincamdali/SwiftUI-Design-System-Pro", branch: "main")
+   ```
+2. **Try `from: "1.0.0"`** (the only tagged release, fewer components)
+3. **Fall back to custom tokens** if the library is broken — see `references/design-system-pro-api.md` "Build Your Own Fallback" section
+
+See `references/design-system-pro-api.md` for the complete component list, API reference, and usage examples.
+
+### 1.3 Setup Tuist Project
 
 Use `/axiom:ask` to determine the right Tuist configuration for this project.
 
 Create or update `Project.swift` and `Tuist/Package.swift` using the template in `references/tuist-config.md`. Key settings:
 - `DEVELOPMENT_TEAM` in build settings (persists across generate)
 - Automatic code signing
-- All 6 SPM dependencies declared
+- All 6 SPM dependencies declared (verify SwiftUI-Design-System-Pro resolves first)
 - `UIAppFonts` in Info.plist for custom fonts
 - StoreKit configuration file reference
 - Tuist cache enabled

@@ -37,7 +37,7 @@ Six SPM libraries, chosen to maximize coverage with minimal dependency count:
 | Nuke | Image loading/caching for Bedrock-generated assets | — |
 | swiftui-navigation-transitions | Custom NavigationStack push/pop/sheet transitions | — |
 
-**Risk mitigation:** SwiftUI-Design-System-Pro has low adoption (13 stars). The plugin's reference docs define design tokens in a library-agnostic way so the skill can guide building a custom token system as fallback.
+**Risk mitigation:** SwiftUI-Design-System-Pro has low adoption (13 stars, 1 contributor, failing CI). The v2.0.0 SPM tag does not exist -- use `branch: "main"` or `from: "1.0.0"`. The plugin includes `references/design-system-pro-api.md` with a complete API reference and a "Build Your Own Fallback" section that provides a custom token layer using the same patterns (8pt grid, semantic colors, type scale) without the third-party dependency. The orchestrator checks library availability in Phase 1.2 before proceeding.
 
 ## Orchestrator Flow
 
