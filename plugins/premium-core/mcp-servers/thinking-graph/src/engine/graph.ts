@@ -76,7 +76,7 @@ export class ThinkingGraph {
 
   // ─── Edge operations ─────────────────────────────────
 
-  async addEdge(input: Omit<Edge, 'id' | 'createdAt'> & { id?: string }): Promise<Edge & { created: boolean }> {
+  async addEdge(input: Omit<Edge, 'id' | 'createdAt' | 'weight'> & { id?: string; weight?: number }): Promise<Edge & { created: boolean }> {
     const edge: Edge = {
       id: input.id ?? uuid(),
       sourceId: input.sourceId,
