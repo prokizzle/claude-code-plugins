@@ -1,7 +1,7 @@
 {
   "name": "premium-nextjs",
-  "description": "Premium Next.js web app infrastructure: Turborepo, tRPC + Server Actions, multi-tenant architecture, Tailwind v4 + shadcn/ui design system, Stripe/Clerk billing, Sentry + PostHog observability, CMS with Vercel Content Link, realtime + push notifications, and AWS Bedrock asset generation",
-  "version": "1.0.0",
+  "description": "Premium Next.js web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
+  "version": "2.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -11,7 +11,8 @@
   "keywords": [
     "nextjs", "premium", "turborepo", "trpc", "drizzle", "neon",
     "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
-    "inngest", "vercel", "design-system", "multi-tenant", "bedrock"
+    "inngest", "vercel", "design-system", "multi-tenant", "bedrock",
+    "research", "refactor", "audit"
   ],
   "license": "MIT",
   "mcpServers": {

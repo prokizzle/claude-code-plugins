@@ -1,7 +1,7 @@
 {
   "name": "premium-astro",
-  "description": "Premium Astro 5 web app infrastructure: content-first islands architecture, Astro Actions + tRPC, multi-tenant, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Sentry + PostHog observability, Content Collections + CMS, View Transitions, and AWS Bedrock asset generation",
-  "version": "1.0.0",
+  "description": "Premium Astro 5 web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Content Collections, View Transitions, Bedrock assets",
+  "version": "2.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -12,7 +12,7 @@
     "astro", "premium", "islands", "trpc", "drizzle", "neon",
     "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
     "inngest", "vercel", "design-system", "multi-tenant", "bedrock",
-    "content-collections", "view-transitions"
+    "content-collections", "view-transitions", "research", "refactor", "audit"
   ],
   "license": "MIT",
   "mcpServers": {

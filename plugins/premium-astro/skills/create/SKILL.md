@@ -1,0 +1,199 @@
+---
+name: create
+description: Use when creating design system elements, component split (Astro static + React islands), typography, BM25 design search, nova assets, Google Fonts, paywall views for an Astro app. Triggers on 'create Astro design', 'add design system', 'build components', 'create paywall', 'design my Astro site', 'set up shadcn'
+---
+
+# Astro Create
+
+Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
+
+## Step 1: Detection
+
+Scan the project using `references/detection-rules.md`. Filter to areas with status `✗ missing` in creative/generative domains.
+
+Present what needs creation:
+```
+Creative elements to build:
+
+  design-tokens: ✗ No custom Tailwind v4 theme — need palette + tokens
+  components:    ✗ No component split (Astro static + React islands)
+  typography:    ✗ No custom fonts
+  icons:         ✗ No custom assets
+  monetization:  ✗ No paywall view (billing configured by init)
+
+Create all? Or pick areas: [design, components, typography, icons, paywall]
+```
+
+## Step 2: Design System Creation
+
+If `design-tokens` or theme is missing:
+
+### 2.1 BM25 Design Search
+
+Run BM25 design search with the product description to find relevant design inspiration and patterns. Use results to inform palette and layout decisions.
+
+### 2.2 Theme Selection
+
+Use `/brainstorming` + sequential-thinking to choose direction:
+- Color palette (light + dark mode)
+- Brand personality → color/typography mood
+- Content density (spacious blog vs compact dashboard)
+
+**Research integration:** If `.premium/research/design-inspiration.json` exists:
+- "Competitors use: {palette descriptions}"
+- "Category trends: {relevant design patterns}"
+- Suggest palette that differentiates while fitting the category
+
+### 2.3 Apply Tailwind v4 Theme Tokens
+
+Update `src/styles/app.css` with chosen palette:
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-primary: oklch(/* chosen values */);
+  --color-primary-foreground: oklch(/* ... */);
+  --color-secondary: oklch(/* ... */);
+  --color-accent: oklch(/* ... */);
+  --color-background: oklch(/* ... */);
+  --color-surface: oklch(/* ... */);
+  --color-foreground: oklch(/* ... */);
+  --color-muted: oklch(/* ... */);
+  --color-muted-foreground: oklch(/* ... */);
+  --color-destructive: oklch(/* ... */);
+  --color-border: oklch(/* ... */);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+```
+
+### 2.4 Configure shadcn/ui
+
+Initialize shadcn/ui for the React islands:
+```bash
+npx shadcn@latest init
+```
+
+Install core components: Button, Card, Dialog, Input, Badge, Separator, Sheet.
+
+**Critical rule:** shadcn/ui components are React. They go ONLY inside React islands with `client:*` directives. Never import shadcn components in `.astro` files.
+
+See `references/premium-design-system.md` for token integration.
+
+## Step 3: Component Split
+
+Build both component layers:
+
+### 3.1 Astro Static Components (zero JS)
+
+Create in `src/components/astro/`:
+- `Header.astro` — site navigation, static links
+- `Footer.astro` — site footer, static links
+- `HeroSection.astro` — landing page hero
+- `ContentCard.astro` — blog/content cards
+- `FeatureGrid.astro` — feature showcase
+- `CTASection.astro` — call-to-action blocks
+- `SEOHead.astro` — meta tags, OG, structured data
+
+All styled with Tailwind utility classes referencing theme tokens. No JavaScript shipped.
+
+### 3.2 React Island Components (interactive)
+
+Create in `src/components/react/`:
+- `SearchDialog.tsx` — search with filtering (`client:idle`)
+- `AuthButton.tsx` — Clerk sign-in/out (`client:load`)
+- `DashboardWidget.tsx` — interactive data display (`client:visible`)
+- `ContactForm.tsx` — form with validation (`client:visible`)
+- `ThemeToggle.tsx` — dark mode switch (`client:load`)
+- `MobileNav.tsx` — mobile menu with sheet (`client:media="(max-width: 768px)"`)
+
+shadcn/ui components used here. Each island mounted in `.astro` pages with appropriate `client:*` directive.
+
+### 3.3 Motion in Islands Only
+
+Animation library (Motion) only inside React islands:
+```tsx
+// Inside a React island component
+import { motion } from 'motion/react';
+
+export function AnimatedCard({ children }) {
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{children}</motion.div>;
+}
+```
+
+Page-level transitions use Astro's View Transitions API (zero JS).
+
+## Step 4: Typography Creation
+
+If `typography` is missing:
+
+1. Use `google-font-downloader` skill to download fonts
+2. Place font files in `public/fonts/`
+3. Register in CSS:
+```css
+@font-face {
+  font-family: 'CustomFont';
+  src: url('/fonts/CustomFont-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+```
+4. Update Tailwind theme with font family
+5. Apply to base layout
+
+**Research integration:** If design-inspiration research exists, suggest fonts matching competitor quality and category tone.
+
+## Step 5: Icon + Asset Creation
+
+If icons/assets are missing:
+
+### 5.1 UI Icons
+Use better-icons MCP — choose ONE icon collection for consistency across the site.
+
+### 5.2 Brand Assets
+Use nova-canvas MCP for custom brand artwork. See `references/nova-assets.md` (if exists) or generate:
+- Logo / wordmark
+- Hero illustrations
+- OG images for social sharing
+- Empty state illustrations
+- Error page artwork
+
+Include theme color palette in all nova-canvas prompts.
+
+### 5.3 Favicon + PWA Icons
+Generate favicon set: `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`.
+
+**No emojis.** Never use emojis anywhere in the UI.
+
+## Step 6: Paywall Creation
+
+If paywall view is missing (but billing is configured by `init`):
+
+Build paywall as a React island (since it needs Stripe interactivity):
+
+Create `src/components/react/PricingCards.tsx`:
+- Plan comparison cards using shadcn Card + Badge
+- Feature checklist per tier
+- Stripe checkout trigger via Astro Action
+- Social proof elements
+- Animated highlight on recommended plan (Motion)
+
+Mount in `.astro` page:
+```astro
+---
+import PricingCards from '../components/react/PricingCards';
+---
+<PricingCards client:visible />
+```
+
+**Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.
+
+## Step 7: Humanize All Copy
+
+Invoke `humanizer` on all AI-generated copy — onboarding, empty states, error messages, CTAs, marketing pages. Run AFTER writing copy, BEFORE finalizing design.
+
+## Step 8: Verify
+
+Run `npm run build` to ensure all new code builds. Verify static pages ship zero JS. Preview key pages with `npm run preview`. Report what was created.

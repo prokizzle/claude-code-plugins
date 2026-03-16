@@ -1,7 +1,7 @@
 {
   "name": "premium-android",
-  "description": "Premium Android app infrastructure and design system: Tuist for Gradle, MVI with Orbit + Hilt, custom Material 3 tokens, Lottie Compose, Google Play Billing 7+, and AWS Bedrock asset generation",
-  "version": "1.0.0",
+  "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3 design system, Lottie Compose, Play Billing 7+, Bedrock assets",
+  "version": "2.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -11,7 +11,8 @@
   "keywords": [
     "android", "premium", "design-system", "tuist", "gradle", "mvi", "orbit",
     "hilt", "lottie", "compose", "material3", "play-billing", "bedrock",
-    "nova-canvas", "design-tokens", "theming", "animations", "kotlin"
+    "nova-canvas", "design-tokens", "theming", "animations", "kotlin",
+    "research", "refactor", "audit"
   ],
   "license": "MIT",
   "mcpServers": {

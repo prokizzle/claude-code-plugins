@@ -52,10 +52,10 @@
     {
       "name": "premium-android",
       "source": "./plugins/premium-android",
-      "description": "Premium Android app infrastructure and design system: Tuist for Gradle, MVI with Orbit + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, and Bedrock assets",
-      "version": "1.0.0",
+      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
+      "version": "2.0.0",
       "category": "android",
-      "keywords": ["android", "premium", "design-system", "gradle", "tuist", "mvi", "orbit", "hilt", "compose"]
+      "keywords": ["android", "premium", "design-system", "gradle", "tuist", "mvi", "orbit", "hilt", "compose", "research", "refactor", "audit"]
     },
     {
       "name": "marketing-skills",
@@ -76,18 +76,18 @@
     {
       "name": "premium-nextjs",
       "source": "./plugins/premium-nextjs",
-      "description": "Premium Next.js web app: Turborepo, tRPC + Server Actions, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, CMS + Content Link, realtime + push, Bedrock assets",
-      "version": "1.0.0",
+      "description": "Premium Next.js web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
+      "version": "2.0.0",
       "category": "web",
-      "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system"]
+      "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system", "research", "refactor", "audit"]
     },
     {
       "name": "premium-astro",
       "source": "./plugins/premium-astro",
-      "description": "Premium Astro 5 web app: content-first islands architecture, Astro Actions + tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Content Collections + CMS, View Transitions, Bedrock assets",
-      "version": "1.0.0",
+      "description": "Premium Astro 5 web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Bedrock assets",
+      "version": "2.0.0",
       "category": "web",
-      "keywords": ["astro", "premium", "islands", "vercel", "content-collections", "view-transitions", "design-system"]
+      "keywords": ["astro", "premium", "islands", "vercel", "content-collections", "view-transitions", "design-system", "research", "refactor", "audit"]
     }
   ]
 }

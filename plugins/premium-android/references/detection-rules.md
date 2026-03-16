@@ -1,0 +1,163 @@
+# Android Detection Rules
+
+Detection signals for each area. Used by all verb skills to classify project state.
+
+## How to Use
+
+For each area, run the glob/grep patterns. Classify as:
+- **✗ Missing** — primary signals not found
+- **⚠ Needs Work** — primary signals found but quality signals fail
+- **✓ Good** — primary + quality signals pass
+
+## Area: infra
+
+**Primary signals:**
+- `glob **/settings.gradle.kts` or `**/settings.gradle` — Gradle project root
+- `glob **/gradle/libs.versions.toml` — version catalog
+- `glob **/gradle/wrapper/gradle-wrapper.properties` — Gradle wrapper
+
+**Quality signals:**
+- Run `./gradlew build` → exit code 0
+- `grep "dev.tuist" **/settings.gradle.kts` — Tuist Gradle plugin applied
+- `grep "org.gradle.caching=true" **/gradle.properties` — build cache enabled
+- `grep "org.gradle.configuration-cache=true" **/gradle.properties` — configuration cache
+
+**Status:**
+- ✗ No `settings.gradle.kts` AND no `build.gradle.kts`
+- ⚠ Project exists but `./gradlew build` fails; no version catalog; no Tuist plugin
+- ✓ `./gradlew build` succeeds, version catalog present, Tuist plugin configured
+
+## Area: architecture
+
+**Primary signals:**
+- `grep -r "ContainerHost" --include="*.kt"` — Orbit MVI usage
+- `grep -r "@HiltViewModel" --include="*.kt"` — Hilt ViewModel injection
+- `glob **/*State.kt` + `**/*SideEffect.kt` + `**/*ViewModel.kt` + `**/*Screen.kt` — MVI 4-file pattern
+
+**Quality signals:**
+- Count features with full Orbit MVI pattern vs partial
+- `grep -r "MutableLiveData\|MutableStateFlow" --include="*.kt"` — MVVM indicators
+- `grep -r "AndroidViewModel\|ViewModel()" --include="*.kt"` — plain ViewModel without Orbit
+- Check for business logic in composable functions
+
+**Status:**
+- ✗ No DI, no clear architecture pattern, logic in composables
+- ⚠ MVVM detected (`MutableStateFlow`, `StateFlow`); some separation but no Orbit; mixed patterns
+- ✓ Orbit MVI 4-file structure consistent; `@HiltViewModel` + `@Inject` used; all features follow pattern
+
+## Area: design-tokens
+
+**Primary signals:**
+- `grep -r "MaterialTheme\|PremiumTheme" --include="*.kt"` — theme system
+- `grep -r "ColorScheme\|lightColorScheme\|darkColorScheme" --include="*.kt"` — custom color scheme
+- `glob **/*Theme.kt` or `**/*Colors.kt` or `**/*Typography.kt` — token files
+
+**Quality signals:**
+- `grep -r "Color(0x\|Color\.Blue\|Color\.Red\|Color\.Green" --include="*.kt"` — hardcoded colors in composables (bad)
+- `grep -r "MaterialTheme.colorScheme\.\|MaterialTheme.typography\." --include="*.kt"` — token usage (good)
+- Count: token references vs hardcoded colors
+
+**Status:**
+- ✗ Default MaterialTheme only (purple), no custom token files
+- ⚠ Some custom colors but hardcoded in composables; no custom Theme wrapper
+- ✓ Custom Theme + token files + composables reference theme tokens, not raw colors
+
+## Area: typography
+
+**Primary signals:**
+- `grep -r "GoogleFont\|FontFamily(" --include="*.kt"` — custom font usage
+- `grep -r "com_google_android_gms_fonts_certs" --include="*.kt" --include="*.xml"` — Google Fonts provider
+- `glob **/res/font/*.ttf **/res/font/*.otf` — bundled font files
+
+**Quality signals:**
+- Count: default `Typography` vs custom `Typography` definitions
+- Check: full type scale defined (display, headline, title, body, label)
+
+**Status:**
+- ✗ Default Material 3 typography only, no custom fonts
+- ⚠ Fonts present but not mapped to full type scale; inconsistent usage
+- ✓ Google Fonts or bundled fonts + custom Typography + full type scale + consistent usage
+
+## Area: animations
+
+**Primary signals:**
+- `grep -r "rememberLottieComposition\|LottieAnimation" --include="*.kt"` — Lottie Compose usage
+- `grep -r "AnimatedVisibility\|animateContentSize\|SharedTransitionScope" --include="*.kt"` — Compose animations
+- `grep -r "spring(\|tween(\|keyframes(" --include="*.kt"` — custom animation specs
+
+**Quality signals:**
+- `grep -r "CircularProgressIndicator\|LinearProgressIndicator" --include="*.kt"` — stock loading (replaceable)
+- Check: custom spring curves defined vs default animation specs
+- Count: interactive elements without animation feedback
+
+**Status:**
+- ✗ No Lottie, no custom animations, stock indicators only
+- ⚠ Some animations but stock specs; no Lottie; no micro-interactions
+- ✓ Lottie + custom Compose animations + micro-interactions + custom spring curves
+
+## Area: icons
+
+**Primary signals:**
+- `grep -r "Icons\.\(Default\|Filled\|Outlined\|Rounded\)" --include="*.kt"` — Material Icons usage count
+- `grep -r "painterResource\|ImageVector" --include="*.kt"` — custom vector assets
+- `glob **/res/drawable/*.xml **/res/drawable/*.webp` — custom drawable assets
+
+**Quality signals:**
+- Count: Material Icons in navigation (bottom bar, primary nav)
+- Count: custom assets vs Material Icons ratio
+- Check: bottom navigation icon source
+
+**Status:**
+- ✗ Material Icons for everything including bottom navigation
+- ⚠ Mix of Material Icons and custom; bottom nav still uses Material Icons
+- ✓ Custom icons for nav + features; Material Icons only for system actions (back, share, search)
+
+## Area: copy
+
+**Primary signals:**
+- `grep -r 'Text("' --include="*.kt"` — inline string literals count
+- `glob **/res/values/strings.xml` — string resources
+- `grep -r "stringResource\|getString" --include="*.kt"` — resource string usage
+
+**Quality signals:**
+- Run AI-ism scan (see `premium-core:humanize` detection patterns)
+- Count flagged strings
+
+**Status:**
+- ✗ No app copy written yet
+- ⚠ Copy exists but AI-isms detected
+- ✓ Humanizer has run, zero AI-isms
+
+## Area: monetization
+
+**Primary signals:**
+- `grep -r "BillingClient\|BillingManager" --include="*.kt"` — Play Billing usage
+- `grep -r "launchBillingFlow\|queryPurchasesAsync\|queryProductDetailsAsync" --include="*.kt"` — billing API calls
+- `grep -r "PaywallScreen\|SubscriptionScreen" --include="*.kt"` — paywall UI
+
+**Quality signals:**
+- Check: purchase acknowledgement implemented
+- Check: restore purchases / entitlement checking present
+- Check: billing error handling and retry logic
+
+**Status:**
+- ✗ No BillingClient, no BillingManager
+- ⚠ BillingClient exists but missing acknowledgement or error handling; no paywall
+- ✓ Play Billing 7+ + BillingManager + paywall + acknowledgement + error handling
+
+## Area: security
+
+**Primary signals:**
+- `grep -r "api_key\|secret\|password\|Bearer\|sk_live" --include="*.kt" --include="*.xml"` — hardcoded secrets
+- `grep -r "EncryptedSharedPreferences\|KeyStore" --include="*.kt"` — secure storage usage
+- `grep -r "android:usesCleartextTraffic" --include="*.xml"` — cleartext traffic setting
+
+**Quality signals:**
+- Check: ProGuard/R8 rules configured for release
+- Check: no `android:debuggable="true"` in release manifest
+- Check: `android:usesCleartextTraffic="false"` in manifest
+
+**Status:**
+- ✗ API keys hardcoded in source
+- ⚠ Keys in config but not encrypted; missing ProGuard rules; cleartext allowed
+- ✓ EncryptedSharedPreferences for secrets; ProGuard enabled; cleartext disabled
