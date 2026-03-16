@@ -13,12 +13,5 @@
     "storekit", "bedrock", "nova-canvas", "swiftui", "design-tokens",
     "theming", "animations", "research", "refactor", "audit"
   ],
-  "license": "MIT",
-  "mcpServers": {
-    "sequential-thinking": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
-      "env": {}
-    }
-  }
+  "license": "MIT"
 }
