@@ -34,6 +34,14 @@
       "keywords": ["fonts", "google-fonts", "typography", "ios", "woff2", "ttf", "font-mcp"]
     },
     {
+      "name": "premium-core",
+      "source": "./plugins/premium-core",
+      "description": "Shared research, growth, and audit skills for premium orchestrator plugins — multi-provider web research, CRO sequences, copy humanization, cross-platform audits",
+      "version": "1.0.0",
+      "category": "premium",
+      "keywords": ["research", "firecrawl", "perplexity", "growth", "cro", "audit", "shared"]
+    },
+    {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS app infrastructure and design system: Tuist, MVI + Factory, design tokens, Lottie/Pow animations, StoreKit 2, and AWS Bedrock asset generation",
