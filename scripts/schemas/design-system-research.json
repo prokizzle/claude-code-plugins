@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "properties": {
+    "appName": {
+      "type": "string",
+      "description": "Name of the app or product researched"
+    },
+    "category": {
+      "type": "string",
+      "description": "App category (e.g., wellness, fitness, productivity)"
+    },
+    "designPatterns": {
+      "type": "array",
+      "description": "Key design patterns and visual language used",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "description": "Design pattern name (e.g., 'Soft gradients', 'Card-based layout')" },
+          "description": { "type": "string", "description": "How the pattern is implemented" },
+          "relevance": { "type": "string", "enum": ["high", "medium", "low"], "description": "How relevant this is to premium app design" }
+        },
+        "required": ["pattern", "description"]
+      }
+    },
+    "colorPalette": {
+      "type": "object",
+      "properties": {
+        "primary": { "type": "string", "description": "Primary brand color (hex or description)" },
+        "secondary": { "type": "string", "description": "Secondary color" },
+        "accent": { "type": "string", "description": "Accent/CTA color" },
+        "background": { "type": "string", "description": "Background treatment" },
+        "mood": { "type": "string", "description": "Overall color mood (e.g., 'calming', 'energetic', 'professional')" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "headingFont": { "type": "string", "description": "Heading typeface or style" },
+        "bodyFont": { "type": "string", "description": "Body typeface or style" },
+        "style": { "type": "string", "description": "Overall typographic style (e.g., 'minimal', 'editorial', 'playful')" }
+      }
+    },
+    "premiumIndicators": {
+      "type": "array",
+      "description": "Specific elements that make this app feel premium",
+      "items": { "type": "string" }
+    },
+    "monetization": {
+      "type": "object",
+      "properties": {
+        "model": { "type": "string", "description": "Business model (freemium, subscription, one-time)" },
+        "pricing": { "type": "string", "description": "Price points if discoverable" },
+        "paywallStyle": { "type": "string", "description": "How the paywall is presented" }
+      }
+    },
+    "techStack": {
+      "type": "object",
+      "properties": {
+        "framework": { "type": "string", "description": "UI framework if detectable (SwiftUI, React Native, etc.)" },
+        "designSystem": { "type": "string", "description": "Design system or component library if identifiable" },
+        "notable": { "type": "array", "items": { "type": "string" }, "description": "Notable technical choices" }
+      }
+    }
+  },
+  "required": ["appName", "category", "designPatterns", "premiumIndicators"]
+}

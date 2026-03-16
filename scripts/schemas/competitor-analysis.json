@@ -1,0 +1,69 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "The original research query"
+    },
+    "competitors": {
+      "type": "array",
+      "description": "Competitor apps/products found",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "Product name" },
+          "url": { "type": "string", "description": "Website or app store URL" },
+          "description": { "type": "string", "description": "What the product does" },
+          "targetAudience": { "type": "string", "description": "Who it serves" },
+          "keyFeatures": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Top features"
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "model": { "type": "string", "description": "free, freemium, subscription, one-time" },
+              "lowestPaid": { "type": "string", "description": "Cheapest paid tier" },
+              "highestPaid": { "type": "string", "description": "Most expensive tier" }
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "What they do well"
+          },
+          "weaknesses": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Gaps or complaints"
+          },
+          "designQuality": {
+            "type": "string",
+            "enum": ["excellent", "good", "average", "poor"],
+            "description": "Visual design quality rating"
+          }
+        },
+        "required": ["name", "description", "keyFeatures"]
+      }
+    },
+    "marketInsights": {
+      "type": "object",
+      "properties": {
+        "marketSize": { "type": "string", "description": "Estimated market size or growth" },
+        "trends": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Current market trends"
+        },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Underserved needs or market gaps"
+        },
+        "pricingRange": { "type": "string", "description": "Typical pricing range in this space" }
+      }
+    }
+  },
+  "required": ["query", "competitors"]
+}

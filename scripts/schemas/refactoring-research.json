@@ -1,0 +1,65 @@
+{
+  "type": "object",
+  "properties": {
+    "projectType": {
+      "type": "string",
+      "description": "Type of project researched (e.g., 'Next.js SaaS', 'iOS wellness app')"
+    },
+    "architecturePatterns": {
+      "type": "array",
+      "description": "Architecture patterns recommended for this type of project",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "description": "Pattern name (e.g., 'MVI', 'MVVM', 'Server Components')" },
+          "description": { "type": "string", "description": "How it applies to this project type" },
+          "adoptionLevel": { "type": "string", "enum": ["industry-standard", "emerging", "niche"], "description": "How widely adopted" },
+          "tradeoffs": { "type": "string", "description": "Key tradeoffs" }
+        },
+        "required": ["pattern", "description"]
+      }
+    },
+    "techDebtPatterns": {
+      "type": "array",
+      "description": "Common tech debt patterns found in vibe-coded versions of this project type",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "description": "The anti-pattern or tech debt" },
+          "frequency": { "type": "string", "enum": ["very-common", "common", "occasional"], "description": "How often this appears" },
+          "impact": { "type": "string", "enum": ["critical", "high", "medium", "low"], "description": "Business impact" },
+          "fix": { "type": "string", "description": "How to fix it" }
+        },
+        "required": ["pattern", "impact", "fix"]
+      }
+    },
+    "scalingConsiderations": {
+      "type": "array",
+      "description": "Things that break at scale for this type of project",
+      "items": {
+        "type": "object",
+        "properties": {
+          "concern": { "type": "string", "description": "What breaks" },
+          "threshold": { "type": "string", "description": "At what scale (e.g., '10K users', '1M rows')" },
+          "solution": { "type": "string", "description": "How to address it" },
+          "cloudService": { "type": "string", "description": "Recommended cloud service" }
+        },
+        "required": ["concern", "solution"]
+      }
+    },
+    "bestPractices": {
+      "type": "array",
+      "description": "Current best practices for this project type",
+      "items": {
+        "type": "object",
+        "properties": {
+          "practice": { "type": "string" },
+          "source": { "type": "string", "description": "Where this recommendation comes from" },
+          "priority": { "type": "string", "enum": ["must-have", "should-have", "nice-to-have"] }
+        },
+        "required": ["practice", "priority"]
+      }
+    }
+  },
+  "required": ["projectType", "architecturePatterns", "techDebtPatterns"]
+}
