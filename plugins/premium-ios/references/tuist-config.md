@@ -34,12 +34,8 @@ let project = Project(
                 "StoreKitConfiguration.storekit",
             ],
             dependencies: [
-                .external(name: "SwiftUIDesignSystemPro"),
-                .external(name: "Lottie"),
-                .external(name: "Pow"),
                 .external(name: "Factory"),
                 .external(name: "Nuke"),
-                .external(name: "NavigationTransitions"),
             ],
             settings: .settings(base: [
                 "CODE_SIGN_STYLE": "Automatic",
@@ -60,15 +56,11 @@ import PackageDescription
 let package = Package(
     name: "Dependencies",
     dependencies: [
-        // NOTE: v2.0.0 tag may not exist. Use branch: "main" for v2 features, or from: "1.0.0" for stable.
-        // Verify resolution with: swift package resolve --package-url https://github.com/muhittincamdali/SwiftUI-Design-System-Pro
-        // See references/design-system-pro-api.md for full API docs and fallback strategy.
-        .package(url: "https://github.com/muhittincamdali/SwiftUI-Design-System-Pro", branch: "main"),
-        .package(url: "https://github.com/airbnb/lottie-ios", from: "4.4.0"),
-        .package(url: "https://github.com/EmergeTools/Pow", from: "1.0.0"),
+        // Only 2 external dependencies — everything else is native SwiftUI
+        // See references/native-design-tokens.md, native-theme-engine.md,
+        // native-components.md, native-animations.md for the full native design system
         .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0"),
         .package(url: "https://github.com/kean/Nuke", from: "12.0.0"),
-        .package(url: "https://github.com/davdroman/swiftui-navigation-transitions", from: "0.13.0"),
     ]
 )
 ```

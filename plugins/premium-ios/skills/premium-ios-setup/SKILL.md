@@ -43,33 +43,14 @@ Check if Tuist skills are installed. If not:
 ```
 Install: `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`
 
-### 1.2 Verify SwiftUI-Design-System-Pro Availability
-
-**Before setting up dependencies**, check if SwiftUI-Design-System-Pro resolves:
-
-```bash
-swift package resolve --package-url https://github.com/muhittincamdali/SwiftUI-Design-System-Pro
-```
-
-**Known issue (as of March 2026):** The README says `from: "2.0.0"` but the v2.0.0 tag may not exist. If resolution fails:
-
-1. **Try `branch: "main"`** instead of a version tag:
-   ```swift
-   .package(url: "https://github.com/muhittincamdali/SwiftUI-Design-System-Pro", branch: "main")
-   ```
-2. **Try `from: "1.0.0"`** (the only tagged release, fewer components)
-3. **Fall back to custom tokens** if the library is broken — see `references/design-system-pro-api.md` "Build Your Own Fallback" section
-
-See `references/design-system-pro-api.md` for the complete component list, API reference, and usage examples.
-
-### 1.3 Setup Tuist Project
+### 1.2 Setup Tuist Project
 
 Use `/axiom:ask` to determine the right Tuist configuration for this project.
 
 Create or update `Project.swift` and `Tuist/Package.swift` using the template in `references/tuist-config.md`. Key settings:
 - `DEVELOPMENT_TEAM` in build settings (persists across generate)
 - Automatic code signing
-- All 6 SPM dependencies declared (verify SwiftUI-Design-System-Pro resolves first)
+- 2 SPM dependencies declared (Factory + Nuke only — design system is native SwiftUI)
 - `UIAppFonts` in Info.plist for custom fonts
 - StoreKit configuration file reference
 - Tuist cache enabled
@@ -131,21 +112,22 @@ This is the longest phase. Use sequential-thinking MCP extensively.
 ### 3.1 Create Design System Foundation
 
 Use `/brainstorming` + sequential-thinking to define:
-- Which theme preset fits the app category (serene/bold/vivid/custom)
-- Color palette using SwiftUI-Design-System-Pro tokens
+- Which theme preset fits the app category (ocean/forest/sunset/lavender/custom)
+- Color palette using native design tokens
 - Typography scale with custom Google Fonts
 
-See `references/premium-design-system.md` for token reference.
+**All native SwiftUI — zero third-party design dependencies.** See:
+- `references/native-design-tokens.md` — color tokens, spacing grid, typography, shadows
+- `references/native-theme-engine.md` — ThemeManager, ThemeProvider, white-labeling
+- `references/native-components.md` — PremiumButton, PremiumCard, PremiumTextField, etc.
 
 Setup:
 ```swift
-import DesignSystemPro
-
 @main
 struct MyApp: App {
     var body: some Scene {
         WindowGroup {
-            DSApp {
+            ThemeProvider {
                 ContentView()
             }
         }
@@ -153,23 +135,27 @@ struct MyApp: App {
 }
 ```
 
-### 3.2 Integrate Lottie + Pow
+### 3.2 Integrate Native Animations
 
-Use sequential-thinking to plan animation integration points:
+Use sequential-thinking to plan animation integration points. See `references/native-animations.md`.
 
-**Lottie animations for:**
-- Onboarding flow illustrations
-- Loading states (replacing stock shimmer for hero sections)
-- Success/error feedback
-- Empty states
-- Celebration moments (subscription purchase)
+**Complex animations (replaces Lottie):**
+- Onboarding: `PulseAnimation`, `WaveAnimation`, `FloatingParticles`
+- Loading states: `PremiumSkeleton` shimmer, `LoadingDots`
+- Success/error: `SuccessCheckmark` with trim animation
+- Celebration: `ConfettiEffect`
 
-**Pow effects for:**
-- Screen transitions: `.movingParts.blur`, `.movingParts.swoosh`
-- Button feedback: `.changeEffect(.spray)`, `.changeEffect(.rise)`
-- Card interactions: `.changeEffect(.glow)`
-- Tab switching: `.transition(.movingParts.iris)`
-- Delete/destructive: `.changeEffect(.shake)`
+**Micro-interactions (replaces Pow):**
+- Button feedback: `.sprayEffect(trigger:)`, `.riseEffect(trigger:)`
+- Card interactions: `.glowEffect(trigger:)`
+- Tab switching: `.irisTransition()`
+- Delete/destructive: `.shakeEffect(trigger:)`
+- Purchase success: `.bounceEffect(trigger:)`, `.confettiEffect(trigger:)`
+
+**Navigation transitions (replaces swiftui-navigation-transitions):**
+- Hero transitions: `matchedGeometryEffect`
+- Page transitions: `.slideFromRight`, `.slideFromBottom`, `.scaleUp`
+- Dismiss gestures: `.swipeToDismiss()`
 
 ### 3.3 Custom Typography
 
@@ -177,7 +163,7 @@ Use the `google-font-downloader` skill to:
 1. Download fonts from Google Fonts
 2. Convert woff2 to ttf
 3. Register in Tuist config (UIAppFonts)
-4. Map to DesignSystemPro typography tokens via WhiteLabelConfiguration
+4. Map to native typography tokens via `WhiteLabelConfig.fontFamily`
 
 ### 3.4 Custom Icons + Illustrations (Bedrock)
 
@@ -306,10 +292,10 @@ Populate with subscription products and implement `StoreManager` with Factory DI
 ### 4.2 Paywall View
 
 Build paywall using:
-- DesignSystemPro DSCard for plan options
-- Lottie animation for premium badge
-- Pow celebration on purchase success
-- Design system tokens for consistent styling
+- `PremiumCard` for plan options (see `references/native-components.md`)
+- `PulseAnimation` or `SuccessCheckmark` for premium badge animation
+- `.confettiEffect()` + `.bounceEffect()` on purchase success
+- Native design tokens for consistent styling
 
 ### 4.3 Tuist Completeness
 
@@ -350,11 +336,12 @@ This checks:
 
 ## Quick Reference
 
-| Dependency | Import | Key API |
+| Layer | Source | Key API |
 |---|---|---|
-| SwiftUI-Design-System-Pro | `import DesignSystemPro` | `DSApp`, `DSButton`, `DSCard`, `ColorTokens`, `SpacingScale` |
-| Lottie | `import Lottie` | `LottieView`, `LottieAnimation` |
-| Pow | `import Pow` | `.changeEffect()`, `.transition(.movingParts.*)` |
-| Factory | `import Factory` | `@Injected`, `Container`, `Factory<T>` |
-| Nuke | `import NukeUI` | `LazyImage`, `ImagePipeline` |
-| NavigationTransitions | `import NavigationTransitions` | `.navigationTransition()` |
+| Design Tokens | Native (`references/native-design-tokens.md`) | `ColorTokens`, `Spacing`, `TypographyTokens`, `ShadowTokens` |
+| Theme Engine | Native (`references/native-theme-engine.md`) | `ThemeProvider`, `ThemeManager`, `@Environment(\.colors)` |
+| Components | Native (`references/native-components.md`) | `PremiumButton`, `PremiumCard`, `PremiumTextField`, `ToastManager` |
+| Animations | Native (`references/native-animations.md`) | `.sprayEffect()`, `.glowEffect()`, `.shakeEffect()`, `PulseAnimation` |
+| Transitions | Native (`references/native-animations.md`) | `matchedGeometryEffect`, `.slideFromRight`, `.swipeToDismiss()` |
+| DI | Factory (`import Factory`) | `@Injected`, `Container`, `Factory<T>` |
+| Images | Nuke (`import NukeUI`) | `LazyImage`, `ImagePipeline` |

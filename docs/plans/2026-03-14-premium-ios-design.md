@@ -26,18 +26,14 @@ plugins/premium-ios/
 
 ## Dependencies
 
-Six SPM libraries, chosen to maximize coverage with minimal dependency count:
+Two SPM libraries only -- the entire design system is native SwiftUI:
 
-| Library | Purpose | Replaces |
-|---------|---------|----------|
-| SwiftUI-Design-System-Pro | Tokens, 50+ components, theme engine, skeleton loading, toasts | ComponentsKit + SkeletonUI + DSKit |
-| Lottie | Rich animations: onboarding, loading, celebrations | — |
-| Pow | Micro-interactions, transitions, particle effects | — |
-| Factory | Dependency injection (new projects); adaptive DI for existing | — |
-| Nuke | Image loading/caching for Bedrock-generated assets | — |
-| swiftui-navigation-transitions | Custom NavigationStack push/pop/sheet transitions | — |
+| Library | Purpose |
+|---------|---------|
+| Factory | Dependency injection (new projects); adaptive DI for existing |
+| Nuke | Image loading/caching for Bedrock-generated assets |
 
-**Risk mitigation:** SwiftUI-Design-System-Pro has low adoption (13 stars, 1 contributor, failing CI). The v2.0.0 SPM tag does not exist -- use `branch: "main"` or `from: "1.0.0"`. The plugin includes `references/design-system-pro-api.md` with a complete API reference and a "Build Your Own Fallback" section that provides a custom token layer using the same patterns (8pt grid, semantic colors, type scale) without the third-party dependency. The orchestrator checks library availability in Phase 1.2 before proceeding.
+The design system (tokens, theme engine, components, animations, transitions) is implemented entirely in native SwiftUI with zero third-party dependencies. See `references/native-design-tokens.md`, `native-theme-engine.md`, `native-components.md`, `native-animations.md`.
 
 ## Orchestrator Flow
 
