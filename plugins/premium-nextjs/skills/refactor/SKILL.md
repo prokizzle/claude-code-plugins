@@ -42,7 +42,7 @@ If `architecture` is ⚠:
 
 ### 2.1 Evaluate Current State
 
-Use sequential-thinking MCP to plan the migration:
+Use thinking-graph MCP to plan the migration:
 - How many route handlers have inline business logic?
 - What server actions call DB directly?
 - Are there shared queries duplicated across routes?
@@ -87,7 +87,7 @@ If `multi-tenant` is ⚠:
 
 ### 3.1 Strategy Selection
 
-Use sequential-thinking to evaluate per `references/architecture-decisions.md`:
+Use thinking-graph to evaluate per `references/architecture-decisions.md`:
 - **Row-level isolation** — `tenantId` column on all tables (simplest, recommended default)
 - **Schema-per-tenant** — separate Postgres schemas (stronger isolation)
 - **Database-per-tenant** — full isolation (most complex)

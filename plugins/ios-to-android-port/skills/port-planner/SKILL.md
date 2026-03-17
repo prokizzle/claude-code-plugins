@@ -32,7 +32,7 @@ digraph phases {
 
 ## Phase 1 — Scan iOS Codebase
 
-Use sequential-thinking to systematically inventory the iOS app.
+Use thinking-graph to systematically inventory the iOS app.
 
 ### 1.1 Project Structure
 
@@ -103,7 +103,7 @@ Document the authentication flow:
 
 ## Phase 3 — Map Features to Android Native
 
-Use sequential-thinking for each feature. Reference `references/pattern-mapping.md` for the translation table.
+Use thinking-graph for each feature. Reference `references/pattern-mapping.md` for the translation table.
 
 For EACH feature from the inventory, produce:
 
@@ -249,7 +249,7 @@ Set blocking relationships:
 
 | Step | Skill/Tool Used |
 |---|---|
-| Scan iOS codebase | Sequential-thinking + file exploration |
+| Scan iOS codebase | Thinking-graph + file exploration |
 | Map patterns | `references/pattern-mapping.md` |
 | Android setup | `premium-android-setup` (referenced in issues) |
 | CRO optimization | `onboarding-cro`, `paywall-upgrade-cro` (referenced in issues) |

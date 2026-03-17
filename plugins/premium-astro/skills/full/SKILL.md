@@ -21,7 +21,7 @@ Discover additional skills:
 /find-skills clerk sentry responsive
 ```
 
-Verify MCP connections: `sequential-thinking`, `context7`, `better-icons`.
+Verify MCP connections: `thinking-graph`, `context7`, `better-icons`.
 
 ## Phase 0: App Context
 
@@ -43,7 +43,7 @@ Invoke `/premium-astro:research` with app context. This:
 
 Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
 Invoke `superpowers:brainstorming` for product vision exploration.
-Use sequential-thinking MCP to align product vision with technical decisions.
+Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero, OG images).
 
@@ -94,7 +94,7 @@ Invoke `/premium-astro:init` for all `✗ missing` infrastructure items.
 Invoke `/premium-astro:configure` for any `⚠ needs-work` configuration items.
 
 Key decisions at this phase:
-- Output mode (static / server / hybrid) — use sequential-thinking
+- Output mode (static / server / hybrid) — use thinking-graph
 - CMS selection (Content Collections only vs headless CMS) — see `references/cms-content-link.md`
 - Ecosystem choice (Composable vs Supabase vs Firebase) — see `references/scaling-cost-matrix.md` (if exists)
 

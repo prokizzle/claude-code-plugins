@@ -30,7 +30,7 @@ If `design-tokens` or theme is missing:
 
 ### 2.1 Theme Selection
 
-Use `/brainstorming` + sequential-thinking to choose direction:
+Use `/brainstorming` + thinking-graph to choose direction:
 - Which preset fits? (ocean / forest / sunset / lavender / custom)
 - Light + dark mode palette
 - Brand personality → color/typography mood
@@ -60,7 +60,7 @@ From `references/native-components.md`:
 
 If `animations` is missing:
 
-Use sequential-thinking to plan integration points per `references/native-animations.md`.
+Use thinking-graph to plan integration points per `references/native-animations.md`.
 
 ### Complex animations:
 - **Onboarding:** `PulseAnimation`, `WaveAnimation`, `FloatingParticles`
@@ -108,7 +108,7 @@ Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`
 
 ### 5.2 Illustrations
 
-Use sequential-thinking to plan illustration needs:
+Use thinking-graph to plan illustration needs:
 - Onboarding screens
 - Empty states
 - Section headers

@@ -1,7 +1,7 @@
 {
   "name": "premium-astro",
   "description": "Premium Astro 5 web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Content Collections, View Transitions, Bedrock assets",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -34,13 +34,15 @@
   ],
   "license": "MIT",
   "mcpServers": {
-    "sequential-thinking": {
-      "command": "npx",
+    "thinking-graph": {
+      "command": "node",
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
+        "${CLAUDE_PLUGIN_ROOT}/../premium-core/mcp-servers/thinking-graph/dist/index.js"
       ],
-      "env": {}
+      "env": {
+        "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
+        "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db"
+      }
     },
     "context7": {
       "command": "npx",

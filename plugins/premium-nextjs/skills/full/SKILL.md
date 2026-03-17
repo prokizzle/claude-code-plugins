@@ -17,7 +17,7 @@ Before starting, verify:
 - **marketing-skills plugin enabled** (for growth phase)
 - **premium-core plugin enabled** (for research/growth/humanize/audit)
 
-Verify MCP connections: `sequential-thinking`, `context7`, `next-devtools`, `better-icons`.
+Verify MCP connections: `thinking-graph`, `context7`, `next-devtools`, `better-icons`.
 
 ## Phase 0: App Context + Discovery
 
@@ -37,13 +37,13 @@ Run `/find-skills` to discover available skills. Verify all MCP connections.
 Use firecrawl + context7 MCPs to verify latest stable versions. Generate version manifest.
 
 ### Existing Project Scan (upgrade mode only)
-Run Next.js DevTools MCP scan. Produce tech debt audit using sequential-thinking.
+Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.
 
 ## Phase 0.5: Product Vision + Nova Assets
 
 Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
 Invoke `superpowers:brainstorming` for product vision exploration.
-Use sequential-thinking MCP to align product vision with technical decisions.
+Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero image, OG images) — see `references/nova-assets.md`.
 Establish iconography direction: better-icons MCP for standard UI icons, Nova for custom brand artwork.

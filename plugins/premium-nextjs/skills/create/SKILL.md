@@ -37,7 +37,7 @@ Run BM25 design search with the product description to find relevant design insp
 
 ### 2.2 Theme Selection
 
-Use `/brainstorming` + sequential-thinking to choose direction:
+Use `/brainstorming` + thinking-graph to choose direction:
 - Brand personality → color/typography mood
 - Light + dark mode palette
 - Border radius philosophy (sharp, rounded, pill)

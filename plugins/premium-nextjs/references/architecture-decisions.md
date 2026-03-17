@@ -7,7 +7,7 @@ deployed on Vercel with Neon Postgres.
 
 ## 1. Multi-Tenant Architecture Decision Tree
 
-Use sequential-thinking to walk through these criteria before choosing a strategy.
+Use thinking-graph to walk through these criteria before choosing a strategy.
 
 ### Option A: Row-Level Security (RLS in Postgres)
 

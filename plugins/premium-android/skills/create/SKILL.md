@@ -30,7 +30,7 @@ If `design-tokens` or theme is missing:
 
 ### 2.1 Theme Selection
 
-Use `/brainstorming` + sequential-thinking to choose direction:
+Use `/brainstorming` + thinking-graph to choose direction:
 - Which palette direction fits? (serene / bold / vivid / custom)
 - Light + dark mode color schemes
 - Brand personality → color/typography mood
@@ -61,7 +61,7 @@ Premium composable components:
 
 If `animations` is missing:
 
-Use sequential-thinking to plan integration points per `references/compose-animations.md`.
+Use thinking-graph to plan integration points per `references/compose-animations.md`.
 
 ### Lottie Compose animations for:
 - Onboarding flow illustrations
@@ -137,7 +137,7 @@ Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`
 
 ### 5.2 Illustrations
 
-Use sequential-thinking to plan illustration needs:
+Use thinking-graph to plan illustration needs:
 - Onboarding screens
 - Empty states
 - Section headers

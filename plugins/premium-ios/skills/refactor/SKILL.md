@@ -42,7 +42,7 @@ If `architecture` is ⚠:
 
 ### 2.1 Evaluate Current State
 
-Use sequential-thinking MCP to plan the migration:
+Use thinking-graph MCP to plan the migration:
 - How many screens/features need migration?
 - What's the current DI approach?
 - Are there shared services that need extraction?
