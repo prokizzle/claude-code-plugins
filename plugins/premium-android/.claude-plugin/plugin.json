@@ -1,7 +1,7 @@
 {
   "name": "premium-android",
-  "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3 design system, Lottie Compose, Play Billing 7+, Bedrock assets",
-  "version": "2.0.0",
+  "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3 design system, Lottie Compose, Play Billing 7+, Bedrock assets",
+  "version": "2.1.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -9,10 +9,27 @@
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
-    "android", "premium", "design-system", "tuist", "gradle", "mvi", "orbit",
-    "hilt", "lottie", "compose", "material3", "play-billing", "bedrock",
-    "nova-canvas", "design-tokens", "theming", "animations", "kotlin",
-    "research", "refactor", "audit"
+    "android",
+    "premium",
+    "design-system",
+    "tuist",
+    "gradle",
+    "mvi",
+    "orbit",
+    "hilt",
+    "lottie",
+    "compose",
+    "material3",
+    "play-billing",
+    "bedrock",
+    "nova-canvas",
+    "design-tokens",
+    "theming",
+    "animations",
+    "kotlin",
+    "research",
+    "refactor",
+    "audit"
   ],
   "license": "MIT"
 }

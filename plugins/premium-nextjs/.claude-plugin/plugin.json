@@ -1,7 +1,7 @@
 {
   "name": "premium-nextjs",
-  "description": "Premium Next.js web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
-  "version": "2.0.0",
+  "description": "Premium Next.js web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
+  "version": "2.1.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -9,31 +9,59 @@
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
-    "nextjs", "premium", "turborepo", "trpc", "drizzle", "neon",
-    "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
-    "inngest", "vercel", "design-system", "multi-tenant", "bedrock",
-    "research", "refactor", "audit"
+    "nextjs",
+    "premium",
+    "turborepo",
+    "trpc",
+    "drizzle",
+    "neon",
+    "clerk",
+    "stripe",
+    "tailwind",
+    "shadcn",
+    "sentry",
+    "posthog",
+    "inngest",
+    "vercel",
+    "design-system",
+    "multi-tenant",
+    "bedrock",
+    "research",
+    "refactor",
+    "audit"
   ],
   "license": "MIT",
   "mcpServers": {
     "sequential-thinking": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
       "env": {}
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"],
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
       "env": {}
     },
     "next-devtools": {
       "command": "npx",
-      "args": ["-y", "next-devtools-mcp"],
+      "args": [
+        "-y",
+        "next-devtools-mcp"
+      ],
       "env": {}
     },
     "better-icons": {
       "command": "npx",
-      "args": ["-y", "better-icons"],
+      "args": [
+        "-y",
+        "better-icons"
+      ],
       "env": {}
     }
   }

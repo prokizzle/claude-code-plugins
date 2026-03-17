@@ -1,19 +1,30 @@
 {
   "name": "font-tools",
   "description": "Download and manage Google Fonts for iOS and web projects, with an AI font advisor MCP server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
   },
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-  "keywords": ["fonts", "google-fonts", "typography", "ios", "woff2", "ttf", "self-hosting", "font-mcp"],
+  "keywords": [
+    "fonts",
+    "google-fonts",
+    "typography",
+    "ios",
+    "woff2",
+    "ttf",
+    "self-hosting",
+    "font-mcp"
+  ],
   "license": "MIT",
   "mcpServers": {
     "font-mcp": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/font-mcp/dist/index.js"],
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/font-mcp/dist/index.js"
+      ],
       "env": {}
     }
   }

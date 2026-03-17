@@ -1,7 +1,7 @@
 {
   "name": "premium-core",
   "description": "Shared research, growth, and audit skills for premium orchestrator plugins. Multi-provider web research (Firecrawl, Perplexity, Tavily), CRO growth sequence, copy humanization, and cross-platform audit.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -9,15 +9,26 @@
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
-    "research", "firecrawl", "perplexity", "tavily",
-    "growth", "cro", "marketing", "humanizer",
-    "audit", "premium", "orchestrator", "shared"
+    "research",
+    "firecrawl",
+    "perplexity",
+    "tavily",
+    "growth",
+    "cro",
+    "marketing",
+    "humanizer",
+    "audit",
+    "premium",
+    "orchestrator",
+    "shared"
   ],
   "license": "MIT",
   "mcpServers": {
     "thinking-graph": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-servers/thinking-graph/dist/index.js"],
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp-servers/thinking-graph/dist/index.js"
+      ],
       "env": {
         "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
         "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db"

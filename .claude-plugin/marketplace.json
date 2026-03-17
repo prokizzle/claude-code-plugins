@@ -4,8 +4,8 @@
     "name": "feeling-mindful"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "2.0.0",
+    "description": "Claude Code plugins by feeling-mindful \u2014 premium iOS/Android development, marketing/CRO, legal docs, font tools, and project management",
+    "version": "2.1.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -13,81 +13,175 @@
       "name": "trello-superpowers",
       "source": "./plugins/trello-superpowers",
       "description": "Trello-driven development workflows: card-based dev loops, autonomous board processing, scrum ceremonies, and MCP servers",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "workflow",
-      "keywords": ["trello", "kanban", "scrum", "mcp", "project-management", "automation"]
+      "keywords": [
+        "trello",
+        "kanban",
+        "scrum",
+        "mcp",
+        "project-management",
+        "automation"
+      ]
     },
     {
       "name": "linear-superpowers",
       "source": "./plugins/linear-superpowers",
       "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "workflow",
-      "keywords": ["linear", "triage", "project-management", "issue-tracking", "workflows", "cycles"]
+      "keywords": [
+        "linear",
+        "triage",
+        "project-management",
+        "issue-tracking",
+        "workflows",
+        "cycles"
+      ]
     },
     {
       "name": "font-tools",
       "source": "./plugins/font-tools",
       "description": "Download and manage Google Fonts for iOS and web projects, with an AI font advisor MCP server",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "design",
-      "keywords": ["fonts", "google-fonts", "typography", "ios", "woff2", "ttf", "font-mcp"]
+      "keywords": [
+        "fonts",
+        "google-fonts",
+        "typography",
+        "ios",
+        "woff2",
+        "ttf",
+        "font-mcp"
+      ]
     },
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Shared research, growth, and audit skills for premium orchestrator plugins — multi-provider web research, CRO sequences, copy humanization, cross-platform audits",
-      "version": "1.0.0",
+      "description": "Shared research, growth, and audit skills for premium orchestrator plugins \u2014 multi-provider web research, CRO sequences, copy humanization, cross-platform audits",
+      "version": "1.1.0",
       "category": "premium",
-      "keywords": ["research", "firecrawl", "perplexity", "growth", "cro", "audit", "shared"]
+      "keywords": [
+        "research",
+        "firecrawl",
+        "perplexity",
+        "growth",
+        "cro",
+        "audit",
+        "shared"
+      ]
     },
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
-      "description": "Premium iOS app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
-      "version": "2.0.0",
+      "description": "Premium iOS app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
+      "version": "2.1.0",
       "category": "ios",
-      "keywords": ["ios", "premium", "design-system", "tuist", "mvi", "storekit", "swiftui", "research", "refactor", "audit"]
+      "keywords": [
+        "ios",
+        "premium",
+        "design-system",
+        "tuist",
+        "mvi",
+        "storekit",
+        "swiftui",
+        "research",
+        "refactor",
+        "audit"
+      ]
     },
     {
       "name": "premium-android",
       "source": "./plugins/premium-android",
-      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.0.0",
+      "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
+      "version": "2.1.0",
       "category": "android",
-      "keywords": ["android", "premium", "design-system", "gradle", "tuist", "mvi", "orbit", "hilt", "compose", "research", "refactor", "audit"]
+      "keywords": [
+        "android",
+        "premium",
+        "design-system",
+        "gradle",
+        "tuist",
+        "mvi",
+        "orbit",
+        "hilt",
+        "compose",
+        "research",
+        "refactor",
+        "audit"
+      ]
     },
     {
       "name": "marketing-skills",
       "source": "./plugins/marketing-skills",
       "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "marketing",
-      "keywords": ["marketing", "cro", "onboarding", "paywall", "pricing", "churn", "referral", "humanizer"]
+      "keywords": [
+        "marketing",
+        "cro",
+        "onboarding",
+        "paywall",
+        "pricing",
+        "churn",
+        "referral",
+        "humanizer"
+      ]
     },
     {
       "name": "ios-to-android-port",
       "source": "./plugins/ios-to-android-port",
       "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates Linear issues",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "planning",
-      "keywords": ["ios", "android", "port", "migration", "planning", "linear", "cross-platform"]
+      "keywords": [
+        "ios",
+        "android",
+        "port",
+        "migration",
+        "planning",
+        "linear",
+        "cross-platform"
+      ]
     },
     {
       "name": "premium-nextjs",
       "source": "./plugins/premium-nextjs",
-      "description": "Premium Next.js web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
-      "version": "2.0.0",
+      "description": "Premium Next.js web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
+      "version": "2.1.0",
       "category": "web",
-      "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system", "research", "refactor", "audit"]
+      "keywords": [
+        "nextjs",
+        "premium",
+        "turborepo",
+        "vercel",
+        "trpc",
+        "tailwind",
+        "shadcn",
+        "design-system",
+        "research",
+        "refactor",
+        "audit"
+      ]
     },
     {
       "name": "premium-astro",
       "source": "./plugins/premium-astro",
-      "description": "Premium Astro 5 web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Bedrock assets",
-      "version": "2.0.0",
+      "description": "Premium Astro 5 web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Bedrock assets",
+      "version": "2.1.0",
       "category": "web",
-      "keywords": ["astro", "premium", "islands", "vercel", "content-collections", "view-transitions", "design-system", "research", "refactor", "audit"]
+      "keywords": [
+        "astro",
+        "premium",
+        "islands",
+        "vercel",
+        "content-collections",
+        "view-transitions",
+        "design-system",
+        "research",
+        "refactor",
+        "audit"
+      ]
     }
   ]
 }

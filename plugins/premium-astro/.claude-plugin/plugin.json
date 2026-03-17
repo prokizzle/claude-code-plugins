@@ -1,7 +1,7 @@
 {
   "name": "premium-astro",
-  "description": "Premium Astro 5 web app skills — research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Content Collections, View Transitions, Bedrock assets",
-  "version": "2.0.0",
+  "description": "Premium Astro 5 web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Content Collections, View Transitions, Bedrock assets",
+  "version": "2.1.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -9,26 +9,53 @@
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
-    "astro", "premium", "islands", "trpc", "drizzle", "neon",
-    "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
-    "inngest", "vercel", "design-system", "multi-tenant", "bedrock",
-    "content-collections", "view-transitions", "research", "refactor", "audit"
+    "astro",
+    "premium",
+    "islands",
+    "trpc",
+    "drizzle",
+    "neon",
+    "clerk",
+    "stripe",
+    "tailwind",
+    "shadcn",
+    "sentry",
+    "posthog",
+    "inngest",
+    "vercel",
+    "design-system",
+    "multi-tenant",
+    "bedrock",
+    "content-collections",
+    "view-transitions",
+    "research",
+    "refactor",
+    "audit"
   ],
   "license": "MIT",
   "mcpServers": {
     "sequential-thinking": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
       "env": {}
     },
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"],
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
       "env": {}
     },
     "better-icons": {
       "command": "npx",
-      "args": ["-y", "better-icons"],
+      "args": [
+        "-y",
+        "better-icons"
+      ],
       "env": {}
     }
   }
