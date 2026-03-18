@@ -1,8 +1,3 @@
----
-name: premium-android-refactor
-description: Use when detecting and fixing issues in an existing Android project — architecture migration (MVVM to Orbit MVI), design token inconsistencies, stock icon replacement, animation upgrades, copy cleanup. Triggers on 'refactor Android app', 'migrate to MVI', 'fix design tokens', 'replace Material Icons', 'upgrade architecture'
----
-
 # Android Refactor
 
 Detect and fix code-level issues. Detection-first: only refactors what needs work.
@@ -95,8 +90,8 @@ If `icons` is ⚠:
 
 1. Identify Material Icons used for non-system-action purposes
 2. List what needs custom replacement (bottom nav, feature headers, settings)
-3. **Do not generate icons here** — queue them for `/premium-android-create`
-4. Report: "Found {N} icons needing custom replacement. Run `/premium-android-create` to generate via nova-canvas."
+3. **Do not generate icons here** — queue them for `/premium-android create`
+4. Report: "Found {N} icons needing custom replacement. Run `/premium-android create` to generate via nova-canvas."
 
 ## Step 5: Animation Refactor
 
@@ -105,7 +100,7 @@ If `animations` is ⚠:
 1. Find stock indicators: `grep -r "CircularProgressIndicator\|LinearProgressIndicator" --include="*.kt"`
 2. Replace default animation specs with premium spring curves from `references/compose-animations.md`
 3. Add micro-interactions to interactive elements (buttons, cards, toggles)
-4. **Complex animations** (onboarding, empty states) — queue for `/premium-android-create`
+4. **Complex animations** (onboarding, empty states) — queue for `/premium-android create`
 
 ## Step 6: Copy Refactor
 

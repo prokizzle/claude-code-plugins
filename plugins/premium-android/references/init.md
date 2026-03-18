@@ -1,8 +1,3 @@
----
-name: premium-android-init
-description: Use when scaffolding a new Android project or adding missing infrastructure. Detects what's missing (Gradle, version catalog, Tuist plugin, Hilt, Orbit, StoreKit-equivalent billing scaffold) and sets it up. Triggers on 'init Android project', 'setup Gradle', 'add dependencies', 'scaffold Android app', 'start Android project'
----
-
 # Android Init
 
 Scaffold missing infrastructure for an Android project. Detection-first: only creates what doesn't exist.
@@ -29,12 +24,12 @@ Missing infrastructure:
 
 Already exists:
   architecture:   ✓ Orbit MVI pattern detected
-  typography:     ⚠ (use /premium-android-configure to fix)
+  typography:     ⚠ (use /premium-android configure to fix)
 
 Init all missing? Or pick areas.
 ```
 
-If notifications are needed but not set up, recommend: "Run `/premium-android-notifications` to set up push/local notification architecture."
+If notifications are needed but not set up, recommend: "Run `/premium-android notifications` to set up push/local notification architecture."
 
 ## Step 2: Infrastructure Init
 
@@ -83,7 +78,7 @@ Must exit 0 before proceeding.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — empty token files and Theme wrapper. Actual design choices are made by `/premium-android-create`.
+Create the **scaffold only** — empty token files and Theme wrapper. Actual design choices are made by `/premium-android create`.
 
 From `references/premium-material3-theme.md`:
 - `PremiumTheme.kt` — wrapper composable

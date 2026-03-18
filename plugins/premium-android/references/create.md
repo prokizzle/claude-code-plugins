@@ -1,8 +1,3 @@
----
-name: premium-android-create
-description: Use when creating new design system elements, animations, typography, custom icons, illustrations, or paywall screens for an Android app. Triggers on 'create design system', 'add animations', 'set up typography', 'generate icons', 'build paywall', 'create Android design', 'design my app'
----
-
 # Android Create
 
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.

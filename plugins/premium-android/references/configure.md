@@ -1,8 +1,3 @@
----
-name: premium-android-configure
-description: Use when configuring an existing Android project — fix signing, update CLAUDE.md, set up ProGuard/R8, add build configs, configure Gradle completeness. Triggers on 'configure signing', 'fix build settings', 'update CLAUDE.md', 'add ProGuard rules', 'configure Android project'
----
-
 # Android Configure
 
 Fix configuration issues in an existing Android project. Detection-first: only fixes what's broken.
@@ -87,7 +82,7 @@ If notification infrastructure needs work:
 - If FCM is intended but not configured, guide user through Firebase Console setup
 - Verify `AppMessagingService` is declared in manifest
 
-For full notification architecture setup (provider selection, WorkManager scheduling, rich notifications), run `/premium-android-notifications`.
+For full notification architecture setup (provider selection, WorkManager scheduling, rich notifications), run `/premium-android notifications`.
 
 ## Step 7: Gradle Completeness
 

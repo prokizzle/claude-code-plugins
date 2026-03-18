@@ -1,8 +1,3 @@
----
-name: premium-android-audit
-description: Use when auditing an Android project for quality. Checks Compose stability, recomposition, architecture, design consistency, lint, accessibility, security. Can target specific area or run full audit. Triggers on 'audit Android app', 'check Android quality', 'Android pre-launch audit', 'audit design tokens', 'audit architecture'
----
-
 # Android Audit
 
 Platform-specific quality audit for Android projects. Combines detection-based assessment with lint tooling and cross-platform checks.
@@ -114,7 +109,7 @@ Security:          ✓ EncryptedSharedPreferences, ProGuard enabled
 Overall: 7/11 passing, 4 warnings, 0 failing
 
 Recommendations:
-  /premium-android-refactor design-tokens  → fix 3 hardcoded colors
-  /premium-android-refactor animations     → add 2 micro-interactions
-  /premium-humanize                   → fix 6 AI-isms
+  /premium-android refactor design-tokens  → fix 3 hardcoded colors
+  /premium-android refactor animations     → add 2 micro-interactions
+  /premium-humanize                        → fix 6 AI-isms
 ```

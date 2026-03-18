@@ -1,8 +1,3 @@
----
-name: premium-android-full
-description: Use when doing a complete premium Android transformation. Smart orchestrator that detects project state, runs research, and chains init/configure/refactor/create/growth/humanize/audit — skipping what's already done. Triggers on 'premium Android full', 'transform my Android app', 'full premium setup', 'make my Android app premium'
----
-
 # Android Full Orchestrator
 
 Smart orchestrator that chains all verb skills with detection. Skips what's done, personalizes with research, gates on user approval.
@@ -29,7 +24,7 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Invoke `/premium-android-research` with app context. This:
+Run `/premium-android research` with app context. This:
 - Runs competitor analysis
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -70,19 +65,19 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Invoke `/premium-android-init` for all `✗ missing` infrastructure items.
+Run `/premium-android init` for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `./gradlew build` succeeds before continuing.
 
 ## Step 5: Configure
 
-Invoke `/premium-android-configure` for any `⚠ needs-work` configuration items.
+Run `/premium-android configure` for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
 ## Step 5.5: Notifications
 
-Invoke `/premium-android-notifications` to set up push and local notification infrastructure.
+Run `/premium-android notifications` to set up push and local notification infrastructure.
 
 - Brainstorm notification provider and channel strategy with user
 - Implement notification helper, permission flow, and scheduling
@@ -92,13 +87,13 @@ Invoke `/premium-android-notifications` to set up push and local notification in
 
 ## Step 6: Refactor
 
-Invoke `/premium-android-refactor` for all `⚠ needs-work` code items.
+Run `/premium-android refactor` for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Invoke `/premium-android-create` for all `✗ missing` creative elements.
+Run `/premium-android create` for all `✗ missing` creative elements.
 
 This is the longest step — design system, animations, typography, icons, paywall.
 
@@ -116,7 +111,7 @@ Invoke `/premium-humanize` to audit and fix all copy.
 
 ## Step 10: Audit
 
-Invoke `/premium-android-audit` for final verification.
+Run `/premium-android audit` for final verification.
 
 Present final report with:
 - What was done in this session

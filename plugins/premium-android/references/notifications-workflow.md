@@ -1,11 +1,8 @@
----
-name: premium-android-notifications
-description: Use when setting up push or local notifications for an Android app. Brainstorms notification provider (FCM, OneSignal, Amazon SNS), notification channels, WorkManager scheduling, rich notifications, and notification architecture. Triggers on 'add push notifications', 'setup notifications', 'notification architecture', 'FCM setup', 'notification channels'
----
-
-# Android Notifications
+# Android Notifications Workflow
 
 Set up push and local notification infrastructure for an Android app. Brainstorm-first: choose provider and architecture before writing code.
+
+For all code templates, see `references/notifications.md`.
 
 ## Phase 1: Brainstorm Notification Strategy
 
@@ -134,9 +131,9 @@ Add to project CLAUDE.md:
 
 After implementation:
 
-1. Tell the user to run `/premium-android-configure` to verify permissions are properly declared in the manifest
+1. Tell the user to run `/premium-android configure` to verify permissions are properly declared in the manifest
 2. Verify notification channels are created in `Application.onCreate()`
 3. Run `./gradlew build` to confirm everything compiles
-4. Note that `/premium-android-full` includes this skill in its orchestration flow
+4. Note that `/premium-android full` includes this skill in its orchestration flow
 
 Report what was implemented and any remaining setup (e.g., server-side FCM configuration, google-services.json placement).

@@ -1,8 +1,3 @@
----
-name: premium-android-research
-description: Use when researching Android app competitors, design patterns, or Compose architecture. Wraps premium-core research with Android context — Play Store data, Compose patterns, Material 3 trends. Triggers on 'research Android apps', 'Android competitor analysis', 'Android design inspiration', 'Compose best practices'
----
-
 # Android Research
 
 Platform-specific research that wraps `premium-research` with Android context.
