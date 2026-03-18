@@ -1,11 +1,28 @@
 {
   "name": "@feeling-mindful/thinking-graph",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Persistent graph-based MCP thinking server for the feeling-mindful plugin marketplace",
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "thinking-graph": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "seeds"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feeling-mindful/feeling-mindful-plugins.git",
+    "directory": "plugins/premium-core/mcp-servers/thinking-graph"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "npm run build",
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
