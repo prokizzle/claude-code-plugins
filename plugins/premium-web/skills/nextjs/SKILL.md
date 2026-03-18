@@ -1,6 +1,6 @@
 ---
 name: nextjs
-description: Use when building or improving a Next.js web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, Turborepo, tRPC, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research. Run without args for guided selection.
+description: Use when building or improving a Next.js web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, Turborepo, tRPC, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research, sanity-import. Run without args for guided selection.
 ---
 
 ## Router
@@ -18,6 +18,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | refactor | `references/nextjs/refactor.md` | Service layer, tRPC, Server Components migration |
 | audit | `references/nextjs/audit.md` | Core Web Vitals, bundle, Lighthouse, security, a11y |
 | research | `references/nextjs/research.md` | Market and competitor research |
+| sanity-import | `references/shared/sanity-media-import.md` | Process photo folder → Bedrock → Sanity |
 
 ### No args — Interactive menu
 
@@ -32,6 +33,7 @@ Present to the user:
 > 5. refactor   — Architecture improvements and migrations
 > 6. audit      — Quality audit (performance, security, a11y)
 > 7. research   — Market and competitor research
+> 8. sanity-import — Process a photo folder through AI analysis, Bedrock editing, and Sanity upload
 >
 > Or describe what you need and I'll suggest the right workflow.
 
