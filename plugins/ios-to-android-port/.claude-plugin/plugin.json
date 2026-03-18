@@ -1,7 +1,7 @@
 {
   "name": "ios-to-android-port",
   "description": "Plan an iOS-to-Android port without 1:1 copying. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates Linear issues for implementation.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -27,8 +27,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "--registry=https://npm.pkg.github.com",
-        "@feeling-mindful/thinking-graph"
+        "@feelingmindful/thinking-graph"
       ],
       "env": {
         "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",

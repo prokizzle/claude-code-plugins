@@ -1,7 +1,7 @@
 {
   "name": "premium-nextjs",
   "description": "Premium Next.js web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -36,8 +36,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "--registry=https://npm.pkg.github.com",
-        "@feeling-mindful/thinking-graph"
+        "@feelingmindful/thinking-graph"
       ],
       "env": {
         "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
