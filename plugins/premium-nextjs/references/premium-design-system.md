@@ -50,11 +50,15 @@ Never use raw hex/rgb in component code -- always reference token names.
 
 ---
 
-## 2. shadcn/ui Design System Preset
+## 2. DaisyUI 5 + Tailwind UI Design System Preset
 
-Initialize with `npx shadcn@latest init`. Select "new-york" style with `cssVariables: true`.
+Install DaisyUI 5 as a Tailwind CSS plugin (`npm i -D daisyui@5`). Configure in your CSS with `@plugin "daisyui"`.
 Map matched tokens into `app/globals.css` using the `@theme` block above.
-shadcn components automatically consume these CSS custom properties.
+DaisyUI components automatically consume these CSS custom properties via theme configuration.
+
+For complex interactive patterns (comboboxes, dialogs, disclosure panels), use Tailwind UI with Headless UI (`npm i @headlessui/react`).
+
+Add Framer Motion (`npm i framer-motion`) for orchestrated animations and page transitions.
 
 ---
 

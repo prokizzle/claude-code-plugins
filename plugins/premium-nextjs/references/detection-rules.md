@@ -70,8 +70,8 @@ For each area, run the glob/grep patterns. Classify as:
 **Primary signals:**
 - `glob **/packages/ui/` — UI component library package
 - `grep -r "@theme\|--color-\|--radius-\|--spacing-" --include="*.css"` — CSS design tokens
-- `grep -r "shadcn\|@shadcn" package.json` — shadcn/ui installed
-- `glob **/components.json` — shadcn/ui configuration
+- `grep -r "daisyui\|@daisyui" package.json` — DaisyUI 5 installed
+- `grep -r "tailwindui\|@headlessui" package.json` — Tailwind UI / Headless UI installed
 
 **Quality signals:**
 - `grep -r "bg-blue-500\|text-red-600\|border-gray" --include="*.tsx"` — hardcoded Tailwind colors (bad)
@@ -80,7 +80,7 @@ For each area, run the glob/grep patterns. Classify as:
 - Check: consistent use of design tokens via `cn()` utility
 
 **Status:**
-- ✗ No component library; default shadcn/ui or raw Tailwind
+- ✗ No component library; default DaisyUI 5 or raw Tailwind
 - ⚠ Some custom tokens but hardcoded colors remain; no shared UI package
 - ✓ Full token system in `packages/ui`; views use tokens, not raw colors
 

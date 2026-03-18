@@ -120,7 +120,8 @@ If CLAUDE.md is missing or incomplete:
 
 Key rules to include:
 - `.astro` files for static content, React `.tsx` only inside `client:*` islands
-- shadcn/ui components only in React islands
+- DaisyUI 5 classes for all components (CSS-only, works everywhere)
+- Tailwind UI headless components + Framer Motion only in React islands
 - All business logic in `src/lib/` services
 - Content Collections always typed with Zod schemas
 - Never use `client:load` for below-fold content

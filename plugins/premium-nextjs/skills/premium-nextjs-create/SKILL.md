@@ -126,7 +126,7 @@ If `icons` is missing:
 
 ### 5.1 Icon Library Setup
 
-Choose ONE icon library for consistency (Lucide recommended for shadcn/ui compatibility):
+Choose ONE icon library for consistency (Lucide recommended for DaisyUI 5 compatibility):
 - Configure tree-shaking (import individual icons only)
 - Create icon component wrapper for consistent sizing
 

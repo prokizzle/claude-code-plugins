@@ -1,6 +1,6 @@
 ---
 name: premium-astro-create
-description: Use when creating design system elements, component split (Astro static + React islands), typography, BM25 design search, nova assets, Google Fonts, paywall views for an Astro app. Triggers on 'create Astro design', 'add design system', 'build components', 'create paywall', 'design my Astro site', 'set up shadcn'
+description: Use when creating design system elements, component split (Astro static + React islands), typography, BM25 design search, nova assets, Google Fonts, paywall views for an Astro app. Triggers on 'create Astro design', 'add design system', 'build components', 'create paywall', 'design my Astro site', 'set up DaisyUI'
 ---
 
 # Astro Create
@@ -69,16 +69,35 @@ Update `src/styles/app.css` with chosen palette:
 }
 ```
 
-### 2.4 Configure shadcn/ui
+### 2.4 Configure DaisyUI 5 + Tailwind UI + Framer Motion
 
-Initialize shadcn/ui for the React islands:
+Install DaisyUI 5 (CSS-only component classes):
 ```bash
-npx shadcn@latest init
+npm install daisyui@latest
 ```
 
-Install core components: Button, Card, Dialog, Input, Badge, Separator, Sheet.
+Add DaisyUI as a Tailwind plugin in `src/styles/app.css`:
+```css
+@plugin "daisyui";
+```
 
-**Critical rule:** shadcn/ui components are React. They go ONLY inside React islands with `client:*` directives. Never import shadcn components in `.astro` files.
+Configure DaisyUI theme to match Tailwind v4 `@theme` tokens. DaisyUI 5 is pure CSS — it works in both `.astro` and `.tsx` files with zero JavaScript overhead.
+
+For complex interactive patterns (dropdowns, comboboxes, dialogs, popovers), install Tailwind UI headless components:
+```bash
+npm install @headlessui/react
+```
+
+For animations inside React islands:
+```bash
+npm install framer-motion
+```
+
+**Critical rules:**
+- DaisyUI 5 classes (btn, card, badge, etc.) can be used everywhere — `.astro` files and React islands — since they are CSS-only
+- Tailwind UI headless components (`@headlessui/react`) go ONLY inside React islands with `client:*` directives
+- Framer Motion animations go ONLY inside React islands
+- Never import `@headlessui/react` or `framer-motion` in `.astro` files
 
 See `references/premium-design-system.md` for token integration.
 
@@ -109,14 +128,14 @@ Create in `src/components/react/`:
 - `ThemeToggle.tsx` — dark mode switch (`client:load`)
 - `MobileNav.tsx` — mobile menu with sheet (`client:media="(max-width: 768px)"`)
 
-shadcn/ui components used here. Each island mounted in `.astro` pages with appropriate `client:*` directive.
+Tailwind UI headless components (`@headlessui/react`) used here for complex interactions (Dialog, Menu, Combobox, Listbox). DaisyUI classes used for styling. Framer Motion for entrance/exit animations. Each island mounted in `.astro` pages with appropriate `client:*` directive.
 
-### 3.3 Motion in Islands Only
+### 3.3 Framer Motion in Islands Only
 
-Animation library (Motion) only inside React islands:
+Framer Motion only inside React islands:
 ```tsx
 // Inside a React island component
-import { motion } from 'motion/react';
+import { motion } from 'framer-motion';
 
 export function AnimatedCard({ children }) {
   return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{children}</motion.div>;
@@ -174,11 +193,11 @@ If paywall view is missing (but billing is configured by `init`):
 Build paywall as a React island (since it needs Stripe interactivity):
 
 Create `src/components/react/PricingCards.tsx`:
-- Plan comparison cards using shadcn Card + Badge
+- Plan comparison cards using DaisyUI card + badge classes
 - Feature checklist per tier
 - Stripe checkout trigger via Astro Action
 - Social proof elements
-- Animated highlight on recommended plan (Motion)
+- Animated highlight on recommended plan (Framer Motion)
 
 Mount in `.astro` page:
 ```astro

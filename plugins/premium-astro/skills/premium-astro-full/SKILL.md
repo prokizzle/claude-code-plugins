@@ -121,7 +121,7 @@ This is the longest phase — design system, component split, typography, icons,
 
 Order:
 1. BM25 design search for inspiration
-2. Tailwind v4 + shadcn/ui theme tokens
+2. Tailwind v4 + DaisyUI 5 theme + Tailwind UI headless components + Framer Motion
 3. Component split (Astro static + React islands)
 4. Typography (Google Fonts)
 5. Icons + brand assets (Nova + better-icons)

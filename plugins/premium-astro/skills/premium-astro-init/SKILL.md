@@ -190,7 +190,8 @@ If no CLAUDE.md exists or build commands section is missing:
 ## Architecture Rules
 - .astro files for ALL static content (zero JS shipped)
 - React components (.tsx) ONLY inside client:* islands
-- shadcn/ui components ONLY inside React islands, never in .astro files
+- DaisyUI 5 classes for static components in .astro files (CSS-only, zero JS)
+- Tailwind UI headless components + Framer Motion ONLY inside React islands
 - All business logic in src/lib/ services, never in Actions or API routes directly
 - Content Collections for all structured content, always typed with Zod schemas
 ```

@@ -135,21 +135,26 @@ For each area, run the glob/grep patterns. Classify as:
 ## Area: design-tokens
 
 **Primary signals:**
-- `grep -r "shadcn\|@shadcn" package.json` — shadcn/ui installed
-- `glob **/components/ui/*.tsx` — shadcn component files
+- `grep -r "daisyui" package.json` — DaisyUI 5 installed
+- `grep -r "@headlessui/react" package.json` — Tailwind UI headless installed
+- `grep -r "framer-motion" package.json` — Framer Motion installed
 - `glob **/tailwind.config.*` or `**/app.css` — Tailwind v4 config with theme tokens
 - `grep "@theme\|--color-\|--radius\|--font-" --include="*.css"` — CSS custom properties
+- `grep "@plugin.*daisyui" --include="*.css"` — DaisyUI plugin registered
 
 **Quality signals:**
-- Check: shadcn components used ONLY inside React islands (`.tsx`), never in `.astro` files
+- Check: DaisyUI 5 classes used for static components (CSS-only, works in `.astro` and `.tsx`)
+- Check: Tailwind UI headless components (`@headlessui/react`) used ONLY inside React islands (`.tsx`), never in `.astro` files
+- Check: Framer Motion used ONLY inside React islands (`.tsx`), never in `.astro` files
 - Count: hardcoded color values vs token references in `.astro` and `.tsx` files
 - Check: Tailwind v4 `@theme` block defines semantic tokens
+- Check: DaisyUI theme configured to match Tailwind v4 tokens
 - Check: dark mode tokens defined
 
 **Status:**
-- ✗ No Tailwind theme tokens, no shadcn/ui, system defaults
-- ⚠ Tailwind present but hardcoded values; shadcn used outside islands
-- ✓ Tailwind v4 theme tokens + shadcn in islands only + dark mode
+- ✗ No Tailwind theme tokens, no DaisyUI 5, system defaults
+- ⚠ Tailwind present but hardcoded values; Tailwind UI headless or Framer Motion used outside islands
+- ✓ Tailwind v4 theme tokens + DaisyUI 5 + Tailwind UI headless in islands only + Framer Motion in islands only + dark mode
 
 ## Area: typography
 

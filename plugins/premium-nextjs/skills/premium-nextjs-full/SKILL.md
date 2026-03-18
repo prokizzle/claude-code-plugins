@@ -73,7 +73,7 @@ Project Status for {Product Name}
   infra:         ✗ No Turborepo monorepo
   architecture:  ⚠ Logic in route handlers
   multi-tenant:  ✗ No tenant scoping
-  design-tokens: ✗ Default shadcn/ui only
+  design-tokens: ✗ Default DaisyUI 5 only
   typography:    ✗ System font
   animations:    ✗ No premium animations
   icons:         ⚠ Mixing icon libraries

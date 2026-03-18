@@ -160,7 +160,7 @@ packages:
 
 ### packages/ui/package.json
 
-shadcn components are copied into `packages/ui/src/components/` via `npx shadcn@latest add` -- they are source files, not an npm dependency.
+DaisyUI 5 provides pre-built components as a Tailwind CSS plugin. Tailwind UI (Headless UI) handles complex interactive patterns. Framer Motion adds orchestrated animations.
 
 ```json
 {
@@ -172,9 +172,14 @@ shadcn components are copied into `packages/ui/src/components/` via `npx shadcn@
   "scripts": { "type-check": "tsc --noEmit" },
   "dependencies": {
     "tailwindcss": "^4.0.14",
+    "@headlessui/react": "^2.2.0",
+    "framer-motion": "^11.18.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.2"
+  },
+  "devDependencies": {
+    "daisyui": "^5.0.0"
   }
 }
 ```

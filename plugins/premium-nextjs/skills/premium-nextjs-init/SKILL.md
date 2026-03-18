@@ -41,7 +41,7 @@ apps/
 packages/
   api/                    # tRPC routers + service layer
   db/                     # Drizzle ORM schemas + migrations
-  ui/                     # Shared component library (shadcn/ui base)
+  ui/                     # Shared component library (DaisyUI 5 + Tailwind UI base)
   billing/                # Stripe payment abstraction
   email/                  # React Email templates + Resend
   notifications/          # Push + in-app notification system
@@ -120,7 +120,8 @@ Create the **scaffold only** — empty token files and component re-exports. Act
 - `globals.css` with Tailwind v4 `@theme` block (placeholder tokens)
 - `tailwind.config.ts` with shared preset
 - `cn()` utility function
-- shadcn/ui `components.json` pointing to UI package
+- DaisyUI 5 plugin configured in Tailwind config
+- Tailwind UI headless components for complex interactive patterns
 - Export barrel files
 
 ## Step 7: CLAUDE.md

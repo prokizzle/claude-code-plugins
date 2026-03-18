@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Premium Next.js Design Search - BM25 search engine for web UI/UX style guides.
-Forked from ui-ux-pro-max, adapted for shadcn/ui + Tailwind v4 web context.
+Forked from ui-ux-pro-max, adapted for DaisyUI 5 + Tailwind UI + Framer Motion + Tailwind v4 web context.
 
 Usage: python3 design-search.py "query here" [--domain <domain>] [--max-results 3] [--json]
 """
@@ -232,7 +232,8 @@ def search(query, domain=None, max_results=MAX_RESULTS):
 def format_output(result):
     """Format results for Claude consumption (token-optimized).
 
-    Output suggests shadcn/ui components and Tailwind v4 tokens where applicable.
+    Output suggests DaisyUI 5 components, Tailwind UI patterns, Framer Motion animations,
+    and Tailwind v4 tokens where applicable.
     """
     if "error" in result:
         return f"Error: {result['error']}"
@@ -241,7 +242,7 @@ def format_output(result):
     output.append("## Premium Next.js Design Search Results")
     output.append(f"**Domain:** {result['domain']} | **Query:** {result['query']}")
     output.append(f"**Source:** {result['file']} | **Found:** {result['count']} results")
-    output.append("**Stack:** shadcn/ui + Tailwind v4 + Next.js App Router\n")
+    output.append("**Stack:** DaisyUI 5 + Tailwind UI + Framer Motion + Tailwind v4 + Next.js App Router\n")
 
     for i, row in enumerate(result['results'], 1):
         output.append(f"### Result {i}")
@@ -252,13 +253,13 @@ def format_output(result):
             output.append(f"- **{key}:** {value_str}")
         output.append("")
 
-    # Add shadcn/ui + Tailwind v4 reminder
+    # Add DaisyUI 5 + Tailwind v4 reminder
     if result['domain'] == 'color':
         output.append("> **Tailwind v4 note:** Use CSS custom properties via `@theme` for color tokens.")
-        output.append("> Map these to shadcn/ui semantic tokens in `globals.css`.")
+        output.append("> Map these to DaisyUI 5 theme tokens in `globals.css`.")
     elif result['domain'] == 'style':
-        output.append("> **Implementation:** Use shadcn/ui components as the base layer.")
-        output.append("> Apply style overrides via Tailwind v4 utility classes and `@theme` tokens.")
+        output.append("> **Implementation:** Use DaisyUI 5 components as the base layer, Tailwind UI for complex interactive patterns.")
+        output.append("> Apply style overrides via Tailwind v4 utility classes and `@theme` tokens. Add Framer Motion for animations.")
     elif result['domain'] == 'typography':
         output.append("> **Tailwind v4 note:** Configure font families via `@theme { --font-heading: ...; }`")
         output.append("> Use `next/font` for automatic font optimization.")

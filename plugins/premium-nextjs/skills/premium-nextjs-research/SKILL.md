@@ -27,7 +27,8 @@ Use firecrawl + context7 MCPs to verify latest stable versions:
 - Next.js (check `nextjs.org/blog` for latest release)
 - React (stable vs canary)
 - Tailwind CSS v4 (check `tailwindcss.com`)
-- shadcn/ui (check `ui.shadcn.com`)
+- DaisyUI 5 (check `daisyui.com`)
+- Tailwind UI (check `tailwindui.com`)
 - tRPC, Drizzle ORM, Inngest
 - Clerk, Stripe SDK versions
 
@@ -40,7 +41,7 @@ Add Next.js-specific context to research prompts before delegating to `premium-r
 | Query Type | Web Augmentation |
 |-----------|-----------------|
 | Competitor scan | Add "SaaS web app" + category; request traffic estimates, tech stack (via BuiltWith/Wappalyzer patterns) |
-| Design teardown | Add "Tailwind + shadcn/ui patterns"; ask about dark mode, responsive design, motion design |
+| Design teardown | Add "Tailwind + DaisyUI 5 + Tailwind UI patterns"; ask about dark mode, responsive design, motion design |
 | Architecture | Add "Next.js App Router, Server Components, tRPC, Turborepo monorepo" |
 | Pricing | Add "SaaS subscription pricing, free tier, usage-based, seat-based, annual discounts" |
 | Onboarding | Add "web onboarding flows, progressive disclosure, product tours, activation metrics" |
@@ -59,7 +60,7 @@ After core research completes, extract and highlight:
 - **SEO strategy** — content marketing, programmatic SEO, meta tag patterns
 
 Present findings with Next.js-specific recommendations:
-- "3/5 competitors use Tailwind + custom design system, not default shadcn/ui styles"
+- "3/5 competitors use Tailwind + custom design system, not default DaisyUI 5 styles"
 - "Market pricing clusters at $29/mo for teams with 14-day free trial"
 - "Top competitor scores 95+ on Lighthouse — consider for audit phase"
 - "All competitors use Server Components for data-heavy pages"

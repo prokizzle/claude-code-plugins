@@ -93,7 +93,7 @@ Run Lighthouse audit (if available) or check build output:
 1. Count hardcoded color values in `.astro` and `.tsx` files
 2. Verify Tailwind v4 `@theme` tokens defined
 3. Check dark mode coverage
-4. Verify shadcn/ui components used ONLY in React islands (`.tsx`), never in `.astro`
+4. Verify DaisyUI 5 classes used correctly (CSS-only in `.astro`, Tailwind UI headless + Framer Motion in React islands only)
 
 ### Build Audit
 
@@ -133,7 +133,7 @@ Core Web Vitals:    ✓ LCP 1.2s, INP 89ms, CLS 0.02
 SEO:                ⚠ 3 pages missing meta descriptions
   → /terms, /privacy, /changelog
 View Transitions:   ✓ Working, no flicker, 5 named transitions
-Design Tokens:      ✓ Tailwind v4 tokens, dark mode, shadcn in islands only
+Design Tokens:      ✓ Tailwind v4 tokens, dark mode, DaisyUI 5 theme, Tailwind UI in islands
 Typography:         ✓ Inter font, swap, subsetting
 Copy:               ⚠ 4 AI-isms detected
   → Run /premium-humanize
