@@ -1,7 +1,7 @@
 {
   "name": "premium-astro",
   "description": "Premium Astro 5 web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Stripe/Clerk billing, Content Collections, View Transitions, Bedrock assets",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"

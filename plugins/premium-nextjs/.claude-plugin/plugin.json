@@ -1,7 +1,7 @@
 {
   "name": "premium-nextjs",
   "description": "Premium Next.js web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
