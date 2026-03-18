@@ -154,14 +154,12 @@ describe('SQLiteAdapter', () => {
       await storage.close();
 
       // Reopen
-      const storage2 = new SQLiteAdapter({ dbPath: TEST_DB });
-      await storage2.initialize();
+      storage = new SQLiteAdapter({ dbPath: TEST_DB });
+      await storage.initialize();
 
-      const node = await storage2.getNode('n1');
+      const node = await storage.getNode('n1');
       expect(node).not.toBeNull();
       expect(node!.content).toBe('Persistent thought');
-
-      await storage2.close();
     });
   });
 

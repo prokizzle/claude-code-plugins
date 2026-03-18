@@ -1,7 +1,6 @@
 -- Thinking Graph Schema v1
--- Sessions, Nodes (with FTS5), Edges, Skill Registry
+-- Sessions, Nodes, Edges, Skill Registry
 
-PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
 -- ─── Sessions ────────────────────────────────────────────
@@ -46,27 +45,6 @@ CREATE INDEX IF NOT EXISTS idx_nodes_session ON nodes(session_id);
 CREATE INDEX IF NOT EXISTS idx_nodes_project ON nodes(project_id);
 CREATE INDEX IF NOT EXISTS idx_nodes_branch  ON nodes(branch_id);
 CREATE INDEX IF NOT EXISTS idx_nodes_created ON nodes(created_at);
-
--- Full-text search
-CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(
-  content,
-  content='nodes',
-  content_rowid='rowid'
-);
-
--- Keep FTS in sync
-CREATE TRIGGER IF NOT EXISTS nodes_ai AFTER INSERT ON nodes BEGIN
-  INSERT INTO nodes_fts(rowid, content) VALUES (new.rowid, new.content);
-END;
-
-CREATE TRIGGER IF NOT EXISTS nodes_au AFTER UPDATE ON nodes BEGIN
-  INSERT INTO nodes_fts(nodes_fts, rowid, content) VALUES ('delete', old.rowid, old.content);
-  INSERT INTO nodes_fts(rowid, content) VALUES (new.rowid, new.content);
-END;
-
-CREATE TRIGGER IF NOT EXISTS nodes_ad AFTER DELETE ON nodes BEGIN
-  INSERT INTO nodes_fts(nodes_fts, rowid, content) VALUES ('delete', old.rowid, old.content);
-END;
 
 -- ─── Edges ───────────────────────────────────────────────
 
