@@ -4,8 +4,8 @@
     "name": "feeling-mindful"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful \u2014 premium iOS/Android development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "2.3.0",
+    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web development, marketing/CRO, legal docs, font tools, and project management",
+    "version": "2.4.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -58,8 +58,8 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Shared research, growth, and audit skills for premium orchestrator plugins \u2014 multi-provider web research, CRO sequences, copy humanization, cross-platform audits",
-      "version": "1.2.0",
+      "description": "Premium core — thinking-graph, context7, better-icons MCP servers. Shared research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
+      "version": "1.5.0",
       "category": "premium",
       "keywords": [
         "research",
@@ -68,14 +68,17 @@
         "growth",
         "cro",
         "audit",
-        "shared"
+        "shared",
+        "thinking-graph",
+        "context7",
+        "better-icons"
       ]
     },
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
-      "description": "Premium iOS app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
-      "version": "2.2.0",
+      "description": "Premium iOS app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
+      "version": "2.5.0",
       "category": "ios",
       "keywords": [
         "ios",
@@ -93,8 +96,8 @@
     {
       "name": "premium-android",
       "source": "./plugins/premium-android",
-      "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.2.0",
+      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
+      "version": "2.5.0",
       "category": "android",
       "keywords": [
         "android",
@@ -145,42 +148,21 @@
       ]
     },
     {
-      "name": "premium-nextjs",
-      "source": "./plugins/premium-nextjs",
-      "description": "Premium Next.js web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Turborepo, tRPC, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, Bedrock assets",
-      "version": "2.3.0",
+      "name": "premium-web",
+      "source": "./plugins/premium-web",
+      "description": "Premium web skills — Next.js, Astro, and backend API. Router-based invocation with brainstorming walkthroughs and guided setup.",
+      "version": "1.0.0",
       "category": "web",
       "keywords": [
         "nextjs",
-        "premium",
-        "turborepo",
-        "vercel",
-        "trpc",
-        "tailwind",
-        "shadcn",
-        "design-system",
-        "research",
-        "refactor",
-        "audit"
-      ]
-    },
-    {
-      "name": "premium-astro",
-      "source": "./plugins/premium-astro",
-      "description": "Premium Astro 5 web app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Content-first islands architecture, Astro Actions + tRPC, Tailwind v4 + shadcn/ui islands, Bedrock assets",
-      "version": "2.3.0",
-      "category": "web",
-      "keywords": [
         "astro",
+        "api",
         "premium",
-        "islands",
+        "daisyui",
+        "framer-motion",
         "vercel",
-        "content-collections",
-        "view-transitions",
-        "design-system",
-        "research",
-        "refactor",
-        "audit"
+        "notifications",
+        "webhooks"
       ]
     }
   ]

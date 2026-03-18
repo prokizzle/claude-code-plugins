@@ -90,74 +90,74 @@
     "produces": [], "invokes": ["premium-android:research", "premium-android:init", "premium-android:configure", "premium-android:refactor", "premium-android:create", "premium-core:growth", "premium-core:humanize", "premium-android:audit"], "platform": "android"
   },
   {
-    "id": "nextjs-research", "pluginName": "premium-nextjs", "skillName": "research", "verb": "research",
-    "invocation": "/premium-nextjs:research", "areas": [], "detects": [],
+    "id": "nextjs-research", "pluginName": "premium-web", "skillName": "nextjs", "verb": "research",
+    "invocation": "/premium-web:nextjs", "areas": [], "detects": [],
     "produces": ["research"], "invokes": ["premium-core:research"], "platform": "nextjs"
   },
   {
-    "id": "nextjs-init", "pluginName": "premium-nextjs", "skillName": "init", "verb": "init",
-    "invocation": "/premium-nextjs:init", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
+    "id": "nextjs-init", "pluginName": "premium-web", "skillName": "nextjs", "verb": "init",
+    "invocation": "/premium-web:nextjs", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "nextjs"
   },
   {
-    "id": "nextjs-configure", "pluginName": "premium-nextjs", "skillName": "configure", "verb": "configure",
-    "invocation": "/premium-nextjs:configure", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
+    "id": "nextjs-configure", "pluginName": "premium-web", "skillName": "nextjs", "verb": "configure",
+    "invocation": "/premium-web:nextjs", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
     "produces": ["code_fact"], "invokes": [], "platform": "nextjs"
   },
   {
-    "id": "nextjs-refactor", "pluginName": "premium-nextjs", "skillName": "refactor", "verb": "refactor",
-    "invocation": "/premium-nextjs:refactor", "areas": ["architecture", "design-tokens", "icons", "copy"], "detects": ["needs-work"],
+    "id": "nextjs-refactor", "pluginName": "premium-web", "skillName": "nextjs", "verb": "refactor",
+    "invocation": "/premium-web:nextjs", "areas": ["architecture", "design-tokens", "icons", "copy"], "detects": ["needs-work"],
     "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "nextjs"
   },
   {
-    "id": "nextjs-create", "pluginName": "premium-nextjs", "skillName": "create", "verb": "create",
-    "invocation": "/premium-nextjs:create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
+    "id": "nextjs-create", "pluginName": "premium-web", "skillName": "nextjs", "verb": "create",
+    "invocation": "/premium-web:nextjs", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "nextjs"
   },
   {
-    "id": "nextjs-audit", "pluginName": "premium-nextjs", "skillName": "audit", "verb": "audit",
-    "invocation": "/premium-nextjs:audit", "areas": ["architecture", "design-tokens", "typography", "icons", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
+    "id": "nextjs-audit", "pluginName": "premium-web", "skillName": "nextjs", "verb": "audit",
+    "invocation": "/premium-web:nextjs", "areas": ["architecture", "design-tokens", "typography", "icons", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
     "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "nextjs"
   },
   {
-    "id": "nextjs-full", "pluginName": "premium-nextjs", "skillName": "full", "verb": "full",
-    "invocation": "/premium-nextjs:full", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-nextjs:research", "premium-nextjs:init", "premium-nextjs:configure", "premium-nextjs:refactor", "premium-nextjs:create", "premium-core:growth", "premium-core:humanize", "premium-nextjs:audit"], "platform": "nextjs"
+    "id": "nextjs-full", "pluginName": "premium-web", "skillName": "nextjs", "verb": "full",
+    "invocation": "/premium-web:nextjs", "areas": [], "detects": [],
+    "produces": [], "invokes": ["premium-web:nextjs", "premium-core:growth", "premium-core:humanize"], "platform": "nextjs"
   },
   {
-    "id": "astro-research", "pluginName": "premium-astro", "skillName": "research", "verb": "research",
-    "invocation": "/premium-astro:research", "areas": [], "detects": [],
+    "id": "astro-research", "pluginName": "premium-web", "skillName": "astro", "verb": "research",
+    "invocation": "/premium-web:astro", "areas": [], "detects": [],
     "produces": ["research"], "invokes": ["premium-core:research"], "platform": "astro"
   },
   {
-    "id": "astro-init", "pluginName": "premium-astro", "skillName": "init", "verb": "init",
-    "invocation": "/premium-astro:init", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
+    "id": "astro-init", "pluginName": "premium-web", "skillName": "astro", "verb": "init",
+    "invocation": "/premium-web:astro", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "astro"
   },
   {
-    "id": "astro-configure", "pluginName": "premium-astro", "skillName": "configure", "verb": "configure",
-    "invocation": "/premium-astro:configure", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
+    "id": "astro-configure", "pluginName": "premium-web", "skillName": "astro", "verb": "configure",
+    "invocation": "/premium-web:astro", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
     "produces": ["code_fact"], "invokes": [], "platform": "astro"
   },
   {
-    "id": "astro-refactor", "pluginName": "premium-astro", "skillName": "refactor", "verb": "refactor",
-    "invocation": "/premium-astro:refactor", "areas": ["architecture", "design-tokens", "islands-hydration", "copy"], "detects": ["needs-work"],
+    "id": "astro-refactor", "pluginName": "premium-web", "skillName": "astro", "verb": "refactor",
+    "invocation": "/premium-web:astro", "areas": ["architecture", "design-tokens", "islands-hydration", "copy"], "detects": ["needs-work"],
     "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "astro"
   },
   {
-    "id": "astro-create", "pluginName": "premium-astro", "skillName": "create", "verb": "create",
-    "invocation": "/premium-astro:create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
+    "id": "astro-create", "pluginName": "premium-web", "skillName": "astro", "verb": "create",
+    "invocation": "/premium-web:astro", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "astro"
   },
   {
-    "id": "astro-audit", "pluginName": "premium-astro", "skillName": "audit", "verb": "audit",
-    "invocation": "/premium-astro:audit", "areas": ["architecture", "design-tokens", "islands-hydration", "content-collections", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
+    "id": "astro-audit", "pluginName": "premium-web", "skillName": "astro", "verb": "audit",
+    "invocation": "/premium-web:astro", "areas": ["architecture", "design-tokens", "islands-hydration", "content-collections", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
     "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "astro"
   },
   {
-    "id": "astro-full", "pluginName": "premium-astro", "skillName": "full", "verb": "full",
-    "invocation": "/premium-astro:full", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-astro:research", "premium-astro:init", "premium-astro:configure", "premium-astro:refactor", "premium-astro:create", "premium-core:growth", "premium-core:humanize", "premium-astro:audit"], "platform": "astro"
+    "id": "astro-full", "pluginName": "premium-web", "skillName": "astro", "verb": "full",
+    "invocation": "/premium-web:astro", "areas": [], "detects": [],
+    "produces": [], "invokes": ["premium-web:astro", "premium-core:growth", "premium-core:humanize"], "platform": "astro"
   },
   {
     "id": "marketing-product-context", "pluginName": "marketing-skills", "skillName": "product-marketing-context", "verb": "context",

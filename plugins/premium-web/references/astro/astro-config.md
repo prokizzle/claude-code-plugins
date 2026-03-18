@@ -159,7 +159,7 @@ Key conventions:
 
 ## Monorepo Variant (Turborepo)
 
-For app-heavy projects, use the same Turborepo structure as the premium-nextjs plugin
+For app-heavy projects, use the same Turborepo structure as the premium-web Next.js setup
 but replace `apps/web` with an Astro app:
 
 ```

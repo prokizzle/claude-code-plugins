@@ -40,8 +40,8 @@ After running cross-platform checks, suggest platform-specific audits:
 
 - **iOS:** "Run `/premium-ios-audit` for Axiom checks (concurrency, SwiftUI patterns, memory)"
 - **Android:** "Run `/premium-android-audit` for Compose stability, recomposition, ProGuard"
-- **Next.js:** "Run `/premium-nextjs-audit` for Core Web Vitals, bundle analysis, Lighthouse"
-- **Astro:** "Run `/premium-astro-audit` for island hydration, zero-JS verification, Content Collections"
+- **Next.js:** "Run `/premium-web:nextjs` for Core Web Vitals, bundle analysis, Lighthouse"
+- **Astro:** "Run `/premium-web:astro` for island hydration, zero-JS verification, Content Collections"
 
 ## Step 4: Research Comparison
 

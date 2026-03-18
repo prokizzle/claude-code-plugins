@@ -32,11 +32,11 @@ Research output is saved to `.premium/research/` and automatically picked up by 
 
 Ask: "Which web framework? 1. Next.js  2. Astro"
 
-**Next.js path:** Tell the user to invoke `/premium-web:nextjs` (or `/premium-nextjs` if premium-web is not installed).
+**Next.js path:** Tell the user to invoke `/premium-web:nextjs`.
 - This runs the full Next.js orchestrator: research → init → configure → design system → features → audit
 - Wait for it to complete before proceeding to API phase
 
-**Astro path:** Tell the user to invoke `/premium-web:astro` (or `/premium-astro` if premium-web is not installed).
+**Astro path:** Tell the user to invoke `/premium-web:astro`.
 - This runs the full Astro orchestrator: research → init → configure → design system → features → audit
 - Wait for it to complete before proceeding to API phase
 
@@ -129,7 +129,7 @@ Invoke `humanize` — scans all platforms (Swift, Kotlin, TSX/JSX) for AI-isms a
 Invoke `audit` — runs cross-platform quality checks. At the end, suggests platform-specific audits:
 - `/premium-ios-audit` for Axiom concurrency and SwiftUI patterns
 - `/premium-android-audit` for Compose stability and ProGuard
-- `/premium-nextjs-audit` or `/premium-astro-audit` for Core Web Vitals
+- `/premium-web:nextjs` or `/premium-web:astro` for Core Web Vitals
 
 ## Chaining Tips
 
