@@ -67,7 +67,29 @@ If CLAUDE.md is missing or incomplete:
 - Add missing sections (build commands, forbidden patterns)
 - Do NOT overwrite existing user content
 
-## Step 6: Gradle Completeness
+## Step 6: Notification Configuration
+
+If notification infrastructure needs work:
+
+### 6.1 Permissions
+- Detect `POST_NOTIFICATIONS` in `AndroidManifest.xml`
+- If missing, add `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`
+- Verify runtime permission request exists for API 33+
+
+### 6.2 Notification Channels
+- Detect `NotificationChannel` creation in `Application.onCreate()` or app startup
+- If missing, add `NotificationHelper.createChannels(this)` to `Application.onCreate()`
+- Verify channels match app's notification use cases
+
+### 6.3 FCM Configuration
+- Detect `google-services.json` in `app/` directory
+- Detect `com.google.gms.google-services` plugin in `app/build.gradle.kts`
+- If FCM is intended but not configured, guide user through Firebase Console setup
+- Verify `AppMessagingService` is declared in manifest
+
+For full notification architecture setup (provider selection, WorkManager scheduling, rich notifications), run `/premium-android-notifications`.
+
+## Step 7: Gradle Completeness
 
 Ensure `./gradlew build` produces a fully configured project:
 - All dependencies resolve from version catalog
@@ -76,7 +98,7 @@ Ensure `./gradlew build` produces a fully configured project:
 - All resource directories referenced
 - No manual IDE configuration needed after checkout
 
-## Step 7: Verify
+## Step 8: Verify
 
 ```bash
 ./gradlew build

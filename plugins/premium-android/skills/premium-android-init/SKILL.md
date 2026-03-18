@@ -11,20 +11,30 @@ Scaffold missing infrastructure for an Android project. Detection-first: only cr
 
 Scan the project using `references/detection-rules.md`. Filter to areas with status `✗ missing`.
 
+Additionally, detect notification infrastructure:
+- Search for `NotificationManager` or `NotificationCompat` usage in Kotlin/Java sources
+- Check `AndroidManifest.xml` for `POST_NOTIFICATIONS` permission
+- Check Gradle files for `firebase-messaging` or `com.google.firebase:firebase-bom` dependency
+- Search for third-party notification SDKs: OneSignal (`com.onesignal`), Amazon SNS (`com.amazonaws`)
+- Check for `NotificationChannel` creation in Application class or startup code
+
 Present findings:
 ```
 Missing infrastructure:
 
-  infra:        ✗ No version catalog or Tuist plugin
-  design-tokens:✗ No custom theme system
-  monetization: ✗ No Play Billing configuration
+  infra:          ✗ No version catalog or Tuist plugin
+  design-tokens:  ✗ No custom theme system
+  monetization:   ✗ No Play Billing configuration
+  notifications:  ✗ No notification infrastructure detected
 
 Already exists:
-  architecture: ✓ Orbit MVI pattern detected
-  typography:   ⚠ (use /premium-android-configure to fix)
+  architecture:   ✓ Orbit MVI pattern detected
+  typography:     ⚠ (use /premium-android-configure to fix)
 
 Init all missing? Or pick areas.
 ```
+
+If notifications are needed but not set up, recommend: "Run `/premium-android-notifications` to set up push/local notification architecture."
 
 ## Step 2: Infrastructure Init
 

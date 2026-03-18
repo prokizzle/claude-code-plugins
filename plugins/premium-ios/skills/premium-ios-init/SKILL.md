@@ -11,20 +11,30 @@ Scaffold missing infrastructure for an iOS project. Detection-first: only create
 
 Scan the project using `references/detection-rules.md`. Filter to areas with status `✗ missing`.
 
+Also detect notification-related infrastructure:
+- **UNUserNotificationCenter usage** — search for `import UserNotifications` and `UNUserNotificationCenter`
+- **Push entitlement** — check `.entitlements` files for `aps-environment` key
+- **Notification Service Extension** — look for a target with `UNNotificationServiceExtension` subclass
+- **Third-party notification SDKs** — check SPM/CocoaPods for Firebase Messaging (`FirebaseMessaging`), OneSignal (`OneSignalFramework`), or Amazon SNS
+
 Present findings:
 ```
 Missing infrastructure:
 
-  infra:        ✗ No Tuist project found
-  design-tokens:✗ No theme system
-  monetization: ✗ No StoreKit configuration
+  infra:         ✗ No Tuist project found
+  design-tokens: ✗ No theme system
+  monetization:  ✗ No StoreKit configuration
+  notifications: ✗ No notification setup detected
 
 Already exists:
-  architecture: ✓ MVI pattern detected
-  typography:   ⚠ (use /premium-ios-configure to fix)
+  architecture:  ✓ MVI pattern detected
+  typography:    ⚠ (use /premium-ios-configure to fix)
 
 Init all missing? Or pick areas.
 ```
+
+If notifications are missing and the app would benefit from them, recommend:
+"Run `/premium-ios-notifications` to set up push and local notification architecture."
 
 ## Step 2: Infrastructure Init
 

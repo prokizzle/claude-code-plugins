@@ -80,6 +80,16 @@ Invoke `/premium-android-configure` for any `⚠ needs-work` configuration items
 
 **Gate:** Verify build still succeeds.
 
+## Step 5.5: Notifications
+
+Invoke `/premium-android-notifications` to set up push and local notification infrastructure.
+
+- Brainstorm notification provider and channel strategy with user
+- Implement notification helper, permission flow, and scheduling
+- Skip if notifications are already fully configured (channels created, permissions handled, provider wired)
+
+**Gate:** Verify build still succeeds.
+
 ## Step 6: Refactor
 
 Invoke `/premium-android-refactor` for all `⚠ needs-work` code items.

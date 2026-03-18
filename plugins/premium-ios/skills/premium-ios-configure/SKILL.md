@@ -39,11 +39,20 @@ If signing needs work:
 
 If capabilities need work:
 - **In-App Purchase** — add capability if StoreKit is used
-- **Push Notifications** — add if notification code detected
+- **Push Notifications** — add if notification code detected. Add `aps-environment` to entitlements and enable the Push Notifications capability. Also enable **Background Modes → Remote notifications** if silent push is needed.
 - **HealthKit** — add if health data access detected
-- **App Groups** — add if widget or extension detected
+- **App Groups** — add if widget or extension detected (also needed if using Notification Service Extension that shares data with main app)
 - Create/update `.entitlements` file
 - Register in Tuist config
+
+For full notification architecture (provider selection, local notifications, rich push, notification service extensions), run `/premium-ios-notifications`.
+
+### Notification Service Extension Target
+
+If the project uses rich notifications, ensure a Notification Service Extension target exists:
+- Create extension target in Tuist config with its own bundle ID (e.g., `com.app.NotificationServiceExtension`)
+- Add shared App Group if extension needs to access main app data
+- Extension has a 30-second time limit for media downloads
 
 ## Step 4: Build Configurations
 

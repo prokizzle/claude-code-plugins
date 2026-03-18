@@ -53,16 +53,18 @@ Project Status for {App Name}
   icons:         ⚠ SF Symbols for tab bar
   copy:          ⚠ 8 AI-isms detected
   monetization:  ✗ No StoreKit config
+  notifications: ✗ No notification setup
   security:      ✓ No issues
 
 Plan:
-  1. init       → infra, design scaffold, monetization scaffold
-  2. configure  → (nothing needed)
-  3. refactor   → architecture (MVVM→MVI), icons, copy
-  4. create     → design system, animations, typography, icons, paywall
-  5. growth     → full CRO sequence
-  6. humanize   → fix 8 AI-isms
-  7. audit      → final verification
+  1. init          → infra, design scaffold, monetization scaffold
+  2. configure     → (nothing needed)
+  2.5 notifications → push/local notification architecture
+  3. refactor      → architecture (MVVM→MVI), icons, copy
+  4. create        → design system, animations, typography, icons, paywall
+  5. growth        → full CRO sequence
+  6. humanize      → fix 8 AI-isms
+  7. audit         → final verification
 
 Proceed? [yes / adjust plan]
 ```
@@ -78,6 +80,18 @@ Invoke `/premium-ios-init` for all `✗ missing` infrastructure items.
 Invoke `/premium-ios-configure` for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
+
+## Step 5.5: Notifications
+
+If the app needs push or local notifications (detected in Step 3 or requested by user):
+
+Invoke `/premium-ios-notifications` to brainstorm provider, local notification patterns, and rich push architecture, then implement the notification system.
+
+Skip if:
+- App has no notification requirements
+- `NotificationManager` already exists and is fully configured
+
+**Gate:** Local notification fires on simulator. Permission flow works correctly.
 
 ## Step 6: Refactor
 
