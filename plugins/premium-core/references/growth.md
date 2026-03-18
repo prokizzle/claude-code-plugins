@@ -78,11 +78,11 @@ Invoke marketing-skills in order, skipping ✓ done items:
 
 ## Step 5: Humanize
 
-After all CRO skills have run, invoke `premium-humanize` to audit and fix all generated copy.
+After all CRO skills have run, invoke `premium-core humanize` to audit and fix all generated copy.
 
 ## Step 6: Summary
 
 Present what was completed:
 - Which skills ran and key decisions made
 - Any items still needing user input (pricing numbers, launch dates)
-- Recommend: run `/premium-audit` to verify quality
+- Recommend: run `/premium-core audit` to verify quality

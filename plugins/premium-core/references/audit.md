@@ -80,7 +80,7 @@ Performance:    ✓ Passing
   ✓ Lazy loading implemented
 
 Copy:           ✗ 6 AI-isms detected
-  Run: /premium-humanize
+  Run: /premium-core humanize
 
 Monetization:   ✓ Passing
   ✓ StoreKit 2 configured
@@ -97,8 +97,8 @@ For each ⚠ or ✗ finding, suggest the specific verb to fix it:
 | Finding | Fix With |
 |---------|----------|
 | Missing accessibility labels | `/premium-ios-refactor` (accessibility area) |
-| AI-isms in copy | `/premium-humanize` |
+| AI-isms in copy | `/premium-core humanize` |
 | Hardcoded secrets | `/premium-ios-configure` (security area) |
 | No design tokens | `/premium-ios-create` (design area) |
 | No paywall | `/premium-ios-create` (monetization area) |
-| Incomplete onboarding CRO | `/premium-growth` |
+| Incomplete onboarding CRO | `/premium-core growth` |
