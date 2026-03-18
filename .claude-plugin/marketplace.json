@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — thinking-graph, context7, better-icons MCP servers. Shared research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "category": "premium",
       "keywords": [
         "research",
@@ -78,7 +78,7 @@
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "category": "ios",
       "keywords": [
         "ios",
@@ -97,7 +97,7 @@
       "name": "premium-android",
       "source": "./plugins/premium-android",
       "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "category": "android",
       "keywords": [
         "android",
@@ -151,7 +151,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web skills — Next.js, Astro, and backend API. Router-based invocation with brainstorming walkthroughs and guided setup.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "web",
       "keywords": [
         "nextjs",

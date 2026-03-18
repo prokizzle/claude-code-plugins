@@ -1,7 +1,7 @@
 {
   "name": "premium-web",
   "description": "Premium web app skills — Next.js, Astro, and backend API. Router-based: /premium-web:nextjs, /premium-web:astro, /premium-web:api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "feeling-mindful",
   "keywords": ["nextjs", "astro", "api", "premium", "turborepo", "vercel", "daisyui", "framer-motion", "trpc", "islands", "content-collections"]
 }
