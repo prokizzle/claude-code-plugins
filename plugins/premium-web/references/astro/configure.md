@@ -69,10 +69,20 @@ Add missing vars to Vercel dashboard, then re-pull.
 
 If CMS needs work (see `references/astro/cms-content-link.md`):
 
+### Sanity Studio Setup
+If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full setup walkthrough:
+- Install `@sanity/client` + `@sanity/astro`
+- Scaffold `sanity.config.ts` with project ID, dataset, and schema
+- Deploy Studio standalone or embed via the `@sanity/astro` integration
+- Configure Visual Editing with `@sanity/astro` stega support
+- Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
+
+To import existing photos into Sanity, use `/premium-web:astro sanity-import` (see `references/shared/sanity-media-import.md`).
+
 ### Preview Mode
 Configure draft/preview for the chosen CMS:
 - Keystatic: add `keystatic()` integration + `/keystatic` admin route
-- Sanity: configure preview API route + `sanity.preview` in config
+- Sanity: configure preview API route + `sanity.preview` in config — see `references/shared/sanity.md`
 - Storyblok: add bridge script + preview mode middleware
 - Content Collections only: no CMS config needed
 

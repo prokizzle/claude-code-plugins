@@ -1,6 +1,6 @@
 ---
 name: astro
-description: Use when building or improving an Astro web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, island components, Content Collections, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research. Run without args for guided selection.
+description: Use when building or improving an Astro web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, island components, Content Collections, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research, sanity-import. Run without args for guided selection.
 ---
 
 ## Router
@@ -18,6 +18,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | refactor | `references/astro/refactor.md` | Islands hydration, Astro Actions, View Transitions |
 | audit | `references/astro/audit.md` | Zero-JS verification, islands, Content Collections |
 | research | `references/astro/research.md` | Market and competitor research |
+| sanity-import | `references/shared/sanity-media-import.md` | Process photo folder → Bedrock → Sanity |
 
 ### No args — Interactive menu
 
@@ -31,7 +32,8 @@ Present to the user:
 > 4. create     — Design system, island components, animations
 > 5. refactor   — Islands hydration, Astro Actions, View Transitions
 > 6. audit      — Zero-JS verification, quality audit
-> 7. research   — Market and competitor research
+> 7. research      — Market and competitor research
+> 8. sanity-import — Process a photo folder through AI analysis, Bedrock editing, and Sanity upload
 >
 > Or describe what you need and I'll suggest the right workflow.
 

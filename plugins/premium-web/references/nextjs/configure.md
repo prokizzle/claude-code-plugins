@@ -68,7 +68,17 @@ If no CMS chosen yet, evaluate per `references/nextjs/cms-content-link.md`:
 - Sanity (hosted, real-time collaboration)
 - TinaCMS (git-backed, markdown-first)
 
-### 5.2 Draft Mode
+### 5.2 Sanity Studio Setup
+If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full setup walkthrough:
+- Install `@sanity/client` + `next-sanity`
+- Scaffold `sanity.config.ts` with project ID, dataset, and schema
+- Embed Studio at `/studio` route via Next.js App Router
+- Configure Visual Editing and draft mode (`/api/draft` route handler)
+- Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
+
+To import existing photos into Sanity, use `/premium-web:nextjs sanity-import` (see `references/shared/sanity-media-import.md`).
+
+### 5.3 Draft Mode
 - Create `/api/draft` route handler
 - Configure revalidation (ISR interval or on-demand via webhook)
 - Set up Vercel Content Link for visual editing
