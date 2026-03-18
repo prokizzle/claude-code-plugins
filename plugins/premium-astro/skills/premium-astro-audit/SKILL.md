@@ -1,0 +1,152 @@
+---
+name: premium-astro-audit
+description: Use when auditing an Astro project for quality. Checks zero-JS on static pages, island hydration justification, Content Collections validation, Core Web Vitals, Lighthouse, SEO, launch readiness. Can target specific area or full audit. Triggers on 'audit Astro app', 'check Astro quality', 'pre-launch audit', 'audit islands', 'audit SEO', 'audit performance'
+---
+
+# Astro Audit
+
+Platform-specific quality audit for Astro projects. Combines detection-based assessment with Astro-specific deep checks and cross-platform quality verification.
+
+## Step 1: Parse Target Area
+
+If user specified an area, audit only that:
+- `audit islands` → hydration justification only
+- `audit performance` → Core Web Vitals + Lighthouse only
+- `audit seo` → SEO completeness only
+- `audit content` → Content Collections validation only
+- `audit security` → security checks only
+- `audit` (no arg) → run everything
+
+## Step 2: Run Detection
+
+Scan all areas using `references/detection-rules.md`. This gives the baseline ✗/⚠/✓ status for every area.
+
+## Step 3: Astro-Specific Deep Checks
+
+Beyond detection signals, run deeper Astro-specific audits:
+
+### Zero-JS Verification
+
+The most critical Astro audit. For every page that should be static:
+1. Run `npm run build` and inspect `dist/` output
+2. Check HTML files for `<script>` tags (analytics/tracking excluded)
+3. Check for unexpected JS bundles in `dist/_astro/`
+4. Every content page (blog posts, docs, marketing) MUST ship zero JS
+5. Only pages with React islands should have JS bundles
+
+Report:
+```
+Zero-JS Audit:
+  /                    → ✓ 0 KB JS (static)
+  /blog/post-1         → ✓ 0 KB JS (static)
+  /pricing             → ✓ 12 KB JS (PricingCards island — justified)
+  /about               → ✗ 45 KB JS — ContactForm uses client:load, should be client:visible
+  /blog/post-2         → ✗ 8 KB JS — SocialShare island not justified, convert to .astro
+```
+
+### Island Hydration Justification
+
+For every `client:*` directive found:
+1. Document which component and which directive
+2. Assess: does this component NEED client-side JS?
+3. Assess: is the directive appropriate for its position (above/below fold)?
+4. Flag: any component that could be pure `.astro` instead
+
+### Content Collections Validation
+
+1. Verify `src/content/config.ts` exists with Zod schemas
+2. Check: every collection directory has a matching schema
+3. Run `astro check` for type errors in content
+4. Verify: all `getCollection()` and `getEntry()` calls match defined collections
+5. Check: no untyped content files outside defined collections
+
+### Core Web Vitals + Lighthouse
+
+Run Lighthouse audit (if available) or check build output:
+- **LCP** < 2.5s — largest contentful paint
+- **INP** < 200ms — interaction to next paint
+- **CLS** < 0.1 — cumulative layout shift
+- Check: images have explicit width/height
+- Check: fonts use `font-display: swap`
+- Check: above-fold content is static (no hydration delay)
+
+### SEO Audit
+
+1. Every page has `<title>` and `<meta name="description">`
+2. `@astrojs/sitemap` generates valid `sitemap.xml`
+3. `robots.txt` exists and is correct
+4. OG images set for all public pages
+5. Structured data (JSON-LD) on key pages
+6. Canonical URLs set
+7. No duplicate titles or descriptions
+
+### View Transitions Audit
+
+1. `<ViewTransitions />` in base layout `<head>`
+2. Key elements have `transition:name` for smooth navigation
+3. No visual flicker during page transitions
+4. Back/forward navigation works correctly
+5. View Transitions do not break island hydration
+
+### Design Token Audit
+
+1. Count hardcoded color values in `.astro` and `.tsx` files
+2. Verify Tailwind v4 `@theme` tokens defined
+3. Check dark mode coverage
+4. Verify shadcn/ui components used ONLY in React islands (`.tsx`), never in `.astro`
+
+### Build Audit
+
+- `npm run build` → exit code 0
+- `astro check` → no type errors
+- Check for build warnings
+- Verify output size is reasonable
+
+## Step 4: Cross-Platform Checks
+
+Delegate to `premium-audit` for shared checks:
+- Copy quality (AI-isms)
+- General security patterns
+- Accessibility (WCAG 2.1 AA)
+- General best practices
+
+## Step 5: Research Comparison
+
+If `.premium/research/` exists, add competitive context:
+- Performance vs competitor Lighthouse scores
+- Feature parity vs competitor offerings
+- Design quality vs category standards
+
+## Step 6: Present Report
+
+```
+Astro Audit Report
+═══════════════════
+
+Zero-JS:            ✓ 12/14 pages ship zero JavaScript
+  → /about has unnecessary island — convert SocialLinks to .astro
+  → /contact: ContactForm client:load → change to client:visible
+Islands:            ⚠ 2/8 islands could be .astro components
+  → SocialLinks.tsx, NewsletterBadge.tsx
+Content Collections:✓ All 3 collections typed, schemas valid
+Core Web Vitals:    ✓ LCP 1.2s, INP 89ms, CLS 0.02
+SEO:                ⚠ 3 pages missing meta descriptions
+  → /terms, /privacy, /changelog
+View Transitions:   ✓ Working, no flicker, 5 named transitions
+Design Tokens:      ✓ Tailwind v4 tokens, dark mode, shadcn in islands only
+Typography:         ✓ Inter font, swap, subsetting
+Copy:               ⚠ 4 AI-isms detected
+  → Run /premium-humanize
+Monetization:       ✓ Stripe + paywall + webhooks
+Security:           ✓ Env-based secrets, rate limiting, CORS
+Observability:      ⚠ Sentry configured, PostHog missing
+Build:              ✓ astro build succeeds (0 warnings)
+
+Overall: 8/12 passing, 4 warnings, 0 failing
+
+Recommendations:
+  /premium-astro-refactor islands     → convert 2 unnecessary islands
+  /premium-astro-refactor islands     → fix client:load on ContactForm
+  /premium-astro-configure            → add meta descriptions to 3 pages
+  /premium-humanize              → fix 4 AI-isms
+```
