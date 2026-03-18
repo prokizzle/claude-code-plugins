@@ -1,8 +1,3 @@
----
-name: premium-ios-configure
-description: Use when configuring an existing iOS project — fix signing, update CLAUDE.md, add capabilities and entitlements, set up build configs, configure Tuist completeness. Triggers on 'configure signing', 'fix build settings', 'update CLAUDE.md', 'add entitlements', 'configure iOS project'
----
-
 # iOS Configure
 
 Fix configuration issues in an existing iOS project. Detection-first: only fixes what's broken.
@@ -45,7 +40,7 @@ If capabilities need work:
 - Create/update `.entitlements` file
 - Register in Tuist config
 
-For full notification architecture (provider selection, local notifications, rich push, notification service extensions), run `/premium-ios-notifications`.
+For full notification architecture (provider selection, local notifications, rich push, notification service extensions), run `/premium-ios notifications`.
 
 ### Notification Service Extension Target
 

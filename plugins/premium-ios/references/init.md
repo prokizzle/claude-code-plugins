@@ -1,8 +1,3 @@
----
-name: premium-ios-init
-description: Use when scaffolding a new iOS project or adding missing infrastructure. Detects what's missing (Tuist, SPM deps, project structure, StoreKit config, design tokens scaffold) and sets it up. Triggers on 'init iOS project', 'setup Tuist', 'add dependencies', 'scaffold iOS app', 'start iOS project'
----
-
 # iOS Init
 
 Scaffold missing infrastructure for an iOS project. Detection-first: only creates what doesn't exist.
@@ -28,13 +23,13 @@ Missing infrastructure:
 
 Already exists:
   architecture:  ✓ MVI pattern detected
-  typography:    ⚠ (use /premium-ios-configure to fix)
+  typography:    ⚠ (run `/premium-ios configure` to fix)
 
 Init all missing? Or pick areas.
 ```
 
 If notifications are missing and the app would benefit from them, recommend:
-"Run `/premium-ios-notifications` to set up push and local notification architecture."
+"Run `/premium-ios notifications` to set up push and local notification architecture."
 
 ## Step 2: Infrastructure Init
 
@@ -72,7 +67,7 @@ Must exit 0 before proceeding.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `/premium-ios-create`.
+Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `/premium-ios create`.
 
 From `references/native-theme-engine.md`:
 - `ThemeProvider.swift` — wrapper view

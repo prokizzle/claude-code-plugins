@@ -1,8 +1,3 @@
----
-name: premium-ios-chrome-theming
-description: Use when theming native SwiftUI chrome (nav bars, tab bars, toolbars, lists, forms, sheets, tint) with design system tokens. Triggers on 'theme navigation bar', 'customize tab bar colors', 'apply design system to chrome', 'list background color', 'toolbar appearance', 'app tint color', 'default SwiftUI looks too plain'
----
-
 # SwiftUI Chrome Theming
 
 Applies your design system tokens to all native SwiftUI chrome — navigation bars, tab bars, toolbars, lists, forms, sheets, and global tint — **without replacing native controls**. This preserves Liquid Glass on iOS 26+ while making the app look cohesive.

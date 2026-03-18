@@ -1,11 +1,8 @@
----
-name: premium-ios-notifications
-description: Use when setting up push or local notifications for an iOS app. Brainstorms notification provider (native APNs, Firebase Cloud Messaging, OneSignal, Amazon SNS), local notification patterns, rich notifications, and notification service extensions. Triggers on 'add push notifications', 'setup notifications', 'notification architecture', 'APNs setup'
----
-
 # iOS Notifications
 
 Set up push and local notification architecture for an iOS app. Brainstorm-first: choose provider and patterns before writing code.
+
+See `references/notifications.md` for all code templates referenced below.
 
 ## Phase 1: Brainstorm Notification Strategy
 
@@ -170,8 +167,8 @@ Add notification architecture rules to the project CLAUDE.md:
 
 After implementation:
 
-- If entitlements were not already configured, tell the user: "Run `/premium-ios-configure` to verify all entitlements and capabilities are properly set up."
-- The `/premium-ios-full` orchestrator will invoke this skill as part of the full premium transformation flow.
+- If entitlements were not already configured, tell the user: "Run `/premium-ios configure` to verify all entitlements and capabilities are properly set up."
+- The `/premium-ios full` orchestrator will invoke this skill as part of the full premium transformation flow.
 - Verify the notification system works:
   - Local notification fires on simulator
   - Permission prompt appears correctly

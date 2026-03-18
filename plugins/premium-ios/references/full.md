@@ -1,8 +1,3 @@
----
-name: premium-ios-full
-description: Use when doing a complete premium iOS transformation. Smart orchestrator that detects project state, runs research, and chains init/configure/refactor/create/growth/humanize/audit — skipping what's already done. Triggers on 'premium iOS full', 'transform my iOS app', 'full premium setup', 'make my iOS app premium'
----
-
 # iOS Full Orchestrator
 
 Smart orchestrator that chains all verb skills with detection. Skips what's done, personalizes with research, gates on user approval.
@@ -28,7 +23,7 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Invoke `/premium-ios-research` with app context. This:
+Run `/premium-ios research` with app context. This:
 - Runs competitor analysis
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -71,13 +66,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Invoke `/premium-ios-init` for all `✗ missing` infrastructure items.
+Run `/premium-ios init` for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Configure
 
-Invoke `/premium-ios-configure` for any `⚠ needs-work` configuration items.
+Run `/premium-ios configure` for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
@@ -85,7 +80,7 @@ Invoke `/premium-ios-configure` for any `⚠ needs-work` configuration items.
 
 If the app needs push or local notifications (detected in Step 3 or requested by user):
 
-Invoke `/premium-ios-notifications` to brainstorm provider, local notification patterns, and rich push architecture, then implement the notification system.
+Run `/premium-ios notifications` to brainstorm provider, local notification patterns, and rich push architecture, then implement the notification system.
 
 Skip if:
 - App has no notification requirements
@@ -95,13 +90,13 @@ Skip if:
 
 ## Step 6: Refactor
 
-Invoke `/premium-ios-refactor` for all `⚠ needs-work` code items.
+Run `/premium-ios refactor` for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Invoke `/premium-ios-create` for all `✗ missing` creative elements.
+Run `/premium-ios create` for all `✗ missing` creative elements.
 
 This is the longest step — design system, animations, typography, icons, paywall.
 
@@ -119,7 +114,7 @@ Invoke `/premium-humanize` to audit and fix all copy.
 
 ## Step 10: Audit
 
-Invoke `/premium-ios-audit` for final verification.
+Run `/premium-ios audit` for final verification.
 
 Present final report with:
 - What was done in this session

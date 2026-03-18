@@ -1,8 +1,3 @@
----
-name: premium-ios-audit
-description: Use when auditing an iOS project for quality. Checks architecture, design consistency, build health, monetization, accessibility, security. Can target specific area or run full audit. Triggers on 'audit iOS app', 'check iOS quality', 'iOS pre-launch audit', 'audit design tokens', 'audit architecture'
----
-
 # iOS Audit
 
 Platform-specific quality audit for iOS projects. Combines detection-based assessment with Axiom tooling and cross-platform checks.
@@ -110,7 +105,7 @@ Axiom:          ⚠ 2 concurrency warnings
 Overall: 6/9 passing, 3 warnings, 0 failing
 
 Recommendations:
-  /premium-ios-refactor design-tokens  → fix 3 hardcoded colors
-  /premium-ios-refactor animations     → add 2 micro-interactions
+  /premium-ios refactor design-tokens  → fix 3 hardcoded colors
+  /premium-ios refactor animations     → add 2 micro-interactions
   /premium-humanize               → fix 6 AI-isms
 ```

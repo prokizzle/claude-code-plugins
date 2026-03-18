@@ -1,8 +1,3 @@
----
-name: premium-ios-create
-description: Use when creating new design system elements, animations, typography, custom icons, illustrations, or paywall views for an iOS app. Triggers on 'create design system', 'add animations', 'set up typography', 'generate icons', 'build paywall', 'create iOS design', 'design my app'
----
-
 # iOS Create
 
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.

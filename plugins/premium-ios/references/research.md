@@ -1,8 +1,3 @@
----
-name: premium-ios-research
-description: Use when researching iOS app competitors, design patterns, or SwiftUI architecture. Wraps premium-core research with iOS context — App Store data, SwiftUI patterns, iOS design trends. Triggers on 'research iOS apps', 'iOS competitor analysis', 'iOS design inspiration', 'SwiftUI best practices'
----
-
 # iOS Research
 
 Platform-specific research that wraps `premium-research` with iOS context.

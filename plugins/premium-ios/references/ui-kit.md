@@ -1,8 +1,3 @@
----
-name: premium-ios-ui-kit
-description: Use when building SwiftUI screens, adding UI components, creating forms/lists/cards, or making an app look premium. Triggers on 'add a card', 'build a settings screen', 'premium components', 'UI kit', 'design system components', 'empty state', 'toast notification', 'dashboard'
----
-
 # SwiftUI UI Kit — Native-First
 
 Scaffolds production-ready, theme-aware SwiftUI screens using **native controls wherever possible** and custom Premium components only where SwiftUI has no equivalent. This preserves free Liquid Glass on iOS 26+ and keeps the app aligned with platform conventions.
