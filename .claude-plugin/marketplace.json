@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -151,7 +151,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web skills — Next.js, Astro, and backend API. Router-based invocation with brainstorming walkthroughs and guided setup.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "web",
       "keywords": [
         "nextjs",
