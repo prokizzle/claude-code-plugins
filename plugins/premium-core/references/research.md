@@ -1,8 +1,3 @@
----
-name: premium-research
-description: Use when researching an app's market, competitors, design patterns, or architecture. Routes across Firecrawl, Perplexity, and Tavily providers based on query type and availability. Triggers on 'research competitors', 'analyze market', 'design inspiration', 'what do competitors charge', 'research my category'
----
-
 # Research
 
 Multi-provider research router for premium orchestrator skills. Gathers market intelligence, competitor analysis, design inspiration, and architecture patterns to personalize recommendations.

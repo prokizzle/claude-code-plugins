@@ -1,8 +1,3 @@
----
-name: premium-audit
-description: Use when running a cross-platform quality audit on accessibility, security, performance, and copy quality. Can target specific area or run full audit. Triggers on 'audit app', 'check quality', 'pre-launch checklist', 'accessibility audit', 'security review', 'performance check'
----
-
 # Cross-Platform Audit
 
 Runs quality checks across accessibility, security, performance, copy, and monetization. Can target a specific area or audit everything.

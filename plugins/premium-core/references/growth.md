@@ -1,8 +1,3 @@
----
-name: premium-growth
-description: Use when optimizing an app for growth and conversion. Orchestrates marketing-skills in sequence — product positioning, onboarding CRO, signup flow, paywall, pricing, churn prevention, referral, A/B testing, launch strategy. Triggers on 'optimize conversion', 'growth strategy', 'CRO', 'paywall optimization', 'launch plan'
----
-
 # Growth & Conversion Sequence
 
 Orchestrates the marketing-skills CRO sequence with detection (skip what's done) and research integration (personalize with market data).

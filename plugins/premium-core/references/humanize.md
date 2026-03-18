@@ -1,8 +1,3 @@
----
-name: premium-humanize
-description: Use when auditing and rewriting app copy to remove AI writing patterns. Scans all user-facing text, detects AI-isms, invokes humanizer skill, and verifies results. Triggers on 'humanize copy', 'fix AI writing', 'make copy sound natural', 'remove AI-isms', 'audit copy'
----
-
 # Humanize Copy
 
 Scans all user-facing text for AI writing patterns, invokes the `humanizer` skill to rewrite flagged content, and verifies the results.
