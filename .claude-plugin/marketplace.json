@@ -4,8 +4,8 @@
     "name": "feeling-mindful"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "2.6.0",
+    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web/watchOS development, marketing/CRO, legal docs, font tools, and project management",
+    "version": "2.7.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -163,6 +163,28 @@
         "vercel",
         "notifications",
         "webhooks"
+      ]
+    },
+    {
+      "name": "premium-watch",
+      "source": "./plugins/premium-watch",
+      "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
+      "version": "1.0.0",
+      "category": "watchos",
+      "keywords": [
+        "watchos",
+        "apple-watch",
+        "wearable",
+        "swiftui",
+        "complications",
+        "widgetkit",
+        "haptics",
+        "digital-crown",
+        "glanceability",
+        "fitness",
+        "health",
+        "smart-stack",
+        "live-activities"
       ]
     }
   ]
