@@ -2,12 +2,17 @@ import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
 
+const coerceBool = z.preprocess(
+  (v) => (v === 'true' ? true : v === 'false' ? false : v),
+  z.boolean(),
+);
+
 export const thinkSchema = z.object({
   thought: z.string().describe('The reasoning content'),
   type: z.enum(NODE_TYPES).default('thought').describe('Node type'),
-  thoughtNumber: z.number().int().min(1).describe('Current thought number'),
-  totalThoughts: z.number().int().min(1).describe('Estimated total thoughts'),
-  nextThoughtNeeded: z.boolean().describe('Whether another step is needed'),
+  thoughtNumber: z.coerce.number().int().min(1).describe('Current thought number'),
+  totalThoughts: z.coerce.number().int().min(1).describe('Estimated total thoughts'),
+  nextThoughtNeeded: coerceBool.describe('Whether another step is needed'),
   sessionId: z.string().optional().describe('Session ID (auto-generated if omitted)'),
   projectId: z.string().optional().describe('Project ID (detected from cwd if omitted)'),
   relates: z.array(z.object({
@@ -17,11 +22,11 @@ export const thinkSchema = z.object({
   })).optional().describe('Inline relationships'),
   metadata: z.record(z.unknown()).optional().describe('Flexible metadata'),
   // Backward compat
-  isRevision: z.boolean().optional(),
-  revisesThought: z.number().int().min(1).optional(),
-  branchFromThought: z.number().int().min(1).optional(),
+  isRevision: coerceBool.optional(),
+  revisesThought: z.coerce.number().int().min(1).optional(),
+  branchFromThought: z.coerce.number().int().min(1).optional(),
   branchId: z.string().optional(),
-  needsMoreThoughts: z.boolean().optional(),
+  needsMoreThoughts: coerceBool.optional(),
 });
 
 export type ThinkInput = z.infer<typeof thinkSchema>;

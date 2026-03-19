@@ -8,7 +8,10 @@ export const exportSchema = z.object({
   sessionId: z.string().optional(),
   projectId: z.string().optional(),
   type: z.union([z.enum(NODE_TYPES), z.array(z.enum(NODE_TYPES))]).optional(),
-  includeEdges: z.boolean().optional().default(true),
+  includeEdges: z.preprocess(
+    (v) => (v === 'true' ? true : v === 'false' ? false : v),
+    z.boolean(),
+  ).optional().default(true),
   outputPath: z.string().optional().describe('Write to file'),
 });
 

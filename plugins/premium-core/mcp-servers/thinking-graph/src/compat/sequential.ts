@@ -7,16 +7,21 @@ import type { ThinkingGraph } from '../engine/graph.js';
  * to the new `think` tool, preserving the original response format.
  */
 
+const coerceBool = z.preprocess(
+  (v) => (v === 'true' ? true : v === 'false' ? false : v),
+  z.boolean(),
+);
+
 export const sequentialSchema = z.object({
   thought: z.string().describe('The current thinking step'),
-  thoughtNumber: z.number().int().min(1).describe('Current thought number'),
-  totalThoughts: z.number().int().min(1).describe('Estimated total thoughts'),
-  nextThoughtNeeded: z.boolean().describe('Whether another step is needed'),
-  isRevision: z.boolean().optional(),
-  revisesThought: z.number().int().min(1).optional(),
-  branchFromThought: z.number().int().min(1).optional(),
+  thoughtNumber: z.coerce.number().int().min(1).describe('Current thought number'),
+  totalThoughts: z.coerce.number().int().min(1).describe('Estimated total thoughts'),
+  nextThoughtNeeded: coerceBool.describe('Whether another step is needed'),
+  isRevision: coerceBool.optional(),
+  revisesThought: z.coerce.number().int().min(1).optional(),
+  branchFromThought: z.coerce.number().int().min(1).optional(),
   branchId: z.string().optional(),
-  needsMoreThoughts: z.boolean().optional(),
+  needsMoreThoughts: coerceBool.optional(),
 });
 
 export type SequentialInput = z.infer<typeof sequentialSchema>;

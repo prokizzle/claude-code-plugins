@@ -9,7 +9,7 @@ import { relateSchema, relateHandler } from './tools/relate.js';
 import { recallSchema, recallHandler } from './tools/recall.js';
 import { learnSchema, learnHandler } from './tools/learn.js';
 import { exportSchema, exportHandler } from './tools/export.js';
-import { sequentialSchema, compatHandler } from './compat/sequential.js';
+// Legacy compat shim removed — use `think` tool directly
 
 // ─── Storage setup ───────────────────────────────────────
 
@@ -39,8 +39,6 @@ server.tool('recall', 'Query the thinking graph — search by text, filter by ty
 server.tool('learn', 'Store durable knowledge — code facts, tech debt, insights, principles. Deduplicates similar content.', learnSchema.shape, async (input) => learnHandler(graph, input as any));
 server.tool('export', 'Export the thinking graph as JSON or a human-readable markdown summary.', exportSchema.shape, async (input) => exportHandler(graph, input as any));
 
-// Backward compat: register the original tool name
-server.tool('sequentialthinking', 'Record a sequential thinking step (backward compatible with @modelcontextprotocol/server-sequential-thinking).', sequentialSchema.shape, async (input) => compatHandler(graph, input as any));
 
 // ─── Startup ─────────────────────────────────────────────
 

@@ -7,7 +7,7 @@ export const learnSchema = z.object({
   type: z.enum(NODE_TYPES).describe('Node type'),
   projectId: z.string().optional(),
   filePath: z.string().optional().describe('For code_facts'),
-  lineRange: z.tuple([z.number(), z.number()]).optional().describe('Line range [start, end]'),
+  lineRange: z.tuple([z.coerce.number(), z.coerce.number()]).optional().describe('Line range [start, end]'),
   severity: z.enum(['critical', 'high', 'medium', 'low']).optional().describe('For tech_debt'),
   effort: z.string().optional().describe('Estimated fix effort'),
   impact: z.string().optional().describe('What breaks if unfixed'),

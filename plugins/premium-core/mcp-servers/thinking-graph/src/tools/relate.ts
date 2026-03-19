@@ -2,13 +2,18 @@ import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { EDGE_TYPES } from '../engine/types.js';
 
+const coerceBool = z.preprocess(
+  (v) => (v === 'true' ? true : v === 'false' ? false : v),
+  z.boolean(),
+);
+
 export const relateSchema = z.object({
   sourceId: z.string().describe('Node ID (prefix with "?" for content search)'),
   targetId: z.string().describe('Node ID, content search, or principle name'),
   type: z.enum(EDGE_TYPES).describe('Relationship type'),
-  weight: z.number().min(0).max(1).optional().describe('Confidence 0-1'),
+  weight: z.coerce.number().min(0).max(1).optional().describe('Confidence 0-1'),
   reasoning: z.string().optional().describe('Why this relationship exists'),
-  bidirectional: z.boolean().optional().describe('Create reverse edge too'),
+  bidirectional: coerceBool.optional().describe('Create reverse edge too'),
 });
 
 export type RelateInput = z.infer<typeof relateSchema>;

@@ -2,20 +2,25 @@ import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
 
+const coerceBool = z.preprocess(
+  (v) => (v === 'true' ? true : v === 'false' ? false : v),
+  z.boolean(),
+);
+
 export const recallSchema = z.object({
   query: z.string().optional().describe('Full-text search'),
   type: z.union([z.enum(NODE_TYPES), z.array(z.enum(NODE_TYPES))]).optional(),
   sessionId: z.string().optional(),
   projectId: z.string().optional(),
-  crossProject: z.boolean().optional().describe('Search across all projects'),
+  crossProject: coerceBool.optional().describe('Search across all projects'),
   relatedTo: z.string().optional().describe('Find nodes connected to this ID'),
   edgeType: z.union([z.enum(EDGE_TYPES), z.array(z.enum(EDGE_TYPES))]).optional(),
   direction: z.enum(['outgoing', 'incoming', 'both']).optional(),
-  depth: z.number().int().min(1).optional().describe('Traversal depth'),
+  depth: z.coerce.number().int().min(1).optional().describe('Traversal depth'),
   since: z.string().optional().describe('ISO timestamp'),
   metadata: z.record(z.unknown()).optional(),
-  limit: z.number().int().min(1).max(100).optional(),
-  offset: z.number().int().min(0).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 export type RecallInput = z.infer<typeof recallSchema>;
