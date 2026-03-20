@@ -49,11 +49,14 @@ Create `Project.swift` and `Tuist/Package.swift` using template in `references/t
 
 Key settings:
 - `DEVELOPMENT_TEAM` — ask user for team ID
+- **Deployment target: iOS 26.0** (mandatory — no backwards compatibility)
 - Automatic code signing
 - SPM dependencies: Factory + Nuke (design system is native SwiftUI)
 - `UIAppFonts` in Info.plist (empty array, populated by `create` later)
 - StoreKit configuration file reference
 - Tuist cache enabled
+- Swift 6 language mode enabled (strict concurrency)
+- **No `UIRequiresFullscreen`** — iPad resizable windows required
 
 ### 2.3 Verify
 
@@ -110,7 +113,50 @@ Scaffold `StoreManager` from `references/storekit-config.md`:
 - Restore purchases
 - Wire with Factory DI (`@Injected`)
 
-## Step 5: CLAUDE.md
+## Step 5: Sentry Setup
+
+Invoke `/sentry-cocoa-sdk` skill to integrate the Sentry SDK for crash reporting, performance tracing, and error tracking.
+
+### 5.1 SDK Installation
+
+Add Sentry to SPM dependencies in `Tuist/Package.swift`:
+```swift
+.package(url: "https://github.com/getsentry/sentry-cocoa", from: "8.0.0")
+```
+
+### 5.2 SDK Initialization
+
+In `App.swift` or `AppDelegate`:
+```swift
+import Sentry
+
+SentrySDK.start { options in
+    options.dsn = "YOUR_DSN"
+    options.tracesSampleRate = 1.0
+    options.profilesSampleRate = 1.0
+    options.enableAutoSessionTracking = true
+    options.enableSwiftAsyncStacktraces = true
+    options.attachScreenshot = true
+    options.attachViewHierarchy = true
+    options.enableMetricKit = true
+    options.enableTimeToFullDisplayTracing = true
+}
+```
+
+### 5.3 Project Setup via MCP
+
+If user has Sentry MCP configured, use it to automate:
+- `create_project` → create Sentry project for the app
+- `create_dsn` → generate DSN
+- `find_dsns` → retrieve existing DSN if project exists
+
+Store DSN securely (not hardcoded — use Keychain or build configuration).
+
+### 5.4 Verify
+
+Trigger a test crash in simulator to confirm events reach Sentry dashboard.
+
+## Step 6: CLAUDE.md
 
 If no CLAUDE.md exists or build commands section is missing:
 
@@ -125,6 +171,17 @@ If no CLAUDE.md exists or build commands section is missing:
 Do NOT open .xcodeproj directly. Always use tuist generate first.
 ```
 
-## Step 6: Verify
+## Step 7: AWS Setup
+
+If the project will use Bedrock asset generation (nova-canvas) or IAM management:
+
+1. Check if `AWS_PROFILE` is configured: `aws sts get-caller-identity --profile premium-ios`
+2. If not configured, guide user through `references/aws-setup.md`
+3. Verify nova-canvas MCP is responsive
+4. Verify IAM MCP is responsive (for team member access management)
+
+Skip if user confirms no AWS services needed.
+
+## Step 8: Verify
 
 Run `tuist generate && tuist build` to confirm everything works together. Report what was created.

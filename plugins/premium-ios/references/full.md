@@ -6,18 +6,27 @@ Smart orchestrator that chains all verb skills with detection. Skips what's done
 
 Before starting, verify:
 - Tuist installed (`tuist version`) — if not, run `setup.sh`
-- Xcode with valid development team
+- Xcode with valid development team, iOS 26 SDK
+- AWS profile configured (`aws sts get-caller-identity --profile premium-ios`) — see `references/aws-setup.md`
 - nova-canvas MCP configured (for Bedrock asset generation)
+- IAM MCP configured (for team access management)
 - **marketing-skills plugin enabled** (for growth phase)
 - **premium-core plugin enabled** (for research/growth/humanize/audit)
+- **Axiom plugin installed** (for deep platform analysis)
 
-## Step 1: App Context
+## Step 1: Product Marketing Context
 
-Ask the user:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
 1. **App name** — what's the product called?
 2. **Category** — what space is it in?
 3. **Description** — one sentence: what does it do?
-4. **Goal** — new project or upgrading existing?
+4. **Target audience + personas** — who uses it?
+5. **Competitive landscape** — who are we up against?
+6. **Differentiation** — what makes this different?
+7. **Brand voice** — how should the app sound?
+8. **Goal** — new project or upgrading existing?
+
+The context file feeds every subsequent phase — research, create, refactor, growth, audit.
 
 ## Step 2: Research
 
@@ -40,26 +49,30 @@ Present the full status matrix:
 Project Status for {App Name}
 ═════════════════════════════
 
-  infra:         ✗ No Tuist project
-  architecture:  ⚠ MVVM in 4 screens
-  design-tokens: ✗ System colors only
-  typography:    ✗ System font
-  animations:    ✗ No premium animations
-  icons:         ⚠ SF Symbols for tab bar
-  copy:          ⚠ 8 AI-isms detected
-  monetization:  ✗ No StoreKit config
-  notifications: ✗ No notification setup
-  security:      ✓ No issues
+  infra:              ✗ No Tuist project
+  architecture:       ⚠ MVVM in 4 screens
+  design-tokens:      ✗ System colors only
+  components:         ✗ No design-system components
+  typography:         ✗ System font
+  animations:         ✗ No premium animations
+  icons:              ⚠ SF Symbols for tab bar
+  copy:               ⚠ 8 AI-isms detected
+  monetization:       ✗ No StoreKit config
+  notifications:      ✗ No notification setup
+  security:           ✓ No issues
+  observability:      ✗ No Sentry SDK, no error tracking
+  ios26-modernization: ⚠ 12 deprecated patterns (StateObject, ObservableObject...)
+  platform-integration: ✗ No App Intents, no widgets, no deep links
 
 Plan:
-  1. init          → infra, design scaffold, monetization scaffold
+  1. init          → infra, design scaffold, monetization scaffold, AWS setup
   2. configure     → (nothing needed)
   2.5 notifications → push/local notification architecture
-  3. refactor      → architecture (MVVM→MVI), icons, copy
-  4. create        → design system, animations, typography, icons, paywall
+  3. refactor      → architecture, tokens, typography, components, security, iOS 26 migration
+  4. create        → design system, animations, typography, icons, paywall, App Intents, widgets
   5. growth        → full CRO sequence
   6. humanize      → fix 8 AI-isms
-  7. audit         → final verification
+  7. audit         → final verification (14-area scan + Axiom deep analysis)
 
 Proceed? [yes / adjust plan]
 ```

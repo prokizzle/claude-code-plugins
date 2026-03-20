@@ -1,7 +1,7 @@
 {
   "name": "premium-ios",
-  "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets. Requires premium-core plugin.",
-  "version": "2.6.0",
+  "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets, iOS 26+ Liquid Glass. Requires premium-core plugin.",
+  "version": "3.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -10,8 +10,10 @@
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
     "ios",
+    "ios26",
     "premium",
     "design-system",
+    "liquid-glass",
     "tuist",
     "mvi",
     "factory",
@@ -22,9 +24,33 @@
     "design-tokens",
     "theming",
     "animations",
+    "app-intents",
+    "widgets",
+    "swiftdata",
+    "axiom",
     "research",
     "refactor",
     "audit"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "mcpServers": {
+    "nova-canvas": {
+      "command": "uvx",
+      "args": ["awslabs.nova-canvas-mcp-server@latest"],
+      "env": {
+        "AWS_PROFILE": "${AWS_PROFILE:-premium-ios}",
+        "AWS_REGION": "${AWS_REGION:-us-east-1}",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      }
+    },
+    "aws-iam": {
+      "command": "uvx",
+      "args": ["awslabs.iam-mcp-server@latest"],
+      "env": {
+        "AWS_PROFILE": "${AWS_PROFILE:-premium-ios}",
+        "AWS_REGION": "${AWS_REGION:-us-east-1}",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      }
+    }
+  }
 }

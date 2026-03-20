@@ -1,6 +1,16 @@
 # iOS Research
 
-Platform-specific research that wraps `premium-research` with iOS context.
+Platform-specific research that wraps `premium-research` with iOS context and Axiom-powered Apple documentation research.
+
+## Step 0: Product Marketing Context
+
+Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it **first**. Research depends on having clear:
+- Target audience and personas (who to research competitors for)
+- Competitive landscape (which competitors to analyze)
+- Product differentiation (what makes this app different)
+- Problems being solved (what pain points to validate in research)
+
+The context file bootstraps all research queries with the right framing.
 
 ## Step 1: Gather iOS Context
 
@@ -8,14 +18,58 @@ If not already known, ask:
 1. **App name** — what's the product called?
 2. **Category** — App Store category (Health & Fitness, Productivity, Lifestyle, etc.)
 3. **Description** — one sentence: what does it do?
-4. **Competitor URLs or names** — optional, for targeted design teardowns
+4. **Competitor URLs or names** — from product-marketing-context competitive landscape
 
 Also detect from project:
 - Deployment target (minimum iOS version)
 - Whether using SwiftUI or UIKit
 - Current dependency list (from `Tuist/Package.swift` or `Package.swift`)
 
-## Step 2: Augment Research Queries
+## Step 2: Apple Platform Research
+
+Invoke Axiom skills to gather authoritative Apple platform knowledge:
+
+### 2.1 HIG Research
+
+Invoke `axiom-hig` skill for category-appropriate design guidance:
+- Which HIG patterns apply to this app category?
+- Recommended navigation paradigm (tabs, sidebar, modal)
+- Color and typography conventions for this category
+- Platform expectations (widgets, Live Activities, complications)
+
+### 2.2 API Capabilities Research
+
+Invoke `axiom-apple-docs` skill for framework capabilities relevant to the app:
+- Which Apple frameworks should this app use? (HealthKit, MapKit, AVFoundation, etc.)
+- What iOS version features should be adopted? (Swift Concurrency, SwiftData, etc.)
+- Are there new WWDC features that apply?
+
+Use `axiom-apple-docs-research` skill for deeper investigation:
+- WWDC session transcripts for relevant technologies
+- Sample code from Apple developer documentation
+- Best practices from platform engineering guides
+
+### 2.3 Modern iOS Features
+
+Invoke `axiom-swiftui-26-ref` skill to check for latest platform features:
+- Liquid Glass design system applicability
+- New SwiftUI APIs available at deployment target
+- Foundation Models (on-device AI) opportunities
+
+Invoke `axiom-app-intents-ref` skill for system integration:
+- App Intents for Siri and Shortcuts
+- Spotlight indexing opportunities
+- Control Center widgets
+
+### 2.4 StoreKit Research
+
+If app will have monetization, invoke `axiom-storekit-ref` skill:
+- Subscription vs consumable vs non-consumable decision
+- StoreKit Views availability at deployment target
+- Family Sharing and offer code capabilities
+- Win-back offer patterns
+
+## Step 3: Augment Research Queries
 
 Add iOS-specific context to research prompts before delegating to `premium-research`:
 
@@ -27,11 +81,11 @@ Add iOS-specific context to research prompts before delegating to `premium-resea
 | Pricing | Add "App Store subscription pricing, introductory offers, family sharing" |
 | Onboarding | Add "iOS permissions (notifications, tracking, health), Sign in with Apple" |
 
-## Step 3: Delegate to Core
+## Step 4: Delegate to Core
 
 Invoke `premium-research` with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
-## Step 4: iOS-Specific Post-Processing
+## Step 5: iOS-Specific Post-Processing
 
 After core research completes, extract and highlight:
 - **SwiftUI vs UIKit split** — which competitors use each
@@ -40,7 +94,66 @@ After core research completes, extract and highlight:
 - **Dependency choices** — what frameworks competitors likely use
 - **App Store Optimization signals** — keywords, screenshot patterns, rating strategies
 
+### 5.1 Axiom-Enhanced Analysis
+
+Cross-reference research findings with Axiom knowledge:
+
+Invoke `axiom-ios-accessibility` skill:
+- "Competitors lack VoiceOver support — opportunity to differentiate"
+- Accessibility compliance level of top competitors
+
+Invoke `axiom-ios-performance` skill:
+- Performance benchmarks for the app category
+- Expected launch time, memory budget, battery impact
+
+Invoke `axiom-extensions-widgets` skill:
+- Widget opportunities competitors are using or missing
+- Live Activity patterns in this category
+
 Present findings with iOS-specific recommendations:
 - "4/5 competitors use custom design systems, not default SwiftUI styles"
 - "Market pricing clusters at $9.99/mo with 7-day free trial"
 - "Top competitor uses widgets for engagement — consider for create phase"
+- "None of the top 5 competitors support VoiceOver — accessibility is a differentiator"
+- "Category standard is NavigationSplitView on iPad — plan for it"
+
+## Step 6: CRO Research
+
+Using product-marketing-context, run targeted CRO research:
+
+### Pricing Research
+
+Invoke `/pricing-strategy` skill in research mode:
+- Map competitor pricing tiers, trial lengths, intro offers
+- Identify value metric (per-user, per-usage, flat fee) for this category
+- Benchmark against product-marketing-context competitive landscape
+
+### Onboarding Research
+
+Invoke `/onboarding-cro` skill in research mode:
+- How do top competitors structure their first-run experience?
+- What permissions do they request and when?
+- Time-to-value benchmarks for this category
+
+### Paywall Research
+
+Invoke `/paywall-upgrade-cro` skill in research mode:
+- Where in the user journey do competitors trigger paywalls?
+- What paywall patterns are used (hard gate, soft gate, metered)?
+- What social proof and objection handling patterns appear?
+
+### Launch Research (if pre-launch)
+
+Invoke `/launch-strategy` skill:
+- App Store launch patterns for this category
+- ASO keyword research (via `/app-store-optimization` skill)
+- Pre-launch audience building channels
+
+## Step 7: Save Research Artifacts
+
+Save to `.premium/research/`:
+- `market-analysis.json` — competitor data, pricing, ratings
+- `design-inspiration.json` — design patterns, color palettes, typography
+- `platform-capabilities.json` — Axiom-sourced Apple platform recommendations
+- `opportunities.json` — gaps in competitor offerings, accessibility differentiators
+- `cro-benchmarks.json` — pricing tiers, onboarding patterns, paywall triggers from competitors

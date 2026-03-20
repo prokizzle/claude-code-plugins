@@ -141,6 +141,23 @@ For each area, run the glob/grep patterns. Classify as:
 - ⚠ `.storekit` exists but products misconfigured or no paywall
 - ✓ StoreKit 2 + StoreManager + paywall + restore + error handling
 
+## Area: components
+
+**Primary signals:**
+- `grep -r "PremiumButton\|PremiumCard\|PremiumTextField\|ToastManager" --include="*.swift"` — design-system components
+- `glob **/*Components.swift` or `**/DesignSystem/**/*.swift` — component library files
+
+**Quality signals:**
+- Count: stock `Button {` vs `PremiumButton` usage in feature views
+- Count: manual card styling (`.background(Color.` + `.cornerRadius`) vs `PremiumCard`
+- Count: stock `TextField(` vs `PremiumTextField` usage
+- Check: components reference tokens, not raw colors
+
+**Status:**
+- ✗ No design-system components exist
+- ⚠ Components exist but stock controls still used for primary UI
+- ✓ All primary UI uses design-system components; stock only for system controls
+
 ## Area: security
 
 **Primary signals:**
@@ -156,3 +173,68 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ API keys hardcoded in source
 - ⚠ Keys in config but not Keychain; missing entitlements
 - ✓ Keychain for secrets; proper entitlements; ATS enabled
+
+## Area: ios26-modernization
+
+**Primary signals:**
+- `grep -r "@StateObject\|@ObservableObject\|@EnvironmentObject\|@Published" --include="*.swift"` — old observation patterns
+- `grep -r "WKWebView\|UITextView" --include="*.swift"` — UIKit bridges with SwiftUI replacements
+- `grep -r "UIRequiresFullscreen" --include="*.plist"` — deprecated iPad key
+- `grep -r "presentationBackground\|presentationCornerRadius" --include="*.swift"` — Liquid Glass conflicts
+- `grep -r "animatableData\|AnimatablePair" --include="*.swift"` — manual animation data
+- `find . -name "*.strings" -o -name "*.stringsdict"` — old localization format
+- `grep -r "NSPersistentContainer\|NSManagedObject\|import CoreData" --include="*.swift"` — Core Data
+- `grep -r "DispatchQueue\.main\.\(async\|sync\)" --include="*.swift"` — old concurrency
+
+**Quality signals:**
+- Count: total deprecated pattern instances
+- Check: `.glassEffect()` used on custom floating views
+- Check: toolbar morphing (per-view `.toolbar {}` inside NavigationStack)
+- Check: `.searchToolbarBehavior(.minimize)` on searchable views
+
+**Status:**
+- ✗ Multiple deprecated patterns, no iOS 26 API adoption
+- ⚠ Some migration done but deprecated code remains
+- ✓ Zero deprecated patterns; iOS 26 APIs adopted throughout
+
+See `references/ios26-modernization.md` for full deprecated → modern mapping.
+
+## Area: platform-integration
+
+**Primary signals:**
+- `grep -r "AppIntent\|AppShortcutsProvider\|@Parameter" --include="*.swift"` — App Intents
+- `grep -r "WidgetKit\|TimelineProvider\|Widget {" --include="*.swift"` — Widgets
+- `grep -r "ActivityKit\|ActivityAttributes" --include="*.swift"` — Live Activities
+- `grep -r "CSSearchableItem\|NSUserActivity.*isEligibleForSearch" --include="*.swift"` — Spotlight
+- `grep -r "\.onOpenURL\|URLComponents.*scheme" --include="*.swift"` — Deep linking
+
+**Quality signals:**
+- Count: App Intents defined vs features that should have them
+- Check: AppShortcutsProvider with phrases
+- Check: Widget timeline refresh strategy appropriate
+- Check: Deep links handle all major screens
+
+**Status:**
+- ✗ No App Intents, no widgets, no deep links
+- ⚠ Some integration but incomplete (widgets without Live Activities, intents without phrases)
+- ✓ App Intents + Shortcuts + Widgets + deep links covering key features
+
+## Area: observability
+
+**Primary signals:**
+- `grep -r "import Sentry\|SentrySDK" --include="*.swift"` — Sentry SDK imported
+- `grep -r "SentrySDK.start" --include="*.swift"` — SDK initialized
+- `grep -r "SentrySDK.capture\|addBreadcrumb" --include="*.swift"` — error capture + breadcrumbs
+
+**Quality signals:**
+- Count: `try?` without `SentrySDK.capture` (silent failures)
+- Count: empty `catch {}` blocks
+- Check: `tracesSampleRate` > 0 (performance tracing enabled)
+- Check: `enableAutoSessionTracking` = true
+- Check: DSN not hardcoded in source (build config or Keychain)
+- Count: breadcrumbs at key decision points (navigation, purchases, auth)
+
+**Status:**
+- ✗ No Sentry SDK, no error tracking
+- ⚠ SDK installed but silent failures present; missing breadcrumbs; no tracing
+- ✓ SDK + tracing + breadcrumbs at all key points + zero silent failures

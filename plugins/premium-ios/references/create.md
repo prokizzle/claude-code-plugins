@@ -2,6 +2,18 @@
 
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
+## Step 0: Product Marketing Context
+
+Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. This file provides target audience, personas, competitive landscape, brand voice, and proof points used throughout creation.
+
+The context file informs:
+- **Theme selection** → brand personality, competitive differentiation
+- **Paywall copy** → objection handling, value propositions, social proof
+- **Onboarding flow** → persona pain points, aha moments
+- **Icon/illustration tone** → brand voice, category conventions
+
+Do not proceed without this file.
+
 ## Step 1: Detection
 
 Scan the project using `references/detection-rules.md`. Filter to areas with status `✗ missing` in creative/generative domains.
@@ -30,6 +42,12 @@ Use `/brainstorming` + thinking-graph to choose direction:
 - Light + dark mode palette
 - Brand personality → color/typography mood
 
+Invoke `axiom-hig` skill for Apple HIG guidance on:
+- Semantic color usage (label, secondaryLabel, systemBackground)
+- Material and vibrancy choices
+- Dark mode contrast requirements
+- Platform color conventions
+
 **Research integration:** If `.premium/research/design-inspiration.json` exists:
 - "Competitors use: {palette descriptions}"
 - "Category trends: {relevant design patterns}"
@@ -51,11 +69,24 @@ From `references/native-components.md`:
 - `ToastManager` — success, error, info notifications
 - Apply design tokens to all components
 
+Invoke `axiom-swiftui-layout` skill to ensure components are adaptive:
+- Support all device sizes (iPhone SE through Pro Max)
+- Dynamic Type scaling built in from the start
+- Safe area and Dynamic Island accommodation
+
+Invoke `axiom-ios-accessibility` skill to build accessible components:
+- VoiceOver labels and traits on all interactive elements
+- Minimum 44pt touch targets
+- `accessibilityAddTraits` for semantic meaning
+- `accessibilityHint` for non-obvious interactions
+
 ## Step 3: Animation Creation
 
 If `animations` is missing:
 
 Use thinking-graph to plan integration points per `references/native-animations.md`.
+
+Invoke `axiom-swiftui-animation-ref` skill for animation API patterns — spring parameters, phase animators, keyframe animators, custom timing curves.
 
 ### Complex animations:
 - **Onboarding:** `PulseAnimation`, `WaveAnimation`, `FloatingParticles`
@@ -70,10 +101,24 @@ Use thinking-graph to plan integration points per `references/native-animations.
 - Delete: `.shakeEffect(trigger:)`
 - Purchase success: `.bounceEffect(trigger:)`, `.confettiEffect(trigger:)`
 
+### Haptic pairing:
+
+Invoke `axiom-haptics` skill for Core Haptics patterns:
+- Button press → `.impact(.light)` or `.impact(.medium)`
+- Success → `.notification(.success)`
+- Error → `.notification(.error)`
+- Destructive action → `.notification(.warning)`
+- Celebration → custom `CHHapticPattern` with ramp
+
 ### Navigation transitions:
 - Hero: `matchedGeometryEffect`
 - Page: `.slideFromRight`, `.slideFromBottom`, `.scaleUp`
 - Dismiss: `.swipeToDismiss()`
+
+Invoke `axiom-swiftui-gestures` skill for gesture-driven animations — drag-to-dismiss, swipe actions, long-press menus with haptic feedback.
+
+### Reduced-motion alternatives:
+All animations must check `accessibilityReduceMotion` and provide a subtle fallback (fade or instant transition).
 
 ## Step 4: Typography Creation
 
@@ -85,6 +130,12 @@ If `typography` is missing:
 4. Register in `UIAppFonts` (Tuist Info.plist)
 5. Map to typography tokens via `WhiteLabelConfig.fontFamily`
 6. Update `TypographyTokens.swift` with custom font family
+
+Invoke `axiom-ios-accessibility` skill for Dynamic Type compliance:
+- All text styles must support Dynamic Type scaling
+- Use `@ScaledMetric` for spacing that scales with text
+- Test at all accessibility sizes (xSmall through AX5)
+- Ensure no text truncation at largest sizes
 
 **Research integration:** If design-inspiration research exists, suggest fonts that match competitor quality level and category tone.
 
@@ -101,7 +152,15 @@ Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`
 - Generate ALL in one batch for visual consistency
 - Only keep SF Symbols for system actions (back, share, search)
 
-### 5.2 Illustrations
+### 5.2 SF Symbol Configuration
+
+Invoke `axiom-sf-symbols` skill for remaining SF Symbols:
+- Choose rendering mode per symbol (monochrome, hierarchical, palette, multicolor)
+- Apply symbol effects where appropriate (`.symbolEffect(.bounce)`, `.symbolEffect(.pulse)`)
+- Set variable value for progress indicators
+- Ensure accessibility labels on all symbol images
+
+### 5.3 Illustrations
 
 Use thinking-graph to plan illustration needs:
 - Onboarding screens
@@ -118,16 +177,190 @@ Cache with Nuke, display with `LazyImage`.
 
 If paywall view is missing (but StoreKit is configured by `init`):
 
-Build paywall using:
-- `PremiumCard` for plan options
+Invoke `axiom-in-app-purchases` skill for StoreKit 2 implementation patterns:
+- Testing-first workflow with `.storekit` configuration
+- `StoreManager` with proper `Transaction.updates` listener
+- `Product.products(for:)` loading with error handling
+- `Transaction.currentEntitlements` for entitlement checking
+- `AppStore.sync()` for restore purchases
+
+Reference `axiom-storekit-ref` skill for complete API coverage.
+
+### Paywall CRO
+
+Invoke `/paywall-upgrade-cro` skill for conversion-optimized paywall design:
+- Value-before-ask principle — show benefits before price
+- Trigger point strategy (feature gates, usage limits, trial expiration)
+- Objection handling from product-marketing-context (address top 3 objections inline)
+- Social proof from proof points (review count, "X people upgraded this week")
+
+Invoke `/pricing-strategy` skill for tier structure:
+- Good-Better-Best framework with 3 tiers
+- Anchor pricing to competitor research data
+- Highlight recommended tier with visual emphasis
+- Introductory offer / free trial strategy
+
+Build paywall UI using:
+- `PremiumCard` for plan options (recommended tier gets `.glassEffect()` prominence)
 - `PulseAnimation` or `SuccessCheckmark` for premium badge
 - `.confettiEffect()` + `.bounceEffect()` on purchase success
 - Design tokens for consistent styling
-- Feature comparison list
-- Social proof elements (review count, "X people upgraded this week")
+- Feature comparison list from product-marketing-context differentiation points
+- CTA copy using customer language from context file
+
+Invoke `axiom-ios-accessibility` skill for paywall accessibility:
+- VoiceOver must read pricing clearly
+- Plan comparison table must be navigable
+- Purchase button states (loading, disabled, error) announced
+
+### Churn Prevention
+
+Invoke `/churn-prevention` skill to build cancel flow alongside paywall:
+- Cancellation survey (why are you leaving?)
+- Save offers (discount, pause, downgrade)
+- Win-back timing strategy
+
+### Onboarding Flow
+
+Invoke `/onboarding-cro` skill for first-run experience:
+- Map aha moments from product-marketing-context personas
+- Progressive disclosure — don't ask for everything upfront
+- Permission priming screens (notifications, tracking) with benefit framing
+- Empty state design that guides to first value
+- Progress indicators for multi-step onboarding
+
+Use design system components + animations for onboarding screens (PulseAnimation for highlights, FloatingParticles for celebration).
 
 **Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.
 
-## Step 7: Verify
+## Step 7: Navigation & Chrome
 
-Run `tuist build` to ensure all new code compiles. Preview key screens if simulator available. Report what was created.
+Invoke `axiom-swiftui-nav` skill for navigation architecture:
+- `NavigationStack` vs `NavigationSplitView` decision
+- Deep link handling via `NavigationPath`
+- Tab bar configuration with custom icons from Step 5
+
+Reference `references/native-chrome-theming.md` for toolbar and tab bar theming with design tokens.
+
+### iOS 26 Liquid Glass Chrome
+
+Invoke `axiom-liquid-glass` skill for Liquid Glass adoption:
+- Toolbar morphing: per-view `.toolbar {}` inside NavigationStack with matched `toolbar(id:)` for stable items
+- `ToolbarSpacer(.flexible)` to push items apart
+- `ToolbarItemGroup` for visually grouped items sharing glass background
+- `DefaultToolbarItem(kind: .search)` to position search in bottom bar
+- `.searchToolbarBehavior(.minimize)` for compact search
+- `Button(role: .close)` and `Button(role: .confirm)` for system-styled actions
+- `.safeAreaBar(edge: .bottom)` with `.scrollEdgeEffectStyle(.soft)` for sticky action bars
+- `.glassEffect()` on custom floating views
+- `GlassEffectContainer` when multiple glass elements are nearby
+
+### iPad Support
+
+- Support resizable windows (no `UIRequiresFullscreen`)
+- `.commands { }` for iPad menu bar
+- `NavigationSplitView` for sidebar navigation on iPad
+
+## Step 8: App Intents & Discoverability
+
+If `platform-integration` is ✗ missing:
+
+Invoke `axiom-app-intents-ref` skill for App Intents implementation.
+Invoke `axiom-app-discoverability` skill for the 6-step discoverability strategy.
+
+### 8.1 App Intents
+
+Create intents for key user actions:
+- Each major feature gets an `AppIntent` with `@Parameter` inputs
+- `perform()` returns `.result(value:)` or opens the app
+- Use `@Dependency` for injecting services
+
+### 8.2 App Shortcuts
+
+Create `AppShortcutsProvider`:
+- Define `appShortcuts` with suggested phrases
+- Cover top 3-5 user flows
+- Include parameter summaries
+
+### 8.3 Spotlight Integration
+
+Invoke `axiom-core-spotlight-ref` skill:
+- Index key content with `CSSearchableItem`
+- `NSUserActivity` for recents and handoff
+- `attributeSet` with title, description, thumbnail
+
+## Step 9: Widgets & Live Activities
+
+If app would benefit from glanceable information:
+
+Invoke `axiom-extensions-widgets` skill for widget architecture.
+
+### 9.1 Widget Target
+
+- Create widget extension target in Tuist config
+- Implement `TimelineProvider` with appropriate refresh strategy
+- Share data with main app via App Group
+- Support multiple widget families (small, medium, large)
+
+### 9.2 Live Activities (if applicable)
+
+- Define `ActivityAttributes` for real-time state
+- Design Lock Screen and Dynamic Island presentations
+- Handle start, update, and end lifecycle
+
+## Step 10: Sentry Instrumentation
+
+All new code should be instrumented with Sentry from the start. Don't add observability as an afterthought.
+
+### 10.1 Performance Tracing
+
+Invoke `/sentry-setup-tracing` skill. Add spans to:
+- **Paywall flow:** measure time from paywall view → purchase complete
+- **Onboarding flow:** measure time from first screen → activation
+- **StoreKit operations:** wrap `Product.products(for:)` and purchase calls
+- **Network requests:** auto-instrumented by Sentry iOS SDK if enabled
+
+### 10.2 Structured Logging
+
+Invoke `/sentry-setup-logging` skill. Add breadcrumbs to:
+- Navigation events (screen transitions)
+- User actions (button taps, purchases, settings changes)
+- Entitlement checks (granted/denied)
+- Deep link handling
+
+### 10.3 Custom Metrics
+
+Invoke `/sentry-setup-metrics` skill. Track:
+- `paywall.view_count` — counter
+- `paywall.conversion_rate` — gauge
+- `onboarding.completion_step` — distribution
+- `purchase.latency` — distribution
+- `app.launch_time` — distribution (Time to Full Display)
+
+### 10.4 Error Boundaries
+
+Ensure every new feature has proper error handling with Sentry capture:
+- `SentrySDK.capture(error:)` for recoverable errors
+- `SentrySDK.capture(message:)` for unexpected states
+- Never use `try?` without logging — always `do { try } catch { SentrySDK.capture(error: error) }`
+
+## Step 11: AWS Asset Generation
+
+Ensure nova-canvas MCP is configured per `references/aws-setup.md`.
+Ensure IAM MCP is available for team access management.
+
+Use nova-canvas MCP to generate all visual assets in Steps 5 (icons, illustrations) with the design system color palette baked into every prompt.
+
+If AWS credentials are not configured, guide user through `references/aws-setup.md`.
+
+## Step 12: Verify
+
+Build verification:
+1. Run `tuist build` (or Xcode MCP `BuildProject`) to ensure all new code compiles
+2. If Xcode MCP available, use `RenderPreview` to verify key screens visually
+3. Run Axiom agents in parallel for quality validation of new code:
+   - `axiom:accessibility-auditor` — verify all new UI is accessible
+   - `axiom:swiftui-layout-auditor` — verify layouts adapt correctly
+   - `axiom:swiftui-performance-analyzer` — catch expensive patterns early
+   - `axiom:liquid-glass-auditor` — verify Liquid Glass adoption
+4. Report what was created and any issues found
