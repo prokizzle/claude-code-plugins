@@ -58,6 +58,13 @@ DaisyUI components automatically consume these CSS custom properties via theme c
 
 For complex interactive patterns (comboboxes, dialogs, disclosure panels), use Tailwind UI with Headless UI (`npm i @headlessui/react`).
 
+**Tailwind UI component references**: Tailwind UI is a paid product and its code is not included here. If the user has a license, ask them for the matching components from their own copy:
+- Marketing — heroes, headers, pricing, CTAs, testimonials, footers
+- Application UI — dashboards, forms, tables, sidebars, modals
+- Ecommerce — product pages, carts, checkout, store navigation
+
+Without a license, build the same structure from DaisyUI 5 and Headless UI. Either way, layer DaisyUI 5 semantic classes and project `@theme` tokens on top.
+
 Add Framer Motion (`npm i framer-motion`) for orchestrated animations and page transitions.
 
 ---

@@ -56,15 +56,20 @@ Update `packages/ui/globals.css` with Tailwind v4 `@theme` block:
 
 ### 2.4 Build Component Library
 
-In `packages/ui/src/components/`:
-- `Button` — primary, secondary, outline, ghost, destructive variants
-- `Card` — elevated, outlined, interactive variants
-- `Input` — with floating label, validation states, error messages
-- `Dialog` / `Sheet` — modal and slide-over patterns
-- `Toast` — success, error, info, warning notifications
-- `Badge` — status indicators
-- `Tabs` — navigation and content switching
-- `DataTable` — sortable, filterable, paginated
+Use component references as the foundation. If the user has a Tailwind UI license, ask them for the matching components from their own copy; this marketplace does not include any. Otherwise build from DaisyUI 5 and Headless UI. Pick by what's being built:
+
+- **Marketing pages** (landing, pricing, heroes, CTAs): Tailwind UI "Marketing"
+- **App UI** (dashboards, forms, tables, sidebars): Tailwind UI "Application UI"
+- **Ecommerce** (product pages, carts, checkout): Tailwind UI "Ecommerce"
+
+Read the matching reference, if there is one, then adapt it:
+1. Apply the project's `@theme` design tokens (replace default Tailwind UI colors)
+2. Layer DaisyUI 5 semantic classes where they simplify (e.g., `btn`, `card`, `badge`)
+3. Convert `<img>` → `next/image`, `<a>` → `next/link`
+4. Add Framer Motion animations to interactive elements
+5. Export from barrel file in `packages/ui/src/components/`
+
+For components NOT covered by Tailwind UI references, build from scratch using design tokens:
 - All components use `cn()` utility and design tokens
 - All components export from barrel file
 

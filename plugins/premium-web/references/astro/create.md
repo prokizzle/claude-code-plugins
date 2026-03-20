@@ -98,32 +98,29 @@ See `references/shared/design-system.md` for token integration.
 
 ## Step 3: Component Split
 
-Build both component layers:
+Use component references as the foundation. If the user has a Tailwind UI license, ask them for the matching components from their own copy; this marketplace does not include any. Otherwise build from DaisyUI 5 and Headless UI. Pick by what's being built:
+
+- **Marketing pages** (landing, pricing, heroes, CTAs): Tailwind UI "Marketing"
+- **App UI** (dashboards, forms, tables, sidebars): Tailwind UI "Application UI"
+- **Ecommerce** (product pages, carts, checkout): Tailwind UI "Ecommerce"
+
+Read the matching reference, if there is one, then split into Astro static + React islands:
 
 ### 3.1 Astro Static Components (zero JS)
 
-Create in `src/components/astro/`:
-- `Header.astro` — site navigation, static links
-- `Footer.astro` — site footer, static links
-- `HeroSection.astro` — landing page hero
-- `ContentCard.astro` — blog/content cards
-- `FeatureGrid.astro` — feature showcase
-- `CTASection.astro` — call-to-action blocks
-- `SEOHead.astro` — meta tags, OG, structured data
-
-All styled with Tailwind utility classes referencing theme tokens. No JavaScript shipped.
+Convert presentational Tailwind UI references to `.astro` files in `src/components/astro/`:
+- `className` → `class`, remove `export default function`, remove `'use client'`
+- Apply project `@theme` design tokens (replace default colors)
+- Layer DaisyUI 5 semantic classes where they simplify
+- No JavaScript shipped
 
 ### 3.2 React Island Components (interactive)
 
-Create in `src/components/react/`:
-- `SearchDialog.tsx` — search with filtering (`client:idle`)
-- `AuthButton.tsx` — Clerk sign-in/out (`client:load`)
-- `DashboardWidget.tsx` — interactive data display (`client:visible`)
-- `ContactForm.tsx` — form with validation (`client:visible`)
-- `ThemeToggle.tsx` — dark mode switch (`client:load`)
-- `MobileNav.tsx` — mobile menu with sheet (`client:media="(max-width: 768px)"`)
-
-Tailwind UI headless components (`@headlessui/react`) used here for complex interactions (Dialog, Menu, Combobox, Listbox). DaisyUI classes used for styling. Framer Motion for entrance/exit animations. Each island mounted in `.astro` pages with appropriate `client:*` directive.
+Keep interactive Tailwind UI references as `.tsx` in `src/components/react/`:
+- Components using `useState`, `@headlessui/react`, or event handlers stay as React islands
+- Mount with appropriate `client:*` directive (`client:load`, `client:visible`, `client:idle`, `client:media`)
+- Add Framer Motion animations to interactive elements
+- DaisyUI classes for styling, Headless UI for behavior
 
 ### 3.3 Framer Motion in Islands Only
 
