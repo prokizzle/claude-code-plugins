@@ -1,0 +1,310 @@
+# Premium Web — Full Orchestrator
+
+Takes a product idea from zero to launched web app. Guides through exploration, framework selection, design, build, marketing, and launch. Delegates to framework-specific skills once the decision is made.
+
+## Phase 0: Idea Discovery
+
+### 0.1 Gather Context
+
+Ask the user:
+1. **What's the idea?** — Describe your product in one sentence
+2. **Who is it for?** — Target audience
+3. **How does it make money?** — Free, freemium, subscription, one-time, marketplace?
+4. **What exists today?** — New idea, existing codebase, redesign?
+
+### 0.2 Brainstorm
+
+Invoke `superpowers:brainstorming` with the idea context. Explore:
+- Value proposition clarity
+- Competitive positioning
+- Feature prioritization (MVP scope)
+- Technical constraints and opportunities
+
+Use thinking-graph MCP to map the idea space and surface non-obvious connections.
+
+### 0.3 Product Marketing Foundation
+
+Invoke `product-marketing-context` to establish:
+- Positioning statement
+- Audience segments
+- Brand voice and personality
+- Key differentiators
+
+Save to `.premium/research/product-context.json`.
+
+## Phase 1: Research + Framework Decision
+
+### 1.1 Market Research
+
+Invoke `/premium-core research` with the product context. This produces:
+- Competitor analysis (tech stacks, Lighthouse scores, design patterns)
+- Pricing benchmarks for the category
+- Design inspiration from top performers
+- SEO landscape analysis
+
+Results saved to `.premium/research/`.
+
+### 1.2 Framework Decision
+
+This is the key decision premium-web orchestrates. Present the framework comparison:
+
+```
+Framework Decision for {Product Name}
+══════════════════════════════════════
+
+Choose your primary framework:
+
+┌─────────────┬──────────────────────────────────────────────────────┐
+│ Next.js     │ Best for:                                            │
+│             │ • SaaS apps, dashboards, admin panels                │
+│             │ • Apps with heavy auth/user state                    │
+│             │ • Real-time features (chat, collaboration)           │
+│             │ • Complex forms and data mutations                   │
+│             │ • API-heavy apps with tRPC                           │
+│             │ Stack: Turborepo + tRPC + Drizzle + Clerk + Vercel   │
+├─────────────┼──────────────────────────────────────────────────────┤
+│ Astro       │ Best for:                                            │
+│             │ • Content sites, blogs, docs, marketing sites        │
+│             │ • SEO-critical pages (near-zero JS by default)       │
+│             │ • Hybrid sites (static marketing + app sections)     │
+│             │ • E-commerce storefronts with fast page loads         │
+│             │ • Sites with Content Collections                     │
+│             │ Stack: Islands + Content Collections + Vercel         │
+├─────────────┼──────────────────────────────────────────────────────┤
+│ Both        │ Best for:                                            │
+│             │ • Products with a marketing site AND a web app       │
+│             │ • Astro for public pages, Next.js for app dashboard  │
+│             │ • Shared design system, separate deployments         │
+└─────────────┴──────────────────────────────────────────────────────┘
+
+Based on your product: [recommendation with reasoning]
+
+Which framework? [nextjs / astro / both]
+```
+
+**Decision factors** (use thinking-graph to weigh):
+- Content-to-interaction ratio (high content → Astro, high interaction → Next.js)
+- SEO importance (critical → Astro, moderate → Next.js with metadata API)
+- Real-time needs (yes → Next.js)
+- Auth complexity (complex → Next.js with Clerk)
+- Build budget (small team → pick one; funded → both is fine)
+
+If **both**: Astro for marketing/content, Next.js for app. Shared design tokens via `packages/ui/` in a Turborepo.
+
+### 1.3 Stack Confirmation
+
+After framework selection, confirm the full stack:
+
+```
+Stack for {Product Name}
+════════════════════════
+
+  Framework:   {Next.js / Astro / Both}
+  Styling:     Tailwind v4 + DaisyUI 5 + Tailwind UI components
+  Animations:  Framer Motion (in React components)
+  Auth:        {Clerk / custom / none}
+  Database:    {Drizzle + Postgres / Supabase / none}
+  CMS:         {Sanity / Content Collections / none}
+  Payments:    {Stripe / none}
+  Hosting:     Vercel
+  Monitoring:  Sentry + PostHog
+  Icons:       better-icons MCP (single collection)
+  Assets:      Nova Canvas (brand illustrations, OG images)
+
+Proceed with this stack? [yes / adjust]
+```
+
+## Phase 2: Design Direction
+
+### 2.1 Visual Identity
+
+Use `/premium-web design` (reads `references/web/design.md`) to establish:
+- Color palette (light + dark mode) via BM25 design search
+- Typography selection (Google Fonts via `google-font-downloader`)
+- Border radius philosophy
+- Shadow/elevation system
+- Design tokens in Tailwind v4 `@theme`
+
+### 2.2 Component Selection
+
+Based on what the product needs, identify Tailwind UI component categories:
+
+**Marketing pages needed?** → Plan Tailwind UI "Marketing" sections
+- Heroes, headers, footers, pricing, testimonials, CTAs, FAQ, about, contact
+
+**App UI needed?** → Plan Tailwind UI "Application UI" sections
+- Sidebar, navbar, tables, forms, modals, command palette, settings
+
+**E-commerce needed?** → Plan Tailwind UI "Ecommerce" sections
+- Product pages, cart, checkout, category filters, store navigation
+
+Present the component plan:
+```
+Component Plan for {Product Name}
+══════════════════════════════════
+
+Marketing:
+  ✓ Header — with-full-width-flyout-menu
+  ✓ Hero — split-with-image
+  ✓ Features — centered-2x2-grid
+  ✓ Pricing — three-tiers-with-toggle
+  ✓ Testimonials — grid
+  ✓ Footer — 4-column-with-newsletter
+  ✓ CTA — simple-centered
+
+App UI:
+  ✓ Sidebar — brand-dark
+  ✓ Navbar — with-search
+  ✓ Tables — full-width-with-avatars
+  ✓ Forms — labels-on-left
+  ✓ Command Palette — with-icons
+
+Approve component selections? [yes / customize]
+```
+
+### 2.3 Brand Assets
+
+Generate early with Nova Canvas MCP:
+- Logo / wordmark (using color palette)
+- Hero illustration
+- OG images for social sharing
+- Error/empty state illustrations
+
+Establish icon direction with better-icons MCP — pick ONE collection.
+
+## Phase 3: Build
+
+### 3.1 Infrastructure
+
+Delegate to the chosen framework's init:
+- **Next.js:** invoke `/premium-web:nextjs init`
+- **Astro:** invoke `/premium-web:astro init`
+- **Both:** invoke nextjs init first (Turborepo), then astro init as a separate package
+
+**Gate:** Verify build succeeds.
+
+### 3.2 Configure
+
+Delegate to the chosen framework's configure:
+- **Next.js:** invoke `/premium-web:nextjs configure`
+- **Astro:** invoke `/premium-web:astro configure`
+
+**Gate:** Verify build still succeeds.
+
+### 3.3 Create (Design System + Components)
+
+Delegate to the chosen framework's create:
+- **Next.js:** invoke `/premium-web:nextjs create`
+- **Astro:** invoke `/premium-web:astro create`
+
+The create workflow now uses Tailwind UI references (integrated in last update). It will:
+1. Read the selected reference components, from the user's own Tailwind UI license if they have one
+2. Apply project `@theme` design tokens
+3. Layer DaisyUI 5 semantic classes
+4. Add Framer Motion animations
+5. Adapt to framework (next/image, next/link for Next.js; className→class, islands for Astro)
+
+**Gate:** User reviews design choices and visual output.
+
+### 3.4 Refactor
+
+If upgrading an existing project:
+- **Next.js:** invoke `/premium-web:nextjs refactor`
+- **Astro:** invoke `/premium-web:astro refactor`
+
+**Gate:** Verify build succeeds. User reviews refactored code.
+
+### 3.5 API Services
+
+If the product needs backend services:
+- Invoke `/premium-web:api full` for brainstorm + chain
+- Or invoke specific services: `/premium-web:api notifications`, `/premium-web:api auth`, etc.
+
+## Phase 4: Marketing + Growth
+
+### 4.1 Copy
+
+Write all marketing copy using product-marketing-context as foundation:
+- Homepage hero copy
+- Feature descriptions
+- Pricing page copy
+- CTA copy
+- Error messages and empty states
+
+Run ALL copy through `humanizer` to remove AI-isms.
+
+### 4.2 CRO Sequence
+
+Invoke `/premium-core growth` for the full CRO optimization:
+- Onboarding flow optimization
+- Signup flow CRO
+- Paywall/upgrade CRO
+- Pricing strategy validation
+- Churn prevention
+- Referral program design
+- A/B test setup
+
+### 4.3 Email Marketing
+
+Set up Resend + React Email for:
+- Welcome sequence
+- Onboarding drip
+- Re-engagement
+- Transactional notifications
+
+### 4.4 Launch Strategy
+
+Invoke `launch-strategy` for phased rollout plan:
+- Pre-launch (waitlist, beta)
+- Launch day (Product Hunt, social, email blast)
+- Post-launch (iteration, growth loops)
+
+## Phase 5: Quality + Launch Readiness
+
+### 5.1 Observability
+
+Set up monitoring:
+- Invoke `sentry-setup-logging`, `sentry-setup-tracing`, `sentry-setup-metrics`
+- PostHog for product analytics and feature flags
+- Vercel Analytics + Speed Insights
+
+### 5.2 Final Audit
+
+Invoke the chosen framework's audit:
+- **Next.js:** invoke `/premium-web:nextjs audit`
+- **Astro:** invoke `/premium-web:astro audit`
+
+### 5.3 Launch Checklist
+
+```
+Launch Readiness for {Product Name}
+════════════════════════════════════
+
+  Performance:    □ Core Web Vitals passing (LCP < 2.5s, INP < 200ms, CLS < 0.1)
+  SEO:            □ Metadata, OG images, sitemap.xml, robots.txt, structured data
+  Security:       □ Env vars audited, CORS, rate limiting, CSP headers
+  Accessibility:  □ WCAG 2.1 AA compliance
+  Monitoring:     □ Sentry + PostHog configured
+  CI/CD:          □ Preview deployments per PR, staging environment
+  Copy:           □ All copy humanized, no AI-isms
+  Assets:         □ Custom icons, illustrations, OG images
+  Legal:          □ Privacy policy, terms of service
+  Marketing:      □ Launch strategy defined, channels prepared
+
+All checks passing? Ship it.
+```
+
+Present final report with:
+- What was built in this session
+- Architecture decisions and reasoning
+- Areas needing future attention
+- Quality scores per area
+- Competitive comparison (if research available)
+
+## Resume Capability
+
+If the user stops mid-flow and returns later:
+- Phase 0-1 context is in `.premium/research/`
+- Phase 2+ state is detected from the actual project files
+- Already-completed items show as done and are skipped
+- The orchestrator resumes from where things stand

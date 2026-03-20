@@ -1,7 +1,7 @@
 {
   "name": "premium-web",
-  "description": "Premium web app skills — Next.js, Astro, and backend API. Router-based: /premium-web:nextjs, /premium-web:astro, /premium-web:api",
-  "version": "1.3.0",
+  "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
+  "version": "2.0.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
