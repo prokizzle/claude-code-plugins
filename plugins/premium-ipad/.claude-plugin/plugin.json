@@ -1,0 +1,10 @@
+{
+  "name": "premium-ipad",
+  "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction. Extends premium-ios patterns for iPad.",
+  "version": "1.0.0",
+  "author": { "name": "feeling-mindful", "url": "https://github.com/feeling-mindful" },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": ["ipad", "ipados26", "windowing", "multitasking", "stage-manager", "menu-bar", "external-display", "pointer", "liquid-glass"],
+  "license": "MIT"
+}

@@ -1,0 +1,22 @@
+{
+    "name": "premium-tvos",
+    "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass. Init, create, refactor, audit, research.",
+    "version": "1.0.0",
+    "author": {
+        "name": "feeling-mindful",
+        "url": "https://github.com/feeling-mindful"
+    },
+    "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+    "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+    "keywords": [
+        "tvos",
+        "apple-tv",
+        "focus-engine",
+        "siri-remote",
+        "top-shelf",
+        "10-foot-ui",
+        "swiftui",
+        "liquid-glass"
+    ],
+    "license": "MIT"
+}

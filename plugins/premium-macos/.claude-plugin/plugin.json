@@ -1,0 +1,23 @@
+{
+    "name": "premium-macos",
+    "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, NSWindow, menu bar, distribution (App Store + direct). Init, create, refactor, audit, research.",
+    "version": "1.0.0",
+    "author": {
+        "name": "feeling-mindful",
+        "url": "https://github.com/feeling-mindful"
+    },
+    "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+    "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+    "keywords": [
+        "macos",
+        "tahoe",
+        "appkit",
+        "swiftui",
+        "liquid-glass",
+        "menu-bar",
+        "nswindow",
+        "notarization",
+        "sparkle"
+    ],
+    "license": "MIT"
+}

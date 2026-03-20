@@ -173,6 +173,24 @@
       ]
     },
     {
+      "name": "premium-ipad",
+      "source": "./plugins/premium-ipad",
+      "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction",
+      "version": "1.0.0",
+      "category": "ipad",
+      "keywords": [
+        "ipad",
+        "ipados26",
+        "windowing",
+        "multitasking",
+        "stage-manager",
+        "menu-bar",
+        "external-display",
+        "pointer",
+        "liquid-glass"
+      ]
+    },
+    {
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
@@ -192,6 +210,41 @@
         "health",
         "smart-stack",
         "live-activities"
+      ]
+    },
+    {
+      "name": "premium-tvos",
+      "source": "./plugins/premium-tvos",
+      "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass",
+      "version": "1.0.0",
+      "category": "tvos",
+      "keywords": [
+        "tvos",
+        "apple-tv",
+        "focus-engine",
+        "siri-remote",
+        "top-shelf",
+        "10-foot-ui",
+        "swiftui",
+        "liquid-glass"
+      ]
+    },
+    {
+      "name": "premium-macos",
+      "source": "./plugins/premium-macos",
+      "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct)",
+      "version": "1.0.0",
+      "category": "macos",
+      "keywords": [
+        "macos",
+        "tahoe",
+        "appkit",
+        "swiftui",
+        "liquid-glass",
+        "menu-bar",
+        "nswindow",
+        "notarization",
+        "sparkle"
       ]
     }
   ]
