@@ -24,8 +24,31 @@ For each area, run the glob/grep patterns. Classify as:
 
 **Status:**
 - ✗ No `Project.swift` AND no `.xcodeproj`
-- ⚠ Project exists but `tuist generate` or `tuist build` fails
+- ⚠ `.xcodeproj` exists but no Tuist `Project.swift` (needs migration); OR Tuist exists but build fails
 - ✓ `tuist generate && tuist build` succeeds
+
+**Migration trigger:** If `.xcodeproj` exists without `Project.swift`, flag for Tuist migration in refactor Step 1.5.
+
+## Area: project-config
+
+**Primary signals:**
+- `glob **/CLAUDE.md` — Claude Code configuration
+- `glob **/.cursorrules` — Cursor rules
+- `glob **/.github/copilot-instructions.md` — Copilot instructions
+- `glob **/.gemini/context.md` — Gemini context
+- `glob **/AGENTS.md` — Agent configuration
+
+**Quality signals:**
+- CLAUDE.md contains build commands section
+- CLAUDE.md mentions architecture pattern (MVI)
+- CLAUDE.md mentions iOS 26 / deployment target
+- CLAUDE.md mentions Tuist (not raw xcodebuild)
+- Multi-editor configs exist and are consistent with CLAUDE.md
+
+**Status:**
+- ✗ No CLAUDE.md or empty/stale
+- ⚠ CLAUDE.md exists but missing build commands, architecture, or conventions
+- ✓ CLAUDE.md + build commands + architecture + conventions; multi-editor configs synced
 
 ## Area: architecture
 

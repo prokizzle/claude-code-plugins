@@ -48,23 +48,81 @@ Refactoring opportunities:
 Refactor all? Or pick areas: [architecture, design-tokens, typography, animations, icons, components, monetization, security, copy]
 ```
 
+## Step 1.5: Infrastructure & Tooling
+
+### Tuist Migration
+
+If project uses raw `.xcodeproj` or SPM-only (no Tuist):
+
+Invoke `migrating-to-tuist-generated-projects` skill for migration workflow:
+1. Scan existing project structure (targets, schemes, dependencies, build settings)
+2. Create `Project.swift` and `Tuist/Package.swift` from existing configuration
+3. Map external dependencies (SPM packages → Tuist Package.swift)
+4. Migrate build settings, Info.plist, entitlements
+5. Run `tuist generate && tuist build` — verify parity with old project
+6. Delete old `.xcodeproj` once Tuist generates successfully
+
+**This is a prerequisite for all other refactoring** — Tuist manages the project from this point forward.
+
+### Skill Discovery & Installation
+
+Scan the codebase to identify domains, then install relevant skills using `find-skills`:
+
+1. **Detect codebase domains:**
+   - Check for Swift/SwiftUI (→ `swift-best-practices`, `ios-development`)
+   - Check for Tuist (→ `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`)
+   - Check for Sentry (→ `sentry-cocoa-sdk`, `sentry-cli`)
+   - Check for StoreKit (→ `axiom-in-app-purchases`)
+   - Check for tests (→ `axiom-ios-testing`, `axiom-swift-testing`)
+
+2. **Install CLAUDE.md skills:**
+   ```bash
+   npx skills find "CLAUDE.md"
+   ```
+   Recommended: `samhvw8/dot-claude@claude-md-architect` (92 installs) — generates/improves CLAUDE.md
+   Also: `alirezarezvani/claude-code-skill-factory@claude-md-enhancer` — enhances existing CLAUDE.md
+
+3. **Install config sync skills:**
+   ```bash
+   npx skills find "sync configs cursor copilot"
+   ```
+   Recommended: `phrazzld/claude-config@sync-configs` (23 installs) — syncs CLAUDE.md to Cursor rules, Copilot instructions, Gemini context
+   Also: `krzysztofsurdy/code-virtuoso@agentic-rules-writer` (21 installs) — generates rules for multiple AI assistants
+
+4. **Install iOS-specific skills:**
+   ```bash
+   npx skills find "iOS Swift best practices"
+   ```
+   Recommended: `secondsky/claude-skills@swift-best-practices` (73 installs)
+
+5. **Install codebase-specific skills** based on detected frameworks:
+   ```bash
+   npx skills find "{detected-framework}"
+   ```
+
+Use `npx skills add <owner/repo@skill> -g -y` to install. Don't assume any skill is already installed — always check first.
+
 ## Step 2: Architecture Refactor
 
 If `architecture` is ⚠:
+
+**MVI is the required pattern.** MVVM, MVC, and unstructured architectures must be migrated.
 
 ### 2.1 Evaluate Current State
 
 Invoke `axiom-swiftui-architecture` skill for architecture pattern guidance. Use thinking-graph MCP to plan the migration:
 - How many screens/features need migration?
-- What's the current DI approach?
+- What's the current DI approach? (if not Factory, migrate to Factory)
 - Are there shared services that need extraction?
+- Count: `@StateObject` + `@ObservableObject` instances (all must go)
 
 ### 2.2 Set Up Factory DI
 
 If Factory not yet configured:
-- Add Factory to SPM deps
+- Add Factory to Tuist `Package.swift` dependencies
 - Create `Container+Extensions.swift` for dependency registration
 - Register existing services
+- Replace any `init()` injection with `@Injected` property wrappers
 
 ### 2.3 Migrate Each Feature to MVI
 
@@ -330,7 +388,71 @@ If `copy` is ⚠:
 
 Delegate to `premium-humanize`. Do not duplicate humanizer logic here.
 
-## Step 14: Verify
+## Step 14: Update Project Configuration Files
+
+After refactoring, update all AI assistant configuration files to reflect the new patterns, commands, and architecture.
+
+### 14.1 CLAUDE.md
+
+Invoke `/claude-md-improver` skill (or `samhvw8/dot-claude@claude-md-architect` if installed) to update CLAUDE.md with:
+
+**Build Commands:**
+```markdown
+## Build Commands
+- Install dependencies: tuist install
+- Generate project: tuist generate
+- Build: tuist build
+- Test: tuist test
+- Clean: tuist clean
+- Cache deps: tuist cache
+
+Do NOT open .xcodeproj directly. Always run `tuist generate` first.
+```
+
+**Architecture:**
+```markdown
+## Architecture
+- Pattern: MVI (Model-View-Intent) with Factory DI
+- Each feature has 4 files: Model.swift, Intent.swift, View.swift, Container.swift
+- Models use @Observable, Intents use @Injected services
+- Views are pure rendering — no logic in view bodies
+- iOS 26 minimum — no backwards compatibility, no `if #available`
+```
+
+**Conventions:**
+```markdown
+## Conventions
+- Design tokens: never use hardcoded colors or Font.system in views
+- Error handling: always capture to Sentry, never use try? without logging
+- Concurrency: Swift 6 strict, @MainActor for UI, no DispatchQueue.main
+- Liquid Glass: use .glassEffect() for floating views, per-view toolbars for morphing
+- Localization: String Catalogs (.xcstrings), no .strings files
+- Data: SwiftData @Model + @Query, no Core Data
+```
+
+### 14.2 AGENTS.md
+
+If project uses agent-based workflows, create/update AGENTS.md with:
+- Which Axiom skills are relevant to this codebase
+- MVI migration patterns for new features
+- Sentry instrumentation requirements
+- Premium-ios verb commands available
+
+### 14.3 Multi-Editor Config Sync
+
+If `phrazzld/claude-config@sync-configs` skill is installed, invoke it to sync CLAUDE.md to:
+- `.cursorrules` — Cursor AI rules
+- `.github/copilot-instructions.md` — GitHub Copilot instructions
+- `.gemini/context.md` — Gemini context
+
+If `krzysztofsurdy/code-virtuoso@agentic-rules-writer` is installed, invoke it as an alternative to generate rules for all editors from the codebase.
+
+If neither is installed, offer to install:
+```bash
+npx skills add phrazzld/claude-config@sync-configs -g -y
+```
+
+## Step 15: Verify
 
 Build verification:
 1. Run `tuist build` (or Xcode MCP `BuildProject`) to ensure refactored code compiles
@@ -341,4 +463,5 @@ Build verification:
    - `axiom:modernization-helper` — verify no deprecated APIs remain
    - `axiom:liquid-glass-auditor` — verify Liquid Glass adoption
 3. Run `pr-review-toolkit:silent-failure-hunter` agent again to confirm zero silent failures remain
-4. Report what was changed and any remaining issues
+4. Verify CLAUDE.md accurately reflects current project state
+5. Report what was changed and any remaining issues

@@ -60,7 +60,8 @@ Project Status for {App Name}
   monetization:       ✗ No StoreKit config
   notifications:      ✗ No notification setup
   security:           ✓ No issues
-  observability:      ✗ No Sentry SDK, no error tracking
+  observability:       ✗ No Sentry SDK, no error tracking
+  project-config:      ⚠ CLAUDE.md missing build commands and architecture
   ios26-modernization: ⚠ 12 deprecated patterns (StateObject, ObservableObject...)
   platform-integration: ✗ No App Intents, no widgets, no deep links
 
