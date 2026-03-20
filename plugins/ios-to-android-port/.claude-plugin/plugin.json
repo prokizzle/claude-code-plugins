@@ -21,18 +21,5 @@
     "kotlin",
     "swift"
   ],
-  "license": "MIT",
-  "mcpServers": {
-    "thinking-graph": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@feelingmindful/thinking-graph"
-      ],
-      "env": {
-        "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
-        "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db"
-      }
-    }
-  }
+  "license": "MIT"
 }
