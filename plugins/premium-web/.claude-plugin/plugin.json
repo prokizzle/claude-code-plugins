@@ -1,7 +1,25 @@
 {
   "name": "premium-web",
   "description": "Premium web app skills — Next.js, Astro, and backend API. Router-based: /premium-web:nextjs, /premium-web:astro, /premium-web:api",
-  "version": "1.2.0",
-  "author": "feeling-mindful",
-  "keywords": ["nextjs", "astro", "api", "premium", "turborepo", "vercel", "daisyui", "framer-motion", "trpc", "islands", "content-collections"]
+  "version": "1.2.1",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": [
+    "nextjs",
+    "astro",
+    "api",
+    "premium",
+    "turborepo",
+    "vercel",
+    "daisyui",
+    "framer-motion",
+    "trpc",
+    "islands",
+    "content-collections"
+  ],
+  "license": "MIT"
 }
