@@ -1,0 +1,224 @@
+---
+name: reasoning
+description: Use when making sense of a problem, debugging, choosing between approaches, planning a feature, evaluating trade-offs, or any multi-step reasoning that benefits from structured thinking. Triggers on uncertainty, comparison, investigation, or strategy.
+---
+
+# Structured Reasoning with Thinking Graph
+
+This skill uses the thinking-graph MCP tools (`think`, `relate`, `recall`, `learn`, `research`, `export`) to reason through problems systematically. Every non-trivial reasoning task follows this flow.
+
+## When to Use This Skill
+
+- Debugging: investigating a bug, narrowing causes, testing hypotheses
+- Decisions: choosing between libraries, architectures, approaches
+- Features: designing how something should work before building it
+- Strategy: evaluating trade-offs, planning migrations, prioritizing work
+- Investigation: understanding unfamiliar code, systems, or domains
+
+Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks where the answer is immediately clear.
+
+## The Flow
+
+```
+┌─────────────────────────────────────────────────────┐
+│  1. RECALL — What do we already know?               │
+│     Check the graph for prior knowledge on this      │
+│     topic before reasoning from scratch.             │
+├─────────────────────────────────────────────────────┤
+│  2. FRAME — What are we trying to figure out?       │
+│     Record the problem as a typed thought.           │
+├─────────────────────────────────────────────────────┤
+│  3. REASON — Build the argument step by step.       │
+│     Each step is a typed node. Connect them.         │
+├─────────────────────────────────────────────────────┤
+│  4. RESEARCH — Fill gaps with external sources.     │
+│     Use the research tool when you hit unknowns.     │
+├─────────────────────────────────────────────────────┤
+│  5. DECIDE — Record the conclusion.                 │
+│     Relate it to what it depends on.                 │
+├─────────────────────────────────────────────────────┤
+│  6. LEARN — Persist what's worth remembering.       │
+│     Insights and patterns carry to future sessions.  │
+└─────────────────────────────────────────────────────┘
+```
+
+## Step-by-Step Protocol
+
+### Step 1: Recall
+
+Before thinking, check what the graph already knows.
+
+```
+recall({ query: "<topic>", crossProject: true })
+recall({ type: "decision", query: "<related area>" })
+```
+
+If prior knowledge exists, reference it. Don't re-derive what's already been established.
+
+### Step 2: Frame the Problem
+
+Record what you're trying to figure out. Use the right node type:
+
+```
+think({
+  thought: "<the problem or question>",
+  type: "thought",           // or "assumption" if it's unverified
+  thoughtNumber: 1,
+  totalThoughts: <estimate>,
+  nextThoughtNeeded: true
+})
+```
+
+**Node type guide — pick the most specific type:**
+
+| Type | Use when |
+|------|----------|
+| `thought` | General reasoning step |
+| `assumption` | Something you believe but haven't verified |
+| `decision` | A choice between alternatives |
+| `code_fact` | Something observed in the codebase |
+| `detection` | A problem or smell you've identified |
+| `tech_debt` | Something that needs fixing later |
+| `insight` | A realization worth remembering |
+| `pattern` | A recurring approach that works |
+| `research` | Use the `research` tool instead |
+
+### Step 3: Reason — Build Connected Arguments
+
+Each reasoning step is a `think` call. **After each step, connect it:**
+
+```
+think({
+  thought: "<next reasoning step>",
+  type: "<type>",
+  thoughtNumber: 2,
+  totalThoughts: 5,
+  nextThoughtNeeded: true,
+  relates: [
+    { type: "supports", targetId: "<previous nodeId>" }
+  ]
+})
+```
+
+**Or connect after the fact with `relate`:**
+
+```
+relate({
+  sourceId: "<this nodeId>",
+  targetId: "?<search by content>",   // ? prefix searches by content
+  type: "depends_on",
+  reasoning: "This conclusion requires that assumption to hold"
+})
+```
+
+**Edge type guide — pick the relationship:**
+
+| Edge | Meaning |
+|------|---------|
+| `depends_on` | This requires that to be true |
+| `contradicts` | These can't both be true |
+| `supports` | This provides evidence for that |
+| `refines` | This is a more specific version of that |
+| `supersedes` | This replaces that (outdated) |
+| `violates` | This breaks a principle (use `?<principle name>`) |
+| `addresses` | This fixes or resolves that problem |
+
+**Connecting to principles:** The graph has 10 pre-seeded design principles. Reference them:
+
+```
+relate({
+  sourceId: "<detection nodeId>",
+  targetId: "?SRP",          // or ?DRY, ?YAGNI, ?KISS, ?SoC, ?DIP, ?OCP, ?LSP, ?ISP, ?orthogonality
+  type: "violates"
+})
+```
+
+### Step 4: Research — Fill Knowledge Gaps
+
+When you hit something you're unsure about, use the `research` tool:
+
+```
+research({
+  query: "Does SwiftData support CloudKit sharing in iOS 26?",
+  intent: "fact_check"       // or "compare", "explore", "how_to", "current_state"
+})
+```
+
+This returns an **action plan** with pre-filled Perplexity/Firecrawl calls. Execute the plan, then pipe findings back:
+
+```
+research({
+  query: "...",
+  researchId: "<from phase 1>",
+  findings: [
+    { content: "SwiftData does not support CloudKit sharing as of iOS 26", source: "https://...", confidence: "high" }
+  ]
+})
+```
+
+**Intent guide:**
+
+| Intent | When | Tool selected |
+|--------|------|---------------|
+| `fact_check` | Verify a specific claim | perplexity_ask |
+| `compare` | Evaluate alternatives | perplexity_reason |
+| `explore` | Open-ended investigation | perplexity_research (slow, thorough) |
+| `how_to` | Find implementation guidance | perplexity_ask (high context) |
+| `current_state` | Check what's current (versions, status) | perplexity_ask (recency filter) |
+
+### Step 5: Decide
+
+Record the conclusion as a `decision` node, related to what informed it:
+
+```
+think({
+  thought: "Use GRDB over SwiftData because we need CloudKit sharing and custom SQL",
+  type: "decision",
+  thoughtNumber: 5,
+  totalThoughts: 5,
+  nextThoughtNeeded: false,
+  relates: [
+    { type: "depends_on", targetId: "<research finding nodeId>" },
+    { type: "addresses", targetId: "<original problem nodeId>" }
+  ]
+})
+```
+
+### Step 6: Learn
+
+After reaching a conclusion, persist what's worth remembering:
+
+```
+learn({
+  content: "SwiftData cannot do CloudKit sharing — use GRDB + CKSyncEngine for apps needing shared databases",
+  type: "insight",
+  relates: [
+    { type: "refines", targetId: "<decision nodeId>" }
+  ]
+})
+```
+
+- `insight` — a realization that applies broadly (persists cross-project)
+- `pattern` — a recurring approach (persists cross-project)
+- `code_fact` — something about this codebase (project-local, include `filePath`)
+- `tech_debt` — something to fix later (include `severity`, `effort`, `impact`)
+
+## Minimum Viable Reasoning
+
+Not every task needs all 6 steps. Here's the minimum for each scenario:
+
+| Scenario | Minimum steps |
+|----------|--------------|
+| Quick debug | recall → think(2-3 steps) → decide |
+| Architecture decision | recall → frame → reason(3-5) → research → decide → learn |
+| Bug investigation | recall → frame → think(code_facts) → reason → decide |
+| Strategy/trade-off | recall → frame → research → reason(compare) → decide → learn |
+| Learning new codebase | recall → think(code_facts) → relate → learn |
+
+## Anti-Patterns
+
+- **Think-only mode:** Using `think` for everything without `relate` or `learn`. The graph becomes a linear notepad. After every 2-3 thinks, connect something.
+- **Skipping recall:** Starting from scratch when the graph already has relevant knowledge. Always recall first.
+- **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
+- **Orphan research:** Calling Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
+- **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
