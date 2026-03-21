@@ -1,11 +1,106 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
-import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
+import { NODE_TYPES, EDGE_TYPES, GLOBAL_NODE_TYPES } from '../engine/types.js';
+import type { NodeType, GraphStats } from '../engine/types.js';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
   z.boolean(),
 );
+
+interface Suggestion {
+  tool: string;
+  when: string;
+  example: Record<string, unknown>;
+}
+
+function buildSuggestions(
+  type: NodeType,
+  thoughtNumber: number,
+  relatedCount: number,
+  stats: GraphStats,
+): Suggestion[] {
+  const suggestions: Suggestion[] = [];
+
+  // First thought in session — suggest recall to check prior knowledge
+  if (thoughtNumber === 1 && stats.totalNodes > 1) {
+    suggestions.push({
+      tool: 'recall',
+      when: 'Check what the graph already knows before reasoning from scratch',
+      example: { query: '<topic>', crossProject: true },
+    });
+  }
+
+  // Decision nodes with no relationships — suggest relate
+  if (type === 'decision' && relatedCount === 0) {
+    suggestions.push({
+      tool: 'relate',
+      when: 'Connect this decision to what it depends on or what it supersedes',
+      example: { sourceId: '<this nodeId>', targetId: '?<search term>', type: 'depends_on' },
+    });
+  }
+
+  // Assumption nodes — suggest relate and research to verify
+  if (type === 'assumption') {
+    suggestions.push({
+      tool: 'relate',
+      when: 'Link this assumption to the decision or design it supports',
+      example: { sourceId: '<this nodeId>', targetId: '?<decision>', type: 'supports' },
+    });
+    suggestions.push({
+      tool: 'research',
+      when: 'Verify this assumption with external sources before building on it',
+      example: { query: '<the assumption to verify>', intent: 'fact_check' },
+    });
+  }
+
+  // Detection or tech_debt — suggest relate to violated principle
+  if (type === 'detection' || type === 'tech_debt') {
+    suggestions.push({
+      tool: 'relate',
+      when: 'Link to the principle this violates (pre-seeded: SRP, DRY, YAGNI, etc.)',
+      example: { sourceId: '<this nodeId>', targetId: '?<principle name>', type: 'violates' },
+    });
+  }
+
+  // Insight, pattern, or principle — suggest learn to persist cross-project
+  if (GLOBAL_NODE_TYPES.includes(type)) {
+    suggestions.push({
+      tool: 'learn',
+      when: 'Persist this so it carries across sessions and projects',
+      example: { content: '<the insight>', type },
+    });
+  }
+
+  // Code fact — suggest learn with file metadata
+  if (type === 'code_fact') {
+    suggestions.push({
+      tool: 'learn',
+      when: 'Store this code fact with its file location for future recall',
+      example: { content: '<fact>', type: 'code_fact', filePath: '<path>', lineRange: [0, 0] },
+    });
+  }
+
+  // Research node via think — redirect to the full research tool
+  if (type === 'research') {
+    suggestions.push({
+      tool: 'research',
+      when: 'Use the research tool instead — it generates an action plan with Perplexity/Firecrawl calls and handles ingestion',
+      example: { query: '<what to research>', intent: 'explore' },
+    });
+  }
+
+  // Generic: if the node has no relationships and there are other nodes, nudge relate
+  if (relatedCount === 0 && stats.totalNodes > 2 && type === 'thought') {
+    suggestions.push({
+      tool: 'relate',
+      when: 'Connect this thought to related nodes (use "?<search>" to find by content)',
+      example: { sourceId: '<this nodeId>', targetId: '?<search term>', type: 'supports' },
+    });
+  }
+
+  return suggestions;
+}
 
 export const thinkSchema = z.object({
   thought: z.string().describe('The reasoning content'),
@@ -67,6 +162,13 @@ export async function thinkHandler(graph: ThinkingGraph, input: ThinkInput) {
 
   const stats = await graph.storage.getStats();
 
+  const suggestions = buildSuggestions(
+    input.type ?? 'thought',
+    input.thoughtNumber,
+    relatedCount,
+    stats,
+  );
+
   return {
     content: [{
       type: 'text' as const,
@@ -78,6 +180,7 @@ export async function thinkHandler(graph: ThinkingGraph, input: ThinkInput) {
         branches: [],
         thoughtHistoryLength: stats.totalNodes,
         relatedNodes: relatedCount,
+        ...(suggestions.length > 0 && { suggestions }),
       }),
     }],
   };

@@ -6,6 +6,7 @@ import { relateHandler } from '../src/tools/relate';
 import { recallHandler } from '../src/tools/recall';
 import { learnHandler } from '../src/tools/learn';
 import { exportHandler } from '../src/tools/export';
+import { researchHandler } from '../src/tools/research';
 
 function parseResponse(result: { content: { text: string }[] }) {
   return JSON.parse(result.content[0].text);
@@ -48,6 +49,84 @@ describe('tool handlers', () => {
       const node = await graph.getNode(data.nodeId);
       expect(node!.type).toBe('decision');
       expect(node!.metadata).toEqual({ reason: 'better docs' });
+    });
+
+    it('suggests recall on first thought when graph has data', async () => {
+      // Pre-populate graph so there's prior knowledge
+      await graph.addNode({ type: 'code_fact', content: 'Existing fact', sessionId: 'test-session', metadata: {} });
+      await graph.addNode({ type: 'insight', content: 'Existing insight', sessionId: 'test-session', metadata: {} });
+
+      const result = await thinkHandler(graph, {
+        thought: 'Starting to analyze the codebase',
+        thoughtNumber: 1,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      expect(data.suggestions.some((s: any) => s.tool === 'recall')).toBe(true);
+    });
+
+    it('suggests relate for unconnected decisions', async () => {
+      const result = await thinkHandler(graph, {
+        thought: 'We will use GRDB instead of Core Data',
+        type: 'decision',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      expect(data.suggestions.some((s: any) => s.tool === 'relate')).toBe(true);
+    });
+
+    it('suggests learn for insight nodes', async () => {
+      const result = await thinkHandler(graph, {
+        thought: 'Actors eliminate the need for manual locking in this pattern',
+        type: 'insight',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      expect(data.suggestions.some((s: any) => s.tool === 'learn')).toBe(true);
+    });
+
+    it('suggests relate to principles for tech_debt nodes', async () => {
+      const result = await thinkHandler(graph, {
+        thought: 'PaymentService has cyclomatic complexity 34',
+        type: 'tech_debt',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      const relateSuggestion = data.suggestions.find((s: any) => s.tool === 'relate');
+      expect(relateSuggestion).toBeDefined();
+      expect(relateSuggestion.when).toContain('principle');
+    });
+
+    it('omits suggestions when none apply', async () => {
+      // Connected thought with relationships — no suggestions needed
+      const first = await thinkHandler(graph, {
+        thought: 'First thought',
+        thoughtNumber: 1,
+        totalThoughts: 2,
+        nextThoughtNeeded: true,
+      });
+      const firstId = parseResponse(first).nodeId;
+
+      const result = await thinkHandler(graph, {
+        thought: 'Second connected thought',
+        thoughtNumber: 2,
+        totalThoughts: 2,
+        nextThoughtNeeded: false,
+        relates: [{ type: 'supports', targetId: firstId }],
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeUndefined();
     });
 
     it('creates inline relationships', async () => {
@@ -202,6 +281,147 @@ describe('tool handlers', () => {
       const result = await exportHandler(graph, { format: 'json' });
       const data = JSON.parse(result.content[0].text);
       expect(data.nodeCount).toBe(1);
+    });
+  });
+
+  describe('research', () => {
+    it('phase 1: creates research node and returns action plan', async () => {
+      const result = await researchHandler(graph, {
+        query: 'SwiftData vs GRDB performance benchmarks 2026',
+        intent: 'compare',
+      });
+      const data = parseResponse(result);
+      expect(data.phase).toBe('initiate');
+      expect(data.researchId).toBeTruthy();
+      expect(data.actionPlan).toBeDefined();
+      expect(data.actionPlan.length).toBeGreaterThan(0);
+      expect(data.ingestStep).toBeDefined();
+      expect(data.ingestStep.args.researchId).toBe(data.researchId);
+
+      // Verify the node was stored
+      const node = await graph.getNode(data.researchId);
+      expect(node!.type).toBe('research');
+      expect(node!.metadata).toMatchObject({ intent: 'compare', status: 'pending' });
+    });
+
+    it('selects perplexity_reason for compare intent', async () => {
+      const result = await researchHandler(graph, {
+        query: 'React vs Vue in 2026',
+        intent: 'compare',
+      });
+      const data = parseResponse(result);
+      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
+      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_reason');
+    });
+
+    it('selects perplexity_ask for fact_check intent', async () => {
+      const result = await researchHandler(graph, {
+        query: 'Does SwiftData support CloudKit sharing?',
+        intent: 'fact_check',
+      });
+      const data = parseResponse(result);
+      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
+      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_ask');
+    });
+
+    it('selects perplexity_research for explore intent', async () => {
+      const result = await researchHandler(graph, {
+        query: 'State of on-device ML frameworks',
+        intent: 'explore',
+      });
+      const data = parseResponse(result);
+      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
+      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_research');
+    });
+
+    it('includes firecrawl scrape steps for provided URLs', async () => {
+      const result = await researchHandler(graph, {
+        query: 'GRDB documentation',
+        intent: 'how_to',
+        scrapeUrls: ['https://swiftpackageindex.com/groue/GRDB.swift'],
+      });
+      const data = parseResponse(result);
+      const scrapeStep = data.actionPlan.find((s: any) => s.tool.includes('firecrawl_scrape'));
+      expect(scrapeStep).toBeDefined();
+      expect(scrapeStep.args.url).toBe('https://swiftpackageindex.com/groue/GRDB.swift');
+    });
+
+    it('includes firecrawl search for explore/compare intents', async () => {
+      const result = await researchHandler(graph, {
+        query: 'Actor reentrancy patterns',
+        intent: 'explore',
+      });
+      const data = parseResponse(result);
+      const searchStep = data.actionPlan.find((s: any) => s.tool.includes('firecrawl_search'));
+      expect(searchStep).toBeDefined();
+    });
+
+    it('phase 2: ingests findings and relates to research node', async () => {
+      // Phase 1
+      const initResult = await researchHandler(graph, {
+        query: 'Best practices for actor isolation',
+        intent: 'how_to',
+      });
+      const initData = parseResponse(initResult);
+
+      // Phase 2
+      const ingestResult = await researchHandler(graph, {
+        query: 'Best practices for actor isolation',
+        researchId: initData.researchId,
+        findings: [
+          {
+            content: 'Use @MainActor for UI-bound state, custom actors for domain logic',
+            source: 'https://swift.org/blog/concurrency',
+            confidence: 'high',
+          },
+          {
+            content: 'Avoid actor reentrancy by keeping async calls at boundaries',
+            source: 'https://forums.swift.org/t/reentrancy',
+            confidence: 'medium',
+          },
+        ],
+      });
+      const ingestData = parseResponse(ingestResult);
+      expect(ingestData.phase).toBe('ingest');
+      expect(ingestData.storedCount).toBe(2);
+      expect(ingestData.nodeIds).toHaveLength(2);
+      expect(ingestData.suggestions).toBeDefined();
+
+      // Verify nodes were stored with correct metadata
+      const finding = await graph.getNode(ingestData.nodeIds[0]);
+      expect(finding!.type).toBe('research');
+      expect(finding!.metadata).toMatchObject({
+        source: 'https://swift.org/blog/concurrency',
+        confidence: 'high',
+      });
+
+      // Verify edge connects finding to research node
+      const edges = await graph.getEdges(ingestData.nodeIds[0], 'outgoing', 'supports');
+      expect(edges.length).toBe(1);
+      expect(edges[0].targetId).toBe(initData.researchId);
+    });
+
+    it('phase 2: errors on invalid researchId', async () => {
+      const result = await researchHandler(graph, {
+        query: 'test',
+        researchId: 'nonexistent-id',
+        findings: [{ content: 'test finding' }],
+      });
+      const data = parseResponse(result);
+      expect(data.error).toContain('not found');
+    });
+
+    it('applies recency and domain filters to action plan', async () => {
+      const result = await researchHandler(graph, {
+        query: 'iOS 26 new APIs',
+        intent: 'current_state',
+        recencyFilter: 'month',
+        domainFilter: ['developer.apple.com'],
+      });
+      const data = parseResponse(result);
+      const step = data.actionPlan[0];
+      expect(step.args.search_recency_filter).toBe('month');
+      expect(step.args.search_domain_filter).toEqual(['developer.apple.com']);
     });
   });
 });
