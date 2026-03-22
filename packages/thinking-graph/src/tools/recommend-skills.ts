@@ -72,7 +72,7 @@ export async function recommendSkillsHandler(graph: ThinkingGraph, input: Recomm
   }));
 
   // Build suggestions for the agent
-  const suggestions = skills.slice(0, 3).map(s => ({
+  const suggestions: { tool: string; when: string; example: Record<string, unknown> }[] = skills.slice(0, 3).map(s => ({
     tool: 'skill',
     when: `Invoke ${s.plugin}:${s.skill} to ${s.verb ?? 'run'} ${s.areas.length > 0 ? `(covers: ${s.areas.join(', ')})` : ''}`,
     example: { skill: `${s.plugin}:${s.skill}` },
@@ -84,6 +84,16 @@ export async function recommendSkillsHandler(graph: ThinkingGraph, input: Recomm
       tool: 'learn',
       when: 'After invoking a skill, store its key findings back in the graph',
       example: { skill: 'learn', content: '<skill findings>', type: 'skill_result' } as any,
+    });
+  }
+
+  // If no local matches, suggest external skill discovery
+  if (skills.length === 0) {
+    const searchQuery = input.query ?? input.area ?? input.verb ?? '';
+    suggestions.push({
+      tool: 'skill',
+      when: 'No installed skills match — search the marketplace for skills to install',
+      example: { skill: 'find-skills', args: searchQuery },
     });
   }
 

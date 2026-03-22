@@ -574,11 +574,18 @@ describe('tool handlers', () => {
       expect(learnSuggestion).toBeDefined();
     });
 
-    it('returns empty when no skills match', async () => {
-      const result = await recommendSkillsHandler(graph, { area: 'nonexistent' });
+    it('suggests /find-skills when no local skills match', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'blockchain' });
       const data = parseResponse(result);
       expect(data.matchCount).toBe(0);
       expect(data.skills).toEqual([]);
+      expect(data.suggestions).toBeDefined();
+      const findSuggestion = data.suggestions.find(
+        (s: any) => s.tool === 'skill' && s.example.skill === 'find-skills'
+      );
+      expect(findSuggestion).toBeDefined();
+      expect(findSuggestion.when).toContain('marketplace');
+      expect(findSuggestion.example.args).toBe('blockchain');
     });
   });
 
