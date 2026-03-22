@@ -7,6 +7,7 @@ import { recallHandler } from '../src/tools/recall';
 import { learnHandler } from '../src/tools/learn';
 import { exportHandler } from '../src/tools/export';
 import { researchHandler } from '../src/tools/research';
+import { recommendSkillsHandler } from '../src/tools/recommend-skills';
 
 function parseResponse(result: { content: { text: string }[] }) {
   return JSON.parse(result.content[0].text);
@@ -481,6 +482,150 @@ describe('tool handlers', () => {
       const step = data.actionPlan[0];
       expect(step.args.search_recency_filter).toBe('month');
       expect(step.args.search_domain_filter).toEqual(['developer.apple.com']);
+    });
+  });
+
+  describe('recommend-skills', () => {
+    beforeEach(async () => {
+      // Seed test skills
+      await graph.storage.insertSkill({
+        id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
+        invocation: '/premium-ios:audit',
+        areas: ['accessibility', 'security', 'monetization', 'architecture'],
+        detects: ['missing', 'needs-work', 'good'],
+        produces: ['detection', 'tech_debt'],
+        invokes: ['premium-core:audit'],
+        platform: 'ios',
+      });
+      await graph.storage.insertSkill({
+        id: 'ios-refactor', pluginName: 'premium-ios', skillName: 'refactor', verb: 'refactor',
+        invocation: '/premium-ios:refactor',
+        areas: ['architecture', 'design-tokens', 'icons', 'copy'],
+        detects: ['needs-work'],
+        produces: ['tech_debt', 'code_fact', 'decision'],
+        invokes: ['premium-core:humanize'],
+        platform: 'ios',
+      });
+      await graph.storage.insertSkill({
+        id: 'web-nextjs', pluginName: 'premium-web', skillName: 'nextjs', verb: 'create',
+        invocation: '/premium-web:nextjs',
+        areas: ['frontend', 'fullstack'],
+        detects: [],
+        produces: ['code_fact', 'decision'],
+        invokes: [],
+        platform: 'web',
+      });
+    });
+
+    it('finds skills by area', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'accessibility' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(1);
+      expect(data.skills[0].id).toBe('ios-audit');
+      expect(data.suggestions).toBeDefined();
+    });
+
+    it('finds skills by verb', async () => {
+      const result = await recommendSkillsHandler(graph, { verb: 'audit' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(1);
+      expect(data.skills[0].skill).toBe('audit');
+    });
+
+    it('finds skills by platform', async () => {
+      const result = await recommendSkillsHandler(graph, { platform: 'web' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(1);
+      expect(data.skills[0].id).toBe('web-nextjs');
+    });
+
+    it('finds skills by free-text query', async () => {
+      const result = await recommendSkillsHandler(graph, { query: 'security' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(1);
+      expect(data.skills[0].id).toBe('ios-audit');
+    });
+
+    it('finds skills by produces', async () => {
+      const result = await recommendSkillsHandler(graph, { produces: 'detection' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(1);
+      expect(data.skills[0].id).toBe('ios-audit');
+    });
+
+    it('combines filters', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'architecture', platform: 'ios' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(2); // both ios-audit and ios-refactor cover architecture
+    });
+
+    it('returns suggestions with invocation commands', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'accessibility' });
+      const data = parseResponse(result);
+      const skillSuggestion = data.suggestions.find((s: any) => s.tool === 'skill');
+      expect(skillSuggestion).toBeDefined();
+      expect(skillSuggestion.example.skill).toBe('premium-ios:audit');
+    });
+
+    it('suggests learn for skills that produce node types', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'accessibility' });
+      const data = parseResponse(result);
+      const learnSuggestion = data.suggestions.find((s: any) => s.tool === 'learn');
+      expect(learnSuggestion).toBeDefined();
+    });
+
+    it('returns empty when no skills match', async () => {
+      const result = await recommendSkillsHandler(graph, { area: 'nonexistent' });
+      const data = parseResponse(result);
+      expect(data.matchCount).toBe(0);
+      expect(data.skills).toEqual([]);
+    });
+  });
+
+  describe('think skill matching', () => {
+    beforeEach(async () => {
+      // Seed a skill for matching
+      await graph.storage.insertSkill({
+        id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
+        invocation: '/premium-ios:audit',
+        areas: ['accessibility', 'security'],
+        detects: ['missing', 'needs-work'],
+        produces: ['detection', 'tech_debt'],
+        invokes: [],
+        platform: 'ios',
+      });
+    });
+
+    it('suggests matching skills for detection nodes mentioning an area', async () => {
+      const result = await thinkHandler(graph, {
+        thought: 'VoiceOver labels are missing throughout the app — accessibility is poor',
+        type: 'detection',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      const skillSuggestion = data.suggestions.find(
+        (s: any) => s.tool === 'skill' && s.example.skill === 'premium-ios:audit'
+      );
+      expect(skillSuggestion).toBeDefined();
+    });
+
+    it('does not suggest skills for thought nodes', async () => {
+      const result = await thinkHandler(graph, {
+        thought: 'The accessibility of this app needs review',
+        type: 'thought',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      // Should not have a skill suggestion (only detection/tech_debt/code_fact trigger matching)
+      const skillSuggestion = data.suggestions?.find(
+        (s: any) => s.tool === 'skill' && s.example?.skill === 'premium-ios:audit'
+      );
+      expect(skillSuggestion).toBeUndefined();
     });
   });
 });

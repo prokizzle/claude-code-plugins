@@ -10,6 +10,7 @@ import { recallSchema, recallHandler } from './tools/recall.js';
 import { learnSchema, learnHandler } from './tools/learn.js';
 import { exportSchema, exportHandler } from './tools/export.js';
 import { researchSchema, researchHandler } from './tools/research.js';
+import { recommendSkillsSchema, recommendSkillsHandler } from './tools/recommend-skills.js';
 // Legacy compat shim removed — use `think` tool directly
 
 // ─── Storage setup ───────────────────────────────────────
@@ -40,6 +41,7 @@ server.tool('recall', 'Query the thinking graph — search by text, filter by ty
 server.tool('learn', 'Store durable knowledge — code facts, tech debt, insights, principles. Deduplicates similar content.', learnSchema.shape, async (input) => learnHandler(graph, input as any));
 server.tool('export', 'Export the thinking graph as JSON or a human-readable markdown summary.', exportSchema.shape, async (input) => exportHandler(graph, input as any));
 server.tool('research', 'Research a topic using Perplexity/Firecrawl, then ingest findings into the graph. Two-phase: call once to get an action plan, then again with findings to store them.', researchSchema.shape, async (input) => researchHandler(graph, input as any));
+server.tool('recommend-skills', 'Recommend installed marketplace skills by area, verb, platform, or what they produce/detect. Use during reasoning to find skills that can help with the current task.', recommendSkillsSchema.shape, async (input) => recommendSkillsHandler(graph, input as any));
 
 
 // ─── Startup ─────────────────────────────────────────────

@@ -33,6 +33,8 @@ Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks w
 ├─────────────────────────────────────────────────────┤
 │  4. RESEARCH — Fill gaps with external sources.     │
 │     Use the research tool when you hit unknowns.     │
+│  4b. FIND SKILLS — Leverage installed tools.        │
+│      Use recommend-skills when you need a workflow.       │
 ├─────────────────────────────────────────────────────┤
 │  5. DECIDE — Record the conclusion.                 │
 │     Relate it to what it depends on.                 │
@@ -166,6 +168,35 @@ research({
 | `how_to` | Find implementation guidance | perplexity_ask (high context) |
 | `current_state` | Check what's current (versions, status) | perplexity_ask (recency filter) |
 
+### Step 4b: Find Skills — Leverage installed tools
+
+When you detect a gap, problem, or area that needs specialized work, check if an installed skill can help:
+
+```
+recommend-skills({ area: "accessibility" })
+recommend-skills({ verb: "audit" })
+recommend-skills({ query: "monetization", platform: "ios" })
+recommend-skills({ produces: "detection" })
+```
+
+This queries the **installed skill registry** (not the web) and returns matching skills with invocation commands. After invoking a skill, capture its results:
+
+```
+learn({
+  content: "<key findings from the skill>",
+  type: "skill_result",
+  relates: [
+    { type: "invoked_by", targetId: "<detection nodeId that triggered the skill>" }
+  ]
+})
+```
+
+**When to use recommend-skills vs research:**
+- `recommend-skills` — you need a **structured workflow** (audit, refactor, create). The skill has steps to follow.
+- `research` — you need **information** (facts, comparisons, current state). The answer is on the web.
+
+Note: When you create `detection` or `tech_debt` nodes, `think` will automatically suggest matching skills from the registry. You can also search proactively with `recommend-skills`.
+
 ### Step 5: Decide
 
 Record the conclusion as a `decision` node, related to what informed it:
@@ -214,6 +245,7 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 | Bug investigation | recall → frame → think(code_facts) → reason → decide |
 | Strategy/trade-off | recall → frame → research → reason(compare) → decide → learn |
 | Learning new codebase | recall → think(code_facts) → relate → learn |
+| Audit / specialized task | recall → frame → recommend-skills → invoke skill → learn(skill_result) |
 
 ## Anti-Patterns
 

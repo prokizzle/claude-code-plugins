@@ -14,11 +14,18 @@ interface Suggestion {
   example: Record<string, unknown>;
 }
 
+interface SkillSuggestion {
+  tool: string;
+  when: string;
+  example: Record<string, unknown>;
+}
+
 function buildSuggestions(
   type: NodeType,
   thoughtNumber: number,
   relatedCount: number,
   stats: GraphStats,
+  matchedSkills?: SkillSuggestion[],
 ): Suggestion[] {
   const suggestions: Suggestion[] = [];
 
@@ -108,6 +115,11 @@ function buildSuggestions(
     });
   }
 
+  // Append matched skills from the registry
+  if (matchedSkills && matchedSkills.length > 0) {
+    suggestions.push(...matchedSkills);
+  }
+
   return suggestions;
 }
 
@@ -171,11 +183,34 @@ export async function thinkHandler(graph: ThinkingGraph, input: ThinkInput) {
 
   const stats = await graph.storage.getStats();
 
+  // Query skill registry for relevant skills when detection/tech_debt nodes are created
+  let matchedSkills: SkillSuggestion[] | undefined;
+  const nodeType = input.type ?? 'thought';
+  if (nodeType === 'detection' || nodeType === 'tech_debt' || nodeType === 'code_fact') {
+    const allSkills = await graph.storage.querySkills({});
+    const content = input.thought.toLowerCase();
+
+    // Match skills whose areas overlap with the thought content
+    const matches = allSkills.filter(s =>
+      s.areas.some(area => content.includes(area.toLowerCase())) ||
+      (s.verb && content.includes(s.verb.toLowerCase()))
+    );
+
+    if (matches.length > 0) {
+      matchedSkills = matches.slice(0, 2).map(s => ({
+        tool: 'skill',
+        when: `${s.verb ?? 'Run'} with ${s.pluginName}:${s.skillName} (covers: ${s.areas.join(', ')})`,
+        example: { skill: `${s.pluginName}:${s.skillName}` },
+      }));
+    }
+  }
+
   const suggestions = buildSuggestions(
-    input.type ?? 'thought',
+    nodeType,
     input.thoughtNumber,
     relatedCount,
     stats,
+    matchedSkills,
   );
 
   return {
