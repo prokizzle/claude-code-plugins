@@ -108,6 +108,28 @@ describe('tool handlers', () => {
       expect(relateSuggestion.when).toContain('principle');
     });
 
+    it('suggests reasoning skill when agent is think-only', async () => {
+      // First think creates a node; second think with no relates triggers skill suggestion
+      await thinkHandler(graph, {
+        thought: 'First thought without relates',
+        thoughtNumber: 1,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+
+      const result = await thinkHandler(graph, {
+        thought: 'Second thought still no relates',
+        thoughtNumber: 2,
+        totalThoughts: 3,
+        nextThoughtNeeded: true,
+      });
+      const data = parseResponse(result);
+      expect(data.suggestions).toBeDefined();
+      const skillSuggestion = data.suggestions.find((s: any) => s.tool === 'skill');
+      expect(skillSuggestion).toBeDefined();
+      expect(skillSuggestion.example.skill).toBe('premium-core:reasoning');
+    });
+
     it('omits suggestions when none apply', async () => {
       // Connected thought with relationships — no suggestions needed
       const first = await thinkHandler(graph, {
@@ -281,6 +303,43 @@ describe('tool handlers', () => {
       const result = await exportHandler(graph, { format: 'json' });
       const data = JSON.parse(result.content[0].text);
       expect(data.nodeCount).toBe(1);
+    });
+
+    it('shows tool utilization in summary', async () => {
+      await graph.addNode({ type: 'thought', content: 'A', sessionId: 'test-session', metadata: {} });
+      await graph.addNode({ type: 'decision', content: 'B', sessionId: 'test-session', metadata: {} });
+
+      const result = await exportHandler(graph, { format: 'summary' });
+      const text = result.content[0].text;
+      expect(text).toContain('## Tool Utilization');
+      expect(text).toContain('think: ✓');
+      expect(text).toContain('relate: ✗ unused');
+      expect(text).toContain('learn: ✗ unused');
+    });
+
+    it('shows underutilization warnings for think-only sessions', async () => {
+      await graph.addNode({ type: 'thought', content: 'Thought 1', sessionId: 'test-session', metadata: {} });
+      await graph.addNode({ type: 'assumption', content: 'Assumption 1', sessionId: 'test-session', metadata: {} });
+
+      const result = await exportHandler(graph, { format: 'summary' });
+      const text = result.content[0].text;
+      expect(text).toContain('## Underutilization Warnings');
+      expect(text).toContain('Thoughts are unconnected');
+      expect(text).toContain('No insights persisted');
+      expect(text).toContain('Assumptions recorded but not verified');
+    });
+
+    it('omits warnings when tools are well-utilized', async () => {
+      const a = await graph.addNode({ type: 'thought', content: 'A', sessionId: 'test-session', metadata: {} });
+      const b = await graph.addNode({ type: 'insight', content: 'B', sessionId: 'test-session', metadata: {} });
+      await graph.addEdge({ sourceId: a.id, targetId: b.id, type: 'supports' });
+
+      const result = await exportHandler(graph, { format: 'summary' });
+      const text = result.content[0].text;
+      expect(text).toContain('think: ✓');
+      expect(text).toContain('relate: ✓');
+      expect(text).toContain('learn: ✓');
+      expect(text).not.toContain('## Underutilization Warnings');
     });
   });
 

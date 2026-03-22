@@ -99,6 +99,15 @@ function buildSuggestions(
     });
   }
 
+  // If the agent is think-only (no relates, early in session), nudge toward the reasoning skill
+  if (relatedCount === 0 && thoughtNumber <= 2 && stats.totalEdges === 0 && stats.totalNodes > 1) {
+    suggestions.push({
+      tool: 'skill',
+      when: 'Load the reasoning skill for structured thinking: recall → think → relate → research → decide → learn',
+      example: { skill: 'premium-core:reasoning' },
+    });
+  }
+
   return suggestions;
 }
 
