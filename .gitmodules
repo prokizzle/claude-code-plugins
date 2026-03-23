@@ -7,3 +7,6 @@
 [submodule "plugins/marketing-skills/skills/humanizer/upstream"]
 	path = plugins/marketing-skills/skills/humanizer/upstream
 	url = https://github.com/blader/humanizer.git
+[submodule "packages/knowledge-graph"]
+	path = packages/knowledge-graph
+	url = https://github.com/obra/knowledge-graph.git

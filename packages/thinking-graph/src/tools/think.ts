@@ -29,12 +29,17 @@ function buildSuggestions(
 ): Suggestion[] {
   const suggestions: Suggestion[] = [];
 
-  // First thought in session — suggest recall to check prior knowledge
+  // First thought in session — suggest recall + knowledge vault search
   if (thoughtNumber === 1 && stats.totalNodes > 1) {
     suggestions.push({
       tool: 'recall',
-      when: 'Check what the graph already knows before reasoning from scratch',
+      when: 'Check what the thinking graph already knows before reasoning from scratch',
       example: { query: '<topic>', crossProject: true },
+    });
+    suggestions.push({
+      tool: 'kg_search',
+      when: 'Search the knowledge vault for semantically related insights, patterns, and facts from past work',
+      example: { query: '<topic>', type: 'semantic', limit: 5 },
     });
   }
 

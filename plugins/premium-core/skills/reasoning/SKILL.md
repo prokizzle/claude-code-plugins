@@ -55,6 +55,12 @@ recall({ query: "<topic>", crossProject: true })
 recall({ type: "decision", query: "<related area>" })
 ```
 
+Also search the **knowledge vault** for semantically related knowledge from past work:
+
+```
+kg_search({ query: "<topic>", type: "semantic", limit: 5 })
+```
+
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
 
 ### Step 2: Frame the Problem
@@ -233,6 +239,8 @@ learn({
 - `pattern` — a recurring approach (persists cross-project)
 - `code_fact` — something about this codebase (project-local, include `filePath`)
 - `tech_debt` — something to fix later (include `severity`, `effort`, `impact`)
+
+When `learn` stores an insight or pattern, it will suggest writing to the **knowledge vault** via `kg_create_node`. Follow the suggestion — vault entries get semantic embeddings and become searchable across all future sessions via `kg_search`.
 
 ## Minimum Viable Reasoning
 
