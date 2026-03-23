@@ -46,6 +46,9 @@ export class SQLiteAdapter implements StorageAdapter {
     }
 
     this.db.run('PRAGMA foreign_keys = ON');
+    // sql.js uses db.export() which serializes the full DB — WAL mode is not
+    // supported and causes data loss. Force DELETE journal mode.
+    this.db.run('PRAGMA journal_mode = DELETE');
 
     // Run migration (multi-statement)
     const sql = readFileSync(MIGRATION_PATH, 'utf-8');
