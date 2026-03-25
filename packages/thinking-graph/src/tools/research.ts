@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
-import type { VaultBridge } from '../vault/bridge.js';
+import { deriveTitle, type VaultBridge } from '../vault/bridge.js';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
@@ -200,8 +200,7 @@ export async function researchHandler(
       // Write finding to Obsidian vault
       if (vault && projectSlug) {
         try {
-          const title = finding.content.slice(0, 80).replace(/[^a-zA-Z0-9 ]/g, '').trim()
-            || `Research ${input.intent}`;
+          const title = deriveTitle(finding.content, `Research ${input.intent}`);
           const vaultPath = vault.write({
             title,
             type: 'research',

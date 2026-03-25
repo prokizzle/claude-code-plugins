@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
-import type { VaultBridge } from '../vault/bridge.js';
+import { deriveTitle, type VaultBridge } from '../vault/bridge.js';
 
 export const learnSchema = z.object({
   content: z.string().describe('What was learned'),
@@ -93,7 +93,7 @@ export async function learnHandler(
   let vaultPath: string | null = null;
   if (vault && projectSlug) {
     try {
-      const title = input.content.slice(0, 80).replace(/[^a-zA-Z0-9 ]/g, '').trim() || input.type;
+      const title = deriveTitle(input.content, input.type);
       vaultPath = vault.write({
         title,
         type: input.type,

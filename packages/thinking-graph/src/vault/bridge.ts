@@ -64,12 +64,40 @@ function expandHome(p: string): string {
   return p;
 }
 
+// Obsidian titles should stay under 60 chars for clean sidebar display.
+// macOS allows 255 bytes but long titles break Obsidian search and links.
+const MAX_TITLE_LENGTH = 60;
+
 function sanitizeFilename(name: string): string {
   return name
-    .replace(/[<>:"/\\|?*]/g, '')
+    .replace(/[<>:"/\\|?*#^\[\]]/g, '')  // filesystem + Obsidian-reserved chars
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 120);
+    .slice(0, MAX_TITLE_LENGTH);
+}
+
+/**
+ * Derive a short, meaningful title from freeform content.
+ * Takes the first sentence (or first N words) and sanitizes it.
+ */
+export function deriveTitle(content: string, fallback: string): string {
+  // Strip leading markdown headings/bullets
+  const cleaned = content.replace(/^[#\-*>\s]+/, '').trim();
+  if (!cleaned) return sanitizeFilename(fallback);
+
+  // Take first sentence (up to period, newline, or em-dash)
+  const firstSentence = cleaned.split(/[.\n—]/, 1)[0].trim();
+
+  // If the sentence is short enough, use it
+  if (firstSentence.length > 0 && firstSentence.length <= MAX_TITLE_LENGTH) {
+    const title = firstSentence.replace(/[^a-zA-Z0-9 \-_]/g, '').trim();
+    if (title.length >= 5) return sanitizeFilename(title);
+  }
+
+  // Otherwise take first ~8 words
+  const words = cleaned.replace(/[^a-zA-Z0-9 \-_]/g, '').split(/\s+/).filter(Boolean);
+  const shortTitle = words.slice(0, 8).join(' ');
+  return sanitizeFilename(shortTitle || fallback);
 }
 
 /**
