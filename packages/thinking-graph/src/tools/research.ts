@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
+import type { VaultBridge } from '../vault/bridge.js';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
@@ -144,7 +145,12 @@ function buildActionPlan(input: ResearchInput): ActionStep[] {
   return steps;
 }
 
-export async function researchHandler(graph: ThinkingGraph, input: ResearchInput) {
+export async function researchHandler(
+  graph: ThinkingGraph,
+  input: ResearchInput,
+  vault?: VaultBridge,
+  projectSlug?: string,
+) {
   // ── Phase 2: ingest findings ──────────────────────────
   if (input.researchId && input.findings?.length) {
     const researchNode = await graph.getNode(input.researchId);
@@ -159,6 +165,7 @@ export async function researchHandler(graph: ThinkingGraph, input: ResearchInput
 
     const session = await graph.getCurrentSession();
     const storedNodes: string[] = [];
+    const vaultPaths: string[] = [];
 
     for (const finding of input.findings) {
       // Check for duplicates
@@ -189,6 +196,30 @@ export async function researchHandler(graph: ThinkingGraph, input: ResearchInput
       });
 
       storedNodes.push(node.id);
+
+      // Write finding to Obsidian vault
+      if (vault && projectSlug) {
+        try {
+          const title = finding.content.slice(0, 80).replace(/[^a-zA-Z0-9 ]/g, '').trim()
+            || `Research ${input.intent}`;
+          const vaultPath = vault.write({
+            title,
+            type: 'research',
+            content: finding.content,
+            projectSlug,
+            metadata: {
+              nodeId: node.id,
+              researchQuery: researchNode.content,
+              intent: input.intent,
+              ...(finding.source && { source: finding.source }),
+              ...(finding.confidence && { confidence: finding.confidence }),
+            },
+          });
+          vaultPaths.push(vaultPath);
+        } catch (err) {
+          console.error('Vault write failed for research finding:', err);
+        }
+      }
     }
 
     return {
@@ -199,6 +230,7 @@ export async function researchHandler(graph: ThinkingGraph, input: ResearchInput
           researchId: input.researchId,
           storedCount: storedNodes.length,
           nodeIds: storedNodes,
+          ...(vaultPaths.length > 0 && { vaultPaths }),
           suggestions: [
             {
               tool: 'relate',

@@ -30,11 +30,12 @@
       "command": "npx",
       "args": [
         "-y",
-        "@feelingmindful/thinking-graph"
+        "@feelingmindful/thinking-graph@latest"
       ],
       "env": {
         "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
-        "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db"
+        "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db",
+        "THINKING_GRAPH_VAULT_PATH": "~/.premium/vault"
       }
     },
     "context7": {

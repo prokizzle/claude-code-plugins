@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
+import type { VaultBridge, VaultSearchResult } from '../vault/bridge.js';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
@@ -25,8 +26,13 @@ export const recallSchema = z.object({
 
 export type RecallInput = z.infer<typeof recallSchema>;
 
-export async function recallHandler(graph: ThinkingGraph, input: RecallInput) {
-  // If relatedTo is specified, use graph traversal
+export async function recallHandler(
+  graph: ThinkingGraph,
+  input: RecallInput,
+  vault?: VaultBridge,
+  projectSlug?: string,
+) {
+  // If relatedTo is specified, use graph traversal (no vault merge needed)
   if (input.relatedTo) {
     const edgeType = input.edgeType
       ? (Array.isArray(input.edgeType) ? input.edgeType[0] : input.edgeType)
@@ -34,7 +40,6 @@ export async function recallHandler(graph: ThinkingGraph, input: RecallInput) {
     const depth = input.depth ?? 1;
     const nodes = await graph.traverse(input.relatedTo, edgeType, depth);
 
-    // Enrich with edge previews
     const enriched = await Promise.all(
       nodes.slice(0, input.limit ?? 20).map(n => graph.getNodeWithEdges(n.id)),
     );
@@ -51,7 +56,7 @@ export async function recallHandler(graph: ThinkingGraph, input: RecallInput) {
     };
   }
 
-  // Standard query
+  // Standard query — search SQLite graph
   const result = await graph.findNodes({
     query: input.query,
     type: input.type,
@@ -64,10 +69,21 @@ export async function recallHandler(graph: ThinkingGraph, input: RecallInput) {
     offset: input.offset,
   });
 
-  // Enrich each node with 1-depth edge preview
   const enriched = await Promise.all(
     result.items.map(n => graph.getNodeWithEdges(n.id)),
   );
+
+  // Also search Obsidian vault if query text is provided
+  let vaultResults: VaultSearchResult[] = [];
+  if (vault && projectSlug && input.query) {
+    const typeFilter = input.type
+      ? (Array.isArray(input.type) ? input.type[0] : input.type)
+      : undefined;
+    vaultResults = vault.search(input.query, projectSlug, {
+      limit: input.limit ?? 20,
+      type: typeFilter,
+    });
+  }
 
   return {
     content: [{
@@ -76,6 +92,10 @@ export async function recallHandler(graph: ThinkingGraph, input: RecallInput) {
         nodes: enriched.filter(Boolean),
         totalCount: result.totalCount,
         hasMore: result.hasMore,
+        ...(vaultResults.length > 0 && {
+          vault: vaultResults,
+          vaultCount: vaultResults.length,
+        }),
       }),
     }],
   };

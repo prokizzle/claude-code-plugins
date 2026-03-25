@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
-import { NODE_TYPES, EDGE_TYPES, GLOBAL_NODE_TYPES } from '../engine/types.js';
+import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
+import type { VaultBridge } from '../vault/bridge.js';
 
 export const learnSchema = z.object({
   content: z.string().describe('What was learned'),
@@ -22,7 +23,12 @@ export const learnSchema = z.object({
 
 export type LearnInput = z.infer<typeof learnSchema>;
 
-export async function learnHandler(graph: ThinkingGraph, input: LearnInput) {
+export async function learnHandler(
+  graph: ThinkingGraph,
+  input: LearnInput,
+  vault?: VaultBridge,
+  projectSlug?: string,
+) {
   // Check for duplicate
   const existing = await graph.findSimilar(input.content, input.type, input.projectId);
   if (existing) {
@@ -83,41 +89,28 @@ export async function learnHandler(graph: ThinkingGraph, input: LearnInput) {
     }
   }
 
-  // Suggest writing to the knowledge-graph vault for durable, cross-project knowledge
-  const suggestions: { tool: string; when: string; example: Record<string, unknown> }[] = [];
-
-  if (GLOBAL_NODE_TYPES.includes(input.type)) {
-    suggestions.push({
-      tool: 'kg_create_node',
-      when: 'Persist this to the knowledge vault for semantic search, community detection, and cross-project discovery',
-      example: {
-        title: input.content.slice(0, 60).replace(/[^a-zA-Z0-9 ]/g, ''),
-        directory: input.type === 'insight' ? 'Insights' : input.type === 'pattern' ? 'Patterns' : 'Principles',
+  // Write to Obsidian vault (project-scoped)
+  let vaultPath: string | null = null;
+  if (vault && projectSlug) {
+    try {
+      const title = input.content.slice(0, 80).replace(/[^a-zA-Z0-9 ]/g, '').trim() || input.type;
+      vaultPath = vault.write({
+        title,
+        type: input.type,
         content: input.content,
-        frontmatter: {
-          type: input.type,
-          tags: [input.type],
-          ...(input.projectId && { project: input.projectId }),
+        projectSlug,
+        metadata: {
+          nodeId: node.id,
+          ...(input.filePath && { filePath: input.filePath }),
+          ...(input.severity && { severity: input.severity }),
+          ...(input.effort && { effort: input.effort }),
+          ...(input.impact && { impact: input.impact }),
         },
-      },
-    });
-  }
-
-  if (input.type === 'code_fact' && input.filePath) {
-    suggestions.push({
-      tool: 'kg_create_node',
-      when: 'Persist this code fact to the knowledge vault for future recall across projects',
-      example: {
-        title: input.content.slice(0, 60).replace(/[^a-zA-Z0-9 ]/g, ''),
-        directory: 'Code Facts',
-        content: input.content,
-        frontmatter: {
-          type: 'code_fact',
-          filePath: input.filePath,
-          tags: ['code-fact'],
-        },
-      },
-    });
+      });
+    } catch (err) {
+      // Non-fatal — log and continue
+      console.error('Vault write failed:', err);
+    }
   }
 
   return {
@@ -128,7 +121,7 @@ export async function learnHandler(graph: ThinkingGraph, input: LearnInput) {
         type: node.type,
         relatedCount,
         duplicateOf: null,
-        ...(suggestions.length > 0 && { suggestions }),
+        ...(vaultPath && { vaultPath }),
       }),
     }],
   };
