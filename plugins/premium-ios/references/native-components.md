@@ -350,37 +350,218 @@ struct PremiumProgressBar: View {
 }
 ```
 
-## 10. PremiumStatCard
+## 10. HeroHeader
+
+Full-bleed header with background image or gradient, overlaid title and optional subtitle. Uses `@Environment(\.colors)`. Height parameter (default 280). Gradient overlay for text legibility.
 
 ```swift
-struct PremiumStatCard: View {
+struct HeroHeader: View {
     let title: String
-    let value: String
-    var trend: Double? = nil   // e.g. 12.5 for +12.5%
-    var icon: String? = nil
+    var subtitle: String? = nil
+    var backgroundImage: Image? = nil
+    var height: CGFloat = 280
 
     @Environment(\.colors) private var colors
 
     var body: some View {
-        PremiumCard(style: .elevated) {
-            HStack {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(title).typography(TypographyTokens.caption).foregroundStyle(colors.foregroundSecondary)
-                    Text(value).typography(TypographyTokens.headingH3).foregroundStyle(colors.foreground)
-                    if let trend {
-                        HStack(spacing: Spacing.xxs) {
-                            Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            Text(String(format: "%+.1f%%", trend))
-                        }
-                        .typography(TypographyTokens.caption)
-                        .foregroundStyle(trend >= 0 ? colors.success : colors.error)
-                    }
-                }
-                Spacer()
-                if let icon {
-                    Image(systemName: icon).font(.title2).foregroundStyle(colors.primary.opacity(0.7))
+        ZStack(alignment: .bottomLeading) {
+            if let backgroundImage {
+                backgroundImage.resizable().scaledToFill()
+                    .frame(height: height).clipped()
+            } else {
+                LinearGradient(colors: [colors.primary, colors.secondary],
+                    startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(height: height)
+            }
+            LinearGradient(colors: [.clear, colors.background.opacity(0.9)],
+                startPoint: .center, endPoint: .bottom)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(title).typography(TypographyTokens.headingH1).foregroundStyle(.white)
+                if let subtitle {
+                    Text(subtitle).typography(TypographyTokens.bodyMedium)
+                        .foregroundStyle(.white.opacity(0.8))
                 }
             }
+            .padding(.horizontal, Spacing.lg)
+            .padding(.bottom, Spacing.xl)
+        }
+        .frame(height: height)
+    }
+}
+```
+
+## 11. FloatingCard
+
+Card with depth effect driven by scroll offset. Shadow, scale, and rotation3DEffect shift. Uses `.ultraThinMaterial`.
+
+```swift
+struct FloatingCard<Content: View>: View {
+    var depth: CGFloat = 0  // -1 to 1, driven by scroll offset
+    @ViewBuilder let content: Content
+
+    @Environment(\.colors) private var colors
+
+    var body: some View {
+        content
+            .padding(Spacing.lg)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl))
+            .shadow(color: .black.opacity(0.1 + abs(depth) * 0.1),
+                    radius: 8 + abs(depth) * 8, y: 4 + abs(depth) * 4)
+            .scaleEffect(1.0 - abs(depth) * 0.03)
+            .rotation3DEffect(.degrees(depth * 3), axis: (x: 1, y: 0, z: 0))
+    }
+}
+```
+
+## 12. StrategyEmptyState
+
+Empty state using OmniLottie, Nova Canvas illustration, or FloatingParticles fallback. NEVER a bare SF Symbol. Takes optional `lottieAnimation` (LottieManifest enum), optional `illustration` (Image), title, message, optional action.
+
+```swift
+struct StrategyEmptyState: View {
+    let title: String
+    let message: String
+    var lottieAnimation: LottieManifest? = nil
+    var illustration: Image? = nil
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
+
+    @Environment(\.colors) private var colors
+
+    var body: some View {
+        VStack(spacing: Spacing.lg) {
+            Group {
+                if let lottieAnimation {
+                    LottieView(animation: .named(lottieAnimation.rawValue))
+                        .playing(loopMode: .loop)
+                        .frame(width: 200, height: 200)
+                } else if let illustration {
+                    illustration.resizable().scaledToFit().frame(height: 180)
+                } else {
+                    FloatingParticles(count: 15, color: colors.primary.opacity(0.4))
+                        .frame(width: 200, height: 200)
+                }
+            }
+            VStack(spacing: Spacing.xs) {
+                Text(title).typography(TypographyTokens.headingH3)
+                    .foregroundStyle(colors.foreground)
+                Text(message).typography(TypographyTokens.bodyMedium)
+                    .foregroundStyle(colors.foregroundSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: 200)
+            }
+        }
+        .padding(Spacing.xxl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+```
+
+## 13. StrategyDashboardCard
+
+Strategy-aware metric card. Replaces PremiumStatCard. Reads `@Environment(\.strategyTokens)` and switches on `tokens.cardStyle`:
+- `.fullBleed` (editorial): ZStack with background image or gradient, gradient text overlay, metric content in white
+- `.floating` (spatial): VStack with .ultraThinMaterial background, shadow with primary tint
+- `.elevated` (cinematic): Uses PremiumCard(style: .elevated), `.contentTransition(.numericText())` on value
+
+All variants show: title (caption), value (headingH2), optional trend arrow with percentage.
+
+```swift
+struct StrategyDashboardCard: View {
+    let title: String
+    let value: String
+    var trend: Double? = nil
+    var backgroundImage: Image? = nil
+
+    @Environment(\.colors) private var colors
+    @Environment(\.strategyTokens) private var tokens
+
+    var body: some View {
+        switch tokens.cardStyle {
+        case .fullBleed: editorialCard
+        case .floating: spatialCard
+        case .elevated: cinematicCard
+        }
+    }
+
+    private var editorialCard: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let backgroundImage {
+                backgroundImage.resizable().scaledToFill()
+            } else { colors.primary.gradient }
+            LinearGradient(colors: [.clear, .black.opacity(0.6)],
+                startPoint: .top, endPoint: .bottom)
+            metricContent(foreground: .white)
+        }
+        .frame(height: 180)
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl))
+    }
+
+    private var spatialCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            metricContent(foreground: colors.foreground)
+        }
+        .padding(Spacing.lg)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl))
+        .shadow(color: colors.primary.opacity(0.15), radius: 12, y: 6)
+    }
+
+    private var cinematicCard: some View {
+        PremiumCard(style: .elevated) {
+            metricContent(foreground: colors.foreground)
+        }
+    }
+
+    private func metricContent(foreground: Color) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(title).typography(TypographyTokens.caption)
+                .foregroundStyle(foreground.opacity(0.7))
+            Text(value).typography(TypographyTokens.headingH2)
+                .foregroundStyle(foreground)
+                .contentTransition(.numericText())
+            if let trend {
+                HStack(spacing: Spacing.xxs) {
+                    Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
+                    Text(String(format: "%+.1f%%", trend))
+                }
+                .typography(TypographyTokens.caption)
+                .foregroundStyle(trend >= 0 ? colors.success : colors.error)
+            }
+        }
+        .padding(Spacing.lg)
+    }
+}
+```
+
+## 14. BrandedSettingsCard
+
+Styled settings preference group card. Title as uppercase caption, content in a surface-colored rounded card with elevation.
+
+```swift
+struct BrandedSettingsCard<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    @Environment(\.colors) private var colors
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(title)
+                .typography(TypographyTokens.caption)
+                .foregroundStyle(colors.foregroundSecondary)
+                .textCase(.uppercase)
+                .tracking(0.8)
+                .padding(.horizontal, Spacing.md)
+            VStack(spacing: 0) { content }
+                .background(colors.surface)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg))
+                .elevation(ShadowTokens.level1)
         }
     }
 }
