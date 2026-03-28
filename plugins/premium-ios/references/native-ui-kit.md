@@ -8,6 +8,8 @@ All components read from `@Environment(\.colors)` and use tokens from `native-de
 
 ## ButtonStyles (use with native Button)
 
+> These ButtonStyles are strategy-agnostic. Apply to native `Button` in any strategy.
+
 Apply consistent styling without losing native Button behavior or Liquid Glass:
 
 ```swift
@@ -89,7 +91,7 @@ Button("Cancel") { dismiss() }
 ## Content Components
 
 ### PremiumListRow
-Styled row with icon badge, subtitle, trailing text, and chevron. Use inside native `List`.
+Styled row with icon badge, subtitle, trailing text, and chevron. Use as a primitive inside custom collections.
 ```swift
 struct PremiumListRow: View {
     let title: String
@@ -148,79 +150,8 @@ struct PremiumListRow: View {
 }
 ```
 
-### PremiumSectionHeader
-Section label with optional action button and badge count.
-```swift
-struct PremiumSectionHeader: View {
-    let title: String
-    var action: (label: String, handler: () -> Void)? = nil
-    var badge: Int? = nil
-
-    @Environment(\.colors) private var colors
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .typography(TypographyTokens.caption)
-                .foregroundStyle(colors.foregroundSecondary)
-                .textCase(.uppercase)
-                .tracking(0.8)
-            if let badge {
-                PremiumBadge.counter(badge)
-            }
-            Spacer()
-            if let action {
-                Button(action.label, action: action.handler)
-                    .typography(TypographyTokens.caption)
-                    .foregroundStyle(colors.primary)
-            }
-        }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.vertical, Spacing.sm)
-    }
-}
-```
-
-### PremiumEmptyState
-Centered placeholder for empty collections with icon, message, and optional CTA.
-```swift
-struct PremiumEmptyState: View {
-    let icon: String
-    let title: String
-    let message: String
-    var actionTitle: String? = nil
-    var action: (() -> Void)? = nil
-
-    @Environment(\.colors) private var colors
-
-    var body: some View {
-        VStack(spacing: Spacing.lg) {
-            Image(systemName: icon)
-                .font(.system(size: 48))
-                .foregroundStyle(colors.foregroundSecondary.opacity(0.5))
-            VStack(spacing: Spacing.xs) {
-                Text(title)
-                    .typography(TypographyTokens.headingH3)
-                    .foregroundStyle(colors.foreground)
-                Text(message)
-                    .typography(TypographyTokens.bodyMedium)
-                    .foregroundStyle(colors.foregroundSecondary)
-                    .multilineTextAlignment(.center)
-            }
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .frame(maxWidth: 200)
-            }
-        }
-        .padding(Spacing.xxl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-```
-
 ### PremiumChip
-Dismissible filter tag. No native equivalent.
+Dismissible filter tag. No native equivalent. Strategy-agnostic.
 ```swift
 struct PremiumChip: View {
     let label: String
@@ -352,172 +283,217 @@ struct PremiumBanner: View {
 
 ---
 
-## Navigation Components
-
-### SettingsRow
-Icon-badged label for use inside native `List` with `NavigationLink` or `Toggle`.
-```swift
-struct SettingsRow: View {
-    let icon: String
-    let iconColor: Color
-    let title: String
-
-    @Environment(\.colors) private var colors
-
-    var body: some View {
-        HStack(spacing: Spacing.md) {
-            Image(systemName: icon)
-                .font(.body)
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(iconColor)
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.sm))
-            Text(title)
-                .typography(TypographyTokens.bodyMedium)
-                .foregroundStyle(colors.foreground)
-        }
-    }
-}
-```
-
-Usage inside native `List` — `NavigationLink` and `Toggle` provide their own trailing chevron/switch:
-```swift
-List {
-    Section("Preferences") {
-        NavigationLink { AppearanceView() } label: {
-            SettingsRow(icon: "paintbrush.fill", iconColor: .blue, title: "Appearance")
-        }
-        Toggle(isOn: $notifications) {
-            SettingsRow(icon: "bell.fill", iconColor: .red, title: "Notifications")
-        }
-        .tint(colors.primary)
-    }
-    Section("About") {
-        NavigationLink { PrivacyView() } label: {
-            SettingsRow(icon: "lock.fill", iconColor: .green, title: "Privacy")
-        }
-    }
-}
-.listStyle(.insetGrouped)
-```
-
----
-
 ## Screen Patterns
 
-### Settings (native List + Toggle + NavigationLink)
+Every screen uses `ChromelessNavContainer` (from `visual-strategies.md`) and reads
+`@Environment(\.strategyTokens)` to select the right layout. Thinking-graph decides
+per-screen whether native controls (List, TabView, .searchable) are acceptable.
+The patterns below show the strategy-aware approach. For screens where thinking-graph
+selects native controls, use standard SwiftUI with `.tint(colors.primary)`.
+
+### Settings Screen
+Uses `ChromelessNavContainer` + `BrandedSettingsCard`. Profile hero at top with `HeroHeader`. Preference groups as `BrandedSettingsCard`, NOT List sections. No `.listStyle(.insetGrouped)`.
+
 ```swift
-struct SettingsView: View {
+struct SettingsScreen: View {
     @Environment(\.colors) private var colors
+    @Environment(\.strategyTokens) private var tokens
     @State private var notificationsEnabled = true
 
     var body: some View {
-        List {
-            Section("Preferences") {
-                NavigationLink { ThemeSwitcherView() } label: {
-                    SettingsRow(icon: "paintbrush.fill", iconColor: colors.primary, title: "Appearance")
-                }
-                Toggle(isOn: $notificationsEnabled) {
-                    SettingsRow(icon: "bell.fill", iconColor: colors.info, title: "Notifications")
-                }
-                .tint(colors.primary)
-            }
-            Section("About") {
-                NavigationLink { Text("Privacy") } label: {
-                    SettingsRow(icon: "lock.fill", iconColor: .green, title: "Privacy")
-                }
-                NavigationLink { Text("Help") } label: {
-                    SettingsRow(icon: "questionmark.circle.fill", iconColor: .orange, title: "Help & Support")
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("Settings")
-    }
-}
-```
-
-### Dashboard (ScrollView + Premium content components)
-```swift
-struct DashboardView: View {
-    @Environment(\.colors) private var colors
-
-    var body: some View {
-        ScrollView {
+        ChromelessNavContainer(title: "Settings") {
             VStack(spacing: Spacing.lg) {
-                PremiumSectionHeader(title: "Overview", action: (label: "See All", handler: {}))
+                HeroHeader(title: "Jane Doe", subtitle: "Premium Member", height: 180)
 
-                LazyVGrid(columns: [
-                    GridItem(.flexible(), spacing: Spacing.md),
-                    GridItem(.flexible(), spacing: Spacing.md)
-                ], spacing: Spacing.md) {
-                    PremiumStatCard(title: "Sessions", value: "1,284", trend: 12.5, icon: "chart.bar.fill")
-                    PremiumStatCard(title: "Revenue", value: "$4,291", trend: -3.2, icon: "dollarsign.circle.fill")
+                BrandedSettingsCard(title: "Preferences") {
+                    settingsToggle("Notifications", icon: "bell.fill",
+                                   iconColor: colors.info, isOn: $notificationsEnabled)
+                    Divider().padding(.leading, Spacing.xl + Spacing.lg)
+                    settingsNavRow("Appearance", icon: "paintbrush.fill",
+                                   iconColor: colors.primary)
                 }
                 .padding(.horizontal, Spacing.lg)
 
-                PremiumSectionHeader(title: "Recent Activity")
-
-                LazyVStack(spacing: 0) {
-                    ForEach(0..<5, id: \.self) { i in
-                        PremiumListRow(
-                            title: "Activity \(i + 1)",
-                            subtitle: "2 hours ago",
-                            leadingIcon: "circle.fill"
-                        )
-                        if i < 4 { Divider().padding(.leading, Spacing.xl + Spacing.lg) }
-                    }
+                BrandedSettingsCard(title: "About") {
+                    settingsNavRow("Privacy", icon: "lock.fill", iconColor: .green)
+                    Divider().padding(.leading, Spacing.xl + Spacing.lg)
+                    settingsNavRow("Help & Support", icon: "questionmark.circle.fill",
+                                   iconColor: .orange)
                 }
-                .background(colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg))
                 .padding(.horizontal, Spacing.lg)
             }
-            .padding(.vertical, Spacing.lg)
+            .padding(.bottom, Spacing.xxl)
         }
-        .background(colors.background)
-        .navigationTitle("Dashboard")
+    }
+
+    private func settingsToggle(_ title: String, icon: String,
+                                 iconColor: Color, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: icon).font(.body).foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(iconColor)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.sm))
+                Text(title).typography(TypographyTokens.bodyMedium)
+            }
+        }
+        .tint(colors.primary)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.md)
+    }
+
+    private func settingsNavRow(_ title: String, icon: String,
+                                 iconColor: Color) -> some View {
+        Button {
+            // Navigate
+        } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: icon).font(.body).foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(iconColor)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.sm))
+                Text(title).typography(TypographyTokens.bodyMedium)
+                    .foregroundStyle(colors.foreground)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(colors.foregroundSecondary.opacity(0.5))
+            }
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 ```
 
-### List (native .searchable + PremiumEmptyState)
+### Dashboard Screen
+Uses `ChromelessNavContainer` + `StrategyDashboardCard`. Switches on `tokens.collectionStyle`:
+- `.magazine` (editorial): horizontal ScrollView with full-bleed cards
+- `.floatingDepth` (spatial): VStack of translucent cards
+- `.staggeredReveal` (cinematic): VStack with `.staggered(index:)` animation
+
 ```swift
-struct ItemListView: View {
+struct DashboardScreen: View {
+    @Environment(\.colors) private var colors
+    @Environment(\.strategyTokens) private var tokens
+
+    var body: some View {
+        ChromelessNavContainer(title: "Dashboard") {
+            switch tokens.collectionStyle {
+            case .magazine:
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: Spacing.md) {
+                        StrategyDashboardCard(title: "Sessions", value: "1,284",
+                            trend: 12.5, backgroundImage: Image("metric-bg-1"))
+                        StrategyDashboardCard(title: "Revenue", value: "$4,291",
+                            trend: -3.2, backgroundImage: Image("metric-bg-2"))
+                    }
+                    .padding(.horizontal, Spacing.lg)
+                }
+                .frame(height: 200)
+            case .floatingDepth:
+                VStack(spacing: Spacing.md) {
+                    StrategyDashboardCard(title: "Sessions", value: "1,284", trend: 12.5)
+                    StrategyDashboardCard(title: "Revenue", value: "$4,291", trend: -3.2)
+                }
+                .padding(.horizontal, Spacing.lg)
+            case .staggeredReveal:
+                VStack(spacing: Spacing.md) {
+                    StrategyDashboardCard(title: "Sessions", value: "1,284", trend: 12.5)
+                        .staggered(index: 0)
+                    StrategyDashboardCard(title: "Revenue", value: "$4,291", trend: -3.2)
+                        .staggered(index: 1)
+                }
+                .padding(.horizontal, Spacing.lg)
+            }
+        }
+    }
+}
+```
+
+### Collection Screen
+Uses `ChromelessNavContainer` + `matchedGeometryEffect`. Switches on `tokens.collectionStyle`:
+- `.magazine`: full-width cards with hero images, matchedGeometryEffect for detail
+- `.floatingDepth`: FloatingCard with title/subtitle
+- `.staggeredReveal`: PremiumCard with `.staggered(index:)` animation
+
+All items use custom tap handling (not NavigationLink).
+
+```swift
+struct CollectionScreen: View {
     let items: [Item]
-    @State private var searchText = ""
+    @Namespace private var heroNamespace
+    @State private var selectedItem: Item? = nil
+    @Environment(\.strategyTokens) private var tokens
     @Environment(\.colors) private var colors
 
-    private var filtered: [Item] {
-        searchText.isEmpty ? items : items.filter {
-            $0.title.localizedCaseInsensitiveContains(searchText)
+    var body: some View {
+        ChromelessNavContainer(title: "Items") {
+            ScrollView {
+                LazyVStack(spacing: Spacing.md) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        collectionItem(item, index: index)
+                            .onTapGesture {
+                                withAnimation(AnimationTokens.springSmooth) {
+                                    selectedItem = item
+                                }
+                            }
+                    }
+                }
+                .padding(.horizontal, Spacing.lg)
+            }
         }
     }
 
-    var body: some View {
-        Group {
-            if filtered.isEmpty {
-                PremiumEmptyState(
-                    icon: "tray",
-                    title: "Nothing here yet",
-                    message: "Items you add will appear here."
-                )
-            } else {
-                List(filtered) { item in
-                    NavigationLink(value: item) {
-                        PremiumListRow(
-                            title: item.title,
-                            subtitle: item.subtitle,
-                            leadingIcon: item.icon,
-                            showChevron: false // NavigationLink adds its own
-                        )
-                    }
-                    .listRowInsets(EdgeInsets())
+    @ViewBuilder
+    private func collectionItem(_ item: Item, index: Int) -> some View {
+        switch tokens.collectionStyle {
+        case .magazine:
+            ZStack(alignment: .bottomLeading) {
+                if let image = item.heroImage {
+                    image.resizable().scaledToFill().frame(height: 220).clipped()
                 }
-                .listStyle(.plain)
+                LinearGradient(colors: [.clear, .black.opacity(0.7)],
+                    startPoint: .center, endPoint: .bottom)
+                Text(item.title).typography(TypographyTokens.headingH3)
+                    .foregroundStyle(.white).padding(Spacing.lg)
             }
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl))
+            .matchedGeometryEffect(id: item.id, in: heroNamespace)
+
+        case .floatingDepth:
+            FloatingCard {
+                HStack {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(item.title).typography(TypographyTokens.bodyMedium)
+                        if let subtitle = item.subtitle {
+                            Text(subtitle).typography(TypographyTokens.caption)
+                                .foregroundStyle(colors.foregroundSecondary)
+                        }
+                    }
+                    Spacer()
+                }
+            }
+            .matchedGeometryEffect(id: item.id, in: heroNamespace)
+
+        case .staggeredReveal:
+            PremiumCard(style: .elevated) {
+                HStack {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(item.title).typography(TypographyTokens.bodyMedium)
+                        if let subtitle = item.subtitle {
+                            Text(subtitle).typography(TypographyTokens.caption)
+                                .foregroundStyle(colors.foregroundSecondary)
+                        }
+                    }
+                    Spacer()
+                }
+            }
+            .staggered(index: index)
+            .matchedGeometryEffect(id: item.id, in: heroNamespace)
         }
-        .searchable(text: $searchText, prompt: "Search items")
-        .navigationTitle("Items")
     }
 }
 ```
