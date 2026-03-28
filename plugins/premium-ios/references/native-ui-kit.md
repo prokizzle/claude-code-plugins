@@ -2,7 +2,7 @@
 
 Components that have **no native SwiftUI equivalent** and benefit from customization. For buttons, toggles, sliders, pickers, search, tabs, sheets, and alerts — use native controls with `.tint(colors.primary)` to preserve Liquid Glass and platform behavior.
 
-All components read from `@Environment(\.colors)` and use tokens from `native-design-tokens.md`. Base components (PremiumCard, PremiumTextField, PremiumBadge, PremiumAvatar, PremiumSkeleton, ToastManager, PremiumProgressBar, PremiumStatCard) are in `native-components.md`.
+All components read from `@Environment(\.colors)` and use tokens from `native-design-tokens.md`. Base components (PremiumCard, PremiumTextField, PremiumBadge, PremiumAvatar, PremiumSkeleton, ToastManager, PremiumProgressBar) and strategy-aware components (HeroHeader, FloatingCard, StrategyEmptyState, StrategyDashboardCard, BrandedSettingsCard) are in `native-components.md`.
 
 ---
 
