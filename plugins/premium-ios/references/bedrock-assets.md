@@ -49,3 +49,27 @@ Define prompt templates for each category:
 - Export as PNG for illustrations, WebP for photos
 - Add to Asset Catalog via Tuist configuration
 - Consider generating at build time vs runtime
+
+---
+
+## OmniLottie Animations (Lambda.ai)
+
+In addition to static illustrations (Nova Canvas), generate animated assets via OmniLottie.
+See `references/omnilottie.md` for the full integration guide.
+
+### When to use OmniLottie vs Nova Canvas
+
+| Need | Tool |
+|---|---|
+| Static illustration (onboarding, feature header, error) | Nova Canvas |
+| Static icon set (tab bar, settings, features) | Nova Canvas |
+| Animated onboarding, celebrations, ambient backgrounds | OmniLottie |
+| Looping animated backgrounds for cards/screens | OmniLottie |
+| Contextual on-demand animations | OmniLottie (runtime) |
+
+### Prompt Consistency
+
+When generating both Nova Canvas stills and OmniLottie animations for the same app:
+- Use identical color palette hex values in both prompt sets
+- Use matching style keywords ("minimal", "editorial", "geometric", etc.)
+- Generate in the same session where possible for visual coherence
