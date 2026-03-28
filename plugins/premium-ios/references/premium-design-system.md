@@ -10,7 +10,36 @@ The entire design system is built with native SwiftUI. No external UI libraries.
   - `native-design-tokens.md` — color tokens, spacing grid, typography, shadows, animations
   - `native-theme-engine.md` — ThemeManager, ThemeProvider, runtime switching, white-labeling
   - `native-components.md` — PremiumButton, PremiumCard, PremiumTextField, badges, avatars, skeleton, toasts
-  - `native-animations.md` — complex animations (Lottie replacement), micro-interactions (Pow replacement), navigation transitions
+  - `native-animations.md` — complex animations (Canvas tier), micro-interactions, navigation transitions
+
+## Visual Strategy
+
+Every screen belongs to a visual strategy — a cohesive set of layout, navigation, and motion rules selected by thinking-graph before any code is written. Strategies are not themes (colors/fonts); they are structural decisions about how the app feels to navigate.
+
+**Three strategies:**
+
+| Strategy | Character | When to Choose |
+|----------|-----------|----------------|
+| editorial | Full-bleed imagery, large type, chromeless navigation | Content-forward apps, media, long-form reading |
+| spatial | Depth, layers, card stacking, translucency | 3D-adjacent, productivity, spatial reasoning |
+| cinematic | Ambient video/Lottie backgrounds, immersive transitions | Onboarding, emotional moments, brand showcases |
+
+See `visual-strategies.md` for full container patterns, navigation chrome rules, and per-screen examples.
+
+**VisualStrategy enum (brief):**
+```swift
+enum VisualStrategy {
+    case editorial
+    case spatial
+    case cinematic
+}
+```
+
+**Environment integration:**
+
+`@Environment(\.strategyTokens)` lives alongside `@Environment(\.colors)` — both are injected by `ThemeProvider`. Strategy tokens carry layout constants (safe area insets, card depth offsets, transition curves) specific to the selected strategy.
+
+`ThemeManager.strategy` holds the active strategy and can be changed at runtime. Thinking-graph records the chosen strategy in the knowledge vault so it stays consistent across sessions.
 
 ## Design Tokens Quick Reference
 
@@ -35,12 +64,24 @@ The entire design system is built with native SwiftUI. No external UI libraries.
 
 ## Animation Integration Points
 
-**Complex animations (native, replaces Lottie):**
-- **Onboarding** — `PulseAnimation`, `WaveAnimation`, `FloatingParticles`
+Two tiers. Use the right tier for the right moment.
+
+**Tier 1 — Build-time animations (OmniLottie):**
+
+OmniLottie plays pre-rendered Lottie files for moments where hand-crafted motion quality matters most:
+- **Onboarding** — rich illustrative sequences, character animations
+- **Empty states** — ambient looping scenes, branded illustrations
+- **Celebrations** — success moments, milestone rewards, streak completions
+
+See `references/omnilottie.md` for `OmniLottieView`, preload strategy, and file naming conventions.
+
+**Tier 2 — On-demand / micro-interaction (native Canvas):**
+
+Native Canvas animations for contextual, code-generated moments:
+- **Contextual backgrounds** — `WaveAnimation`, `FloatingParticles` as ambient fills
 - **Loading states** — `PremiumSkeleton` shimmer, `LoadingDots`
 - **Success/error** — `SuccessCheckmark` with trim animation
-- **Empty states** — `WaveAnimation` or `FloatingParticles` as ambient background
-- **Celebration** — `.confettiEffect(trigger:)`
+- **Celebration fallback** — `.confettiEffect(trigger:)` when no Lottie file is present
 
 **Micro-interactions (native, replaces Pow):**
 - **Button feedback** — `.sprayEffect(trigger:)`, `.riseEffect(trigger:)`
@@ -82,7 +123,7 @@ AI-coded apps are instantly recognizable by their heavy reliance on SF Symbols a
 - Feature/section icons throughout the app
 - Onboarding step icons
 - Settings menu icons
-- Empty state illustrations (use native animations or Bedrock instead)
+- Empty state illustrations (use OmniLottie or Nova Canvas instead — see `visual-strategies.md` for empty state patterns)
 - Any icon that defines the app's visual identity
 
 **Generation approach:**
@@ -93,15 +134,20 @@ AI-coded apps are instantly recognizable by their heavy reliance on SF Symbols a
 
 ## What Makes It "Premium" (Not Vibe-Coded)
 
+- [ ] Visual strategy selected by thinking-graph and recorded in vault
+- [ ] Screen patterns use strategy-aware containers, not generic List/NavigationStack
+- [ ] Empty states use OmniLottie or Nova Canvas, never bare SF Symbols
+- [ ] Navigation chrome matches strategy (chromeless/glass/minimal), not system default
+- [ ] Thinking-graph decided per-screen whether native or custom controls fit
 - [ ] Intentional spacing using 8pt grid tokens, not arbitrary padding
 - [ ] Semantic colors via `@Environment(\.colors)`, not hardcoded hex values
 - [ ] Consistent elevation via shadow tokens across all cards
 - [ ] Custom typography (not SF Pro default)
-- [ ] Native complex animations for key moments (not just stock transitions)
+- [ ] OmniLottie animations for key moments (onboarding, empty states, celebrations)
 - [ ] Native micro-interactions on every interactive element
 - [ ] Category-specific theme applied via ThemeManager, not manual styling
-- [ ] Custom illustrations (Bedrock) not stock photos
+- [ ] Custom illustrations (Nova Canvas) not stock photos
 - [ ] No emojis anywhere in the UI
 - [ ] Custom icons instead of SF Symbols for app-defining visuals
-- [ ] Tab bar uses custom icon set, not SF Symbols
-- [ ] Zero third-party UI dependencies (only Factory for DI, Nuke for images)
+- [ ] Tab bar uses custom icon set when it's part of brand identity
+- [ ] Zero third-party UI dependencies (only Factory for DI, Nuke for images, Lottie for playback)
