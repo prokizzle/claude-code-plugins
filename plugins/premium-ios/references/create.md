@@ -31,7 +31,31 @@ Creative elements to build:
 Create all? Or pick areas: [design, animations, typography, icons, paywall]
 ```
 
-## Step 2: Design System Creation
+## Step 2: Visual Strategy Selection
+
+Use thinking-graph to select the visual strategy before creating any components.
+
+### 2.1 Invoke Thinking-Graph
+
+Record a `decision` node using the `think` tool with:
+- **Input:** product-marketing-context (app category, audience, content type, competitive landscape)
+- **Reasoning:** Match against strategy criteria from `references/visual-strategies.md`
+- **Output:** `"Visual strategy: [editorial|spatial|cinematic] — [reasoning]"`
+
+### 2.2 Configure Strategy
+
+Add `VisualStrategy` enum and `StrategyTokens` from `references/visual-strategies.md` to the design system.
+Add `.strategy` property to `ThemeManager`.
+Inject `StrategyTokens` via environment in `ThemeProvider`.
+
+### 2.3 Record Decision
+
+Use `learn` tool to persist the strategy decision to the Obsidian vault:
+- Type: `decision`
+- Content: the strategy choice and reasoning
+- This ensures future sessions know why this strategy was chosen
+
+## Step 3: Design System Creation
 
 If `design-tokens` or theme is missing:
 
@@ -80,7 +104,7 @@ Invoke `axiom-ios-accessibility` skill to build accessible components:
 - `accessibilityAddTraits` for semantic meaning
 - `accessibilityHint` for non-obvious interactions
 
-## Step 3: Animation Creation
+## Step 4: Animation Creation
 
 If `animations` is missing:
 
@@ -120,7 +144,19 @@ Invoke `axiom-swiftui-gestures` skill for gesture-driven animations — drag-to-
 ### Reduced-motion alternatives:
 All animations must check `accessibilityReduceMotion` and provide a subtle fallback (fade or instant transition).
 
-## Step 4: Typography Creation
+### OmniLottie Build-Time Generation
+
+After creating native Canvas animations, generate polished Lottie animations via Lambda.ai:
+
+1. Thinking-graph determines which screens need OmniLottie (onboarding, empty states, ambient backgrounds, celebrations)
+2. Generate prompts using strategy-specific templates from `references/omnilottie.md`
+3. Call Lambda.ai API, save to `Resources/Animations/`
+4. Generate `LottieManifest.swift`
+5. Add `lottie-ios` SPM dependency if not already present
+
+For on-demand runtime animations, implement `LottieService` actor from `references/omnilottie.md`.
+
+## Step 5: Typography Creation
 
 If `typography` is missing:
 
@@ -139,7 +175,7 @@ Invoke `axiom-ios-accessibility` skill for Dynamic Type compliance:
 
 **Research integration:** If design-inspiration research exists, suggest fonts that match competitor quality level and category tone.
 
-## Step 5: Icon + Illustration Creation
+## Step 6: Icon + Illustration Creation
 
 If `icons` is missing:
 
@@ -173,7 +209,7 @@ Cache with Nuke, display with `LazyImage`.
 
 **No emojis.** Never use emojis anywhere in the UI.
 
-## Step 6: Paywall Creation
+## Step 7: Paywall Creation
 
 If paywall view is missing (but StoreKit is configured by `init`):
 
@@ -233,12 +269,32 @@ Use design system components + animations for onboarding screens (PulseAnimation
 
 **Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.
 
-## Step 7: Navigation & Chrome
+## Step 8: Navigation & Chrome (Strategy-Aware)
+
+Use thinking-graph to decide per-screen whether native or custom navigation fits.
+
+### 8.1 Per-Screen Navigation Decision
+
+For each screen, thinking-graph records:
+- `"Navigation for [screen]: native — [reasoning]"` or
+- `"Navigation for [screen]: strategy-custom — [reasoning]"`
+
+### 8.2 Strategy-Aware Chrome
+
+For screens that use custom navigation, apply `ChromelessNavContainer` from `references/visual-strategies.md`:
+- Editorial → parallax hero headers
+- Spatial → floating glass headers
+- Cinematic → minimal morphing titles
+
+### 8.3 Tab Bar Decision
+
+Thinking-graph decides: standard tab bar, floating pill, page swipe, or drawer.
+Criteria from `references/visual-strategies.md`: number of sections, content type, competitive needs, theme compatibility.
 
 Invoke `axiom-swiftui-nav` skill for navigation architecture:
 - `NavigationStack` vs `NavigationSplitView` decision
 - Deep link handling via `NavigationPath`
-- Tab bar configuration with custom icons from Step 5
+- Tab bar configuration with custom icons from Step 6
 
 Reference `references/native-chrome-theming.md` for toolbar and tab bar theming with design tokens.
 
@@ -261,7 +317,7 @@ Invoke `axiom-liquid-glass` skill for Liquid Glass adoption:
 - `.commands { }` for iPad menu bar
 - `NavigationSplitView` for sidebar navigation on iPad
 
-## Step 8: App Intents & Discoverability
+## Step 9: App Intents & Discoverability
 
 If `platform-integration` is ✗ missing:
 
@@ -289,7 +345,7 @@ Invoke `axiom-core-spotlight-ref` skill:
 - `NSUserActivity` for recents and handoff
 - `attributeSet` with title, description, thumbnail
 
-## Step 9: Widgets & Live Activities
+## Step 10: Widgets & Live Activities
 
 If app would benefit from glanceable information:
 
@@ -308,7 +364,7 @@ Invoke `axiom-extensions-widgets` skill for widget architecture.
 - Design Lock Screen and Dynamic Island presentations
 - Handle start, update, and end lifecycle
 
-## Step 10: Sentry Instrumentation
+## Step 11: Sentry Instrumentation
 
 All new code should be instrumented with Sentry from the start. Don't add observability as an afterthought.
 
@@ -344,7 +400,7 @@ Ensure every new feature has proper error handling with Sentry capture:
 - `SentrySDK.capture(message:)` for unexpected states
 - Never use `try?` without logging — always `do { try } catch { SentrySDK.capture(error: error) }`
 
-## Step 11: AWS Asset Generation
+## Step 12: AWS Asset Generation
 
 Ensure nova-canvas MCP is configured per `references/aws-setup.md`.
 Ensure IAM MCP is available for team access management.
@@ -353,7 +409,7 @@ Use nova-canvas MCP to generate all visual assets in Steps 5 (icons, illustratio
 
 If AWS credentials are not configured, guide user through `references/aws-setup.md`.
 
-## Step 12: Verify
+## Step 13: Verify
 
 Build verification:
 1. Run `tuist build` (or Xcode MCP `BuildProject`) to ensure all new code compiles
