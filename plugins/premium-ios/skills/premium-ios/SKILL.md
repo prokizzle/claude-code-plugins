@@ -14,7 +14,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | full | `references/full.md` | Complete transformation orchestrator |
 | init | `references/init.md` | Scaffold Tuist project, SPM deps, AWS setup |
 | configure | `references/configure.md` | Signing, capabilities, entitlements, build configs |
-| create | `references/create.md` | Design system, animations, icons, paywall, App Intents, widgets |
+| create | `references/create.md` | Visual strategy, design system, OmniLottie animations, icons, paywall, App Intents, widgets |
 | refactor | `references/refactor.md` | MVI migration, iOS 26 modernization, design tokens, platform integration |
 | audit | `references/audit.md` | 14-area scan + Axiom deep analysis |
 | notifications | `references/notifications-workflow.md` | Push/local notification architecture |
@@ -31,7 +31,7 @@ Present to the user:
 > 1. full          — Complete premium transformation (detects state, chains everything)
 > 2. init          — Scaffold Tuist project, AWS setup, iOS 26 deployment target
 > 3. configure     — Signing, capabilities, entitlements
-> 4. create        — Design system, animations, paywall, App Intents, widgets
+> 4. create        — Visual strategy, design system, OmniLottie animations, icons, paywall, App Intents, widgets
 > 5. refactor      — MVI migration, iOS 26 modernization, design tokens
 > 6. audit         — 14-area quality scan + Axiom deep analysis
 > 7. notifications — Push and local notification setup

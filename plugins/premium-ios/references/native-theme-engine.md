@@ -8,6 +8,7 @@ Replaces third-party SwiftUI-Design-System-Pro theme system. All code is product
 @Observable
 final class ThemeManager {
     var currentTheme: Theme = .light
+    var strategy: VisualStrategy = .cinematic
     var customColors: [String: Color] = [:]
 
     func setTheme(_ theme: Theme) {
@@ -15,6 +16,11 @@ final class ThemeManager {
             currentTheme = theme
         }
         UserDefaults.standard.set(theme.rawValue, forKey: "selectedTheme")
+    }
+
+    func setStrategy(_ strategy: VisualStrategy) {
+        self.strategy = strategy
+        UserDefaults.standard.set(strategy.rawValue, forKey: "visualStrategy")
     }
 
     func updateCustomColor(_ color: Color, forKey key: String) {
@@ -33,10 +39,18 @@ final class ThemeManager {
         currentTheme.colorTokens(customOverrides: customColors)
     }
 
+    var strategyTokens: StrategyTokens {
+        StrategyTokens(strategy: strategy)
+    }
+
     func restoreFromDefaults() {
         if let raw = UserDefaults.standard.string(forKey: "selectedTheme"),
            let theme = Theme(rawValue: raw) {
             currentTheme = theme
+        }
+        if let raw = UserDefaults.standard.string(forKey: "visualStrategy"),
+           let strategy = VisualStrategy(rawValue: raw) {
+            self.strategy = strategy
         }
         restoreCustomColors()
     }
@@ -239,6 +253,7 @@ struct ThemeProvider<Content: View>: View {
     var body: some View {
         content()
             .environment(\.colors, themeManager.colorTokens)
+            .environment(\.strategyTokens, themeManager.strategyTokens)
             .environment(themeManager)
             .preferredColorScheme(themeManager.currentTheme.colorScheme)
             .onAppear { themeManager.restoreFromDefaults() }

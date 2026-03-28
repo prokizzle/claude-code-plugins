@@ -51,7 +51,7 @@ Key settings:
 - `DEVELOPMENT_TEAM` — ask user for team ID
 - **Deployment target: iOS 26.0** (mandatory — no backwards compatibility)
 - Automatic code signing
-- SPM dependencies: Factory + Nuke (design system is native SwiftUI)
+- SPM dependencies: Factory + Nuke + Lottie (design system is native SwiftUI, OmniLottie playback via lottie-ios)
 - `UIAppFonts` in Info.plist (empty array, populated by `create` later)
 - StoreKit configuration file reference
 - Tuist cache enabled

@@ -36,6 +36,7 @@ let project = Project(
             dependencies: [
                 .external(name: "Factory"),
                 .external(name: "Nuke"),
+                .external(name: "Lottie"),
             ],
             settings: .settings(base: [
                 "CODE_SIGN_STYLE": "Automatic",
