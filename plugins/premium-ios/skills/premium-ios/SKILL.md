@@ -3,14 +3,20 @@ name: premium-ios
 description: Use when building or improving an iOS 26+ app with the premium stack (Tuist, MVI, Liquid Glass, SwiftData, StoreKit 2, App Intents, Axiom). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, ui-kit, chrome, research. Run without args for guided selection.
 ---
 
+## Plugin Root
+
+All reference docs live in **this plugin's directory**, not the user's project. When reading references, use the path shown in the "Base directory for this skill" header at the top of this skill's output. Strip `/skills/premium-ios` from that path to get the plugin root. For example, if the base directory is `/path/to/premium-ios/skills/premium-ios`, the plugin root is `/path/to/premium-ios`.
+
+Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
-Parse the user's args for a sub-command. If found, read the matching reference doc from `references/` and follow it. If no args or unrecognized, present the menu below.
+Parse the user's args for a sub-command. If found, read the matching reference doc and follow it. If no args or unrecognized, present the menu below.
 
 ### Sub-commands
 
-| Command | Reference | Purpose |
-|---------|-----------|---------|
+| Command | Reference file | Purpose |
+|---------|---------------|---------|
 | full | `references/full.md` | Complete transformation orchestrator |
 | init | `references/init.md` | Scaffold Tuist project, SPM deps, AWS setup |
 | configure | `references/configure.md` | Signing, capabilities, entitlements, build configs |
@@ -43,12 +49,13 @@ Present to the user:
 
 ### Execution
 
-1. Read the matched reference doc from `references/`
-2. Follow its instructions exactly
-3. For research, delegate to `/premium-core research`
+1. Derive the plugin root from the "Base directory for this skill" header (strip `/skills/premium-ios`)
+2. Read the matched reference doc at `<plugin-root>/references/<filename>.md` using the Read tool
+3. Follow its instructions exactly
+4. For research, delegate to `/premium-core research`
 
-### Key References
+### Key References (read from `<plugin-root>/references/`)
 
-- `references/ios26-modernization.md` — iOS 26 deprecated → modern mapping (used by create, refactor, audit)
-- `references/aws-setup.md` — AWS Bedrock + IAM profile configuration
-- `references/detection-rules.md` — 14 detection areas for project state classification
+- `ios26-modernization.md` — iOS 26 deprecated → modern mapping (used by create, refactor, audit)
+- `aws-setup.md` — AWS Bedrock + IAM profile configuration
+- `detection-rules.md` — 14 detection areas for project state classification
