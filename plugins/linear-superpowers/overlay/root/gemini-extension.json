@@ -1,0 +1,6 @@
+{
+  "name": "linear-superpowers",
+  "description": "Linear integration skills built on top of Superpowers for triage, execution cycles, and plan-to-issue workflows.",
+  "version": "1.2.0",
+  "contextFileName": "GEMINI.md"
+}

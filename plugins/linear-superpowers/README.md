@@ -2,6 +2,8 @@
 
 Linear Superpowers extends [Superpowers](https://github.com/obra/superpowers) with Linear integration skills for Claude Code. It connects Linear's issue tracking with the Superpowers agentic development workflow — so your coding agent can triage issues, work through prioritized backlogs, and convert implementation plans into tracked Linear projects.
 
+This plugin is now maintained as a **thin overlay on top of upstream Superpowers**. The shipped plugin stays self-contained for marketplace users, while `overlay/` and `scripts/sync-upstream.sh` keep future upstream updates repeatable.
+
 ## What's Different from Superpowers?
 
 This plugin includes all the core Superpowers skills (brainstorming, TDD, subagent-driven development, etc.) plus three Linear-specific skills:

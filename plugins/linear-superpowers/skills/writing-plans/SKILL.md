@@ -49,7 +49,7 @@ This structure informs the task decomposition. Each task should produce self-con
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED: Use linear-superpowers:linear-cowork to create Linear issues from this plan. Code execution happens from individual Linear issues, not directly from this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use linear-superpowers:subagent-driven-development (recommended) or linear-superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -103,54 +103,50 @@ git commit -m "feat: add specific feature"
 ```
 ````
 
-## Capturing Out-of-Scope Work
+## No Placeholders
 
-While writing the plan, you will often discover work that falls outside the current scope — pre-existing bugs, tech debt, missing tests, improvements to adjacent systems, or future feature ideas.
-
-- Do NOT ignore or defer these silently. Create Linear backlog issues for each item using a Haiku subagent via the Linear MCP.
-- Use issue type `[Chore]`, `[Bug]`, or `[Feature]` as appropriate. Set status to **Backlog** (not Todo — these are unplanned). Set priority to **Low (4)** unless the discovery suggests otherwise.
-- Briefly mention to the user what you captured: *"I noticed X while planning — I've added a backlog issue for it."*
-- This ensures nothing discovered during planning is lost, even when it's not part of the current work.
+Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
+- "TBD", "TODO", "implement later", "fill in details"
+- "Add appropriate error handling" / "add validation" / "handle edge cases"
+- "Write tests for the above" (without actual test code)
+- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
+- Steps that describe what to do without showing how (code blocks required for code steps)
+- References to types, functions, or methods not defined in any task
 
 ## Remember
 - Exact file paths always
-- Complete code in plan (not "add validation")
+- Complete code in every step — if a step changes code, show the code
 - Exact commands with expected output
-- Reference relevant skills with @ syntax
 - DRY, YAGNI, TDD, frequent commits
-- Out-of-scope discoveries go to Linear backlog, never silently dropped
 
-## Plan Review Loop
+## Self-Review
 
-After completing each chunk of the plan:
+After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
 
-1. Dispatch plan-document-reviewer subagent (see plan-document-reviewer-prompt.md) for the current chunk
-   - Provide: chunk content, path to spec document
-2. If ❌ Issues Found:
-   - Fix the issues in the chunk
-   - Re-dispatch reviewer for that chunk
-   - Repeat until ✅ Approved
-3. If ✅ Approved: proceed to next chunk (or execution handoff if last chunk)
+**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
 
-**Chunk boundaries:** Use `## Chunk N: <name>` headings to delimit chunks. Each chunk should be ≤1000 lines and logically self-contained.
+**2. Placeholder scan:** Search your plan for red flags — any of the patterns from the "No Placeholders" section above. Fix them.
 
-**Review loop guidance:**
-- Same agent that wrote the plan fixes it (preserves context)
-- If loop exceeds 5 iterations, surface to human for guidance
-- Reviewers are advisory - explain disagreements if you believe feedback is incorrect
+**3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+
+If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-After saving the plan:
+After saving the plan, offer execution choice:
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Creating Linear issues now."**
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
 
-**REQUIRED:** Use linear-superpowers:linear-cowork to convert plan tasks into Linear issues.
+**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
 
-Linear is the source of truth. Plans ALWAYS flow through Linear before code is written:
+**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
 
-```
-writing-plans → linear-cowork → Linear issues → (later) code execution from issues
-```
+**Which approach?"**
 
-Do NOT offer to execute code directly from the plan. Do NOT invoke subagent-driven-development or executing-plans from here. Code execution happens later, driven by individual Linear issues — one issue per branch/PR.
+**If Subagent-Driven chosen:**
+- **REQUIRED SUB-SKILL:** Use linear-superpowers:subagent-driven-development
+- Fresh subagent per task + two-stage review
+
+**If Inline Execution chosen:**
+- **REQUIRED SUB-SKILL:** Use linear-superpowers:executing-plans
+- Batch execution with checkpoints for review
