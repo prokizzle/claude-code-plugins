@@ -1,7 +1,7 @@
 {
   "name": "ios-to-android-port",
   "description": "Plan an iOS-to-Android port without 1:1 copying. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates Linear issues for implementation.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
