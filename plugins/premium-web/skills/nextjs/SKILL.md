@@ -3,6 +3,10 @@ name: nextjs
 description: Use when building or improving a Next.js web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, Turborepo, tRPC, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research, sanity-import. Run without args for guided selection.
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/nextjs` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
 Parse the user's args for a sub-command. If found, read the matching reference doc from `references/nextjs/` and follow it. If no args or unrecognized, present the menu below.

@@ -3,6 +3,10 @@ name: api
 description: Use when building backend API services for web or mobile apps — push notifications, webhooks, background jobs, realtime, API auth, media uploads, deep links, IAP receipt validation, transactional email, or feature flags. Run without args for guided selection.
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/api` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
 Parse the user's args for a sub-command. If found, read the matching reference doc from `references/api/` and follow it. If no args or unrecognized, present the menu below.

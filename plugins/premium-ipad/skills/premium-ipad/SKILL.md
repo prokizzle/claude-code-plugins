@@ -3,6 +3,10 @@ name: premium-ipad
 description: "Use when building or improving an iPad app — iPadOS 26 windowing, multitasking, menu bar, pointer interaction. Companion to premium-ios."
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/premium-ipad` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
 Parse the user's args for a sub-command. If found, read the matching reference doc from `references/` and follow it. If no args or unrecognized, present the menu below.

@@ -3,6 +3,10 @@ name: premium-android
 description: Use when building or improving an Android app with the premium stack (Gradle, Hilt, Orbit MVI, Material 3, Compose, Play Billing). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, research. Run without args for guided selection.
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/premium-android` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
 Parse the user's args for a sub-command. If found, read the matching reference doc from `references/` and follow it. If no args or unrecognized, present the menu below.

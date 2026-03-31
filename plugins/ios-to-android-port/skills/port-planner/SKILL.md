@@ -3,6 +3,10 @@ name: port-planner
 description: Use when planning an iOS-to-Android port. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates Linear issues. Triggers on 'port to Android', 'iOS to Android', 'Android version of my app', 'cross-platform planning', 'migrate to Android'
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/port-planner` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 # iOS to Android Port Planner
 
 Plans an Android port of an existing iOS app. Does NOT write Android code — it analyzes the iOS codebase, maps features to Android-native equivalents, and creates Linear issues for implementation.

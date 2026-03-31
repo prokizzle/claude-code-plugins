@@ -3,6 +3,10 @@ name: premium-tvos
 description: Use when building or improving a tvOS 26 app — focus engine, Siri Remote, 10-foot UI, Top Shelf, Liquid Glass. Sub-commands: full, init, create, refactor, audit, research.
 ---
 
+## Plugin Root
+
+All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/premium-tvos` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+
 ## Router
 
 Parse the user's args for a sub-command. If found, read the matching reference doc from `references/` and follow it. If no args or unrecognized, present the menu below.
