@@ -8,6 +8,12 @@ monitoring, and audit tooling.
 
 ## 1. Sentry Setup (@sentry/nextjs v10)
 
+Before any Sentry mutation, follow `references/shared/tool-first-auth-gates.md`:
+- verify auth with `sentry-cli info`
+- list available orgs before choosing one
+- list projects for the chosen org before wiring env vars or release automation
+- prefer Sentry CLI or MCP over manual dashboard setup where possible
+
 ### Auto-Setup
 
 ```bash
@@ -101,11 +107,7 @@ Sentry.init({
 
 ### Skills to Invoke
 
-After initial setup, invoke these skills for deeper integration:
-
-- `sentry-setup-logging` -- structured logging with breadcrumbs
-- `sentry-setup-tracing` -- distributed tracing across API routes and DB
-- `sentry-setup-metrics` -- custom metrics and dashboards
+After initial setup, prefer installed Sentry CLI/MCP workflows for deeper integration. If the needed automation surface is missing, use `/find-skills` before falling back to manual setup.
 
 ---
 
@@ -219,19 +221,15 @@ export default function RootLayout({
 ## 4. Firebase Option (If Firebase Ecosystem Chosen)
 
 If the project uses Firebase for auth, database, or hosting, use the Firebase
-observability stack instead of or alongside the above:
+observability stack instead of or alongside the above.
+
+Before mutating Firebase or GCP settings, follow `references/shared/tool-first-auth-gates.md` to verify CLI auth and list the correct projects/configurations first:
 
 - **Firebase Analytics**: automatic screen tracking, custom events
 - **Crashlytics**: crash reporting (primarily mobile, limited web support)
 - **Remote Config**: server-driven feature flags and A/B testing
 
-Invoke the following skills for Firebase-specific setup:
-
-- `firebase-analytics-setup`
-- `firebase-remote-config`
-- `firebase-crashlytics`
-
-These skills handle the different initialization flow required by Firebase.
+If Firebase-specific automation support is missing, use `/find-skills` before resorting to manual console-only instructions.
 
 ---
 

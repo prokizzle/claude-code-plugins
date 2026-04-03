@@ -17,7 +17,7 @@ Missing infrastructure:
 
 Already exists:
   architecture:  ✓ tRPC detected
-  typography:    ⚠ (use "run `/premium-web:nextjs configure`" to fix)
+  typography:    ⚠ (use "run `/premium-web nextjs configure`" to fix)
 
 Init all missing? Or pick areas.
 ```
@@ -70,6 +70,11 @@ Must exit 0 before proceeding.
 
 If no Vercel connection detected:
 
+Before linking, follow `references/shared/tool-first-auth-gates.md`:
+- verify Vercel auth
+- list teams/scopes
+- choose the correct scope before linking the repo
+
 ```bash
 vercel link
 vercel env pull .env.local
@@ -110,7 +115,7 @@ If no auth detected:
 
 If `packages/ui` is missing:
 
-Create the **scaffold only** — empty token files and component re-exports. Actual design choices are made by "run `/premium-web:nextjs create`".
+Create the **scaffold only** — empty token files and component re-exports. Actual design choices are made by "run `/premium-web nextjs create`".
 
 - `globals.css` with Tailwind v4 `@theme` block (placeholder tokens)
 - `tailwind.config.ts` with shared preset

@@ -1,6 +1,6 @@
 # Next.js Research
 
-Platform-specific research that wraps `premium-research` with Next.js/web context.
+Platform-specific research that wraps `/premium-core research` with Next.js/web context.
 
 ## Step 1: Gather Web Context
 
@@ -31,13 +31,13 @@ Generate a **version manifest** pinning all dependencies with verified versions.
 
 ## Step 3: Augment Research Queries
 
-Add Next.js-specific context to research prompts before delegating to `premium-research`:
+Add Next.js-specific context to research prompts before delegating to `/premium-core research`:
 
 | Query Type | Web Augmentation |
 |-----------|-----------------|
 | Competitor scan | Add "SaaS web app" + category; request traffic estimates, tech stack (via BuiltWith/Wappalyzer patterns) |
 | Design teardown | Add "Tailwind + DaisyUI 5 + Tailwind UI patterns"; ask about dark mode, responsive design, motion design |
-| Architecture | Add "Next.js App Router, Server Components, tRPC, Turborepo monorepo" |
+| Architecture | Add "Next.js App Router, Server Components, tRPC, Turborepo monorepo, Vercel-primary frontend, one primary backend owner" |
 | Pricing | Add "SaaS subscription pricing, free tier, usage-based, seat-based, annual discounts" |
 | Onboarding | Add "web onboarding flows, progressive disclosure, product tours, activation metrics" |
 

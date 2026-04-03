@@ -101,11 +101,7 @@ Sentry.init({
 
 ### Skills to Invoke
 
-After initial setup, invoke these skills for deeper integration:
-
-- `sentry-setup-logging` -- structured logging with breadcrumbs
-- `sentry-setup-tracing` -- distributed tracing across API routes and DB
-- `sentry-setup-metrics` -- custom metrics and dashboards
+After initial setup, prefer installed Sentry CLI or MCP workflows for deeper integration. If the needed automation surface is missing, use `/find-skills` before falling back to manual dashboard setup.
 
 ---
 
@@ -227,11 +223,7 @@ observability stack instead of or alongside the above:
 
 Invoke the following skills for Firebase-specific setup:
 
-- `firebase-analytics-setup`
-- `firebase-remote-config`
-- `firebase-crashlytics`
-
-These skills handle the different initialization flow required by Firebase.
+Prefer Firebase CLI plus any available MCP support for Firebase-specific setup, and follow `references/shared/tool-first-auth-gates.md` before any mutation. If the needed automation surface is missing, use `/find-skills` before falling back to manual console work.
 
 ---
 

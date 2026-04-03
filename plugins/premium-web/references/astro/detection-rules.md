@@ -180,7 +180,7 @@ For each area, run the glob/grep patterns. Classify as:
 - `glob **/src/content/**/*.md` — content files
 
 **Quality signals:**
-- Run AI-ism scan (see `premium-core:humanize` detection patterns)
+- Run AI-ism scan (see `/premium-core humanize` detection patterns)
 - Count flagged strings
 
 **Status:**
@@ -281,7 +281,7 @@ For each area, run the glob/grep patterns. Classify as:
 
 **Primary signals:**
 - `grep "contentful\|sanity\|storyblok\|keystatic\|tina" package.json` — CMS dependency
-- Check `references/cms-content-link.md` for configured CMS
+- Check `references/astro/cms-content-link.md` for configured CMS
 - `grep "preview\|draft" astro.config.mjs` — preview mode
 
 **Quality signals:**

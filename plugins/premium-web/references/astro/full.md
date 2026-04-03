@@ -18,6 +18,15 @@ Discover additional skills:
 
 Verify MCP connections: `thinking-graph`, `context7`, `better-icons`.
 
+## Default Stack Posture
+
+- Default frontend hosting/runtime: Vercel
+- Keep Astro focused on content-led or hybrid surfaces; split out app-heavy authenticated areas when over-hydration would otherwise dominate
+- Choose one primary backend owner behind Astro: Firebase, Supabase/Postgres, custom services, or AWS
+- Prefer Firebase before AWS when both solve the product and Firebase is materially simpler
+- Prefer Supabase/Postgres-first stacks when relational modeling or dashboard-heavy data shapes dominate
+- If the team explicitly wants a TanStack-first platform, run `/premium-web tanstack full` before committing Astro as the only app architecture
+
 ## Phase 0: App Context
 
 Ask the user:
@@ -30,14 +39,14 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-web:astro research` with app context. This:
+Run `/premium-web astro research` with app context. This:
 - Runs competitor analysis (Lighthouse scores, tech stacks, content strategy)
 - Researches design patterns for the category
 - Gathers pricing benchmarks
 - Saves results to `.premium/research/`
 
 Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `superpowers:brainstorming` for product vision exploration.
+Invoke `/linear-superpowers brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero, OG images).
@@ -80,13 +89,13 @@ Proceed? [yes / adjust plan]
 
 ## Phase 2: Init
 
-Run `/premium-web:astro init` for all `✗ missing` infrastructure items.
+Run `/premium-web astro init` for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `npm run build` succeeds before continuing.
 
 ## Phase 3: Configure
 
-Run `/premium-web:astro configure` for any `⚠ needs-work` configuration items.
+Run `/premium-web astro configure` for any `⚠ needs-work` configuration items.
 
 Key decisions at this phase:
 - Output mode (static / server / hybrid) — use thinking-graph
@@ -97,7 +106,7 @@ Key decisions at this phase:
 
 ## Phase 4: Refactor
 
-Run `/premium-web:astro refactor` for all `⚠ needs-work` code items.
+Run `/premium-web astro refactor` for all `⚠ needs-work` code items.
 
 Priority refactors:
 - Islands hydration audit (fix over-hydration)
@@ -110,7 +119,7 @@ Priority refactors:
 
 ## Phase 5: Create
 
-Run `/premium-web:astro create` for all `✗ missing` creative elements.
+Run `/premium-web astro create` for all `✗ missing` creative elements.
 
 This is the longest phase — design system, component split, typography, icons, paywall.
 
@@ -123,14 +132,21 @@ Order:
 6. Paywall (if monetized)
 7. Humanize all copy
 
-**Gate:** User reviews design choices and visual output.
+**Gate:** User reviews recorded design decisions and visual output.
 
 ## Phase 5.5: Growth
 
-Run `/premium-core growth` for CRO sequence.
+Run the relevant marketing skills directly for CRO sequence.
 
-Marketing skills in sequence:
-`product-marketing-context` (from 0.5) → `onboarding-cro` → `signup-flow-cro` → `paywall-upgrade-cro` → `pricing-strategy` → `churn-prevention` → `referral-program` → `ab-test-setup` → `launch-strategy`
+Default to `/premium-core growth` once the content/app split and product direction are stable.
+
+For Astro products, make sure the growth pass considers the full relevant `marketing-skills` surface:
+- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
+- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
+- **Measurement:** `analytics-tracking`, `ab-test-setup`
+- **Retention + loops:** `churn-prevention`, `referral-program`
+- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
+- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`, `launch-strategy`
 
 All copy through humanizer. All visuals Nova-generated.
 
@@ -138,7 +154,7 @@ Email marketing: Resend + React Email for transactional and drip campaigns.
 
 ## Phase 6: Audit + Launch Readiness
 
-Run `/premium-web:astro audit` for final verification.
+Run `/premium-web astro audit` for final verification.
 
 Additional launch checks:
 - **Zero-JS:** every content page ships zero JavaScript
@@ -151,7 +167,7 @@ Additional launch checks:
 - **Accessibility:** WCAG 2.1 AA
 - **CI/CD:** preview deployments per PR, staging environment
 - **CMS:** preview/draft mode verified (if applicable)
-- **Launch:** invoke `launch-strategy` skill for phased rollout plan
+- **Launch:** invoke the `launch-strategy` skill for phased rollout plan
 
 Present final report with:
 - What was done in this session

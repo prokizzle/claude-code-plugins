@@ -20,6 +20,13 @@ Scan all areas using `references/astro/detection-rules.md`. This gives the basel
 
 Beyond detection signals, run deeper Astro-specific audits:
 
+### Project-Specific Troubleshooting via Auggie MCP
+
+- Check `auggie mcp list` before inventing new troubleshooting workflows
+- If a project-specific MCP tool is needed, prefer `auggie mcp add <name> ... --project` for shared repo config or `--local` for personal overrides
+- Prefer `${workspaceFolder}` in MCP command args or URLs so the server runs against the active repo
+- Use Auggie MCP when the failure requires repo-local runtime/log insight beyond what Astro, Vite, or provider CLIs reveal
+
 ### Zero-JS Verification
 
 The most critical Astro audit. For every page that should be static:
@@ -90,6 +97,15 @@ Run Lighthouse audit (if available) or check build output:
 3. Check dark mode coverage
 4. Verify DaisyUI 5 classes used correctly (CSS-only in `.astro`, Tailwind UI headless + Framer Motion in React islands only)
 
+### Generic Web UI Audit
+
+1. Flag card/bento overuse where simpler layout would communicate better
+2. Flag faux dashboard patterns on products that are not actually dashboard-led
+3. Check Tailwind UI references were adapted rather than copied section-for-section
+4. Flag decorative gradients, blur, and glow carrying too much of the visual identity
+5. Verify motion density matches the product posture and respects content hierarchy
+6. Ask: if color were removed, would the screen still feel intentional?
+
 ### Build Audit
 
 - `npm run build` → exit code 0
@@ -99,7 +115,7 @@ Run Lighthouse audit (if available) or check build output:
 
 ## Step 4: Cross-Platform Checks
 
-Delegate to `premium-audit` for shared checks:
+Delegate to `/premium-core audit` for shared checks:
 - Copy quality (AI-isms)
 - General security patterns
 - Accessibility (WCAG 2.1 AA)
@@ -131,7 +147,7 @@ View Transitions:   ✓ Working, no flicker, 5 named transitions
 Design Tokens:      ✓ Tailwind v4 tokens, dark mode, DaisyUI 5 theme, Tailwind UI in islands
 Typography:         ✓ Inter font, swap, subsetting
 Copy:               ⚠ 4 AI-isms detected
-  → Run /premium-humanize
+  → Run /premium-core humanize
 Monetization:       ✓ Stripe + paywall + webhooks
 Security:           ✓ Env-based secrets, rate limiting, CORS
 Observability:      ⚠ Sentry configured, PostHog missing
@@ -140,8 +156,8 @@ Build:              ✓ astro build succeeds (0 warnings)
 Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
-  run `/premium-web:astro refactor` islands     → convert 2 unnecessary islands
-  run `/premium-web:astro refactor` islands     → fix client:load on ContactForm
-  run `/premium-web:astro configure`            → add meta descriptions to 3 pages
-  /premium-humanize                             → fix 4 AI-isms
+  run `/premium-web astro refactor` islands     → convert 2 unnecessary islands
+  run `/premium-web astro refactor` islands     → fix client:load on ContactForm
+  run `/premium-web astro audit` seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
+  /premium-core humanize                       → fix 4 AI-isms
 ```

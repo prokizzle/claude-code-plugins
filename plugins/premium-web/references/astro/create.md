@@ -66,7 +66,7 @@ Update `src/styles/app.css` with chosen palette:
 
 ### 2.4 Configure DaisyUI 5 + Tailwind UI + Framer Motion
 
-Install DaisyUI 5 (CSS-only component classes):
+Install DaisyUI (CSS-only component classes). The current stable line is DaisyUI 5, so use `@latest` in docs rather than pinning the marketing copy to a specific patch:
 ```bash
 npm install daisyui@latest
 ```
@@ -106,6 +106,8 @@ Use component references as the foundation. If the user has a Tailwind UI licens
 
 Read the matching reference, if there is one, then split into Astro static + React islands:
 
+Before adapting any reference, write down what to keep, simplify, and remove. Do not port every section from the source kit.
+
 ### 3.1 Astro Static Components (zero JS)
 
 Convert presentational Tailwind UI references to `.astro` files in `src/components/astro/`:
@@ -113,13 +115,14 @@ Convert presentational Tailwind UI references to `.astro` files in `src/componen
 - Apply project `@theme` design tokens (replace default colors)
 - Layer DaisyUI 5 semantic classes where they simplify
 - No JavaScript shipped
+- Prefer simpler static markup over decorative wrappers and unnecessary cards
 
 ### 3.2 React Island Components (interactive)
 
 Keep interactive Tailwind UI references as `.tsx` in `src/components/react/`:
 - Components using `useState`, `@headlessui/react`, or event handlers stay as React islands
 - Mount with appropriate `client:*` directive (`client:load`, `client:visible`, `client:idle`, `client:media`)
-- Add Framer Motion animations to interactive elements
+- Add Framer Motion only where it improves state changes, hierarchy, or orientation
 - DaisyUI classes for styling, Headless UI for behavior
 
 ### 3.3 Framer Motion in Islands Only
@@ -189,7 +192,7 @@ Create `src/components/react/PricingCards.tsx`:
 - Feature checklist per tier
 - Stripe checkout trigger via Astro Action
 - Social proof elements
-- Animated highlight on recommended plan (Framer Motion)
+- Animated highlight on recommended plan only if it helps comparison clarity
 
 Mount in `.astro` page:
 ```astro

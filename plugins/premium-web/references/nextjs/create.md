@@ -63,15 +63,17 @@ Use component references as the foundation. If the user has a Tailwind UI licens
 - **Ecommerce** (product pages, carts, checkout): Tailwind UI "Ecommerce"
 
 Read the matching reference, if there is one, then adapt it:
-1. Apply the project's `@theme` design tokens (replace default Tailwind UI colors)
-2. Layer DaisyUI 5 semantic classes where they simplify (e.g., `btn`, `card`, `badge`)
-3. Convert `<img>` → `next/image`, `<a>` → `next/link`
-4. Add Framer Motion animations to interactive elements
-5. Export from barrel file in `packages/ui/src/components/`
+1. Identify what to keep, simplify, and remove from the reference before writing code
+2. Apply the project's `@theme` design tokens (replace default Tailwind UI colors)
+3. Layer DaisyUI 5 semantic classes where they simplify (e.g., `btn`, `card`, `badge`)
+4. Convert `<img>` → `next/image`, `<a>` → `next/link`
+5. Add Framer Motion only where it clarifies state, navigation, or hierarchy
+6. Export from barrel file in `packages/ui/src/components/`
 
 For components NOT covered by Tailwind UI references, build from scratch using design tokens:
 - All components use `cn()` utility and design tokens
 - All components export from barrel file
+- Prefer a simpler bespoke layout over overfitting a flashy reference
 
 ## Step 3: Animation Creation
 
@@ -93,15 +95,15 @@ Add `framer-motion` to `packages/ui`:
 ### 3.3 Micro-Interactions
 
 - Button hover/press feedback
-- Card hover lift effect
+- Card hover lift effect only on clearly interactive cards
 - Form field focus animations
 - Success/error state transitions
 - Notification enter/exit
 
 ### 3.4 Scroll Animations
 
-- `useInView` for reveal-on-scroll sections
-- Parallax effects for hero sections
+- `useInView` for long-form marketing sections that benefit from sequencing
+- Parallax effects for hero sections only when imagery is central to comprehension
 - Progress indicators for long pages
 
 ## Step 4: Typography Creation
@@ -160,7 +162,7 @@ Build pricing page using:
 - Toggle for monthly/annual pricing
 - Social proof elements ("X teams using this plan")
 - FAQ accordion section
-- Animated transitions on plan selection
+- Animated transitions on plan selection only if they improve comparison clarity
 - Design tokens for consistent styling
 
 **Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.

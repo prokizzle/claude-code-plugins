@@ -46,6 +46,14 @@ Ask the user these questions before recommending anything:
 
 ## Phase 2: Quick-Start Recommendations
 
+Before choosing provider-specific setup steps, follow `references/shared/tool-first-auth-gates.md`.
+
+Operating rule:
+- do as much as possible with MCP/CLI tools before asking for dashboard click-throughs
+- authenticate first
+- list org/project/profile/workspace context first
+- use `/find-skills` if provider support is missing
+
 ### Typical mobile-first SaaS backend (iOS + Android + Web)
 
 Recommended stack:
@@ -100,7 +108,7 @@ When multiple services are selected, implement in this order to minimize rework:
 After the user selects services and confirms the order, prompt:
 
 > Ready to implement. I'll guide you through each service in order.
-> Starting with `auth` — run `/api auth` to begin, or I can proceed directly.
+> Starting with `auth` — run `/premium-web api auth` to begin, or I can proceed directly.
 
 For each service in the selected list:
 1. Announce: "Now implementing: **[service]**"

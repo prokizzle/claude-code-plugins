@@ -24,7 +24,7 @@ Refactoring opportunities:
   view-transitions:  ⚠ ViewTransitions imported but no transition:name usage
 
   copy:              ⚠ 6 AI-isms detected
-    (delegate to premium-humanize)
+    (delegate to /premium-core humanize)
 
 Refactor all? Or pick areas: [islands, service-layer, actions, cache, transitions, copy]
 ```
@@ -140,7 +140,7 @@ If `view-transitions` is ⚠:
 
 If `copy` is ⚠:
 
-Delegate to `premium-humanize`. Do not duplicate humanizer logic here.
+Delegate to `/premium-core humanize`. Do not duplicate humanizer logic here.
 
 ## Step 7: Verify
 

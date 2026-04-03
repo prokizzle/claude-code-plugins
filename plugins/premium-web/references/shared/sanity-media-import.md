@@ -16,8 +16,8 @@ Required env vars (pulled in Step 5):
 - `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_WRITE_TOKEN`
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
 
-If schema types are not yet defined, run `/premium-web:nextjs configure` (or
-`/premium-web:astro configure`) and select Sanity — see
+If schema types are not yet defined, run `/premium-web nextjs configure` (or
+`/premium-web astro configure`) and select Sanity — see
 `references/shared/sanity.md` for the heroImage, person, gallery, and
 beforeAfter document types.
 

@@ -143,7 +143,7 @@ For each area, run the glob/grep patterns. Classify as:
 - `grep -r "next-intl\|i18next\|react-intl" --include="*.ts"` — i18n library
 
 **Quality signals:**
-- Run AI-ism scan (see `premium-core:humanize` detection patterns)
+- Run AI-ism scan (see `/premium-core humanize` detection patterns)
 - Count flagged strings
 
 **Status:**

@@ -28,11 +28,24 @@ Fix all? Or pick areas.
 ## Step 2: Vercel Environment
 
 If env configuration needs work:
+First follow `references/shared/tool-first-auth-gates.md` to verify Vercel auth and choose the correct team/scope.
+
 - Run `vercel env pull` to sync environment variables
 - Audit `.env.local` for required keys (DATABASE_URL, CLERK keys, STRIPE keys)
 - Verify server-only secrets are NOT prefixed with `NEXT_PUBLIC_`
 - Create `.env.example` with placeholder keys for team onboarding
 - Configure Vercel environment variable groups (Production, Preview, Development)
+
+### Backend-owner alignment
+
+Keep Vercel as the default frontend deployment layer, then align config by backend owner:
+- **Firebase:** keep server routes thin, pull Firebase env keys, and prefer Firebase Auth/Firestore/Storage as the owned backend surface.
+- **Supabase / Postgres:** keep relational credentials server-only, wire migrations cleanly, and centralize DB ownership in shared packages.
+- **AWS:** keep the Vercel frontend unless network/compliance constraints force AWS frontend hosting; isolate AWS credentials and clients to server boundaries.
+
+For Firebase/gcloud, Supabase, Neon, AWS, or Sentry work, authenticate and list project/org/profile context first instead of guessing from local env files.
+
+Rule: prefer the simplest efficient pair. Do not add Vercel-native services just to keep the stack Vercel-only.
 
 ## Step 3: Middleware Configuration
 
@@ -76,7 +89,7 @@ If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full s
 - Configure Visual Editing and draft mode (`/api/draft` route handler)
 - Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
 
-To import existing photos into Sanity, use `/premium-web:nextjs sanity-import` (see `references/shared/sanity-media-import.md`).
+To import existing photos into Sanity, use `/premium-web nextjs sanity-import` (see `references/shared/sanity-media-import.md`).
 
 ### 5.3 Draft Mode
 - Create `/api/draft` route handler

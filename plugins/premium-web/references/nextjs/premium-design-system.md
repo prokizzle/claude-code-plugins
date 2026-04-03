@@ -3,6 +3,15 @@
 Reference for building premium Next.js apps with a cohesive design system.
 Skills should consult this when generating UI code, theming, or styling decisions.
 
+`references/shared/design-system.md` is the canonical premium-web source of truth for tokens, guardrails, iconography, and motion.
+
+Use this file only for **Next.js-specific addenda**:
+- `app/globals.css` / `packages/ui/globals.css` placement
+- `next/font` integration
+- `next-themes` setup
+- Motion client-component boundaries
+- `next/image` / `next/link` adaptation
+
 ---
 
 ## 1. Tailwind CSS v4 @theme Setup
@@ -50,9 +59,13 @@ Never use raw hex/rgb in component code -- always reference token names.
 
 ---
 
-## 2. DaisyUI 5 + Tailwind UI Design System Preset
+## 2. Shared Design System First, Then Next.js Addenda
 
-Install DaisyUI 5 as a Tailwind CSS plugin (`npm i -D daisyui@5`). Configure in your CSS with `@plugin "daisyui"`.
+First read `references/shared/design-system.md` and follow it for token structure, guardrails, iconography, and motion.
+
+Then apply the Next.js-specific pieces below.
+
+Install DaisyUI as a Tailwind CSS plugin (`npm i -D daisyui@latest`). The current stable line is v5. Configure in your CSS with `@plugin "daisyui"`.
 Map matched tokens into `app/globals.css` using the `@theme` block above.
 DaisyUI components automatically consume these CSS custom properties via theme configuration.
 

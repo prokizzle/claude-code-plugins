@@ -3,6 +3,8 @@
 Reference for building premium Next.js apps with a cohesive design system.
 Skills should consult this when generating UI code, theming, or styling decisions.
 
+This is the **canonical premium-web design-system reference**. Framework-specific docs should defer here for tokens, guardrails, iconography, and motion, then add only framework-specific implementation notes.
+
 ---
 
 ## 1. Tailwind CSS v4 @theme Setup
@@ -52,7 +54,7 @@ Never use raw hex/rgb in component code -- always reference token names.
 
 ## 2. DaisyUI 5 + Tailwind UI Design System Preset
 
-Install DaisyUI 5 as a Tailwind CSS plugin (`npm i -D daisyui@5`). Configure in your CSS with `@plugin "daisyui"`.
+Install DaisyUI as a Tailwind CSS plugin (`npm i -D daisyui@latest`). The current stable line is DaisyUI 5; prefer `@latest` in docs so this guidance ages cleanly.
 Map matched tokens into `app/globals.css` using the `@theme` block above.
 DaisyUI components automatically consume these CSS custom properties via theme configuration.
 
@@ -66,6 +68,29 @@ For complex interactive patterns (comboboxes, dialogs, disclosure panels), use T
 Without a license, build the same structure from DaisyUI 5 and Headless UI. Either way, layer DaisyUI 5 semantic classes and project `@theme` tokens on top.
 
 Add Framer Motion (`npm i framer-motion`) for orchestrated animations and page transitions.
+
+## Premium Web Guardrails
+
+Tailwind UI references and DaisyUI classes are implementation inputs, not the product identity.
+
+**Default posture:** restrained, product-specific, and hierarchy-first.
+
+Use DaisyUI for semantic primitives and speed. Use Tailwind UI references for proven structure. Do **not** let either library decide the product taste.
+
+Avoid defaulting to:
+- purple/rainbow gradients as a stand-in for brand
+- glass or blur on every surface
+- bento/card grids when the content does not actually benefit from chunking
+- metric/stat tiles on products that are not analytics products
+- testimonial/logo walls copied verbatim from kit references
+- hover-lift and scroll-reveal on every component
+- multiple premium tropes on one screen (gradient hero + glass nav + floating cards + badge overload)
+
+Before shipping an adapted reference, answer:
+1. What job does this screen do for the product?
+2. Which two competitor patterns are we intentionally not copying?
+3. What should stay plain because clarity matters more than flair?
+4. If color were removed, would the hierarchy still feel intentional?
 
 ---
 
@@ -166,6 +191,8 @@ Always use `display: "swap"` to prevent FOIT.
 
 ## 8. Motion Animation Patterns (Motion v12)
 
+Default to low-density motion: state changes, orientation cues, and a few high-value transitions. Parallax, staged reveals, and spectacle-heavy motion are optional techniques, not the baseline.
+
 ### Page Transitions
 ```tsx
 import { AnimatePresence, motion } from "motion/react";
@@ -230,8 +257,8 @@ Use `"use client"` on any component with Motion hooks or components.
 - [ ] Custom color palette in `@theme` (not default Tailwind colors)
 - [ ] Custom typography via `next/font` with `display: "swap"`
 - [ ] Custom icons from one consistent collection (not emoji, not defaults)
-- [ ] Smooth page transitions with `AnimatePresence`
-- [ ] Micro-interactions on buttons, cards, and interactive elements
+- [ ] Motion is purposeful and low-drama by default
+- [ ] Micro-interactions limited to key interactive elements
 - [ ] Consistent spacing scale (no arbitrary values)
 - [ ] Dark and light mode with proper semantic token switching
 - [ ] Responsive across all breakpoints (320px through 1440px+)
@@ -239,5 +266,7 @@ Use `"use client"` on any component with Motion hooks or components.
 - [ ] Loading states with skeleton shimmer (not spinners alone)
 - [ ] Accessible contrast ratios (WCAG AA minimum, AAA preferred)
 - [ ] No raw color values in component code (all via tokens)
+- [ ] Reference components were adapted for the product, not copied section-for-section
+- [ ] No card spam, faux dashboards, or generic bento layouts without a content reason
 
 If any item is unchecked, the design is not yet premium-ready.

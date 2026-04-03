@@ -5,27 +5,27 @@ description: Use when building backend API services for web or mobile apps — p
 
 ## Plugin Root
 
-All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/api` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+All reference docs live in this plugin's directory, not the user's project. Use `${CLAUDE_PLUGIN_ROOT}` to resolve them. Read references as: `${CLAUDE_PLUGIN_ROOT}/references/<filename>.md`
 
 ## Router
 
-Parse the user's args for a sub-command. If found, read the matching reference doc from `references/api/` and follow it. If no args or unrecognized, present the menu below.
+Parse the user's args for a sub-command. If found, read the matching reference doc from `${CLAUDE_PLUGIN_ROOT}/references/api/` and follow it. If no args or unrecognized, present the menu below.
 
 ### Sub-commands
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
-| full | `references/api/full.md` | Brainstorm + chain all API services |
-| notifications | `references/api/notifications.md` | Push notification backend hub |
-| webhooks | `references/api/webhooks.md` | Webhook receiver, verification, retry |
-| jobs | `references/api/jobs.md` | Background job infrastructure |
-| realtime | `references/api/realtime.md` | WebSockets / SSE / Pusher |
-| auth | `references/api/auth.md` | API keys, JWT, OAuth2, rate limiting |
-| media | `references/api/media.md` | File upload, image processing, CDN |
-| deeplinks | `references/api/deeplinks.md` | Universal Links / App Links server config |
-| receipts | `references/api/receipts.md` | Server-side IAP receipt validation |
-| email | `references/api/email.md` | Transactional messaging |
-| flags | `references/api/flags.md` | Feature flags / remote config |
+| full | `${CLAUDE_PLUGIN_ROOT}/references/api/full.md` | Brainstorm + chain all API services |
+| notifications | `${CLAUDE_PLUGIN_ROOT}/references/api/notifications.md` | Push notification backend hub |
+| webhooks | `${CLAUDE_PLUGIN_ROOT}/references/api/webhooks.md` | Webhook receiver, verification, retry |
+| jobs | `${CLAUDE_PLUGIN_ROOT}/references/api/jobs.md` | Background job infrastructure |
+| realtime | `${CLAUDE_PLUGIN_ROOT}/references/api/realtime.md` | WebSockets / SSE / Pusher |
+| auth | `${CLAUDE_PLUGIN_ROOT}/references/api/auth.md` | API keys, JWT, OAuth2, rate limiting |
+| media | `${CLAUDE_PLUGIN_ROOT}/references/api/media.md` | File upload, image processing, CDN |
+| deeplinks | `${CLAUDE_PLUGIN_ROOT}/references/api/deeplinks.md` | Universal Links / App Links server config |
+| receipts | `${CLAUDE_PLUGIN_ROOT}/references/api/receipts.md` | Server-side IAP receipt validation |
+| email | `${CLAUDE_PLUGIN_ROOT}/references/api/email.md` | Transactional messaging |
+| flags | `${CLAUDE_PLUGIN_ROOT}/references/api/flags.md` | Feature flags / remote config |
 
 ### No args — Interactive menu
 
@@ -49,7 +49,8 @@ Present to the user:
 
 ### Execution
 
-1. Read the matched reference doc from `references/api/`
+1. Read the matched reference doc from `${CLAUDE_PLUGIN_ROOT}/references/api/`
 2. Follow the brainstorming walkthrough: ask questions, present options, then implement
-3. This is a provider-agnostic API layer — it works alongside Next.js, Astro, or any backend
+3. This is a provider-agnostic API layer — it works alongside Next.js, React Router, Astro, or any backend
 4. For cross-service orchestration, start with `full` then chain individual sub-commands
+5. Before provider-specific mutation (AWS, Bedrock, Vercel, Firebase/gcloud, Sentry, Supabase, Neon), read `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md` and authenticate/discover context first.

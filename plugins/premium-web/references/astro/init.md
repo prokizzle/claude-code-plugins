@@ -17,7 +17,7 @@ Missing infrastructure:
 
 Already exists:
   output-mode:        ✓ hybrid mode configured
-  islands-hydration:  ⚠ (run `/premium-web:astro configure` to fix)
+  islands-hydration:  ⚠ (run `/premium-web astro configure` to fix)
 
 Init all missing? Or pick areas.
 ```
@@ -84,6 +84,11 @@ Must exit 0 before proceeding.
 
 If Vercel not linked:
 
+Before linking, follow `references/shared/tool-first-auth-gates.md`:
+- verify Vercel auth
+- list teams/scopes
+- choose the correct scope before linking the repo
+
 ```bash
 vercel link
 vercel env pull .env.local
@@ -121,7 +126,7 @@ Create a sample content file in `src/content/blog/` to verify the pipeline.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — placeholder tokens. Actual design choices are made by running `/premium-web:astro create`.
+Create the **scaffold only** — placeholder tokens. Actual design choices are made by running `/premium-web astro create`.
 
 In `src/styles/app.css`:
 ```css

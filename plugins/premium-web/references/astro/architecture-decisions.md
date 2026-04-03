@@ -1,7 +1,16 @@
 # Architecture Decision Frameworks
 
 Reference document for evaluating key architectural choices in Astro projects
-deployed on Vercel with Neon Postgres.
+using a Vercel-primary frontend with a flexible backend owner.
+
+## 0. Stack Posture
+
+- Keep Vercel as the default frontend/runtime layer.
+- Use Astro for content-led or hybrid surfaces; split app-heavy authenticated areas when that keeps hydration disciplined.
+- Choose one primary backend owner: Firebase, Supabase/Postgres, custom services, or AWS.
+- Prefer Firebase before AWS when both solve the product and Firebase is materially simpler.
+- Prefer Supabase/Postgres-first stacks when relational modeling and SQL-heavy workflows dominate.
+- If the team explicitly wants a TanStack-first platform, resolve that via `/premium-web tanstack full` before finalizing Astro as the core architecture.
 
 ---
 

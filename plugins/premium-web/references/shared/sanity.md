@@ -196,6 +196,6 @@ icons), see `references/nextjs/cms-content-link.md`.
 To bulk-import a folder of photos into Sanity — with AI categorization, Amazon
 Bedrock image editing, and WebP conversion — run:
 
-> `/premium-web:nextjs sanity-import` or `/premium-web:astro sanity-import`
+> `/premium-web nextjs sanity-import` or `/premium-web astro sanity-import`
 
 See `references/shared/sanity-media-import.md` for the full pipeline.

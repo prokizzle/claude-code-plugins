@@ -14,6 +14,15 @@ Before starting, verify:
 
 Verify MCP connections: `thinking-graph`, `context7`, `next-devtools`, `better-icons`.
 
+## Default Stack Posture
+
+- Default frontend hosting/runtime: Vercel
+- Choose one primary backend owner: Firebase, Supabase/Postgres, custom Postgres/services, or AWS
+- Prefer Firebase before AWS when both solve the product and Firebase is materially simpler
+- Prefer Supabase/Postgres-first stacks when relational modeling and SQL workflows are central
+- Prefer the simplest efficient architecture over a Vercel-only design
+- If the team explicitly wants a TanStack-first platform, run `/premium-web tanstack full` before Phase 2 so the framework choice stays deliberate
+
 ## Phase 0: App Context + Discovery
 
 Ask the user:
@@ -37,7 +46,7 @@ Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.
 ## Phase 0.5: Product Vision + Nova Assets
 
 Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `superpowers:brainstorming` for product vision exploration.
+Invoke `/linear-superpowers brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero image, OG images) — see `references/nextjs/nova-assets.md`.
@@ -47,7 +56,7 @@ Establish iconography direction: better-icons MCP for standard UI icons, Nova fo
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run "run `/premium-web:nextjs research`" with app context. This:
+Run `/premium-web nextjs research` with app context. This:
 - Runs competitor analysis with web-specific augmentation
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -94,30 +103,39 @@ Proceed? [yes / adjust plan]
 
 ## Phase 2: Init
 
-Run "run `/premium-web:nextjs init`" for all `✗ missing` infrastructure items.
+Run `/premium-web nextjs init` for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `turbo build` succeeds before continuing.
 
 ## Phase 3: Configure + Refactor
 
-Run "run `/premium-web:nextjs configure`" for any `⚠ needs-work` configuration items.
+Run `/premium-web nextjs configure` for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
-Run "run `/premium-web:nextjs refactor`" for all `⚠ needs-work` code items.
+Run `/premium-web nextjs refactor` for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Phase 4: Create + Growth
 
-Run "run `/premium-web:nextjs create`" for all `✗ missing` creative elements.
+Run `/premium-web nextjs create` for all `✗ missing` creative elements.
 
 This is the longest phase — design system, animations, typography, icons, pricing page.
 
-**Gate:** User reviews design choices and visual output.
+**Gate:** User reviews recorded design decisions and visual output.
 
-Invoke `/premium-growth` for CRO sequence.
-Skips any marketing-skills steps already completed. Uses research data for personalization.
+Default to `/premium-core growth` once the product direction, pricing posture, and design system are stable.
+
+For Next.js products, make sure the growth pass considers the full relevant `marketing-skills` surface:
+- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
+- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
+- **Measurement:** `analytics-tracking`, `ab-test-setup`
+- **Retention + loops:** `churn-prevention`, `referral-program`
+- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
+- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`, `launch-strategy`
+
+Skips any already-completed marketing steps. Uses research data for personalization.
 
 All copy through humanizer. All visuals Nova-generated.
 
@@ -127,7 +145,7 @@ Email marketing setup: Resend + React Email for transactional and drip campaigns
 
 Set up monitoring stack per `references/shared/observability.md`:
 
-Invoke: `sentry-setup-logging`, `sentry-setup-tracing`, `sentry-setup-metrics`.
+Prefer installed Sentry CLI or MCP workflows for org/project discovery, auth verification, and release wiring. If the needed automation surface is missing, use `/find-skills` before falling back to manual setup.
 
 Additional observability:
 - PostHog for product analytics and feature flags
@@ -146,9 +164,9 @@ Final checklist before shipping:
 - **CI/CD:** preview deployments per PR, staging environment configured
 - **CMS:** Content Link + draft mode verified
 - **Realtime:** cache invalidation and live updates verified (if applicable)
-- **Launch:** invoke `launch-strategy` skill for phased rollout plan
+- **Launch:** invoke the `launch-strategy` skill for phased rollout plan
 
-Run "run `/premium-web:nextjs audit`" for final verification.
+Run `/premium-web nextjs audit` for final verification.
 
 Present final report with:
 - What was done in this session

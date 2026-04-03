@@ -20,6 +20,12 @@ Scan all areas using `references/nextjs/detection-rules.md`. This gives the base
 
 Beyond detection signals, run deeper web-specific audits:
 
+### Project-Specific Troubleshooting via Auggie MCP
+- Check `auggie mcp list` before inventing new troubleshooting workflows
+- If a project-specific MCP tool is needed, prefer `auggie mcp add <name> ... --project` for shared repo config or `--local` for personal overrides
+- Prefer `${workspaceFolder}` in MCP command args or URLs so the server runs against the active repo
+- Use Auggie MCP when the failure requires repo-local runtime/log insight beyond what framework CLIs or provider CLIs reveal
+
 ### Performance Audit
 - Run `@next/bundle-analyzer` to check bundle sizes
 - Identify Client Components that could be Server Components
@@ -60,6 +66,14 @@ Beyond detection signals, run deeper web-specific audits:
 - Verify dark mode coverage (all token pairs defined)
 - Check `packages/ui` exports used consistently
 
+### Generic Web UI Audit
+- Flag card/bento overuse where simpler layout would read better
+- Flag faux dashboard patterns on non-analytics products
+- Check whether Tailwind UI references were adapted rather than copied section-for-section
+- Flag decorative gradients, blur, and glow used as the main source of brand identity
+- Verify motion density matches the product posture (restrained / expressive / minimal)
+- Ask: would the screen still read clearly in grayscale?
+
 ### Observability Audit
 - Verify Sentry error boundary wraps app
 - Check Sentry source maps uploaded
@@ -84,7 +98,7 @@ If GitHub Actions configured:
 
 ## Step 5: Cross-Platform Checks
 
-Delegate to `premium-audit` for shared checks (copy quality, general security, general accessibility).
+Delegate to `/premium-core audit` for shared checks (copy quality, general security, general accessibility).
 
 ## Step 6: Research Comparison
 
@@ -107,7 +121,7 @@ Animations:      ⚠ 3 pages missing transitions
   → /dashboard (no loading state), /settings (no save feedback), /pricing (no toggle animation)
 Icons:           ✓ Lucide + custom brand set
 Copy:            ✗ 8 AI-isms detected
-  → Run /premium-humanize
+  → Run /premium-core humanize
 Monetization:    ✓ Stripe + pricing page + webhooks
 Performance:     ⚠ LCP 3.1s on /dashboard
   → Large hero image not optimized; consider next/image with priority
@@ -121,8 +135,8 @@ Accessibility:   ⚠ 2 forms missing labels
 Overall: 6/11 passing, 4 warnings, 1 failing
 
 Recommendations:
-  run `/premium-web:nextjs refactor` design-tokens  → fix 5 hardcoded colors
-  run `/premium-web:nextjs create` animations       → add 3 page transitions
-  /premium-humanize                                 → fix 8 AI-isms
-  run `/premium-web:nextjs create` seo              → add dynamic OG images
+  run `/premium-web nextjs refactor` design-tokens  → fix 5 hardcoded colors
+  run `/premium-web nextjs create` animations       → add 3 page transitions
+  /premium-core humanize                           → fix 8 AI-isms
+  run `/premium-web nextjs audit` seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
 ```

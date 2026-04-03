@@ -1,6 +1,6 @@
 # Premium Web — Design Direction
 
-Establish visual identity and component selections using Tailwind UI + DaisyUI 5. Framework-agnostic — produces design decisions that feed into either Next.js or Astro create workflows.
+Establish visual identity and component selections using DaisyUI 5 primitives + Tailwind UI reference patterns. Framework-agnostic — produces design decisions that feed into either Next.js or Astro create workflows.
 
 ## Step 1: Brand Context
 
@@ -12,6 +12,7 @@ If missing, ask:
 1. **Product category** — SaaS, e-commerce, content, developer tool?
 2. **Brand personality** — Professional, playful, minimal, bold, luxurious?
 3. **Competitors to differentiate from** — Who should you NOT look like?
+4. **Where should the UI stay plain?** — Which parts should feel straightforward and familiar rather than stylized?
 
 ## Step 2: Color Palette
 
@@ -91,6 +92,11 @@ Select per page.
 
 ### 4.3 Present Selection
 
+Before finalizing a component map, reject “fake sophistication” choices:
+- Do not pick stats/metric cards unless the product genuinely revolves around metrics.
+- Do not combine multiple premium tropes on one page by default.
+- Pick one dominant layout idea per screen and let the content do the work.
+
 ```
 Component Selections for {Product Name}
 ════════════════════════════════════════
@@ -132,14 +138,16 @@ Decide where DaisyUI 5 semantic classes add value vs. where raw Tailwind UI patt
 - Checkout flows
 - Any component needing specific structural patterns
 
-**The layering rule:** Start with Tailwind UI structure, replace utility-heavy patterns with DaisyUI semantic classes where they exist. DaisyUI reduces code; Tailwind UI provides the structural blueprint.
+**The layering rule:** Start with Tailwind UI structure, replace utility-heavy patterns with DaisyUI semantic classes where they exist. DaisyUI reduces code; Tailwind UI provides the structural blueprint. Neither should be copied wholesale — simplify or remove sections that do not serve the product.
 
 ## Step 6: Motion Design
 
 Establish animation philosophy:
-- **Subtle:** Micro-interactions only (button hover, card lift) — professional/enterprise
-- **Expressive:** Page transitions + scroll animations + entrance effects — consumer/creative
+- **Subtle:** Micro-interactions only (button hover, key state feedback) — professional/enterprise
+- **Expressive:** Page transitions + selective scroll animations + a few entrance effects — consumer/creative
 - **Minimal:** No animations, instant transitions — performance-critical/developer tools
+
+Avoid defaulting to parallax, reveal-on-scroll, or card-lift everywhere. Motion should clarify hierarchy, not advertise that animation is available.
 
 Select Framer Motion patterns from `references/shared/design-system.md` section 8.
 
@@ -151,4 +159,4 @@ This skill produces a **design decision document** saved to `.premium/design/`:
 - `components.json` — Tailwind UI component selections per page
 - `motion.json` — animation philosophy and patterns
 
-These feed into the framework-specific `create` workflows.
+These are handoff artifacts for the framework-specific `create` workflows. They should be followed unless the implementation phase finds a concrete technical reason to deviate.

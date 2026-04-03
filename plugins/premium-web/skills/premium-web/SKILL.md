@@ -1,23 +1,23 @@
 ---
 name: premium-web
-description: Use when starting a new web project, exploring an idea, or needing help choosing between Next.js and Astro. Orchestrates framework selection, design direction, codebase generation, assets, marketing, and launch. Delegates to nextjs, astro, api, and marketing skills.
+description: Use when starting a new web project, exploring an idea, or needing help choosing between Next.js, React Router v7, Astro, and complementary stack pieces like TanStack, Supabase, Firebase, AWS, Zustand, Vercel, and observability. Orchestrates framework selection, stack selection, design direction, codebase generation, assets, marketing, and launch.
 ---
 
 ## Plugin Root
 
-All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/premium-web` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+All reference docs live in this plugin's directory, not the user's project. Use `${CLAUDE_PLUGIN_ROOT}` to resolve them. Read references as: `${CLAUDE_PLUGIN_ROOT}/references/<filename>.md`
 
 ## Router
 
-Parse the user's args for a sub-command. If found, read the matching reference doc and follow it. If no args or unrecognized, present the menu below.
+Parse the user's args for a sub-command. If found, read the matching reference doc from `${CLAUDE_PLUGIN_ROOT}/references/web/` and follow it. For `full` and `explore`, also read `${CLAUDE_PLUGIN_ROOT}/references/web/stack-selection-matrix.md` before recommending a stack. If no args or unrecognized, present the menu below.
 
 ### Sub-commands
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
-| full | `references/web/full.md` | Complete orchestrator — idea to launch |
-| explore | `references/web/explore.md` | Idea exploration + framework decision |
-| design | `references/web/design.md` | Design direction with Tailwind UI + DaisyUI |
+| full | `${CLAUDE_PLUGIN_ROOT}/references/web/full.md` | Complete orchestrator — idea to launch |
+| explore | `${CLAUDE_PLUGIN_ROOT}/references/web/explore.md` | Top-level idea exploration + stack decision before entering a framework-specific workflow |
+| design | `${CLAUDE_PLUGIN_ROOT}/references/web/design.md` | Design direction with DaisyUI 5 primitives + Tailwind UI reference patterns |
 
 ### No args — Interactive menu
 
@@ -27,18 +27,28 @@ Present to the user:
 >
 > 1. **full**    — Take an idea from zero to launched product (explores, picks framework, builds everything)
 > 2. **explore** — Explore a product idea, research the market, and decide on framework + stack
-> 3. **design**  — Choose design direction, pick Tailwind UI components, establish visual identity
+> 3. **design**  — Choose design direction, pick DaisyUI/Tailwind UI patterns, establish visual identity
 >
-> **Already know your framework?** Jump directly to:
-> - `/premium-web:nextjs` — Next.js App Router workflows
-> - `/premium-web:astro` — Astro island architecture workflows
-> - `/premium-web:api` — Backend API services
+> **Already know your framework or stack posture?** Jump directly to:
+> - `/premium-web nextjs` — Next.js App Router workflows
+> - `/premium-web react-router` — React Router v7 app workflows
+> - `/premium-web astro` — Astro island architecture workflows
+> - `/premium-web tanstack` — TanStack adoption and framework-fit specialist
+> - `/premium-web api` — Backend API services
 >
 > Or describe your idea and I'll guide you through the whole process.
 
 ### Execution
 
-1. Read the matched reference doc from `references/web/`
+1. Read the matched reference doc from `${CLAUDE_PLUGIN_ROOT}/references/web/`
 2. Follow its instructions exactly
-3. When delegating to framework-specific skills, invoke them directly (e.g., `/premium-web:nextjs init`)
-4. When delegating to other plugins, invoke them directly (e.g., `/premium-core research`)
+3. Use `${CLAUDE_PLUGIN_ROOT}/references/web/stack-selection-matrix.md` to choose the primary framework, backend owner, auth owner, state model, hosting, and observability.
+4. Prefer one primary system of record for auth/data/storage. Avoid stacking Supabase, Firebase, and AWS as co-equal backends unless there is a clear boundary.
+5. Prefer TanStack Query for server state in app-heavy web stacks. Use Zustand only for shared client workflow/UI state, not as the source of truth for server data.
+6. Default to Vercel for the frontend, prefer Firebase before AWS when a secondary backend choice is needed, and optimize for simplest efficient architecture rather than a Vercel-only stack.
+7. If the user explicitly wants a TanStack-centered path or needs help deciding between Query-only vs deeper TanStack adoption, invoke `/premium-web tanstack full` before locking the implementation plan.
+8. `explore` is the plugin-level discovery and stack-selection phase. Framework-specific skills use `research` for platform-specific enrichment after a framework has been chosen.
+9. When delegating to framework-specific skills, invoke them directly (e.g., `/premium-web nextjs init`, `/premium-web react-router full`, `/premium-web tanstack full`)
+10. When delegating to other plugins, invoke them directly (e.g., `/premium-core research`)
+11. Before any provider-specific work (AWS, Bedrock, Vercel, Firebase/gcloud, Sentry, Linear, Supabase, Neon), follow `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md`: prefer MCP/CLI, authenticate first, discover org/project/profile context, and use `/find-skills` if support is missing.
+12. For growth, conversion, SEO, content, paid acquisition, and launch work, default to `/premium-core growth` so the full `marketing-skills` surface is considered rather than only the legacy CRO subset.

@@ -2,6 +2,8 @@
 
 Lightweight exploration flow: brainstorm an idea, research the market, and arrive at a framework + stack decision. Does NOT build anything — just produces a decision and plan.
 
+This is the **plugin-level discovery phase**. After the framework is chosen, framework-specific skills use `research` for deeper platform-specific enrichment.
+
 ## Step 1: Idea Capture
 
 Ask the user:
@@ -12,7 +14,7 @@ Ask the user:
 
 ## Step 2: Brainstorm
 
-Invoke `superpowers:brainstorming` to explore the idea space:
+Invoke `/linear-superpowers brainstorming` to explore the idea space:
 - Alternative approaches to the same problem
 - Feature prioritization (must-have vs nice-to-have)
 - Technical risks and unknowns
@@ -31,17 +33,27 @@ If research providers unavailable: "Skipping research — recommendations based 
 
 ## Step 4: Framework Recommendation
 
-Based on the idea and research, recommend Next.js, Astro, or both. Present the decision matrix:
+Read `references/web/stack-selection-matrix.md` and recommend **Next.js, React Router v7, Astro, or a hybrid split**.
 
-| Factor | Your Product | Next.js Fit | Astro Fit |
-|--------|-------------|-------------|-----------|
-| Content vs. Interaction | {assessment} | {score} | {score} |
-| SEO Criticality | {assessment} | {score} | {score} |
-| Real-time Features | {assessment} | {score} | {score} |
-| Auth Complexity | {assessment} | {score} | {score} |
-| Build Speed (team size) | {assessment} | {score} | {score} |
+Present the decision matrix:
 
-**Recommendation:** {framework} because {reasoning}.
+| Factor | Your Product | Next.js Fit | React Router v7 Fit | Astro Fit |
+|--------|-------------|-------------|---------------------|-----------|
+| Content vs. Interaction | {assessment} | {score} | {score} | {score} |
+| SEO Criticality | {assessment} | {score} | {score} | {score} |
+| Route-state/App-shell complexity | {assessment} | {score} | {score} | {score} |
+| Real-time or offline needs | {assessment} | {score} | {score} | {score} |
+| Auth + data ownership complexity | {assessment} | {score} | {score} | {score} |
+| Existing cloud/vendor constraints | {assessment} | {score} | {score} | {score} |
+
+Also decide whether TanStack should be used as:
+- **Query only** — default for server state in app-heavy React Router or client-heavy Next.js flows
+- **Query + Table/Form/Virtual** — when the app is dense, data-driven, and URL-state heavy
+- **TanStack-first stack** — only when the team explicitly wants a TanStack-centered app platform
+
+If the user explicitly wants TanStack Router, TanStack Start, or a TanStack-centered architecture review, invoke `/premium-web tanstack full` before finalizing the framework recommendation.
+
+**Recommendation:** {framework + stack profile} because {reasoning}. Include 1-2 rejected alternatives and why they lost.
 
 ## Step 5: Stack + Plan
 
@@ -53,7 +65,12 @@ Recommended Stack for {Product Name}
 
   Framework:   {recommendation}
   Styling:     Tailwind v4 + DaisyUI 5 + Tailwind UI patterns
-  ...
+  Backend:     {Firebase / Supabase / AWS / none}
+  Auth:        {backend-native / Clerk / custom / none}
+  State:       {TanStack Query / loaders-only / Zustand for client workflows only}
+  Hosting:     {Vercel / split frontend-backend / AWS only if required}
+  Observability: {Sentry + PostHog + Vercel Analytics / Sentry + OTel + CloudWatch / lightweight baseline}
+  Integrations: {Resend / Upstash / Neon / marketplace picks only if they are the simplest efficient option}
 
 Build Plan:
   1. Init — Scaffold project, auth, database
@@ -69,5 +86,9 @@ Ready to build? Run `/premium-web full` to start.
 
 This skill produces a **decision document** only. To execute, the user runs:
 - `/premium-web full` — full orchestration
-- `/premium-web:nextjs full` — if they chose Next.js
-- `/premium-web:astro full` — if they chose Astro
+- `/premium-web nextjs full` — if they chose Next.js
+- `/premium-web react-router full` — if they chose React Router v7
+- `/premium-web astro full` — if they chose Astro
+- `/premium-web tanstack full` — if they want a TanStack-specific adoption packet first
+
+If the framework is already chosen and the user wants deeper framework-specific prep before implementation, run that framework's `research` verb first.

@@ -47,9 +47,20 @@ export default defineConfig({
 
 Ensure adapter is installed and configured. Verify: `npm run build` succeeds.
 
+### Backend and hosting alignment
+
+Keep Vercel as the default frontend deployment layer, then align Astro configuration by backend owner:
+- **Firebase:** keep Astro server/hybrid routes thin and let Firebase own auth/data/storage.
+- **Supabase / Postgres:** centralize relational concerns in shared service/db packages and keep secrets server-only.
+- **AWS:** keep the Vercel frontend unless policy/network constraints force AWS hosting; isolate AWS clients and credentials to server boundaries.
+
+Rule: prefer the simplest efficient architecture, not a Vercel-only architecture.
+
 ## Step 3: Vercel Environment Configuration
 
 If env vars need work:
+
+First follow `references/shared/tool-first-auth-gates.md` to verify Vercel auth and choose the correct team/scope.
 
 ```bash
 vercel link  # if not already linked
@@ -65,6 +76,8 @@ Verify required env vars are set:
 
 Add missing vars to Vercel dashboard, then re-pull.
 
+For Firebase/gcloud, Supabase, Neon, AWS, or Sentry work, authenticate and list project/org/profile context first instead of guessing from local env files.
+
 ## Step 4: CMS Configuration
 
 If CMS needs work (see `references/astro/cms-content-link.md`):
@@ -77,7 +90,7 @@ If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full s
 - Configure Visual Editing with `@sanity/astro` stega support
 - Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
 
-To import existing photos into Sanity, use `/premium-web:astro sanity-import` (see `references/shared/sanity-media-import.md`).
+To import existing photos into Sanity, use `/premium-web astro sanity-import` (see `references/shared/sanity-media-import.md`).
 
 ### Preview Mode
 Configure draft/preview for the chosen CMS:

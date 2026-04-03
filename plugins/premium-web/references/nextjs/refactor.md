@@ -26,7 +26,7 @@ Refactoring opportunities:
     - ...
 
   copy:           ⚠ 6 AI-isms detected
-    (delegate to premium-humanize)
+    (delegate to /premium-core humanize)
 
 Refactor all? Or pick areas: [architecture, multi-tenant, design-tokens, copy]
 ```
@@ -125,7 +125,7 @@ If `design-tokens` is ⚠:
 
 If `copy` is ⚠:
 
-Delegate to `premium-humanize`. Do not duplicate humanizer logic here.
+Delegate to `/premium-core humanize`. Do not duplicate humanizer logic here.
 
 ## Step 7: Verify
 

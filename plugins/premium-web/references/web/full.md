@@ -14,7 +14,7 @@ Ask the user:
 
 ### 0.2 Brainstorm
 
-Invoke `superpowers:brainstorming` with the idea context. Explore:
+Invoke `/linear-superpowers brainstorming` with the idea context. Explore:
 - Value proposition clarity
 - Competitive positioning
 - Feature prioritization (MVP scope)
@@ -46,7 +46,7 @@ Results saved to `.premium/research/`.
 
 ### 1.2 Framework Decision
 
-This is the key decision premium-web orchestrates. Present the framework comparison:
+This is the key decision premium-web orchestrates. Read `references/web/stack-selection-matrix.md` first, then present the framework comparison:
 
 ```
 Framework Decision for {Product Name}
@@ -57,11 +57,17 @@ Choose your primary framework:
 ┌─────────────┬──────────────────────────────────────────────────────┐
 │ Next.js     │ Best for:                                            │
 │             │ • SaaS apps, dashboards, admin panels                │
-│             │ • Apps with heavy auth/user state                    │
-│             │ • Real-time features (chat, collaboration)           │
-│             │ • Complex forms and data mutations                   │
-│             │ • API-heavy apps with tRPC                           │
-│             │ Stack: Turborepo + tRPC + Drizzle + Clerk + Vercel   │
+│             │ • Apps that benefit from App Router / RSC            │
+│             │ • Products mixing public pages and app surfaces      │
+│             │ • Teams that want Vercel-first full-stack ergonomics │
+│             │ Stack: App Router + Vercel + chosen backend          │
+├─────────────┼──────────────────────────────────────────────────────┤
+│ React Router│ Best for:                                            │
+│ v7          │ • App-heavy React products and internal tools        │
+│             │ • Route-state-heavy flows and dashboard UX           │
+│             │ • Teams that want Vite speed and loader/action flows │
+│             │ • Frontends that may pair with Supabase/Firebase/AWS │
+│             │ Stack: Framework Mode + TanStack Query + Vercel      │
 ├─────────────┼──────────────────────────────────────────────────────┤
 │ Astro       │ Best for:                                            │
 │             │ • Content sites, blogs, docs, marketing sites        │
@@ -73,23 +79,26 @@ Choose your primary framework:
 ├─────────────┼──────────────────────────────────────────────────────┤
 │ Both        │ Best for:                                            │
 │             │ • Products with a marketing site AND a web app       │
-│             │ • Astro for public pages, Next.js for app dashboard  │
+│             │ • Astro for public pages, Next.js or React Router for │
+│             │   the authenticated app surface                       │
 │             │ • Shared design system, separate deployments         │
 └─────────────┴──────────────────────────────────────────────────────┘
 
 Based on your product: [recommendation with reasoning]
 
-Which framework? [nextjs / astro / both]
+Which framework? [nextjs / react-router / astro / both]
 ```
 
 **Decision factors** (use thinking-graph to weigh):
-- Content-to-interaction ratio (high content → Astro, high interaction → Next.js)
-- SEO importance (critical → Astro, moderate → Next.js with metadata API)
-- Real-time needs (yes → Next.js)
-- Auth complexity (complex → Next.js with Clerk)
-- Build budget (small team → pick one; funded → both is fine)
+- Content-to-interaction ratio (high content → Astro, high interaction → Next.js or React Router)
+- SEO importance (critical → Astro, moderate → Next.js, selective → React Router with prerender/SSR)
+- Route-state and dashboard complexity (high → React Router + TanStack)
+- Real-time/offline needs (high → React Router or Next.js paired with Firebase first, Supabase when Postgres matters)
+- Auth and data ownership (choose ONE primary owner: Supabase, Firebase, AWS/custom, or external auth)
+- Existing cloud/vendor gravity (Vercel frontend stays the default; choose Firebase before AWS when both satisfy the requirement)
+- Build budget and team familiarity (small team → simplest profile that preserves future optionality)
 
-If **both**: Astro for marketing/content, Next.js for app. Shared design tokens via `packages/ui/` in a Turborepo.
+If **both**: Astro for marketing/content, and Next.js or React Router for the app. Shared design tokens via `packages/ui/` in a Turborepo.
 
 ### 1.3 Stack Confirmation
 
@@ -99,20 +108,33 @@ After framework selection, confirm the full stack:
 Stack for {Product Name}
 ════════════════════════
 
-  Framework:   {Next.js / Astro / Both}
-  Styling:     Tailwind v4 + DaisyUI 5 + Tailwind UI components
+  Framework:   {Next.js / React Router v7 / Astro / Hybrid}
+  Styling:     Tailwind v4 + DaisyUI 5 primitives + Tailwind UI reference patterns
   Animations:  Framer Motion (in React components)
-  Auth:        {Clerk / custom / none}
-  Database:    {Drizzle + Postgres / Supabase / none}
+  Router/Data: {App Router / React Router Framework Mode / Astro islands}
+  Server State: {TanStack Query / route loaders only / mixed}
+  Client State: {Zustand only where workflow state is shared / none}
+  Auth:        {Firebase Auth / Supabase Auth / Clerk / custom / none}
+  Data Owner:  {Firebase / Postgres+Drizzle / Supabase / AWS services / none}
   CMS:         {Sanity / Content Collections / none}
   Payments:    {Stripe / none}
-  Hosting:     Vercel
-  Monitoring:  Sentry + PostHog
+  Hosting:     {Vercel / split frontend-backend / AWS only if required}
+  Monitoring:  {Sentry + PostHog + Vercel Analytics / Sentry + OpenTelemetry + CloudWatch / lean baseline}
   Icons:       better-icons MCP (single collection)
   Assets:      Nova Canvas (brand illustrations, OG images)
+  Integrations: {Resend / Upstash / Neon / marketplace tools only if they are the simplest efficient option}
 
 Proceed with this stack? [yes / adjust]
 ```
+
+Rules:
+- Choose one primary system of record for auth/data/storage.
+- Prefer TanStack Query for server state in React Router and client-heavy app surfaces.
+- Use Zustand only for shared client workflow/UI state, never as the source of truth for server data.
+- Default to Vercel for the frontend unless compliance/network constraints force AWS hosting.
+- Prefer the simplest efficient backend pairing with Vercel; don't force a Vercel-only solution if Firebase, Supabase, or AWS is cleaner.
+- Prefer Firebase before AWS when both solve the problem and there is no strong relational/compliance reason to choose otherwise.
+- If the user explicitly wants a TanStack-centered platform or asks about TanStack Start, invoke `/premium-web tanstack full` before the implementation phases so the framework choice stays deliberate.
 
 ## Phase 2: Design Direction
 
@@ -124,6 +146,8 @@ Use `/premium-web design` (reads `references/web/design.md`) to establish:
 - Border radius philosophy
 - Shadow/elevation system
 - Design tokens in Tailwind v4 `@theme`
+
+This phase also records the design handoff artifacts in `.premium/design/` for the framework-specific create workflow.
 
 ### 2.2 Component Selection
 
@@ -177,25 +201,28 @@ Establish icon direction with better-icons MCP — pick ONE collection.
 ### 3.1 Infrastructure
 
 Delegate to the chosen framework's init:
-- **Next.js:** invoke `/premium-web:nextjs init`
-- **Astro:** invoke `/premium-web:astro init`
-- **Both:** invoke nextjs init first (Turborepo), then astro init as a separate package
+- **Next.js:** invoke `/premium-web nextjs init`
+- **React Router:** invoke `/premium-web react-router init`
+- **Astro:** invoke `/premium-web astro init`
+- **Both:** invoke the app framework init first (Next.js or React Router), then astro init as a separate package if needed
 
 **Gate:** Verify build succeeds.
 
 ### 3.2 Configure
 
 Delegate to the chosen framework's configure:
-- **Next.js:** invoke `/premium-web:nextjs configure`
-- **Astro:** invoke `/premium-web:astro configure`
+- **Next.js:** invoke `/premium-web nextjs configure`
+- **React Router:** invoke `/premium-web react-router configure`
+- **Astro:** invoke `/premium-web astro configure`
 
 **Gate:** Verify build still succeeds.
 
 ### 3.3 Create (Design System + Components)
 
 Delegate to the chosen framework's create:
-- **Next.js:** invoke `/premium-web:nextjs create`
-- **Astro:** invoke `/premium-web:astro create`
+- **Next.js:** invoke `/premium-web nextjs create`
+- **React Router:** invoke `/premium-web react-router create`
+- **Astro:** invoke `/premium-web astro create`
 
 The create workflow now uses Tailwind UI references (integrated in last update). It will:
 1. Read the selected reference components, from the user's own Tailwind UI license if they have one
@@ -204,21 +231,23 @@ The create workflow now uses Tailwind UI references (integrated in last update).
 4. Add Framer Motion animations
 5. Adapt to framework (next/image, next/link for Next.js; className→class, islands for Astro)
 
-**Gate:** User reviews design choices and visual output.
+**Gate:** User reviews recorded design decisions and visual output.
 
 ### 3.4 Refactor
 
 If upgrading an existing project:
-- **Next.js:** invoke `/premium-web:nextjs refactor`
-- **Astro:** invoke `/premium-web:astro refactor`
+- **Next.js:** invoke `/premium-web nextjs refactor`
+- **React Router:** invoke `/premium-web react-router refactor`
+- **Astro:** invoke `/premium-web astro refactor`
 
 **Gate:** Verify build succeeds. User reviews refactored code.
 
 ### 3.5 API Services
 
 If the product needs backend services:
-- Invoke `/premium-web:api full` for brainstorm + chain
-- Or invoke specific services: `/premium-web:api notifications`, `/premium-web:api auth`, etc.
+- First confirm the primary backend path: **Firebase / Supabase / AWS / custom**.
+- Invoke `/premium-web api full` for brainstorm + chain
+- Or invoke specific services: `/premium-web api notifications`, `/premium-web api auth`, etc.
 
 ## Phase 4: Marketing + Growth
 
@@ -235,14 +264,15 @@ Run ALL copy through `humanizer` to remove AI-isms.
 
 ### 4.2 CRO Sequence
 
-Invoke `/premium-core growth` for the full CRO optimization:
-- Onboarding flow optimization
-- Signup flow CRO
-- Paywall/upgrade CRO
-- Pricing strategy validation
-- Churn prevention
-- Referral program design
-- A/B test setup
+Default to `/premium-core growth` after product direction is stable so the full `marketing-skills` surface is considered.
+
+At minimum, ensure the growth pass considers the relevant categories for the product:
+- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
+- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
+- **Measurement:** `analytics-tracking`, `ab-test-setup`
+- **Retention + loops:** `churn-prevention`, `referral-program`
+- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
+- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`
 
 ### 4.3 Email Marketing
 
@@ -254,7 +284,7 @@ Set up Resend + React Email for:
 
 ### 4.4 Launch Strategy
 
-Invoke `launch-strategy` for phased rollout plan:
+Invoke the `launch-strategy` skill for phased rollout plan:
 - Pre-launch (waitlist, beta)
 - Launch day (Product Hunt, social, email blast)
 - Post-launch (iteration, growth loops)
@@ -264,15 +294,17 @@ Invoke `launch-strategy` for phased rollout plan:
 ### 5.1 Observability
 
 Set up monitoring:
-- Invoke `sentry-setup-logging`, `sentry-setup-tracing`, `sentry-setup-metrics`
-- PostHog for product analytics and feature flags
-- Vercel Analytics + Speed Insights
+- Sentry for error tracking everywhere
+- PostHog for product analytics and feature flags where product analytics matter
+- Vercel Analytics + Speed Insights when on Vercel
+- OpenTelemetry + CloudWatch/X-Ray when AWS is the operational center of gravity
 
 ### 5.2 Final Audit
 
 Invoke the chosen framework's audit:
-- **Next.js:** invoke `/premium-web:nextjs audit`
-- **Astro:** invoke `/premium-web:astro audit`
+- **Next.js:** invoke `/premium-web nextjs audit`
+- **React Router:** invoke `/premium-web react-router audit`
+- **Astro:** invoke `/premium-web astro audit`
 
 ### 5.3 Launch Checklist
 

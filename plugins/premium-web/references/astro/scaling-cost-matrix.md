@@ -1,7 +1,14 @@
 # Scaling Cost Matrix and Debt Forecast
 
-Reference for cost projections and lock-in analysis across the premium Next.js stack.
+Reference for cost projections and lock-in analysis across the premium Astro / hybrid web stack.
 All costs are approximate as of March 2026 and should be verified with current pricing pages.
+
+Interpret this matrix through the plugin's stack posture:
+- Vercel remains the default frontend host.
+- Firebase can still be the right fastest managed secondary backend even though its lock-in is higher.
+- Prefer Supabase/Neon when relational modeling and SQL workflows dominate.
+- Prefer Firebase before AWS when both solve the product and Firebase is materially simpler.
+- Use AWS when integrations, compliance, private networking, or operations clearly justify the extra complexity.
 
 ---
 
