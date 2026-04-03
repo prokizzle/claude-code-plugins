@@ -210,27 +210,27 @@ describe('InMemoryAdapter', () => {
         pluginName: 'premium-ios',
         skillName: 'refactor',
         verb: 'refactor',
-        invocation: '/premium-ios:refactor',
+        invocation: '/premium-ios refactor',
         areas: ['architecture', 'design-tokens'],
         detects: ['needs-work'],
         produces: ['tech_debt', 'code_fact'],
-        invokes: ['premium-core:humanize'],
+        invokes: ['/premium-core humanize'],
         platform: 'ios',
       });
 
       const results = await storage.querySkills({ platform: 'ios' });
       expect(results.length).toBe(1);
-      expect(results[0].invocation).toBe('/premium-ios:refactor');
+      expect(results[0].invocation).toBe('/premium-ios refactor');
     });
 
     it('filters by verb', async () => {
       await storage.insertSkill({
         id: 'ios-init', pluginName: 'premium-ios', skillName: 'init', verb: 'init',
-        invocation: '/premium-ios:init', areas: [], detects: [], produces: [], invokes: [],
+        invocation: '/premium-ios init', areas: [], detects: [], produces: [], invokes: [],
       });
       await storage.insertSkill({
         id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
-        invocation: '/premium-ios:audit', areas: [], detects: [], produces: [], invokes: [],
+        invocation: '/premium-ios audit', areas: [], detects: [], produces: [], invokes: [],
       });
 
       const inits = await storage.querySkills({ verb: 'init' });

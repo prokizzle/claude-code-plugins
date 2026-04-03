@@ -74,8 +74,8 @@ export async function recommendSkillsHandler(graph: ThinkingGraph, input: Recomm
   // Build suggestions for the agent
   const suggestions: { tool: string; when: string; example: Record<string, unknown> }[] = skills.slice(0, 3).map(s => ({
     tool: 'skill',
-    when: `Invoke ${s.plugin}:${s.skill} to ${s.verb ?? 'run'} ${s.areas.length > 0 ? `(covers: ${s.areas.join(', ')})` : ''}`,
-    example: { skill: `${s.plugin}:${s.skill}` },
+    when: `Run \`${s.invocation}\`${s.areas.length > 0 ? ` (covers: ${s.areas.join(', ')})` : ''}`,
+    example: { skill: `${s.plugin}:${s.skill}`, invocation: s.invocation },
   }));
 
   // If skills produce node types, suggest piping results back via learn

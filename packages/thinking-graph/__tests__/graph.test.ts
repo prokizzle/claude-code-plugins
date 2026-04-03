@@ -240,7 +240,7 @@ describe('ThinkingGraph', () => {
         pluginName: 'premium-ios',
         skillName: 'refactor',
         verb: 'refactor',
-        invocation: '/premium-ios:refactor',
+        invocation: '/premium-ios refactor',
         areas: ['architecture', 'design-tokens'],
         detects: ['needs-work'],
         produces: ['tech_debt'],
@@ -250,7 +250,7 @@ describe('ThinkingGraph', () => {
 
       const skills = await graph.getSkillsForArea('architecture', 'ios');
       expect(skills.length).toBe(1);
-      expect(skills[0].invocation).toBe('/premium-ios:refactor');
+      expect(skills[0].invocation).toBe('/premium-ios refactor');
     });
   });
 });

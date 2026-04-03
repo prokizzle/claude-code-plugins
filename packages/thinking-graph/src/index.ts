@@ -12,6 +12,10 @@ import { learnSchema, learnHandler } from './tools/learn.js';
 import { exportSchema, exportHandler } from './tools/export.js';
 import { researchSchema, researchHandler } from './tools/research.js';
 import { recommendSkillsSchema, recommendSkillsHandler } from './tools/recommend-skills.js';
+import { routeSkillsSchema, routeSkillsHandler } from './tools/route-skills.js';
+import { planSkillsSchema, planSkillsHandler } from './tools/plan-skills.js';
+import { executePlanSchema, executePlanHandler } from './tools/execute-plan.js';
+import { executeSkillsSchema, executeSkillsHandler } from './tools/execute-skills.js';
 // Legacy compat shim removed — use `think` tool directly
 
 // ─── Storage setup ───────────────────────────────────────
@@ -60,6 +64,10 @@ server.tool('learn', 'Store durable knowledge — code facts, tech debt, insight
 server.tool('export', 'Export the thinking graph as JSON or a human-readable markdown summary.', exportSchema.shape, async (input) => exportHandler(graph, input as any));
 server.tool('research', 'Research a topic using Perplexity/Firecrawl, then ingest findings into the graph and Obsidian vault. Two-phase: call once to get an action plan, then again with findings to store them.', researchSchema.shape, async (input) => researchHandler(graph, input as any, vault, projectSlug));
 server.tool('recommend-skills', 'Recommend installed marketplace skills by area, verb, platform, or what they produce/detect. Use during reasoning to find skills that can help with the current task.', recommendSkillsSchema.shape, async (input) => recommendSkillsHandler(graph, input as any));
+server.tool('route-skills', 'Shortlist and rank installed skills for a task using routing heuristics based on platform, verb, areas, detections, and graph context.', routeSkillsSchema.shape, async (input) => routeSkillsHandler(graph, input as any));
+server.tool('plan-skills', 'Convert a request into an ordered skill execution plan with explicit approval gates before execution. This tool plans but does not execute skills.', planSkillsSchema.shape, async (input) => planSkillsHandler(graph, input as any));
+server.tool('execute-plan', 'Start or resume a planned workflow run: persist plan state, create/select a runId, enforce approval gates, and return the next runnable step. If multiple runs exist, use availableRunIds to choose the right one.', executePlanSchema.shape, async (input) => executePlanHandler(graph, input as any));
+server.tool('execute-skills', 'Record the outcome of a planned skill step for a specific executionId/runId, including skill_result, decision, and tech_debt nodes linked back to that run.', executeSkillsSchema.shape, async (input) => executeSkillsHandler(graph, input as any, vault, projectSlug));
 
 
 // ─── Startup ─────────────────────────────────────────────

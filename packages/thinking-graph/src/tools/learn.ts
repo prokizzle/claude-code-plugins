@@ -7,6 +7,7 @@ export const learnSchema = z.object({
   content: z.string().describe('What was learned'),
   type: z.enum(NODE_TYPES).describe('Node type'),
   projectId: z.string().optional(),
+  sessionId: z.string().optional(),
   filePath: z.string().optional().describe('For code_facts'),
   lineRange: z.tuple([z.coerce.number(), z.coerce.number()]).optional().describe('Line range [start, end]'),
   severity: z.enum(['critical', 'high', 'medium', 'low']).optional().describe('For tech_debt'),
@@ -53,7 +54,9 @@ export async function learnHandler(
   if (input.effort) metadata.effort = input.effort;
   if (input.impact) metadata.impact = input.impact;
 
-  const session = await graph.getCurrentSession();
+  const session = input.sessionId
+    ? ((await graph.storage.getSession(input.sessionId)) ?? await graph.createSession({ id: input.sessionId, projectId: input.projectId }))
+    : await graph.getCurrentSession();
 
   const node = await graph.addNode({
     type: input.type,

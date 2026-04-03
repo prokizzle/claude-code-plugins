@@ -116,7 +116,7 @@ function buildSuggestions(
     suggestions.push({
       tool: 'skill',
       when: 'Load the reasoning skill for structured thinking: recall → think → relate → research → decide → learn',
-      example: { skill: 'premium-core:reasoning' },
+      example: { skill: 'reasoning' },
     });
   }
 
@@ -204,8 +204,8 @@ export async function thinkHandler(graph: ThinkingGraph, input: ThinkInput) {
     if (matches.length > 0) {
       matchedSkills = matches.slice(0, 2).map(s => ({
         tool: 'skill',
-        when: `${s.verb ?? 'Run'} with ${s.pluginName}:${s.skillName} (covers: ${s.areas.join(', ')})`,
-        example: { skill: `${s.pluginName}:${s.skillName}` },
+        when: `Run \`${s.invocation}\`${s.areas.length > 0 ? ` (covers: ${s.areas.join(', ')})` : ''}`,
+        example: { skill: `${s.pluginName}:${s.skillName}`, invocation: s.invocation },
       }));
     }
   }

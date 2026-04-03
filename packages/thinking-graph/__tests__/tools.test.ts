@@ -8,6 +8,10 @@ import { learnHandler } from '../src/tools/learn';
 import { exportHandler } from '../src/tools/export';
 import { researchHandler } from '../src/tools/research';
 import { recommendSkillsHandler } from '../src/tools/recommend-skills';
+import { routeSkillsHandler } from '../src/tools/route-skills';
+import { planSkillsHandler } from '../src/tools/plan-skills';
+import { executePlanHandler } from '../src/tools/execute-plan';
+import { executeSkillsHandler } from '../src/tools/execute-skills';
 
 function parseResponse(result: { content: { text: string }[] }) {
   return JSON.parse(result.content[0].text);
@@ -128,7 +132,7 @@ describe('tool handlers', () => {
       expect(data.suggestions).toBeDefined();
       const skillSuggestion = data.suggestions.find((s: any) => s.tool === 'skill');
       expect(skillSuggestion).toBeDefined();
-      expect(skillSuggestion.example.skill).toBe('premium-core:reasoning');
+      expect(skillSuggestion.example.skill).toBe('reasoning');
     });
 
     it('omits suggestions when none apply', async () => {
@@ -490,25 +494,25 @@ describe('tool handlers', () => {
       // Seed test skills
       await graph.storage.insertSkill({
         id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
-        invocation: '/premium-ios:audit',
+        invocation: '/premium-ios audit',
         areas: ['accessibility', 'security', 'monetization', 'architecture'],
         detects: ['missing', 'needs-work', 'good'],
         produces: ['detection', 'tech_debt'],
-        invokes: ['premium-core:audit'],
+        invokes: ['/premium-core audit'],
         platform: 'ios',
       });
       await graph.storage.insertSkill({
         id: 'ios-refactor', pluginName: 'premium-ios', skillName: 'refactor', verb: 'refactor',
-        invocation: '/premium-ios:refactor',
+        invocation: '/premium-ios refactor',
         areas: ['architecture', 'design-tokens', 'icons', 'copy'],
         detects: ['needs-work'],
         produces: ['tech_debt', 'code_fact', 'decision'],
-        invokes: ['premium-core:humanize'],
+        invokes: ['/premium-core humanize'],
         platform: 'ios',
       });
       await graph.storage.insertSkill({
         id: 'web-nextjs', pluginName: 'premium-web', skillName: 'nextjs', verb: 'create',
-        invocation: '/premium-web:nextjs',
+        invocation: '/premium-web:nextjs create',
         areas: ['frontend', 'fullstack'],
         detects: [],
         produces: ['code_fact', 'decision'],
@@ -565,6 +569,7 @@ describe('tool handlers', () => {
       const skillSuggestion = data.suggestions.find((s: any) => s.tool === 'skill');
       expect(skillSuggestion).toBeDefined();
       expect(skillSuggestion.example.skill).toBe('premium-ios:audit');
+      expect(skillSuggestion.example.invocation).toBe('/premium-ios audit');
     });
 
     it('suggests learn for skills that produce node types', async () => {
@@ -589,12 +594,647 @@ describe('tool handlers', () => {
     });
   });
 
+  describe('route-skills', () => {
+    beforeEach(async () => {
+      await graph.storage.insertSkill({
+        id: 'rr-full', pluginName: 'premium-web', skillName: 'react-router', verb: 'full',
+        invocation: '/premium-web:react-router full',
+        areas: ['frontend', 'routing', 'observability'],
+        detects: [],
+        produces: [],
+        invokes: [
+          '/premium-web:react-router research',
+          '/premium-web:react-router init',
+          '/premium-web:react-router configure',
+          '/premium-web:react-router audit',
+        ],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-configure', pluginName: 'premium-web', skillName: 'react-router', verb: 'configure',
+        invocation: '/premium-web:react-router configure',
+        areas: ['frontend', 'auth', 'observability'],
+        detects: ['needs-work'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'api-auth', pluginName: 'premium-web', skillName: 'api', verb: 'auth',
+        invocation: '/premium-web:api auth',
+        areas: ['backend', 'api', 'auth', 'security'],
+        detects: ['missing', 'needs-work'],
+        produces: ['code_fact', 'decision'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
+        invocation: '/premium-ios audit',
+        areas: ['accessibility', 'security'],
+        detects: ['missing', 'needs-work', 'good'],
+        produces: ['detection', 'tech_debt'],
+        invokes: [],
+        platform: 'ios',
+      });
+    });
+
+    it('ranks an end-to-end full workflow highest for a new product request', async () => {
+      const result = await routeSkillsHandler(graph, {
+        request: 'Launch a new React Router dashboard with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      });
+      const data = parseResponse(result);
+      expect(data.candidates[0].invocation).toBe('/premium-web:react-router full');
+      expect(data.desiredVerb).toBe('full');
+    });
+
+    it('routes to an audit workflow for existing accessibility issues', async () => {
+      await graph.addNode({ type: 'detection', content: 'VoiceOver labels are missing', sessionId: 'test-session', metadata: {} });
+
+      const result = await routeSkillsHandler(graph, {
+        request: 'Audit accessibility issues in the existing app',
+        platform: 'ios',
+        currentState: 'existing',
+        detectedNeeds: ['needs-work'],
+      });
+      const data = parseResponse(result);
+      expect(data.candidates[0].invocation).toBe('/premium-ios audit');
+      expect(data.candidates[0].reasons.some((reason: string) => reason.includes('existing'))).toBe(true);
+    });
+  });
+
+  describe('plan-skills', () => {
+    beforeEach(async () => {
+      await graph.storage.insertSkill({
+        id: 'rr-research', pluginName: 'premium-web', skillName: 'react-router', verb: 'research',
+        invocation: '/premium-web:react-router research',
+        areas: ['frontend', 'routing'],
+        detects: [],
+        produces: ['research'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-init', pluginName: 'premium-web', skillName: 'react-router', verb: 'init',
+        invocation: '/premium-web:react-router init',
+        areas: ['frontend', 'infra'],
+        detects: ['missing'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-configure', pluginName: 'premium-web', skillName: 'react-router', verb: 'configure',
+        invocation: '/premium-web:react-router configure',
+        areas: ['frontend', 'auth', 'observability'],
+        detects: ['needs-work'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-create', pluginName: 'premium-web', skillName: 'react-router', verb: 'create',
+        invocation: '/premium-web:react-router create',
+        areas: ['frontend', 'design-tokens'],
+        detects: ['missing'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-audit', pluginName: 'premium-web', skillName: 'react-router', verb: 'audit',
+        invocation: '/premium-web:react-router audit',
+        areas: ['frontend', 'observability', 'performance'],
+        detects: ['missing', 'needs-work', 'good'],
+        produces: ['detection'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-full', pluginName: 'premium-web', skillName: 'react-router', verb: 'full',
+        invocation: '/premium-web:react-router full',
+        areas: ['frontend', 'routing', 'observability'],
+        detects: [],
+        produces: [],
+        invokes: [
+          '/premium-web:react-router research',
+          '/premium-web:react-router init',
+          '/premium-web:react-router configure',
+          '/premium-web:react-router create',
+          '/premium-web:react-router audit',
+        ],
+        platform: 'web',
+      });
+    });
+
+    it('expands a full workflow into an ordered plan with approval gates', async () => {
+      const result = await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      });
+      const data = parseResponse(result);
+
+      expect(data.planId).toMatch(/^plan_/);
+      expect(data.route.invocation).toBe('/premium-web:react-router full');
+      expect(data.plan.map((step: any) => step.invocation)).toEqual([
+        '/premium-web:react-router research',
+        '/premium-web:react-router init',
+        '/premium-web:react-router configure',
+        '/premium-web:react-router create',
+        '/premium-web:react-router audit',
+      ]);
+      expect(data.approvalGates.map((gate: any) => gate.id)).toEqual([
+        'approve-plan',
+        'approve-foundation',
+        'approve-architecture',
+      ]);
+      expect(data.executionReady).toBe(false);
+    });
+
+    it('returns a focused single-step plan for a direct audit request', async () => {
+      const result = await planSkillsHandler(graph, {
+        request: 'Audit the existing React Router app for performance and observability gaps',
+        platform: 'web',
+        currentState: 'existing',
+        goalVerb: 'audit',
+      });
+      const data = parseResponse(result);
+
+      expect(data.plan).toHaveLength(1);
+      expect(data.plan[0].invocation).toBe('/premium-web:react-router audit');
+      expect(data.approvalGates[0].id).toBe('approve-plan');
+    });
+  });
+
+  describe('execute-plan and execute-skills', () => {
+    beforeEach(async () => {
+      await graph.storage.insertSkill({
+        id: 'rr-research', pluginName: 'premium-web', skillName: 'react-router', verb: 'research',
+        invocation: '/premium-web:react-router research',
+        areas: ['frontend', 'routing'],
+        detects: [],
+        produces: ['research'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-init', pluginName: 'premium-web', skillName: 'react-router', verb: 'init',
+        invocation: '/premium-web:react-router init',
+        areas: ['frontend', 'infra'],
+        detects: ['missing'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-configure', pluginName: 'premium-web', skillName: 'react-router', verb: 'configure',
+        invocation: '/premium-web:react-router configure',
+        areas: ['frontend', 'auth', 'observability'],
+        detects: ['needs-work'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-create', pluginName: 'premium-web', skillName: 'react-router', verb: 'create',
+        invocation: '/premium-web:react-router create',
+        areas: ['frontend', 'design-tokens'],
+        detects: ['missing'],
+        produces: ['code_fact'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-audit', pluginName: 'premium-web', skillName: 'react-router', verb: 'audit',
+        invocation: '/premium-web:react-router audit',
+        areas: ['frontend', 'observability', 'performance'],
+        detects: ['missing', 'needs-work', 'good'],
+        produces: ['detection'],
+        invokes: [],
+        platform: 'web',
+      });
+      await graph.storage.insertSkill({
+        id: 'rr-full', pluginName: 'premium-web', skillName: 'react-router', verb: 'full',
+        invocation: '/premium-web:react-router full',
+        areas: ['frontend', 'routing', 'observability'],
+        detects: [],
+        produces: [],
+        invokes: [
+          '/premium-web:react-router research',
+          '/premium-web:react-router init',
+          '/premium-web:react-router configure',
+          '/premium-web:react-router create',
+          '/premium-web:react-router audit',
+        ],
+        platform: 'web',
+      });
+    });
+
+    it('stores plan state, pauses at gates, and resumes from a planId-only call', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const initial = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        projectId: 'test-project',
+      }));
+
+      expect(initial.status).toBe('awaiting_approval');
+      expect(initial.blockedByGate.id).toBe('approve-plan');
+      expect(initial.executionId).toBeTruthy();
+
+      const resumed = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+      }));
+
+      expect(resumed.status).toBe('ready_to_execute');
+      expect(resumed.nextStep.stepNumber).toBe(1);
+      expect(resumed.nextStep.invocation).toBe('/premium-web:react-router research');
+    });
+
+    it('records step outputs as skill_result, decision, and tech_debt, then blocks on the next gate', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const ready = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+      }));
+
+      const recorded = parseResponse(await executeSkillsHandler(graph, {
+        executionId: ready.executionId,
+        planId: planned.planId,
+        stepNumber: ready.nextStep.stepNumber,
+        invocation: ready.nextStep.invocation,
+        plugin: ready.nextStep.plugin,
+        skill: ready.nextStep.skill,
+        purpose: ready.nextStep.purpose,
+        resultSummary: 'Gathered baseline requirements and identified auth direction.',
+        decisions: [{ content: 'Use Clerk for hosted auth flows.' }],
+        techDebt: [{
+          content: 'Observability provider is still undecided.',
+          severity: 'medium',
+          impact: 'Instrumentation rollout is blocked until provider choice is made.',
+        }],
+        projectId: 'test-project',
+      }));
+
+      expect(recorded.recordedCount).toBe(3);
+
+      const skillResultNode = await graph.getNode(recorded.skillResultNodeId);
+      expect(skillResultNode!.type).toBe('skill_result');
+
+      const decisionNode = await graph.getNode(recorded.decisionNodeIds[0]);
+      const debtNode = await graph.getNode(recorded.techDebtNodeIds[0]);
+      expect(decisionNode!.type).toBe('decision');
+      expect(debtNode!.type).toBe('tech_debt');
+
+      const decisionEdges = await graph.getEdges(recorded.decisionNodeIds[0], 'outgoing', 'invoked_by');
+      const debtEdges = await graph.getEdges(recorded.techDebtNodeIds[0], 'outgoing', 'invoked_by');
+      expect(decisionEdges[0].targetId).toBe(recorded.skillResultNodeId);
+      expect(debtEdges[0].targetId).toBe(recorded.skillResultNodeId);
+
+      const blocked = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+      }));
+
+      expect(blocked.status).toBe('awaiting_approval');
+      expect(blocked.blockedByGate.id).toBe('approve-foundation');
+      expect(blocked.completedSteps).toEqual([1]);
+    });
+
+    it('rejects recording steps out of order or before gate approval', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const ready = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+      }));
+
+      const skipped = parseResponse(await executeSkillsHandler(graph, {
+        executionId: ready.executionId,
+        planId: planned.planId,
+        stepNumber: 2,
+        invocation: '/premium-web:react-router init',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'establish missing foundation and initial scaffolding',
+        resultSummary: 'Tried to skip ahead.',
+        projectId: 'test-project',
+      }));
+
+      expect(skipped.status).toBe('error');
+      expect(skipped.error).toContain('out of order');
+
+      await executeSkillsHandler(graph, {
+        executionId: ready.executionId,
+        planId: planned.planId,
+        stepNumber: 1,
+        invocation: '/premium-web:react-router research',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'gather context and sharpen the implementation direction',
+        resultSummary: 'Research complete.',
+        projectId: 'test-project',
+      });
+
+      const blocked = parseResponse(await executeSkillsHandler(graph, {
+        executionId: ready.executionId,
+        planId: planned.planId,
+        stepNumber: 2,
+        invocation: '/premium-web:react-router init',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'establish missing foundation and initial scaffolding',
+        resultSummary: 'Tried to continue without approving the next gate.',
+        projectId: 'test-project',
+      }));
+
+      expect(blocked.status).toBe('awaiting_approval');
+      expect(blocked.blockedByGate.id).toBe('approve-foundation');
+    });
+
+    it('resumes execution across sessions using the same project-scoped execution state', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const firstSessionReady = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+        sessionId: 'test-session',
+      }));
+
+      await executeSkillsHandler(graph, {
+        executionId: firstSessionReady.executionId,
+        planId: planned.planId,
+        stepNumber: 1,
+        invocation: '/premium-web:react-router research',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'gather context and sharpen the implementation direction',
+        resultSummary: 'Research complete in the first session.',
+        projectId: 'test-project',
+        sessionId: 'test-session',
+      });
+
+      await graph.createSession({ id: 'second-session', projectId: 'test-project' });
+
+      const resumed = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        sessionId: 'second-session',
+      }));
+
+      expect(resumed.executionId).toBe(firstSessionReady.executionId);
+      expect(resumed.status).toBe('awaiting_approval');
+      expect(resumed.completedSteps).toEqual([1]);
+      expect(resumed.blockedByGate.id).toBe('approve-foundation');
+
+      const secondSessionReady = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        sessionId: 'second-session',
+        approvedGateIds: ['approve-foundation'],
+      }));
+
+      expect(secondSessionReady.status).toBe('ready_to_execute');
+      expect(secondSessionReady.nextStep.stepNumber).toBe(2);
+
+      const recorded = parseResponse(await executeSkillsHandler(graph, {
+        executionId: secondSessionReady.executionId,
+        planId: planned.planId,
+        stepNumber: 2,
+        invocation: '/premium-web:react-router init',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'establish missing foundation and initial scaffolding',
+        resultSummary: 'Init completed in the second session.',
+        projectId: 'test-project',
+        sessionId: 'second-session',
+      }));
+
+      const skillResultNode = await graph.getNode(recorded.skillResultNodeId);
+      expect(skillResultNode!.sessionId).toBe('second-session');
+    });
+
+    it('separates concurrent runs of the same plan and requires runId when multiple runs exist', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const runA = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+        runId: 'run-a',
+      }));
+
+      const runB = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        approvedGateIds: ['approve-plan'],
+        runId: 'run-b',
+      }));
+
+      expect(runA.executionId).not.toBe(runB.executionId);
+      expect(runA.runId).toBe('run-a');
+      expect(runB.runId).toBe('run-b');
+
+      await executeSkillsHandler(graph, {
+        executionId: runA.executionId,
+        runId: 'run-a',
+        planId: planned.planId,
+        stepNumber: 1,
+        invocation: '/premium-web:react-router research',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'gather context and sharpen the implementation direction',
+        resultSummary: 'Research complete for run A.',
+        projectId: 'test-project',
+      });
+
+      const resumedA = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        runId: 'run-a',
+      }));
+
+      const resumedB = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        runId: 'run-b',
+      }));
+
+      expect(resumedA.completedSteps).toEqual([1]);
+      expect(resumedA.blockedByGate.id).toBe('approve-foundation');
+      expect(resumedB.completedSteps).toEqual([]);
+      expect(resumedB.nextStep.stepNumber).toBe(1);
+
+      const ambiguousPlan = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+      }));
+
+      expect(ambiguousPlan.status).toBe('error');
+      expect(ambiguousPlan.error).toContain('Multiple execution instances');
+      expect(ambiguousPlan.availableRunIds).toEqual(['run-a', 'run-b']);
+
+      const ambiguousSkill = parseResponse(await executeSkillsHandler(graph, {
+        planId: planned.planId,
+        stepNumber: 1,
+        invocation: '/premium-web:react-router research',
+        plugin: 'premium-web',
+        skill: 'react-router',
+        purpose: 'gather context and sharpen the implementation direction',
+        resultSummary: 'This should be rejected as ambiguous.',
+        projectId: 'test-project',
+      }));
+
+      expect(ambiguousSkill.status).toBe('error');
+      expect(ambiguousSkill.error).toContain('Multiple execution instances');
+      expect(ambiguousSkill.availableRunIds).toEqual(['run-a', 'run-b']);
+    });
+
+    it('keeps legacy run-1 execution state discoverable after creating a new explicit run', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const legacyExecutionId = `execution:test-project:${planned.planId}`;
+      await graph.addNode({
+        type: 'decision',
+        content: 'Legacy approval for run-1',
+        sessionId: 'test-session',
+        projectId: 'test-project',
+        metadata: {
+          kind: 'approval_gate',
+          executionId: legacyExecutionId,
+          planId: planned.planId,
+          gateId: 'approve-plan',
+          beforeStepNumber: 1,
+        },
+      });
+
+      const runB = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: ['approve-plan'],
+        projectId: 'test-project',
+        runId: 'run-b',
+      }));
+
+      expect(runB.runId).toBe('run-b');
+
+      const legacyRun = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+        runId: 'run-1',
+      }));
+
+      expect(legacyRun.executionId).toBe(legacyExecutionId);
+      expect(legacyRun.runId).toBe('run-1');
+      expect(legacyRun.status).toBe('ready_to_execute');
+
+      const ambiguous = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+      }));
+
+      expect(ambiguous.status).toBe('error');
+      expect(ambiguous.availableRunIds).toEqual(['run-1', 'run-b']);
+    });
+
+    it('reports completion after all ordered steps are recorded', async () => {
+      const planned = parseResponse(await planSkillsHandler(graph, {
+        request: 'Launch a new React Router app with auth and observability',
+        platform: 'web',
+        currentState: 'new',
+      }));
+
+      const allGateIds = planned.approvalGates.map((gate: any) => gate.id);
+      const ready = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        request: planned.request,
+        plan: planned.plan,
+        approvalGates: planned.approvalGates,
+        approvedGateIds: allGateIds,
+        projectId: 'test-project',
+      }));
+
+      for (const step of planned.plan) {
+        await executeSkillsHandler(graph, {
+          executionId: ready.executionId,
+          planId: planned.planId,
+          stepNumber: step.stepNumber,
+          invocation: step.invocation,
+          plugin: step.plugin,
+          skill: step.skill,
+          purpose: step.purpose,
+          resultSummary: `${step.invocation} completed successfully.`,
+          projectId: 'test-project',
+        });
+      }
+
+      const completed = parseResponse(await executePlanHandler(graph, {
+        planId: planned.planId,
+        projectId: 'test-project',
+      }));
+
+      expect(completed.status).toBe('completed');
+      expect(completed.completedSteps).toEqual([1, 2, 3, 4, 5]);
+      expect(completed.nextStep).toBeNull();
+    });
+  });
+
   describe('think skill matching', () => {
     beforeEach(async () => {
       // Seed a skill for matching
       await graph.storage.insertSkill({
         id: 'ios-audit', pluginName: 'premium-ios', skillName: 'audit', verb: 'audit',
-        invocation: '/premium-ios:audit',
+        invocation: '/premium-ios audit',
         areas: ['accessibility', 'security'],
         detects: ['missing', 'needs-work'],
         produces: ['detection', 'tech_debt'],
@@ -617,6 +1257,7 @@ describe('tool handlers', () => {
         (s: any) => s.tool === 'skill' && s.example.skill === 'premium-ios:audit'
       );
       expect(skillSuggestion).toBeDefined();
+      expect(skillSuggestion.example.invocation).toBe('/premium-ios audit');
     });
 
     it('does not suggest skills for thought nodes', async () => {

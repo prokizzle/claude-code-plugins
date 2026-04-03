@@ -1,163 +1,253 @@
 [
   {
     "id": "core-research", "pluginName": "premium-core", "skillName": "research", "verb": "research",
-    "invocation": "/premium-core:research", "areas": [], "detects": [],
+    "invocation": "/premium-core research", "areas": [], "detects": [],
     "produces": ["research"], "invokes": [], "platform": "all"
   },
   {
     "id": "core-growth", "pluginName": "premium-core", "skillName": "growth", "verb": "growth",
-    "invocation": "/premium-core:growth", "areas": [],  "detects": [],
+    "invocation": "/premium-core growth", "areas": [],  "detects": [],
     "produces": ["skill_result", "decision"], "invokes": ["marketing-skills:product-marketing-context", "marketing-skills:onboarding-cro", "marketing-skills:signup-flow-cro", "marketing-skills:paywall-upgrade-cro", "marketing-skills:pricing-strategy", "marketing-skills:churn-prevention", "marketing-skills:referral-program", "marketing-skills:ab-test-setup", "marketing-skills:launch-strategy"], "platform": "all"
   },
   {
     "id": "core-humanize", "pluginName": "premium-core", "skillName": "humanize", "verb": "humanize",
-    "invocation": "/premium-core:humanize", "areas": ["copy"], "detects": ["needs-work"],
+    "invocation": "/premium-core humanize", "areas": ["copy"], "detects": ["needs-work"],
     "produces": ["skill_result", "tech_debt"], "invokes": ["marketing-skills:humanizer"], "platform": "all"
   },
   {
     "id": "core-audit", "pluginName": "premium-core", "skillName": "audit", "verb": "audit",
-    "invocation": "/premium-core:audit", "areas": ["accessibility", "security", "performance", "copy", "monetization"], "detects": ["missing", "needs-work", "good"],
+    "invocation": "/premium-core audit", "areas": ["accessibility", "security", "performance", "copy", "monetization"], "detects": ["missing", "needs-work", "good"],
     "produces": ["detection", "tech_debt"], "invokes": [], "platform": "all"
   },
   {
     "id": "ios-research", "pluginName": "premium-ios", "skillName": "research", "verb": "research",
-    "invocation": "/premium-ios:research", "areas": [], "detects": [],
-    "produces": ["research"], "invokes": ["premium-core:research"], "platform": "ios"
+    "invocation": "/premium-ios research", "areas": [], "detects": [],
+    "produces": ["research"], "invokes": ["/premium-core research"], "platform": "ios"
   },
   {
     "id": "ios-init", "pluginName": "premium-ios", "skillName": "init", "verb": "init",
-    "invocation": "/premium-ios:init", "areas": ["infra", "design-tokens", "monetization"], "detects": ["missing"],
+    "invocation": "/premium-ios init", "areas": ["infra", "design-tokens", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "ios"
   },
   {
     "id": "ios-configure", "pluginName": "premium-ios", "skillName": "configure", "verb": "configure",
-    "invocation": "/premium-ios:configure", "areas": ["infra", "security", "monetization"], "detects": ["needs-work"],
+    "invocation": "/premium-ios configure", "areas": ["infra", "security", "monetization"], "detects": ["needs-work"],
     "produces": ["code_fact"], "invokes": [], "platform": "ios"
   },
   {
     "id": "ios-refactor", "pluginName": "premium-ios", "skillName": "refactor", "verb": "refactor",
-    "invocation": "/premium-ios:refactor", "areas": ["architecture", "design-tokens", "icons", "copy", "animations"], "detects": ["needs-work"],
-    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "ios"
+    "invocation": "/premium-ios refactor", "areas": ["architecture", "design-tokens", "icons", "copy", "animations"], "detects": ["needs-work"],
+    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["/premium-core humanize"], "platform": "ios"
   },
   {
     "id": "ios-create", "pluginName": "premium-ios", "skillName": "create", "verb": "create",
-    "invocation": "/premium-ios:create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
+    "invocation": "/premium-ios create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "ios"
   },
   {
     "id": "ios-audit", "pluginName": "premium-ios", "skillName": "audit", "verb": "audit",
-    "invocation": "/premium-ios:audit", "areas": ["architecture", "design-tokens", "typography", "animations", "icons", "copy", "monetization", "security"], "detects": ["missing", "needs-work", "good"],
-    "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "ios"
+    "invocation": "/premium-ios audit", "areas": ["architecture", "design-tokens", "typography", "animations", "icons", "copy", "monetization", "security"], "detects": ["missing", "needs-work", "good"],
+    "produces": ["detection", "tech_debt"], "invokes": ["/premium-core audit"], "platform": "ios"
   },
   {
     "id": "ios-full", "pluginName": "premium-ios", "skillName": "full", "verb": "full",
-    "invocation": "/premium-ios:full", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-ios:research", "premium-ios:init", "premium-ios:configure", "premium-ios:refactor", "premium-ios:create", "premium-core:growth", "premium-core:humanize", "premium-ios:audit"], "platform": "ios"
+    "invocation": "/premium-ios full", "areas": [], "detects": [],
+    "produces": [], "invokes": ["/premium-ios research", "/premium-ios init", "/premium-ios configure", "/premium-ios refactor", "/premium-ios create", "/premium-core growth", "/premium-core humanize", "/premium-ios audit"], "platform": "ios"
   },
   {
     "id": "android-research", "pluginName": "premium-android", "skillName": "research", "verb": "research",
-    "invocation": "/premium-android:research", "areas": [], "detects": [],
-    "produces": ["research"], "invokes": ["premium-core:research"], "platform": "android"
+    "invocation": "/premium-android research", "areas": [], "detects": [],
+    "produces": ["research"], "invokes": ["/premium-core research"], "platform": "android"
   },
   {
     "id": "android-init", "pluginName": "premium-android", "skillName": "init", "verb": "init",
-    "invocation": "/premium-android:init", "areas": ["infra", "design-tokens", "monetization"], "detects": ["missing"],
+    "invocation": "/premium-android init", "areas": ["infra", "design-tokens", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "android"
   },
   {
     "id": "android-configure", "pluginName": "premium-android", "skillName": "configure", "verb": "configure",
-    "invocation": "/premium-android:configure", "areas": ["infra", "security", "monetization"], "detects": ["needs-work"],
+    "invocation": "/premium-android configure", "areas": ["infra", "security", "monetization"], "detects": ["needs-work"],
     "produces": ["code_fact"], "invokes": [], "platform": "android"
   },
   {
     "id": "android-refactor", "pluginName": "premium-android", "skillName": "refactor", "verb": "refactor",
-    "invocation": "/premium-android:refactor", "areas": ["architecture", "design-tokens", "icons", "copy", "animations"], "detects": ["needs-work"],
-    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "android"
+    "invocation": "/premium-android refactor", "areas": ["architecture", "design-tokens", "icons", "copy", "animations"], "detects": ["needs-work"],
+    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["/premium-core humanize"], "platform": "android"
   },
   {
     "id": "android-create", "pluginName": "premium-android", "skillName": "create", "verb": "create",
-    "invocation": "/premium-android:create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
+    "invocation": "/premium-android create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
     "produces": ["code_fact", "decision"], "invokes": [], "platform": "android"
   },
   {
     "id": "android-audit", "pluginName": "premium-android", "skillName": "audit", "verb": "audit",
-    "invocation": "/premium-android:audit", "areas": ["architecture", "design-tokens", "typography", "animations", "icons", "copy", "monetization", "security"], "detects": ["missing", "needs-work", "good"],
-    "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "android"
+    "invocation": "/premium-android audit", "areas": ["architecture", "design-tokens", "typography", "animations", "icons", "copy", "monetization", "security"], "detects": ["missing", "needs-work", "good"],
+    "produces": ["detection", "tech_debt"], "invokes": ["/premium-core audit"], "platform": "android"
   },
   {
     "id": "android-full", "pluginName": "premium-android", "skillName": "full", "verb": "full",
-    "invocation": "/premium-android:full", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-android:research", "premium-android:init", "premium-android:configure", "premium-android:refactor", "premium-android:create", "premium-core:growth", "premium-core:humanize", "premium-android:audit"], "platform": "android"
+    "invocation": "/premium-android full", "areas": [], "detects": [],
+    "produces": [], "invokes": ["/premium-android research", "/premium-android init", "/premium-android configure", "/premium-android refactor", "/premium-android create", "/premium-core growth", "/premium-core humanize", "/premium-android audit"], "platform": "android"
   },
   {
     "id": "nextjs-research", "pluginName": "premium-web", "skillName": "nextjs", "verb": "research",
-    "invocation": "/premium-web:nextjs", "areas": [], "detects": [],
-    "produces": ["research"], "invokes": ["premium-core:research"], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs research", "areas": ["frontend", "app-router", "react"], "detects": [],
+    "produces": ["research"], "invokes": ["/premium-core research"], "platform": "web"
   },
   {
     "id": "nextjs-init", "pluginName": "premium-web", "skillName": "nextjs", "verb": "init",
-    "invocation": "/premium-web:nextjs", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
-    "produces": ["code_fact", "decision"], "invokes": [], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs init", "areas": ["infra", "design-tokens", "monetization", "observability", "frontend"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
   },
   {
     "id": "nextjs-configure", "pluginName": "premium-web", "skillName": "nextjs", "verb": "configure",
-    "invocation": "/premium-web:nextjs", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
-    "produces": ["code_fact"], "invokes": [], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs configure", "areas": ["infra", "security", "observability", "frontend"], "detects": ["needs-work"],
+    "produces": ["code_fact"], "invokes": [], "platform": "web"
   },
   {
     "id": "nextjs-refactor", "pluginName": "premium-web", "skillName": "nextjs", "verb": "refactor",
-    "invocation": "/premium-web:nextjs", "areas": ["architecture", "design-tokens", "icons", "copy"], "detects": ["needs-work"],
-    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs refactor", "areas": ["architecture", "design-tokens", "icons", "copy", "frontend"], "detects": ["needs-work"],
+    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["/premium-core humanize"], "platform": "web"
   },
   {
     "id": "nextjs-create", "pluginName": "premium-web", "skillName": "nextjs", "verb": "create",
-    "invocation": "/premium-web:nextjs", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
-    "produces": ["code_fact", "decision"], "invokes": [], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization", "frontend"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
   },
   {
     "id": "nextjs-audit", "pluginName": "premium-web", "skillName": "nextjs", "verb": "audit",
-    "invocation": "/premium-web:nextjs", "areas": ["architecture", "design-tokens", "typography", "icons", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
-    "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs audit", "areas": ["architecture", "design-tokens", "typography", "icons", "copy", "monetization", "security", "observability", "seo", "frontend"], "detects": ["missing", "needs-work", "good"],
+    "produces": ["detection", "tech_debt"], "invokes": ["/premium-core audit"], "platform": "web"
   },
   {
     "id": "nextjs-full", "pluginName": "premium-web", "skillName": "nextjs", "verb": "full",
-    "invocation": "/premium-web:nextjs", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-web:nextjs", "premium-core:growth", "premium-core:humanize"], "platform": "nextjs"
+    "invocation": "/premium-web:nextjs full", "areas": ["frontend", "fullstack"], "detects": [],
+    "produces": [], "invokes": ["/premium-web:nextjs research", "/premium-web:nextjs init", "/premium-web:nextjs configure", "/premium-web:nextjs refactor", "/premium-web:nextjs create", "/premium-core growth", "/premium-core humanize", "/premium-web:nextjs audit"], "platform": "web"
   },
   {
     "id": "astro-research", "pluginName": "premium-web", "skillName": "astro", "verb": "research",
-    "invocation": "/premium-web:astro", "areas": [], "detects": [],
-    "produces": ["research"], "invokes": ["premium-core:research"], "platform": "astro"
+    "invocation": "/premium-web:astro research", "areas": ["frontend", "astro", "content-sites"], "detects": [],
+    "produces": ["research"], "invokes": ["/premium-core research"], "platform": "web"
   },
   {
     "id": "astro-init", "pluginName": "premium-web", "skillName": "astro", "verb": "init",
-    "invocation": "/premium-web:astro", "areas": ["infra", "design-tokens", "monetization", "observability"], "detects": ["missing"],
-    "produces": ["code_fact", "decision"], "invokes": [], "platform": "astro"
+    "invocation": "/premium-web:astro init", "areas": ["infra", "design-tokens", "monetization", "observability", "frontend"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
   },
   {
     "id": "astro-configure", "pluginName": "premium-web", "skillName": "astro", "verb": "configure",
-    "invocation": "/premium-web:astro", "areas": ["infra", "security", "observability"], "detects": ["needs-work"],
-    "produces": ["code_fact"], "invokes": [], "platform": "astro"
+    "invocation": "/premium-web:astro configure", "areas": ["infra", "security", "observability", "frontend"], "detects": ["needs-work"],
+    "produces": ["code_fact"], "invokes": [], "platform": "web"
   },
   {
     "id": "astro-refactor", "pluginName": "premium-web", "skillName": "astro", "verb": "refactor",
-    "invocation": "/premium-web:astro", "areas": ["architecture", "design-tokens", "islands-hydration", "copy"], "detects": ["needs-work"],
-    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["premium-core:humanize"], "platform": "astro"
+    "invocation": "/premium-web:astro refactor", "areas": ["architecture", "design-tokens", "islands-hydration", "copy", "frontend"], "detects": ["needs-work"],
+    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["/premium-core humanize"], "platform": "web"
   },
   {
     "id": "astro-create", "pluginName": "premium-web", "skillName": "astro", "verb": "create",
-    "invocation": "/premium-web:astro", "areas": ["design-tokens", "animations", "typography", "icons", "monetization"], "detects": ["missing"],
-    "produces": ["code_fact", "decision"], "invokes": [], "platform": "astro"
+    "invocation": "/premium-web:astro create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization", "frontend"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
   },
   {
     "id": "astro-audit", "pluginName": "premium-web", "skillName": "astro", "verb": "audit",
-    "invocation": "/premium-web:astro", "areas": ["architecture", "design-tokens", "islands-hydration", "content-collections", "copy", "monetization", "security", "observability", "seo"], "detects": ["missing", "needs-work", "good"],
-    "produces": ["detection", "tech_debt"], "invokes": ["premium-core:audit"], "platform": "astro"
+    "invocation": "/premium-web:astro audit", "areas": ["architecture", "design-tokens", "islands-hydration", "content-collections", "copy", "monetization", "security", "observability", "seo", "frontend"], "detects": ["missing", "needs-work", "good"],
+    "produces": ["detection", "tech_debt"], "invokes": ["/premium-core audit"], "platform": "web"
   },
   {
     "id": "astro-full", "pluginName": "premium-web", "skillName": "astro", "verb": "full",
-    "invocation": "/premium-web:astro", "areas": [], "detects": [],
-    "produces": [], "invokes": ["premium-web:astro", "premium-core:growth", "premium-core:humanize"], "platform": "astro"
+    "invocation": "/premium-web:astro full", "areas": ["frontend", "content-sites"], "detects": [],
+    "produces": [], "invokes": ["/premium-web:astro research", "/premium-web:astro init", "/premium-web:astro configure", "/premium-web:astro refactor", "/premium-web:astro create", "/premium-core growth", "/premium-core humanize", "/premium-web:astro audit"], "platform": "web"
+  },
+  {
+    "id": "react-router-research", "pluginName": "premium-web", "skillName": "react-router", "verb": "research",
+    "invocation": "/premium-web:react-router research", "areas": ["frontend", "react-router", "vite", "spa"], "detects": [],
+    "produces": ["research"], "invokes": ["/premium-core research"], "platform": "web"
+  },
+  {
+    "id": "react-router-init", "pluginName": "premium-web", "skillName": "react-router", "verb": "init",
+    "invocation": "/premium-web:react-router init", "areas": ["infra", "routing", "frontend", "observability"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "react-router-configure", "pluginName": "premium-web", "skillName": "react-router", "verb": "configure",
+    "invocation": "/premium-web:react-router configure", "areas": ["infra", "security", "auth", "data", "observability", "frontend"], "detects": ["needs-work"],
+    "produces": ["code_fact"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "react-router-refactor", "pluginName": "premium-web", "skillName": "react-router", "verb": "refactor",
+    "invocation": "/premium-web:react-router refactor", "areas": ["architecture", "routing", "tanstack-query", "zustand", "copy", "frontend"], "detects": ["needs-work"],
+    "produces": ["tech_debt", "code_fact", "decision"], "invokes": ["/premium-core humanize"], "platform": "web"
+  },
+  {
+    "id": "react-router-create", "pluginName": "premium-web", "skillName": "react-router", "verb": "create",
+    "invocation": "/premium-web:react-router create", "areas": ["design-tokens", "animations", "typography", "icons", "monetization", "frontend"], "detects": ["missing"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "react-router-audit", "pluginName": "premium-web", "skillName": "react-router", "verb": "audit",
+    "invocation": "/premium-web:react-router audit", "areas": ["architecture", "routing", "tanstack-query", "zustand", "security", "observability", "performance", "copy", "frontend"], "detects": ["missing", "needs-work", "good"],
+    "produces": ["detection", "tech_debt"], "invokes": ["/premium-core audit"], "platform": "web"
+  },
+  {
+    "id": "react-router-full", "pluginName": "premium-web", "skillName": "react-router", "verb": "full",
+    "invocation": "/premium-web:react-router full", "areas": ["frontend", "fullstack", "spa"], "detects": [],
+    "produces": [], "invokes": ["/premium-web:react-router research", "/premium-web:react-router init", "/premium-web:react-router configure", "/premium-web:react-router refactor", "/premium-web:react-router create", "/premium-core growth", "/premium-core humanize", "/premium-web:react-router audit"], "platform": "web"
+  },
+  {
+    "id": "api-full", "pluginName": "premium-web", "skillName": "api", "verb": "full",
+    "invocation": "/premium-web:api full", "areas": ["backend", "api", "fullstack"], "detects": [],
+    "produces": ["decision", "skill_result"], "invokes": ["/premium-web:api notifications", "/premium-web:api webhooks", "/premium-web:api jobs", "/premium-web:api realtime", "/premium-web:api auth", "/premium-web:api media", "/premium-web:api deeplinks", "/premium-web:api receipts", "/premium-web:api email", "/premium-web:api flags"], "platform": "web"
+  },
+  {
+    "id": "api-notifications", "pluginName": "premium-web", "skillName": "api", "verb": "notifications",
+    "invocation": "/premium-web:api notifications", "areas": ["backend", "api", "push-notifications", "apns", "fcm"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-webhooks", "pluginName": "premium-web", "skillName": "api", "verb": "webhooks",
+    "invocation": "/premium-web:api webhooks", "areas": ["backend", "api", "webhooks", "integrations"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-jobs", "pluginName": "premium-web", "skillName": "api", "verb": "jobs",
+    "invocation": "/premium-web:api jobs", "areas": ["backend", "api", "jobs", "queues", "background-processing"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-realtime", "pluginName": "premium-web", "skillName": "api", "verb": "realtime",
+    "invocation": "/premium-web:api realtime", "areas": ["backend", "api", "realtime", "websockets", "sse"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-auth", "pluginName": "premium-web", "skillName": "api", "verb": "auth",
+    "invocation": "/premium-web:api auth", "areas": ["backend", "api", "auth", "security", "rate-limiting"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-media", "pluginName": "premium-web", "skillName": "api", "verb": "media",
+    "invocation": "/premium-web:api media", "areas": ["backend", "api", "media", "uploads", "cdn"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-deeplinks", "pluginName": "premium-web", "skillName": "api", "verb": "deeplinks",
+    "invocation": "/premium-web:api deeplinks", "areas": ["backend", "api", "deeplinks", "universal-links", "app-links"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-receipts", "pluginName": "premium-web", "skillName": "api", "verb": "receipts",
+    "invocation": "/premium-web:api receipts", "areas": ["backend", "api", "iap", "receipts", "subscriptions"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-email", "pluginName": "premium-web", "skillName": "api", "verb": "email",
+    "invocation": "/premium-web:api email", "areas": ["backend", "api", "email", "transactional-email"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
+  },
+  {
+    "id": "api-flags", "pluginName": "premium-web", "skillName": "api", "verb": "flags",
+    "invocation": "/premium-web:api flags", "areas": ["backend", "api", "feature-flags", "remote-config"], "detects": ["missing", "needs-work"],
+    "produces": ["code_fact", "decision"], "invokes": [], "platform": "web"
   },
   {
     "id": "marketing-product-context", "pluginName": "marketing-skills", "skillName": "product-marketing-context", "verb": "context",
