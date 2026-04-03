@@ -5,28 +5,28 @@ description: Use when running shared premium workflows — research, growth CRO,
 
 ## Plugin Root
 
-All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/premium-core` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+All reference docs live in this plugin's directory, not the user's project. Use `${CLAUDE_PLUGIN_ROOT}` to resolve them. Read references as: `${CLAUDE_PLUGIN_ROOT}/references/<filename>.md`
 
 ## Router
 
-Parse the user's args for a sub-command. If found, read the matching reference doc from `references/` and follow it. If no args or unrecognized, present the menu below.
+Parse the user's args for a sub-command. If found, read the matching path below and follow it. Most commands load a reference doc from `${CLAUDE_PLUGIN_ROOT}/references/`; `pr-fix-all` delegates to its skill file directly. If no args or unrecognized, present the menu below.
 
 ### Sub-commands
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
-| research | `references/research.md` | Multi-provider market/competitor research |
-| growth | `references/growth.md` | CRO sequence — marketing-skills orchestrator |
-| humanize | `references/humanize.md` | AI copy detection and rewrite |
-| audit | `references/audit.md` | Cross-platform quality audit |
-| full-stack | `references/full-stack.md` | Cross-plugin orchestrator |
-| pr-fix-all | `skills/pr-fix-all/SKILL.md` | Fix all PR review comments (CodeRabbit + Copilot + human) |
+| research | `${CLAUDE_PLUGIN_ROOT}/references/research.md` | Multi-provider market/competitor research |
+| growth | `${CLAUDE_PLUGIN_ROOT}/references/growth.md` | CRO sequence — marketing-skills orchestrator |
+| humanize | `${CLAUDE_PLUGIN_ROOT}/references/humanize.md` | AI copy detection and rewrite |
+| audit | `${CLAUDE_PLUGIN_ROOT}/references/audit.md` | Cross-platform quality audit |
+| full-stack | `${CLAUDE_PLUGIN_ROOT}/references/full-stack.md` | Cross-plugin orchestrator |
+| pr-fix-all | `${CLAUDE_PLUGIN_ROOT}/skills/pr-fix-all/SKILL.md` | Fix all PR review comments (CodeRabbit + Copilot + human) |
 
 ### No args — Interactive menu
 
 Present to the user:
 
-> What would you like to do?
+> **Premium Core** — what would you like to do?
 >
 > 1. research    — Competitor analysis, market research, design patterns
 > 2. growth      — CRO optimization sequence (onboarding, signup, paywall, pricing)
@@ -39,6 +39,6 @@ Present to the user:
 
 ### Execution
 
-1. Read the matched reference doc from this plugin's `references/` directory
+1. Read the matched path above (`references/` for most commands, `skills/pr-fix-all/SKILL.md` for `pr-fix-all`)
 2. Follow its instructions exactly
 3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `/premium-web:api notifications`")

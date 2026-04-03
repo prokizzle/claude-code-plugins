@@ -19,6 +19,15 @@ Creative elements to build:
 Create all? Or pick areas: [design, animations, typography, icons, paywall]
 ```
 
+## Core Rule: Native Restraint
+
+Premium Android output should feel like a confident native Compose app, not a demo of every effect Compose can produce.
+
+Before creating custom chrome, cards, or motion, decide:
+- what should stay plain/native because it is already clear
+- where brand expression actually improves comprehension or trust
+- which patterns would make the app feel generic, over-decorated, or copied from another platform
+
 ## Step 2: Design System Creation
 
 If `design-tokens` or theme is missing:
@@ -29,6 +38,16 @@ Use `/brainstorming` + thinking-graph to choose direction:
 - Which palette direction fits? (serene / bold / vivid / custom)
 - Light + dark mode color schemes
 - Brand personality → color/typography mood
+- Which surfaces should remain plain/native instead of cardified
+- Motion posture: restrained / expressive / minimal
+
+Record a single `android-design-direction` decision with:
+- palette direction
+- typography posture
+- shape posture
+- motion posture
+- icon posture
+- surfaces that should intentionally remain native/plain
 
 **Research integration:** If `.premium/research/design-inspiration.json` exists:
 - "Competitors use: {palette descriptions}"
@@ -41,29 +60,33 @@ From `references/premium-material3-theme.md`:
 - Update `PremiumColors.kt` with chosen `lightColorScheme` + `darkColorScheme` (not default purple)
 - Update `PremiumTypography.kt` with chosen type scale and font family
 - Update `PremiumShapes.kt` with intentional corner radii
+- Keep dynamic color opt-in only if it strengthens the brand rather than replacing it
 - Verify dark mode coverage for all token pairs
 
 ### 2.3 Build Components
 
 Premium composable components:
-- `PremiumButton` — filled, outlined, text variants with animation feedback
-- `PremiumCard` — elevated, outlined variants with `animateContentSize`
+- Start from standard Material 3 components and wrap only where the product needs stronger identity or reusable behavior
+- `PremiumButton` — filled, outlined, text variants with restrained feedback
+- `PremiumCard` — elevated, outlined variants only where grouping or emphasis is genuinely useful
 - `PremiumTextField` — with label animation, validation states, error styling
 - `PremiumSnackbar` — success, error, info variants
 - Apply theme tokens to all components
+- Do **not** turn every list row, filter chip, or settings option into a premium component for its own sake
 
 ## Step 3: Animation Creation
 
 If `animations` is missing:
 
 Use thinking-graph to plan integration points per `references/compose-animations.md`.
+Reuse the recorded `android-design-direction` so motion density matches the product.
 
 ### Lottie Compose animations for:
-- Onboarding flow illustrations
-- Loading states (replacing `CircularProgressIndicator`)
+- Onboarding flow illustrations, if they improve comprehension
+- Loading states only when a skeleton or restrained progress treatment is not enough
 - Success/error feedback
-- Empty states
-- Celebration moments (subscription purchase)
+- Empty states with a clear first action
+- Celebration moments (subscription purchase or major milestone only)
 
 ```kotlin
 val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.success))
@@ -71,19 +94,19 @@ LottieAnimation(composition, iterations = 1)
 ```
 
 ### Compose animation recipes:
-- **Screen transitions:** `AnimatedVisibility` with custom spring specs
-- **Navigation:** `SharedTransitionScope` for hero image transitions
-- **Button feedback:** Custom `bounceClick` modifier with scale animation
+- **Screen transitions:** subtle fade/slide with custom spring specs
+- **Navigation:** `SharedTransitionScope` only when the same content persists between screens
+- **Button feedback:** restrained scale/alpha feedback for key actions
 - **Card expansion:** `animateContentSize` with premium spring curves
-- **Celebration:** Canvas-based confetti particles
-- **Tab switching:** `AnimatedContent` with crossfade
+- **Celebration:** Canvas-based confetti particles only for rare, earned moments
+- **Tab switching:** `AnimatedContent` with crossfade when it improves orientation
 
 ### Micro-interactions:
-- Button press: scale + alpha spring animation
-- Card tap: elevation change with spring
-- Pull-to-refresh: custom Lottie header
+- Button press: scale + alpha spring animation on primary or high-value actions
+- Card tap: elevation change with spring only if the card is truly interactive
+- Pull-to-refresh: keep native unless a branded treatment clearly helps
 - Swipe-to-delete: animated background reveal
-- Purchase success: confetti burst + bounce
+- Purchase success: restrained confirmation first; confetti only if the product tone earns it
 
 ## Step 4: Typography Creation
 
@@ -124,7 +147,7 @@ If `icons` is missing:
 ### 5.1 Custom Icon Set
 
 Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`:
-- **Bottom navigation icons** — NEVER use Material Icons defaults for these
+- **Bottom navigation icons** — prefer a custom set when tabs are product-defining; keep system icons when clarity is stronger
 - **Feature section icons** — match design system style
 - **Settings menu icons** — consistent with set
 - Generate ALL in one batch for visual consistency
@@ -148,15 +171,16 @@ Cache with Coil, display with `AsyncImage`.
 If paywall screen is missing (but BillingManager is configured by `init`):
 
 Build paywall using:
-- Material 3 `Card` composables for plan options
-- Lottie animation for premium badge
-- Custom spring animation on purchase success
+- Material 3 `Card` composables for plan options, with emphasis coming from typography, spacing, and comparison clarity first
+- Subtle premium badge treatment only if it fits the product tone
+- Custom spring animation on purchase success only if it improves feedback without cheapening the moment
 - Theme tokens for consistent styling
 - Feature comparison list
-- Social proof elements (review count, "X people upgraded this week")
+- Social proof elements only if they are real and trustworthy
+- Avoid faux urgency, decorative glow, or effect-heavy pricing cards as a substitute for clear value
 
 **Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.
 
 ## Step 7: Verify
 
-Run `./gradlew build` to ensure all new code compiles. Preview key screens if emulator available. Report what was created.
+Run `./gradlew build` to ensure all new code compiles. Preview key screens if emulator available. Report what was created, which `android-design-direction` was recorded, and what intentionally remained native/plain.

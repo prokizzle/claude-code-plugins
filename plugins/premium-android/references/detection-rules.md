@@ -120,7 +120,7 @@ For each area, run the glob/grep patterns. Classify as:
 - `grep -r "stringResource\|getString" --include="*.kt"` — resource string usage
 
 **Quality signals:**
-- Run AI-ism scan (see `premium-core:humanize` detection patterns)
+- Run AI-ism scan (see `/premium-core humanize` detection patterns)
 - Count flagged strings
 
 **Status:**

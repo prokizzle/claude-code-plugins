@@ -139,7 +139,7 @@ For each area, run the glob/grep patterns. Classify as:
 - `glob **/*.strings **/*.stringsdict` — localization files
 
 **Quality signals:**
-- Run AI-ism scan (see `premium-core:humanize` detection patterns)
+- Run AI-ism scan (see `/premium-core humanize` detection patterns)
 - Count flagged strings
 
 **Status:**

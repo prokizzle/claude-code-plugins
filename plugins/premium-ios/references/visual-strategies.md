@@ -2,6 +2,8 @@
 
 Three visual strategies — editorial, spatial, cinematic — govern how every screen is composed. Strategy selection happens once during the `create` flow and propagates via `@Environment(\.strategyTokens)`. All code is production-ready Swift, iOS 17+.
 
+Strategies decide density, hierarchy, imagery role, and chrome posture. They are **not** permission to add every premium-looking technique. Default to the most restrained expression that still fits the product.
+
 ---
 
 ## 1. Strategy Definitions
@@ -26,6 +28,11 @@ During the `create` flow, strategy selection works as follows:
 4. **Persist to vault** — Store `{ strategy: "editorial" | "spatial" | "cinematic" }` in the Obsidian vault under the project's knowledge folder so future sessions inherit the decision.
 
 If the product straddles two strategies (e.g., a content app with heavy utility features), choose the dominant strategy for the shell (nav, tabs, chrome) and note per-screen overrides in the decision node.
+
+Every strategy decision should also record:
+- what remains plainly native because it already solves the problem well
+- which two competitor apps the product should **not** resemble too closely
+- whether the first shipped pass is restrained or expressive
 
 ---
 
@@ -53,6 +60,8 @@ enum VisualStrategy: String, Codable, CaseIterable, Identifiable {
 
 ## 3. StrategyTokens
 
+The token names below are available techniques, not mandates. In production work, prefer the least expressive combination that still creates a clear product character.
+
 ```swift
 struct StrategyTokens {
     let strategy: VisualStrategy
@@ -68,21 +77,21 @@ struct StrategyTokens {
 // MARK: - Token Types
 
 enum HeaderStyle {
-    case parallaxHero       // editorial — full-bleed hero, title over image
-    case floatingGlass      // spatial — translucent bar gains opacity on scroll
-    case morphingTitle      // cinematic — title scales down on scroll
+    case parallaxHero       // optional editorial accent — use only when imagery carries the screen
+    case floatingGlass      // optional spatial accent — not a default for every productivity screen
+    case morphingTitle      // cinematic accent — reserve for immersive flows
 }
 
 enum CardStyle {
-    case magazineFullBleed  // editorial — variable-height hero cards
-    case floatingDepth      // spatial — cards with 3D tilt on scroll
-    case cleanStaggered     // cinematic — minimal rows with staggered reveal
+    case magazineFullBleed  // editorial — use when imagery/content hierarchy earns it
+    case floatingDepth      // spatial — use only when depth improves scanning
+    case cleanStaggered     // cinematic — minimal rows with selective reveal
 }
 
 enum NavChromeStyle {
-    case chromeless         // editorial — no system nav bar, custom back button
-    case floatingBar        // spatial — rounded glass bar, expands to full-width
-    case minimalMorphing    // cinematic — title morphs on scroll, subtle back arrow
+    case chromeless         // editorial — custom chrome only when it improves reading hierarchy
+    case floatingBar        // spatial — glass bar is optional, not the house style
+    case minimalMorphing    // cinematic — custom chrome for immersive flows
 }
 
 enum TransitionStyle {
@@ -111,6 +120,8 @@ enum CollectionStyle {
 ```
 
 ### Default Token Sets
+
+Treat these as starting points, not mandates. It is acceptable — often preferable — to keep native tabs, search, or navigation chrome even when the broader visual strategy is editorial, spatial, or cinematic.
 
 ```swift
 extension StrategyTokens {
@@ -187,6 +198,8 @@ struct PremiumApp: App {
 ---
 
 ## 5. Navigation Patterns
+
+These are expressive reference implementations. Start with native `NavigationStack`, native toolbars, and standard tabs unless the screen clearly earns custom chrome.
 
 ### ScrollOffsetKey (shared by all nav layouts)
 

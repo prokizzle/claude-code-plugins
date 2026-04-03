@@ -64,6 +64,14 @@ Beyond detection signals, run deeper iOS-specific audits:
 - Verify `ToastManager` used instead of `alert()` for transient feedback
 - Check component theming — all components reference tokens, not raw colors
 
+### Generic Native AI UI Audit
+- Flag glass/material overuse across major surfaces
+- Flag card gallery layouts where native grouped layouts would be clearer
+- Flag dashboard metric tiles on apps that are not dashboard-led
+- Flag decorative empty states that do not guide users to first value
+- Flag celebratory motion, particles, or glow used as default decoration
+- Ask whether the app still feels intentional if decorative effects are removed
+
 ### Animation Audit
 - Count interactive elements without micro-interactions
 - Check for stock `.animation(.default)` remaining
@@ -95,7 +103,7 @@ Using `references/ios26-modernization.md`, check for:
 - **Old localization:** `.strings`/`.stringsdict` files (should be String Catalogs)
 - **Old persistence:** Core Data (`NSPersistentContainer`, `NSManagedObject`)
 - **Old concurrency:** `DispatchQueue.main.async/sync`
-- **Missing iOS 26 adoption:** No `.glassEffect()`, no toolbar morphing, no `.searchToolbarBehavior(.minimize)`
+- **Missed iOS 26 opportunities:** deliberate Liquid Glass usage where it improves hierarchy, toolbar morphing where it clarifies navigation, `.searchToolbarBehavior(.minimize)` where search is primary
 
 Count total deprecated instances and iOS 26 adoption score.
 

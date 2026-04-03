@@ -36,6 +36,8 @@ If research providers are unavailable, state: "Proceeding without market researc
 
 Run detection for ALL areas using `references/detection-rules.md`. Cache results to `.premium/detection/status.json`.
 
+The creative phases should share one recorded design direction. Do not let theme, motion, icons, and paywall drift into separate tastes.
+
 Present the full status matrix:
 ```
 Project Status for {App Name}
@@ -95,9 +97,9 @@ Run `/premium-android refactor` for all `⚠ needs-work` code items.
 
 Run `/premium-android create` for all `✗ missing` creative elements.
 
-This is the longest step — design system, animations, typography, icons, paywall.
+This is the longest step — design system, animations, typography, icons, paywall. The create workflow should record one `android-design-direction` and reuse it across all creative outputs.
 
-**Gate:** User reviews design choices and visual output.
+**Gate:** User reviews recorded design direction, what stays native/plain, and visual output.
 
 ## Step 8: Growth
 
@@ -115,6 +117,7 @@ Run `/premium-android audit` for final verification.
 
 Present final report with:
 - What was done in this session
+- Design direction recorded and reused
 - Areas still needing attention (if any)
 - Quality scores per area
 - Competitive comparison (if research available)

@@ -38,10 +38,10 @@ Execute checks from `references/audit-checklist.md` for each targeted area.
 
 After running cross-platform checks, suggest platform-specific audits:
 
-- **iOS:** "Run `/premium-ios-audit` for Axiom checks (concurrency, SwiftUI patterns, memory)"
-- **Android:** "Run `/premium-android-audit` for Compose stability, recomposition, ProGuard"
-- **Next.js:** "Run `/premium-web:nextjs` for Core Web Vitals, bundle analysis, Lighthouse"
-- **Astro:** "Run `/premium-web:astro` for island hydration, zero-JS verification, Content Collections"
+- **iOS:** "Run `/premium-ios audit` for Axiom checks (concurrency, SwiftUI patterns, memory)"
+- **Android:** "Run `/premium-android audit` for Compose stability, recomposition, ProGuard"
+- **Next.js:** "Run `/premium-web:nextjs audit` for Core Web Vitals, bundle analysis, Lighthouse"
+- **Astro:** "Run `/premium-web:astro audit` for island hydration, zero-JS verification, Content Collections"
 
 ## Step 4: Research Comparison
 
@@ -96,9 +96,9 @@ For each ⚠ or ✗ finding, suggest the specific verb to fix it:
 
 | Finding | Fix With |
 |---------|----------|
-| Missing accessibility labels | `/premium-ios-refactor` (accessibility area) |
+| Missing accessibility labels | `/premium-ios refactor` (accessibility area) |
 | AI-isms in copy | `/premium-core humanize` |
-| Hardcoded secrets | `/premium-ios-configure` (security area) |
-| No design tokens | `/premium-ios-create` (design area) |
-| No paywall | `/premium-ios-create` (monetization area) |
+| Hardcoded secrets | `/premium-ios configure` (security area) |
+| No design tokens | `/premium-ios create` (design area) |
+| No paywall | `/premium-ios create` (monetization area) |
 | Incomplete onboarding CRO | `/premium-core growth` |

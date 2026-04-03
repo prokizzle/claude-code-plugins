@@ -32,17 +32,19 @@ Research output is saved to `.premium/research/` and automatically picked up by 
 
 Ask: "Which web framework? 1. Next.js  2. Astro"
 
-**Next.js path:** Tell the user to invoke `/premium-web:nextjs`.
+**Next.js path:** Tell the user to invoke `/premium-web:nextjs full`.
 - This runs the full Next.js orchestrator: research → init → configure → design system → features → audit
+- Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 
-**Astro path:** Tell the user to invoke `/premium-web:astro`.
+**Astro path:** Tell the user to invoke `/premium-web:astro full`.
 - This runs the full Astro orchestrator: research → init → configure → design system → features → audit
+- Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 
 ### Phase 2: API Setup
 
-After the web frontend is scaffolded, tell the user to invoke `/premium-web:api` (or `/premium-api` if premium-web is not installed).
+After the web frontend is scaffolded, tell the user to invoke `/premium-web:api full`.
 
 The API skill handles:
 - tRPC router setup with type-safe procedures
@@ -66,19 +68,21 @@ After both frontend and API are done:
 
 Ask: "Which mobile platform(s)? 1. iOS only  2. Android only  3. Both iOS and Android"
 
-**iOS path:** Tell the user to invoke `/premium-ios`.
+**iOS path:** Tell the user to invoke `/premium-ios full`.
 - Runs the full iOS orchestrator: research → init → configure → design system → features → audit
+- Capture its recorded visual strategy and what intentionally stays native/plain
 - Covers SwiftUI, StoreKit 2, HealthKit, Sign in with Apple
 
-**Android path:** Tell the user to invoke `/premium-android`.
+**Android path:** Tell the user to invoke `/premium-android full`.
 - Runs the full Android orchestrator: research → init → configure → design system → features → audit
+- Capture its recorded `android-design-direction` and what intentionally stays native/plain
 - Covers Compose, Billing, Google Sign-In, Play Store setup
 
-**Both platforms:** Run iOS first, then Android. The Android orchestrator references iOS decisions to keep feature parity.
+**Both platforms:** Run iOS first, then Android. The Android orchestrator should adapt iOS product intent into Android-native decisions rather than copy iOS tokens or chrome 1:1.
 
 ### Phase 2: API Setup
 
-After mobile app(s) are scaffolded, tell the user to invoke `/premium-web:api` (or `/premium-api`).
+After mobile app(s) are scaffolded, tell the user to invoke `/premium-web:api full`.
 
 Key considerations for mobile APIs:
 - Push notification endpoints (APNs for iOS, FCM for Android)
@@ -100,15 +104,15 @@ Run all phases in this order:
 Invoke `research` (already done in Step 2 above).
 
 ### Phase 2: Web Frontend
-Choose Next.js or Astro. Invoke `/premium-web:nextjs` or `/premium-web:astro`.
+Choose Next.js or Astro. Invoke `/premium-web:nextjs full` or `/premium-web:astro full`.
 
 ### Phase 3: Mobile App(s)
-Invoke `/premium-ios` and/or `/premium-android`.
+Invoke `/premium-ios full` and/or `/premium-android full`.
 
-The mobile plugins will reference web decisions (design tokens, API contracts, auth provider) to maintain consistency.
+The mobile plugins should reference web decisions (brand direction, API contracts, auth provider) to maintain consistency while still adapting UI to native platform rules.
 
 ### Phase 4: Shared API
-Invoke `/premium-web:api`.
+Invoke `/premium-web:api full`.
 
 The API skill detects all connected clients (web + mobile) and generates:
 - Unified auth middleware (Clerk works across web and mobile)
@@ -127,14 +131,14 @@ Invoke `humanize` — scans all platforms (Swift, Kotlin, TSX/JSX) for AI-isms a
 
 ### Phase 7: Audit
 Invoke `audit` — runs cross-platform quality checks. At the end, suggests platform-specific audits:
-- `/premium-ios-audit` for Axiom concurrency and SwiftUI patterns
-- `/premium-android-audit` for Compose stability and ProGuard
-- `/premium-web:nextjs` or `/premium-web:astro` for Core Web Vitals
+- `/premium-ios audit` for Axiom concurrency and SwiftUI patterns
+- `/premium-android audit` for Compose stability and ProGuard
+- `/premium-web:nextjs audit` or `/premium-web:astro audit` for Core Web Vitals
 
 ## Chaining Tips
 
 - **Outputs feed inputs:** Research results in `.premium/research/` are automatically used by init, growth, and audit skills. Run research first.
-- **Design consistency:** The web design system (Tailwind v4 + DaisyUI 5 tokens) should be defined before mobile. Mobile plugins can reference web color/spacing decisions.
+- **Design consistency:** The web design system (Tailwind v4 + DaisyUI 5 tokens) should be defined before mobile. Mobile plugins can reuse brand intent, color family, and product hierarchy decisions, but they should restate them in native platform terms instead of copying web or iOS chrome 1:1.
 - **API contract first:** If building mobile + web simultaneously, scaffold the API types (tRPC router) before building UI on either platform.
 - **Don't re-run research:** If `.premium/research/` exists, downstream skills reuse it. Only re-run if your market or product has changed significantly.
 - **Order matters for churn:** Run `growth` before `audit`. Growth generates copy and flows that audit then validates.

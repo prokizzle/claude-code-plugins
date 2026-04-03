@@ -31,6 +31,13 @@ Beyond detection signals, run deeper Android-specific audits:
 - Verify dark mode coverage (all color scheme pairs defined)
 - Check `PremiumTheme` wraps app root in `MainActivity`
 
+### Native Restraint Audit
+- Check for cardified settings rows, filters, or lists without a grouping reason
+- Check for default Material purple/pink or dynamic color overriding the intended brand
+- Check for identical corner radii and elevation across every surface
+- Check for faux dashboard tiles on products that are not dashboard-led
+- Check paywall emphasis comes from hierarchy and clarity, not glow, fake urgency, or effect spam
+
 ### Compose Stability Audit
 - Check data classes used for UI state (stable by default)
 - Identify unstable parameters in composables (List, Map without `@Immutable`)
@@ -53,11 +60,14 @@ Beyond detection signals, run deeper Android-specific audits:
 - Count interactive elements without micro-interactions
 - Check for stock `CircularProgressIndicator` remaining
 - Verify reduced-motion support (respect `Settings.Global.ANIMATOR_DURATION_SCALE`)
+- Count decorative animations that do not improve orientation or feedback
+- Verify confetti, shared transitions, and Lottie are reserved for rare, earned, or explanatory moments
 
 ### Icon Audit
 - Count Material Icons in navigation positions
 - Verify custom icon set completeness
 - Check no emojis in UI
+- Verify product-defining surfaces are intentional, but system-standard actions still use the clearest native iconography
 
 ### Accessibility Audit
 - `contentDescription` on all interactive images and icons
@@ -92,6 +102,7 @@ Android Audit Report
 Architecture:      ✓ Orbit MVI + Hilt across 6/6 screens
 Design Tokens:     ⚠ 3 composables still use hardcoded colors
   → HomeHeader.kt:12, SettingsRow.kt:45, ProfileBadge.kt:8
+Native Restraint:  ⚠ Settings screen turned into 12 cards without grouping need
 Typography:        ✓ Inter via Google Fonts, full type scale
 Animations:        ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no animation)
@@ -106,9 +117,10 @@ Build:             ✓ ./gradlew build succeeds (0 critical lint findings)
 Accessibility:     ⚠ 4 images missing contentDescription
 Security:          ✓ EncryptedSharedPreferences, ProGuard enabled
 
-Overall: 7/11 passing, 4 warnings, 0 failing
+Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
+  /premium-android create design           → simplify surface hierarchy and record clearer design direction
   /premium-android refactor design-tokens  → fix 3 hardcoded colors
   /premium-android refactor animations     → add 2 micro-interactions
   /premium-humanize                        → fix 6 AI-isms

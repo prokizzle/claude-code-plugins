@@ -31,6 +31,15 @@ Creative elements to build:
 Create all? Or pick areas: [design, animations, typography, icons, paywall]
 ```
 
+## Core Rule: Native Dignity
+
+Premium iOS output should feel like the best version of a native app, not a web landing page ported into SwiftUI.
+
+Before creating custom shells, cards, or effects, decide:
+- what should remain native because it is already excellent
+- where brand expression actually changes comprehension or trust
+- which visual tropes would make the app look like a generic AI-built native app
+
 ## Step 2: Visual Strategy Selection
 
 Use thinking-graph to select the visual strategy before creating any components.
@@ -40,7 +49,7 @@ Use thinking-graph to select the visual strategy before creating any components.
 Record a `decision` node using the `think` tool with:
 - **Input:** product-marketing-context (app category, audience, content type, competitive landscape)
 - **Reasoning:** Match against strategy criteria from `references/visual-strategies.md`
-- **Output:** `"Visual strategy: [editorial|spatial|cinematic] — [reasoning]"`
+- **Output:** `"Visual strategy: [editorial|spatial|cinematic] — [reasoning]. Native by default on: [...]. Custom expression reserved for: [...]"`
 
 ### 2.2 Configure Strategy
 
@@ -93,6 +102,8 @@ From `references/native-components.md`:
 - `ToastManager` — success, error, info notifications
 - Apply design tokens to all components
 
+Prefer native `Button`, `Toggle`, `Picker`, `TabView`, `.searchable`, `.sheet`, and grouped settings layouts unless a custom surface meaningfully improves the experience.
+
 Invoke `axiom-swiftui-layout` skill to ensure components are adaptive:
 - Support all device sizes (iPhone SE through Pro Max)
 - Dynamic Type scaling built in from the start
@@ -113,17 +124,17 @@ Use thinking-graph to plan integration points per `references/native-animations.
 Invoke `axiom-swiftui-animation-ref` skill for animation API patterns — spring parameters, phase animators, keyframe animators, custom timing curves.
 
 ### Complex animations:
-- **Onboarding:** `PulseAnimation`, `WaveAnimation`, `FloatingParticles`
+- **Onboarding:** subtle emphasis, paced transitions, optional ambient animation only when it supports the story
 - **Loading states:** `PremiumSkeleton` shimmer, `LoadingDots`
 - **Success/error:** `SuccessCheckmark` with trim animation
-- **Celebration:** `ConfettiEffect`
+- **Celebration:** `ConfettiEffect` only for rare, earned moments
 
 ### Micro-interactions:
-- Button feedback: `.sprayEffect(trigger:)`, `.riseEffect(trigger:)`
-- Card interactions: `.glowEffect(trigger:)`
+- Button feedback: choose one restrained pattern such as `.riseEffect(trigger:)`
+- Card interactions: subtle press/focus feedback only on interactive cards
 - Tab switching: `.irisTransition()`
 - Delete: `.shakeEffect(trigger:)`
-- Purchase success: `.bounceEffect(trigger:)`, `.confettiEffect(trigger:)`
+- Purchase success: subtle confirmation first; celebratory effects only when justified
 
 ### Haptic pairing:
 
@@ -148,7 +159,7 @@ All animations must check `accessibilityReduceMotion` and provide a subtle fallb
 
 After creating native Canvas animations, generate polished Lottie animations via Lambda.ai:
 
-1. Thinking-graph determines which screens need OmniLottie (onboarding, empty states, ambient backgrounds, celebrations)
+1. Thinking-graph determines which screens truly need OmniLottie (usually onboarding, one or two empty states, or a rare celebration)
 2. Generate prompts using strategy-specific templates from `references/omnilottie.md`
 3. Call Lambda.ai API, save to `Resources/Animations/`
 4. Generate `LottieManifest.swift`
@@ -237,9 +248,9 @@ Invoke `/pricing-strategy` skill for tier structure:
 - Introductory offer / free trial strategy
 
 Build paywall UI using:
-- `PremiumCard` for plan options (recommended tier gets `.glassEffect()` prominence)
-- `PulseAnimation` or `SuccessCheckmark` for premium badge
-- `.confettiEffect()` + `.bounceEffect()` on purchase success
+- `PremiumCard` for plan options with emphasis coming from typography, spacing, and comparison clarity first
+- `SuccessCheckmark` or similarly restrained confirmation for premium indicators
+- Celebration effects only if they fit the product tone and do not cheapen the purchase moment
 - Design tokens for consistent styling
 - Feature comparison list from product-marketing-context differentiation points
 - CTA copy using customer language from context file
@@ -265,7 +276,7 @@ Invoke `/onboarding-cro` skill for first-run experience:
 - Empty state design that guides to first value
 - Progress indicators for multi-step onboarding
 
-Use design system components + animations for onboarding screens (PulseAnimation for highlights, FloatingParticles for celebration).
+Use design system components + restrained motion for onboarding. Prefer clear sequencing, progress, and good copy over decorative particles.
 
 **Research integration:** If competitor pricing research exists, suggest default pricing anchored to market data.
 
@@ -308,8 +319,8 @@ Invoke `axiom-liquid-glass` skill for Liquid Glass adoption:
 - `.searchToolbarBehavior(.minimize)` for compact search
 - `Button(role: .close)` and `Button(role: .confirm)` for system-styled actions
 - `.safeAreaBar(edge: .bottom)` with `.scrollEdgeEffectStyle(.soft)` for sticky action bars
-- `.glassEffect()` on custom floating views
-- `GlassEffectContainer` when multiple glass elements are nearby
+- `.glassEffect()` only on a small number of custom floating views where it improves hierarchy
+- `GlassEffectContainer` when multiple glass elements are nearby and truly need to read as one cluster
 
 ### iPad Support
 

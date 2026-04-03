@@ -2,7 +2,9 @@
 
 Production-ready components for iOS 17+. All read colors from `@Environment(\.colors)` (see native-design-tokens.md and native-theme-engine.md).
 
-**Native-first principle:** Use native `Button`, `Toggle`, `Slider`, `Picker`, `.searchable`, `.sheet`, `.confirmationDialog`, `TabView` directly — they get free Liquid Glass on iOS 26+ and built-in accessibility. Custom components below exist only where SwiftUI has no equivalent. See `native-ui-kit.md` for ButtonStyles and additional components.
+**Native-first principle:** Use native `Button`, `Toggle`, `Slider`, `Picker`, `.searchable`, `.sheet`, `.confirmationDialog`, `TabView` directly — they get free Liquid Glass on iOS 26+ and built-in accessibility. Custom components below exist only where SwiftUI has no equivalent or the product has a strong reason to diverge. See `native-ui-kit.md` for ButtonStyles and additional components.
+
+Do not wrap every settings row, form section, or ordinary list cell in a branded card just because the component exists. Custom surfaces should signal importance, grouping, or brand character — not decorate everything equally.
 
 ## 1. ButtonStyles (use with native Button)
 
@@ -21,6 +23,8 @@ Button("Delete", role: .destructive) { delete() }
 ```
 
 ## 2. PremiumCard
+
+Use `PremiumCard` for product-significant surfaces, grouped content, or tappable summaries. Do **not** make it the default container for every screen.
 
 ```swift
 struct PremiumCard<Content: View>: View {

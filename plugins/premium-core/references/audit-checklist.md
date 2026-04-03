@@ -39,7 +39,7 @@ Shared audit criteria applicable to all platforms. Platform-specific audits exte
 
 | Check | How to Verify | Pass Criteria |
 |-------|--------------|---------------|
-| AI-ism count | Run `premium-core:humanize` detection | Zero AI-isms in user-facing text |
+| AI-ism count | Run `/premium-core humanize` detection | Zero AI-isms in user-facing text |
 | Tone consistency | Review copy against brand voice doc | Matches `product-marketing-context` voice |
 | Error messages | Review all error/empty states | Helpful, specific, suggest next action |
 | Microcopy | Review button labels, tooltips, placeholders | Clear, concise, action-oriented |

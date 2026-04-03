@@ -1,22 +1,22 @@
-# Growth & Conversion Sequence
+# Growth, Conversion & Distribution Sequence
 
-Orchestrates the marketing-skills CRO sequence with detection (skip what's done) and research integration (personalize with market data).
+Orchestrates the full `marketing-skills` surface with detection (skip what's done), relevance gating, and research integration (personalize with market data). Do not limit growth work to the legacy CRO subset when SEO, content, paid acquisition, sales enablement, or RevOps are clearly relevant.
 
 ## Step 1: Detection — What's Already Done?
 
-Scan the project for evidence of completed CRO steps:
+Scan the project for evidence of completed growth steps:
 
-| Step | Skill | Done Signal |
+| Category | Skills | Done Signal |
 |------|-------|-------------|
-| Product positioning | `product-marketing-context` | `.agents/product-marketing-context.md` exists or similar positioning doc |
-| Onboarding optimization | `onboarding-cro` | Onboarding flow with permission timing, progress indicators, value-first screens |
-| Signup flow | `signup-flow-cro` | Social auth (Sign in with Apple / Google), optimized form fields |
-| Paywall design | `paywall-upgrade-cro` | Paywall view with feature gates, tier comparison, social proof |
-| Pricing strategy | `pricing-strategy` | Multiple subscription tiers configured, price anchoring present |
-| Churn prevention | `churn-prevention` | Cancel flow with save offers, exit survey, dunning for failed payments |
-| Referral program | `referral-program` | Referral mechanism, incentive structure, share triggers |
-| A/B testing | `ab-test-setup` | Test configuration, variant definitions, sample size planning |
-| Launch strategy | `launch-strategy` | Launch plan doc, phased rollout, beta program |
+| Product foundation | `product-marketing-context`, `marketing-psychology` | Positioning doc exists, audience/voice documented, objections and differentiation captured |
+| Copy & messaging | `copywriting`, `copy-editing`, `humanizer` | Core landing/pricing/email copy exists and reads product-specific rather than generic AI output |
+| Conversion core | `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy` | Marketing pages, forms, signup, onboarding, monetization surfaces, and prompts are intentionally optimized |
+| Measurement | `analytics-tracking`, `ab-test-setup` | Tracking plan exists, key conversion events fire correctly, experiments are defined or running |
+| Retention & loops | `churn-prevention`, `referral-program` | Save flows, dunning, referral incentives, and sharing triggers exist |
+| SEO & discovery | `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives` | SEO plan exists, structured data present, internal linking is intentional, and discovery pages exist where relevant |
+| Distribution & demand gen | `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas` | Email automation, acquisition channels, social/ads assets, and lead capture loops are defined |
+| Sales & RevOps | `sales-enablement`, `revops` | Sales collateral, lead stages, handoff rules, and reporting are documented |
+| Launch | `launch-strategy` | Launch plan doc, phased rollout, beta program, and channel plan exist |
 
 Classify each as:
 - ✓ **Done** — evidence found, skip unless user wants to re-run
@@ -26,55 +26,56 @@ Classify each as:
 ## Step 2: Present Status
 
 ```
-Growth & Conversion Status:
+Growth Status:
 
-Product positioning:  ✓ .agents/product-marketing-context.md found
-Onboarding:          ✗ No optimized onboarding flow detected
-Signup flow:         ⚠ Social auth present but form not optimized
-Paywall:             ✗ No paywall view found
-Pricing:             ✗ No subscription tiers configured
-Churn prevention:    ✗ No cancel flow or exit survey
-Referral:            ✗ No referral mechanism
-A/B testing:         ✗ No test configuration
-Launch strategy:     ✗ No launch plan
+Foundation:         ✓ product-marketing-context found
+Copy:               ⚠ Homepage copy exists but still needs copy-editing + humanizer
+Conversion core:    ✗ No page-cro / signup / onboarding optimization detected
+Measurement:        ✗ No trustworthy analytics plan or active tests
+Retention:          ✗ No churn-save or referral loop detected
+SEO & discovery:    ⚠ Basic metadata present, but no seo-audit / schema / content plan
+Distribution:       ✗ No email sequence, lead magnet, social, or ads plan
+Sales & RevOps:     ✗ No sales collateral or lifecycle definitions
+Launch strategy:    ✗ No launch plan
 
-Run all missing? Or pick specific areas.
+Run all relevant missing areas? Or pick specific categories.
 ```
 
 ## Step 3: Research Integration
 
 If `.premium/research/competitors.json` exists, inject competitor data into each skill's context:
 
-| Skill | Research Data Used |
+| Skill group | Research Data Used |
 |-------|-------------------|
-| `product-marketing-context` | Competitor names, weaknesses, market gaps |
-| `onboarding-cro` | Competitor onboarding patterns, time-to-value benchmarks |
-| `paywall-upgrade-cro` | Competitor paywall designs, conversion patterns |
-| `pricing-strategy` | Competitor price points, freemium vs trial split |
-| `churn-prevention` | Industry churn rates, competitor retention tactics |
-| `referral-program` | Competitor referral incentives |
-| `launch-strategy` | Market timing, competitor launch patterns |
+| Foundation + copy | Competitor names, weaknesses, market gaps, voice patterns, proof points |
+| Conversion core | Competitor onboarding, page structure, pricing/paywall patterns, form friction, CTA language |
+| Measurement | Funnel definitions, benchmark conversion rates, attribution gaps |
+| Retention + loops | Industry churn rates, referral incentives, save-offer tactics |
+| SEO + discovery | Keyword landscape, site structure patterns, content gaps, comparison-page opportunities |
+| Distribution + demand gen | Channel benchmarks, audience signals, lead-magnet formats, ad/messaging angles |
+| Sales + RevOps | ICP definitions, objection patterns, lifecycle handoffs, pipeline friction |
+| Launch | Market timing, launch sequencing, competitor launch patterns |
 
 When invoking each skill, prepend: "Context from market research: {relevant findings}"
 
 ## Step 4: Execute Sequence
 
-Invoke marketing-skills in order, skipping ✓ done items:
+Invoke relevant marketing-skills in order, skipping ✓ done items and omitting categories that do not fit the product:
 
-1. `product-marketing-context` — foundational, everything else references this
-2. `onboarding-cro` — first-run experience
-3. `signup-flow-cro` — registration optimization
-4. `paywall-upgrade-cro` — upgrade experience
-5. `pricing-strategy` — subscription tier validation
-6. `churn-prevention` — retention flows
-7. `referral-program` — viral loops
-8. `ab-test-setup` — experiment planning
-9. `launch-strategy` — rollout plan
+1. **Foundation** — `product-marketing-context`, `marketing-psychology`
+2. **Copy** — `copywriting`, `copy-editing`, `humanizer`
+3. **Conversion core** — `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
+4. **Measurement** — `analytics-tracking`, `ab-test-setup`
+5. **Retention & loops** — `churn-prevention`, `referral-program`
+6. **SEO & discovery** — `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
+7. **Distribution & demand gen** — `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`
+8. **Sales & RevOps** — `sales-enablement`, `revops`
+9. **Launch** — `launch-strategy`
 
 **Platform-specific adjustments:**
 - **iOS:** Sign in with Apple required, TestFlight beta, App Store phased release
 - **Android:** Google Sign-In, Play Store beta tracks, staged rollout %
-- **Web (Next.js/Astro):** Email-first signup, Vercel preview deployments, soft launch
+- **Web (Next.js/Astro):** Homepage + pricing `page-cro`, schema/SEO audits, content strategy, email-first signup, Vercel preview deployments, soft launch
 
 ## Step 5: Humanize
 

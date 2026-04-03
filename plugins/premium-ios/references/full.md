@@ -112,9 +112,9 @@ Run `/premium-ios refactor` for all `⚠ needs-work` code items.
 
 Run `/premium-ios create` for all `✗ missing` creative elements.
 
-This is the longest step — design system, animations, typography, icons, paywall.
+This is the longest step — design system, animations, typography, icons, paywall. The create workflow should reuse the recorded visual strategy and per-screen native/custom chrome decisions instead of re-deciding taste screen by screen.
 
-**Gate:** User reviews design choices and visual output.
+**Gate:** User reviews recorded strategy decisions, what stays native/plain, and visual output.
 
 ## Step 8: Growth
 
@@ -132,6 +132,7 @@ Run `/premium-ios audit` for final verification.
 
 Present final report with:
 - What was done in this session
+- Strategy decisions recorded and reused
 - Areas still needing attention (if any)
 - Quality scores per area
 - Competitive comparison (if research available)

@@ -61,6 +61,10 @@ Also search the **knowledge vault** for semantically related knowledge from past
 kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 ```
 
+`recall()` searches the thinking-graph SQLite store and can include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault.
+
+If you need the very latest semantic results after new vault writes or external vault edits, run `kg_index()` first. Otherwise, treat `kg_search()` as eventually consistent with the latest `learn()` output.
+
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
 
 ### Step 2: Frame the Problem
@@ -185,7 +189,7 @@ recommend-skills({ query: "monetization", platform: "ios" })
 recommend-skills({ produces: "detection" })
 ```
 
-This queries the **installed skill registry** (not the web) and returns matching skills with invocation commands. After invoking a skill, capture its results:
+This queries the **installed skill registry** (not the web) and returns matching skills plus their current `invocation` commands. After invoking a skill, capture its results:
 
 ```
 learn({
@@ -240,7 +244,9 @@ learn({
 - `code_fact` — something about this codebase (project-local, include `filePath`)
 - `tech_debt` — something to fix later (include `severity`, `effort`, `impact`)
 
-When `learn` stores an insight or pattern, it will suggest writing to the **knowledge vault** via `kg_create_node`. Follow the suggestion — vault entries get semantic embeddings and become searchable across all future sessions via `kg_search`.
+`learn()` already writes durable knowledge into the project-scoped vault and returns the `vaultPath` it wrote. Use `kg_create_node()` only when you want to create an extra curated vault note outside the normal `learn()` flow.
+
+If you need that new note to appear immediately in semantic search, run `kg_index()` after the write. Otherwise, it will show up the next time the knowledge graph is indexed.
 
 ## Minimum Viable Reasoning
 
