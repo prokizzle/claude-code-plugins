@@ -108,7 +108,7 @@ Body structure:
    - Add "iOS SwiftUI" to architecture queries
    - Add "App Store" to pricing/competitor queries
    - Add "iOS design guidelines" to design queries
-3. **Delegate to `premium-core:research`** with the augmented context
+3. **Delegate to `/premium-core research`** with the augmented context
 4. **iOS-specific post-processing** — extract iOS-relevant findings:
    - Which competitors use SwiftUI vs UIKit
    - App Store pricing tiers
@@ -243,7 +243,7 @@ Body structure — extract from Phase 2 and fix-oriented parts of Phase 3:
 5. **Icon refactor** (from Phase 3.4):
    - Identify SF Symbols used for non-system-action purposes
    - Queue for replacement (either nova-canvas or custom assets)
-6. **Copy refactor** — delegate to `premium-core:humanize`
+6. **Copy refactor** — delegate to `/premium-core humanize`
 7. **Research integration** — if `.premium/research/` exists, cite competitor patterns in recommendations
 
 - [ ] **Step 2: Verify under 300 lines**
@@ -333,7 +333,7 @@ Body structure — extract from Phase 5 + detection-as-audit:
    - Animations integrated (no stock defaults in premium sections)
    - StoreKit subscriptions testable
    - No critical Axiom findings
-4. **Cross-platform checks** — delegate to `premium-core:audit` for accessibility, security, copy quality
+4. **Cross-platform checks** — delegate to `/premium-core audit` for accessibility, security, copy quality
 5. **Report** — present per-area results:
    ```
    Architecture:  ✓ MVI + Factory across 6 screens
@@ -381,8 +381,8 @@ Body structure — thin dispatcher with intelligence:
    - **Gate: user reviews changes**
    - `create` → only ✗ creative items
    - **Gate: user reviews design choices**
-   - `premium-core:growth` → skips completed CRO steps
-   - `premium-core:humanize` → copy audit
+   - `/premium-core growth` → skips completed CRO steps
+   - `/premium-core humanize` → copy audit
    - `audit` → final verification pass
 6. **Final report** — what was done, what remains, quality scores
 
@@ -437,7 +437,7 @@ Cross-check each section of the old SKILL.md against the new skills:
 - Phase 1 (Infrastructure) → `init` + `configure`
 - Phase 2 (Architecture) → `refactor`
 - Phase 3 (Design System) → `create` + `refactor` (for fixes)
-- Phase 3.5 (Growth) → `premium-core:growth`
+- Phase 3.5 (Growth) → `/premium-core growth`
 - Phase 4 (Monetization) → `init` (setup) + `create` (paywall)
 - Phase 5 (Audit) → `audit`
 - Prerequisites → `full` (checks at start)

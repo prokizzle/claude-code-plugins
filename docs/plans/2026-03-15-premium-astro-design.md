@@ -196,7 +196,7 @@ Same checklist. Additional Astro-specific:
 | Validation | Zod | 3.24.x |
 | Client State | Zustand (in React islands) | 5.0.11 |
 | Styling | Tailwind CSS | 4.2.0 |
-| Components | shadcn/ui (in React islands) | CLI v4 |
+| Components | DaisyUI 5 + Tailwind UI references (Headless UI only in React islands) | Latest stable + licensed refs |
 | Animation | View Transitions (pages) + Motion (islands) | Built-in / 12.36.0 |
 | Linting | Biome | 2.4.7 |
 | Background Jobs | Inngest | 3.52.6 |

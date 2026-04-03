@@ -24,10 +24,10 @@ Shared cross-platform skills + research infrastructure.
 
 | Skill | Invocation | Purpose |
 |-------|-----------|---------|
-| `research` | `/premium-core:research` | Multi-provider research router (Firecrawl, Perplexity, Tavily) |
-| `growth` | `/premium-core:growth` | CRO sequence — orchestrates marketing-skills in order |
-| `humanize` | `/premium-core:humanize` | Copy audit + humanizer invocation |
-| `audit` | `/premium-core:audit` | Cross-platform audit (accessibility, security, performance, copy) |
+| `research` | `/premium-core research` | Multi-provider research router (Firecrawl, Perplexity, Tavily) |
+| `growth` | `/premium-core growth` | CRO sequence — orchestrates marketing-skills in order |
+| `humanize` | `/premium-core humanize` | Copy audit + humanizer invocation |
+| `audit` | `/premium-core audit` | Cross-platform audit (accessibility, security, performance, copy) |
 
 #### Per-Platform Plugins (premium-ios, premium-android, premium-nextjs, premium-astro)
 
@@ -35,13 +35,13 @@ Each gets the same 7 verb skills:
 
 | Skill | Invocation | Purpose |
 |-------|-----------|---------|
-| `research` | `/premium-ios:research` | Platform-specific research (wraps core, adds platform context) |
-| `init` | `/premium-ios:init` | Scaffold from scratch — deps, config, project structure |
-| `configure` | `/premium-ios:configure` | Configure existing project — signing, CLAUDE.md, env |
-| `refactor` | `/premium-ios:refactor` | Detect and fix — architecture, design, monetization |
-| `create` | `/premium-ios:create` | Create new — design system, animations, typography, assets |
-| `audit` | `/premium-ios:audit` | Platform-specific audit with area targeting |
-| `full` | `/premium-ios:full` | Smart orchestrator — chains all verbs with detection |
+| `research` | `/premium-ios research` | Platform-specific research (wraps core, adds platform context) |
+| `init` | `/premium-ios init` | Scaffold from scratch — deps, config, project structure |
+| `configure` | `/premium-ios configure` | Configure existing project — signing, CLAUDE.md, env |
+| `refactor` | `/premium-ios refactor` | Detect and fix — architecture, design, monetization |
+| `create` | `/premium-ios create` | Create new — design system, animations, typography, assets |
+| `audit` | `/premium-ios audit` | Platform-specific audit with area targeting |
+| `full` | `/premium-ios full` | Smart orchestrator — chains all verbs with detection |
 
 **Total: 7 skills × 4 platforms + 4 core = 32 skills across 5 plugins.**
 
@@ -82,7 +82,7 @@ Each gets the same 7 verb skills:
 
 ## Research Layer — Multi-Provider
 
-`premium-core:research` is a research router that selects providers based on query type and availability.
+`/premium-core research` is a research router that selects providers based on query type and availability.
 
 ### Providers
 
@@ -126,7 +126,7 @@ No research provider is required. Skills work without them — they produce gene
 
 ## The `full` Orchestrator
 
-`/premium-ios:full` chains all verbs with detection and research. It's a thin dispatcher (~50 lines), not a reimplementation.
+`/premium-ios full` chains all verbs with detection and research. It's a thin dispatcher (~50 lines), not a reimplementation.
 
 ### Flow
 
@@ -148,10 +148,10 @@ full
  │
  ├─ 6. create (only ✗ missing creative assets)
  │
- ├─ 7. growth (delegates to premium-core:growth)
+ ├─ 7. growth (delegates to /premium-core growth)
  │    └─ Skips already-completed marketing skills
  │
- ├─ 8. humanize (delegates to premium-core:humanize)
+ ├─ 8. humanize (delegates to /premium-core humanize)
  │
  └─ 9. audit (full audit, verifies everything)
       └─ Final report: what was done, what remains, quality scores
@@ -249,8 +249,8 @@ Same 7-skill structure for premium-android, premium-nextjs, premium-astro.
 
 | Current | New Location | Reason |
 |---------|-------------|--------|
-| Phase 3.5 (duplicated ×4) | `premium-core:growth` | Identical content, single source |
-| Humanizer invocation (duplicated ×4) | `premium-core:humanize` | Same |
+| Phase 3.5 (duplicated ×4) | `/premium-core growth` | Identical content, single source |
+| Humanizer invocation (duplicated ×4) | `/premium-core humanize` | Same |
 | `scripts/firecrawl-agent.sh` (repo root) | `plugins/premium-core/scripts/` | Scoped to owning plugin |
 | Phase 1 instructions | `<platform>:init` | Split out |
 | Phase 2 instructions | `<platform>:refactor` | Split out |

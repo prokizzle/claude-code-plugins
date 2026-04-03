@@ -339,7 +339,7 @@ Body structure:
 3. **Run checklist** — execute checks from `references/audit-checklist.md`
 4. **Research comparison** — if `.premium/research/` exists, compare against competitor standards
 5. **Report** — present results as ✓ passing / ⚠ warning / ✗ failing per area with specific findings
-6. **Recommendations** — for each failing item, suggest which platform verb to run (e.g., "Run `/premium-ios:refactor` to fix architecture issues")
+6. **Recommendations** — for each failing item, suggest which platform verb to run (e.g., "Run `/premium-ios refactor` to fix architecture issues")
 
 - [ ] **Step 2: Verify under 300 lines**
 

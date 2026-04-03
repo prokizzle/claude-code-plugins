@@ -6,7 +6,7 @@
 
 **Architecture:** Single master SKILL.md orchestrator with 12 reference documents, forked BM25 design search engine from ui-ux-pro-max, and 4 declared MCPs. Follows the exact same plugin structure as premium-ios and premium-android.
 
-**Tech Stack:** Next.js 16, Turborepo, Drizzle ORM, Neon, Clerk, tRPC v11, Tailwind CSS v4, shadcn/ui, Inngest, Stripe, Sentry, PostHog, Resend, Loops, Motion, Biome, Amazon Nova/Bedrock
+**Tech Stack:** Next.js 16, Turborepo, Drizzle ORM, Neon, Clerk, tRPC v11, Tailwind CSS v4, DaisyUI 5 primitives + Tailwind UI reference patterns, Inngest, Stripe, Sentry, PostHog, Resend, Loops, Motion, Biome, Amazon Nova/Bedrock
 
 **Design Doc:** `docs/plans/2026-03-15-premium-nextjs-design.md`
 
@@ -30,7 +30,7 @@
 ```json
 {
   "name": "premium-nextjs",
-  "description": "Premium Next.js web app infrastructure: Turborepo, tRPC + Server Actions, multi-tenant architecture, Tailwind v4 + shadcn/ui design system, Stripe/Clerk billing, Sentry + PostHog observability, CMS with Vercel Content Link, realtime + push notifications, and AWS Bedrock asset generation",
+  "description": "Premium Next.js web app infrastructure: Turborepo, tRPC + Server Actions, multi-tenant architecture, Tailwind v4 + DaisyUI 5 primitives + Tailwind UI reference patterns, Stripe/Clerk billing, Sentry + PostHog observability, CMS with Vercel Content Link, realtime + push notifications, and AWS Bedrock asset generation",
   "version": "1.0.0",
   "author": {
     "name": "feeling-mindful",
@@ -40,7 +40,7 @@
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
     "nextjs", "premium", "turborepo", "trpc", "drizzle", "neon",
-    "clerk", "stripe", "tailwind", "shadcn", "sentry", "posthog",
+    "clerk", "stripe", "tailwind", "daisyui", "sentry", "posthog",
     "inngest", "vercel", "design-system", "multi-tenant", "bedrock"
   ],
   "license": "MIT",
@@ -116,10 +116,10 @@ Add to the `plugins` array in `.claude-plugin/marketplace.json`:
 {
   "name": "premium-nextjs",
   "source": "./plugins/premium-nextjs",
-  "description": "Premium Next.js web app: Turborepo, tRPC + Server Actions, multi-tenant, Tailwind v4 + shadcn/ui, Stripe/Clerk billing, Sentry + PostHog, CMS + Content Link, realtime + push, Bedrock assets",
+  "description": "Premium Next.js web app: Turborepo, tRPC + Server Actions, multi-tenant, Tailwind v4 + DaisyUI 5 primitives + Tailwind UI reference patterns, Stripe/Clerk billing, Sentry + PostHog, CMS + Content Link, realtime + push, Bedrock assets",
   "version": "1.0.0",
   "category": "web",
-  "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "shadcn", "design-system"]
+  "keywords": ["nextjs", "premium", "turborepo", "vercel", "trpc", "tailwind", "daisyui", "design-system"]
 }
 ```
 
@@ -172,7 +172,7 @@ Modifications needed:
 - Keep: styles.csv, colors.csv, typography.csv, ux-guidelines.csv
 - Add: react-performance.csv
 - Remove Gemini image generation functions (replaced by Nova references)
-- Update the `generate_design_system()` function to output shadcn/ui + Tailwind v4 tokens instead of generic CSS
+- Update the `generate_design_system()` function to output DaisyUI 5 primitives + Tailwind UI-informed Tailwind v4 tokens instead of generic CSS
 
 - [ ] **Step 3: Copy and curate CSV databases**
 
@@ -224,7 +224,7 @@ This document must contain complete, working templates for:
 - `apps/web/package.json` (Next.js 16 app)
 - `packages/api/package.json` (tRPC + services)
 - `packages/db/package.json` (Drizzle schema)
-- `packages/ui/package.json` (shadcn/ui components)
+- `packages/ui/package.json` (DaisyUI + adapted component primitives)
 - `packages/billing/package.json` (billing abstraction)
 - `packages/email/package.json` (React Email templates)
 - `packages/notifications/package.json` (push + realtime)
@@ -352,7 +352,7 @@ git commit -m "docs: add architecture-decisions reference for premium-nextjs"
 
 Must contain:
 - Tailwind CSS v4 `@theme` directive setup with design tokens from BM25 search
-- shadcn/ui design system preset generation from matched tokens
+- DaisyUI 5 primitives + Tailwind UI-informed reference mapping from matched tokens
 - Color token reference: primitive → semantic → component mapping
 - Typography scale with Google Fonts integration
 - Spacing, radius, shadow, animation token scales
@@ -689,7 +689,7 @@ Follow phases in order. Use sequential-thinking MCP for all design decisions. Us
 [Sections 2.1-2.6 with references to service-layer-pattern.md, drizzle-schema.md, etc.]
 
 ## Phase 3 — Premium Design System + Nova Assets
-[Sections 3.1-3.3 with BM25 search, shadcn/ui, better-icons, Nova, humanizer]
+[Sections 3.1-3.3 with BM25 search, DaisyUI 5, Tailwind UI, better-icons, Nova, humanizer]
 
 ## Phase 3.5 — Growth & Conversion + Email Marketing
 [Invoke marketing-skills sequence, email marketing setup]

@@ -2,7 +2,7 @@
 
 ## Overview
 
-A single orchestrator plugin for the feeling-mindful marketplace that transforms a vibe-coded Next.js 16 app into a production-grade, scalable web application — or scaffolds one from scratch. Handles infrastructure (Turborepo + Vercel), architecture (service layer + tRPC + Server Actions + multi-tenant), design system (shadcn/ui + Tailwind v4 + Motion + Nova assets), CMS (Content Link), monetization (Stripe/Clerk billing abstraction), email marketing (Loops/Inngest+Resend), observability (Sentry + PostHog + Vercel Analytics), and realtime/push notifications.
+A single orchestrator plugin for the feeling-mindful marketplace that transforms a vibe-coded Next.js 16 app into a production-grade, scalable web application — or scaffolds one from scratch. Handles infrastructure (Turborepo + Vercel), architecture (service layer + tRPC + Server Actions + multi-tenant), design system (DaisyUI 5 primitives + Tailwind UI reference patterns + Tailwind v4 + Motion + Nova assets), CMS (Content Link), monetization (Stripe/Clerk billing abstraction), email marketing (Loops/Inngest+Resend), observability (Sentry + PostHog + Vercel Analytics), and realtime/push notifications.
 
 **Philosophy:** "There is no later. AI later is 24 hours." Optimize now, plan for now. Own your stack. Forecast debt before it's created.
 
@@ -21,7 +21,7 @@ plugins/premium-nextjs/
 │   ├── turborepo-config.md      # Turborepo + Vercel zero-config deployment
 │   ├── service-layer-pattern.md # Shared services + tRPC + Server Actions dual-adapter
 │   ├── drizzle-schema.md        # Drizzle ORM patterns, migrations, multi-tenant RLS
-│   ├── premium-design-system.md # Token reference, shadcn presets, Motion animations
+│   ├── premium-design-system.md # Token reference, DaisyUI primitives + Tailwind UI reference patterns, Motion animations
 │   ├── billing-abstraction.md   # Provider-agnostic billing (Stripe/Clerk/custom adapters)
 │   ├── observability-stack.md   # Sentry + PostHog + Vercel Analytics setup
 │   ├── scaling-cost-matrix.md   # Per-tool cost projections at 1K/10K/100K/1M users
@@ -179,7 +179,7 @@ Note: Content Link requires Vercel Pro or Enterprise.
   apps/web/                    # Next.js 16 app
   packages/api/                # tRPC router + shared service layer
   packages/db/                 # Drizzle schema + migrations
-  packages/ui/                 # Shared component library (shadcn/ui)
+  packages/ui/                 # Shared component library (DaisyUI primitives + adapted references)
   packages/billing/            # Provider-agnostic billing
   packages/email/              # React Email templates
   packages/notifications/      # Push + realtime notification service
@@ -282,7 +282,7 @@ Cache invalidation strategy (wired to event bus from day one):
 **3.1 Design system generation:**
 - Run BM25 search engine against forked CSV databases with product description
 - Match: UI style, color palette, font pairing, UX guidelines
-- Generate shadcn/ui design system preset from matched tokens
+- Generate DaisyUI 5 primitives and Tailwind UI-informed reference mapping from matched tokens
 - Configure Tailwind CSS v4 `@theme` with matched tokens
 
 **3.2 Premium asset generation:**
@@ -294,7 +294,7 @@ Cache invalidation strategy (wired to event bus from day one):
 - Motion (Framer Motion) animation patterns: page transitions, micro-interactions, scroll animations
 
 **3.3 Component architecture:**
-- shadcn/ui components customized with design tokens in `packages/ui/`
+- DaisyUI semantic primitives + adapted Tailwind UI components customized with design tokens in `packages/ui/`
 - Responsive patterns, dark/light mode, accessibility baseline (WCAG 2.1 AA)
 - Invoke `humanizer` on any AI-generated copy
 
@@ -407,7 +407,7 @@ All copy run through `humanizer`. All visuals use Nova-generated assets.
 | Client State | Zustand | 5.0.11 | Yes (MIT) |
 | URL State | nuqs | 2.7.2 | Yes (MIT) |
 | Styling | Tailwind CSS | 4.2.0 | Yes (MIT) |
-| Components | shadcn/ui | CLI v4 | Yes (MIT) |
+| Components | DaisyUI 5 primitives + Tailwind UI reference patterns | Latest stable + licensed refs | Yes |
 | Animation | Motion (Framer Motion) | 12.36.0 | Yes (MIT) |
 | Linting | Biome | 2.4.7 | Yes (MIT) |
 | Background Jobs | Inngest | 3.52.6 | 50K exec/mo |

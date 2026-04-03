@@ -5,7 +5,7 @@ description: Use when planning an iOS-to-Android port. Scans the iOS codebase, m
 
 ## Plugin Root
 
-All reference docs live in this plugin's directory, not the user's project. Derive the plugin root from the "Base directory for this skill" header shown when this skill loads — strip the `/skills/port-planner` suffix. Read references as: `<plugin-root>/references/<filename>.md`
+All reference docs live in this plugin's directory, not the user's project. Use `${CLAUDE_PLUGIN_ROOT}` to resolve them. Read references as: `${CLAUDE_PLUGIN_ROOT}/references/<filename>.md`
 
 # iOS to Android Port Planner
 
@@ -17,7 +17,7 @@ Plans an Android port of an existing iOS app. Does NOT write Android code — it
 
 - iOS project source code accessible in the working directory (or a sibling directory)
 - Linear CLI configured (`linear-config` skill)
-- `premium-android-setup` plugin enabled (referenced in generated issues)
+- `premium-android` plugin enabled (referenced in generated issues)
 - `marketing-skills` plugin enabled (referenced for CRO issues)
 
 ## Orchestration Flow
@@ -137,7 +137,7 @@ Follow these rules strictly:
 
 1. **Navigation:** iOS uses push/pop stacks. Android uses bottom nav + back button. Redesign navigation hierarchy for Android.
 2. **Modals:** iOS uses sheets and full-screen covers. Android prefers bottom sheets and dialogs. Only use full-screen for complex flows (onboarding, checkout).
-3. **Design:** Do NOT copy iOS design tokens. Use Material 3 with custom theme from `premium-android-setup`.
+3. **Design:** Do NOT copy iOS design tokens. Use Material 3 with custom theme guidance from `premium-android`, and record an Android-specific design direction instead of mirroring iOS chrome.
 4. **Permissions:** iOS requests permissions at point of use. Android has a different permission flow — adapt timing and rationale dialogs.
 5. **Monetization:** StoreKit → Play Billing. Different product types, purchase flow, and verification.
 6. **Typography:** iOS custom fonts via file bundling → Android runtime Google Fonts download.
@@ -152,7 +152,7 @@ Organize features into a prioritized implementation plan:
 ### Priority Tiers
 
 **Tier 1 — Foundation (do first):**
-- Run `premium-android-setup` orchestrator (Tuist, Gradle, Hilt, Material 3 theme)
+- Run `premium-android full` orchestrator (or sequence `premium-android init` → `configure` → `create`) for Gradle, Hilt, Material 3 theme, and baseline app structure
 - Set up networking layer (Retrofit/Ktor) pointing to existing backend
 - Auth flow implementation
 - Core navigation structure
@@ -167,7 +167,7 @@ Organize features into a prioritized implementation plan:
 - Notifications setup (FCM)
 
 **Tier 4 — Monetization & Growth:**
-- Play Billing subscriptions (via `premium-android-setup` Phase 4)
+- Play Billing subscriptions (handled within the `premium-android` workflow)
 - Paywall screens (reference `paywall-upgrade-cro` skill)
 - Onboarding CRO (reference `onboarding-cro` skill)
 - Referral program
@@ -214,8 +214,8 @@ Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native p
 
 ## Android Implementation
 - UI: [Compose approach from pattern mapping]
-- Architecture: MVI with Orbit + Hilt (see premium-android-setup)
-- Design: Material 3 custom theme tokens
+- Architecture: MVI with Orbit + Hilt (see `premium-android`)
+- Design: Material 3 custom theme tokens aligned to the recorded `android-design-direction`
 
 ## What changes from iOS
 - [specific adaptations]
@@ -225,7 +225,7 @@ Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native p
 
 ## Acceptance Criteria
 - [ ] Feature works with existing backend (no new API endpoints)
-- [ ] Uses Compose + Material 3 custom theme (not default purple)
+- [ ] Uses Compose + Material 3 custom theme aligned to the recorded `android-design-direction` (not default purple)
 - [ ] Follows MVI pattern with Orbit + Hilt
 - [ ] Android-native navigation (not iOS nav copied)
 - [ ] Accessibility: contentDescription, 48dp touch targets
@@ -244,7 +244,7 @@ Apply these labels:
 
 Set blocking relationships:
 - Tier 1 issues block Tier 2
-- Foundation (premium-android-setup) blocks everything else
+- Foundation (`premium-android full`) blocks everything else
 - Auth blocks any feature that requires authentication
 
 ---
@@ -255,7 +255,7 @@ Set blocking relationships:
 |---|---|
 | Scan iOS codebase | Thinking-graph + file exploration |
 | Map patterns | `references/pattern-mapping.md` |
-| Android setup | `premium-android-setup` (referenced in issues) |
+| Android setup | `premium-android` (referenced in issues) |
 | CRO optimization | `onboarding-cro`, `paywall-upgrade-cro` (referenced in issues) |
 | Copy cleanup | `humanizer` (referenced in issues) |
 | Create Linear issues | `linear-cowork` |

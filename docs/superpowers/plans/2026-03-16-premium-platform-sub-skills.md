@@ -39,7 +39,7 @@ Use the premium-ios plan as the template. For each platform:
 | Phase 1 (Infrastructure) | `init` + `configure` | Gradle + version catalog instead of Tuist/SPM; `build.gradle.kts` instead of `Project.swift` |
 | Phase 2 (Architecture) | `refactor` | Orbit + Hilt instead of MVI + Factory; `@HiltViewModel` instead of `@Injected` |
 | Phase 3 (Design System) | `create` + `refactor` | Material 3 `ColorScheme` instead of native tokens; Lottie Compose instead of native animations; Google Fonts runtime download instead of bundled ttf |
-| Phase 3.5 (Growth) | `premium-core:growth` | Same sequence, Google Sign-In instead of Sign in with Apple |
+| Phase 3.5 (Growth) | `/premium-core growth` | Same sequence, Google Sign-In instead of Sign in with Apple |
 | Phase 4 (Monetization) | `init` + `create` | Play Billing 7+ instead of StoreKit 2; `BillingManager` instead of `StoreManager` |
 | Phase 5 (Audit) | `audit` | `./gradlew lint` instead of Axiom; Compose stability checks |
 
@@ -80,11 +80,11 @@ git commit -m "feat(premium-android): migrate monolithic skill to 7 verb-based s
 | Old Phase | New Skill | Key Platform Differences |
 |-----------|-----------|--------------------------|
 | Phase 0 (Discovery) | `research` | firecrawl + context7 for version verification; DevTools MCP scan |
-| Phase 0.5 (Product Vision) | `research` + `premium-core:growth` | Brainstorming + Nova assets early |
+| Phase 0.5 (Product Vision) | `research` + `/premium-core growth` | Brainstorming + Nova assets early |
 | Phase 1 (Ecosystem + Infra) | `init` + `configure` | Turborepo scaffold; Vercel deployment; CMS decision |
 | Phase 2 (Architecture) | `refactor` | Multi-tenant, service layer, Inngest, realtime, search |
-| Phase 3 (Design System) | `create` + `refactor` | BM25 search; shadcn/ui + Tailwind v4; better-icons MCP |
-| Phase 3.5 (Growth) | `premium-core:growth` | + email marketing (Resend + React Email) |
+| Phase 3 (Design System) | `create` + `refactor` | BM25 search; DaisyUI 5 primitives + Tailwind UI reference patterns + Tailwind v4; better-icons MCP |
+| Phase 3.5 (Growth) | `/premium-core growth` | + email marketing (Resend + React Email) |
 | Phase 4 (Monetization) | `init` + `create` | Stripe + Clerk Billing adapter |
 | Phase 5 (Observability) | `audit` + `configure` | Sentry setup skills; PostHog; Vercel Analytics |
 | Phase 6 (Launch) | `audit` | Launch readiness checklist |
@@ -95,7 +95,7 @@ git commit -m "feat(premium-android): migrate monolithic skill to 7 verb-based s
 |------|-------------|-----------------|----------|
 | infra | No `package.json` with next dep | Next.js exists but no Turborepo; no `vercel.json` | Turborepo + Vercel linked + deploys |
 | architecture | No service layer; logic in route handlers | Some service separation; no tRPC | Service layer + tRPC + Inngest |
-| design-tokens | Default shadcn theme | Some custom CSS vars but inconsistent | Full Tailwind v4 theme + shadcn customized |
+| design-tokens | Default DaisyUI theme | Some custom CSS vars but inconsistent | Full Tailwind v4 theme + DaisyUI primitives + adapted Tailwind UI patterns |
 | typography | System font stack | Google Fonts loaded but not in theme | Custom fonts in theme + consistent scale |
 | animations | No motion library | Some CSS transitions | Motion + View Transitions |
 | icons | Mixed icon libraries | Multiple icon sets | Single consistent icon set |
@@ -129,7 +129,7 @@ git commit -m "feat(premium-nextjs): migrate monolithic skill to 7 verb-based su
 | Phase 0 (Discovery) | `research` | Check `astro.config.mjs` output mode (static/server/hybrid) |
 | Phase 1 (Ecosystem + Infra) | `init` + `configure` | Astro integrations instead of Turborepo; `@astrojs/vercel` adapter |
 | Phase 2 (Architecture) | `refactor` | Islands architecture rules; `client:*` directive audit; View Transitions; Astro Actions + tRPC; cache headers (no `"use cache"`) |
-| Phase 3 (Design System) | `create` + `refactor` | Component split: `.astro` static + React islands; shadcn only in islands |
+| Phase 3 (Design System) | `create` + `refactor` | Component split: `.astro` static + React islands; DaisyUI everywhere, Headless UI only in islands |
 | Phase 4 (Monetization) | `init` + `create` | Astro Actions for checkout; same Stripe adapter |
 | Phase 5 (Observability) | `audit` + `configure` | `@sentry/astro`; verify zero JS on static pages |
 | Phase 6 (Launch) | `audit` | + Content Collections validation; island hydration audit |
