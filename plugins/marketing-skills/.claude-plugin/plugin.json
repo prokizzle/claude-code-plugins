@@ -1,7 +1,7 @@
 {
   "name": "marketing-skills",
-  "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, and marketing psychology. Curated from coreyhaines31/marketingskills for mobile app contexts.",
-  "version": "1.1.0",
+  "description": "Growth, conversion, SEO, content, lifecycle, paid acquisition, and RevOps skills curated from coreyhaines31/marketingskills for web, SaaS, and mobile product teams.",
+  "version": "1.2.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -23,7 +23,14 @@
     "mobile",
     "subscriptions",
     "retention",
-    "copywriting"
+    "copywriting",
+    "seo",
+    "content",
+    "paid-ads",
+    "lead-generation",
+    "revops",
+    "social-media",
+    "launch"
   ],
   "license": "MIT"
 }
