@@ -1,13 +1,15 @@
 ---
 name: linear-cycle
-description: "Use when the user wants to work through multiple Linear issues in sequence. Loops through fully spec'd Todo issues by priority, executing each one and flagging incomplete issues for triage."
+description: "Use when the user wants to work through multiple Linear issues in sequence. Pulls ready Todo issues by priority, executes them inside an approval envelope, verifies results, and syncs outcomes back to Linear."
 ---
 
 # Linear Cycle
 
-Work through Linear issues in a continuous loop. Pull the highest-priority fully spec'd issue, execute it, then pull the next one. Issues that are missing details get flagged and skipped — never block the cycle on an incomplete issue.
+Work through Linear issues in a continuous loop. Pull the highest-priority ready issue, check that it fits the current approval envelope, execute it, verify it, sync the outcome back to Linear, then pull the next one. Issues that are missing details get flagged and skipped — never block the cycle on an incomplete issue.
 
 **Announce at start:** "I'm using the linear-cycle skill to work through Linear issues."
+
+**Operator model:** See `references/approval-bounded-operator.md`. This loop is approval-bounded, not blind autonomy.
 
 ## The Loop
 
@@ -26,7 +28,9 @@ digraph cycle {
     "Flag issue, skip to next" [shape=box];
     "Issue too large?" [shape=diamond];
     "Decompose via brainstorming\nthen create sub-issues" [shape=box];
+    "Approval check / execution packet" [shape=box];
     "Execute issue" [shape=box];
+    "Sync result to Linear" [shape=box];
     "Done — pull next" [shape=box];
 
     "CLI: Check triage queue" -> "Triage empty?";
@@ -42,8 +46,10 @@ digraph cycle {
     "Fully spec'd?" -> "Issue too large?" [label="yes"];
     "Issue too large?" -> "Decompose via brainstorming\nthen create sub-issues" [label="yes"];
     "Decompose via brainstorming\nthen create sub-issues" -> "CLI: Pull next Todo issue by priority";
-    "Issue too large?" -> "Execute issue" [label="no — right-sized"];
-    "Execute issue" -> "Done — pull next";
+    "Issue too large?" -> "Approval check / execution packet" [label="no — right-sized"];
+    "Approval check / execution packet" -> "Execute issue";
+    "Execute issue" -> "Sync result to Linear";
+    "Sync result to Linear" -> "Done — pull next";
     "Done — pull next" -> "CLI: Pull next Todo issue by priority";
 }
 ```
@@ -61,7 +67,7 @@ linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager --
 
 **MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
 
-If items exist, invoke **linear-superpowers:linear-triage** to process them. The cycle does not begin until triage is empty.
+If items exist, invoke **`/linear-superpowers linear-triage`** to process them. The cycle does not begin until triage is empty.
 
 ### Step 2: Review Active Projects
 
@@ -114,22 +120,39 @@ Before executing, verify the issue is fully spec'd. A fully spec'd issue has:
 Assess whether the issue is right-sized (single branch/PR, clear scope).
 
 **If too large:**
-1. Invoke **linear-superpowers:brainstorming** to design the decomposition
-2. Create sub-issues in Linear via **linear-superpowers:linear-cowork** (Part 2)
+1. Invoke **`/linear-superpowers brainstorming`** to design the decomposition
+2. Create sub-issues in Linear via **`/linear-superpowers linear-cowork`**
 3. Update the parent issue to reference sub-issues
 4. Pull the next issue (Step 3) — the sub-issues are now in the queue
 
-### Step 6: Execute
+### Step 6: Approval Check and Execution Packet
+
+Before execution, present a compact packet for the selected issue:
+- issue ID/title and why it was selected now
+- expected route (`/linear-superpowers subagent-driven-development` or `/linear-superpowers executing-plans`)
+- verification plan
+- risky actions or scope concerns
+- intended Linear sync after execution
+
+If the user has already approved the cycle for low-risk issues, continue only inside that envelope. If new risky work appears (dependency install, migration, broad refactor, project reshaping), stop and ask.
+
+### Step 7: Execute
 
 Hand off to:
-- **linear-superpowers:subagent-driven-development** (if subagents available)
-- **linear-superpowers:executing-plans** (if no subagents)
+- **`/linear-superpowers subagent-driven-development`** (if subagents available)
+- **`/linear-superpowers executing-plans`** (if no subagents)
 
 One issue = one branch = one PR.
 
-### Step 7: Pull Next
+### Step 8: Sync and Pull Next
 
-After execution completes and the issue is marked Done, return to **Step 3** and pull the next highest-priority issue.
+After execution completes, sync the outcome back to Linear with a concise factual update:
+- outcome: done / blocked / needs re-plan
+- verification evidence
+- branch or PR reference if applicable
+- follow-up issues or blockers
+
+Only then return to **Step 3** and pull the next highest-priority issue.
 
 Continue until:
 - No more Todo issues remain
@@ -156,6 +179,7 @@ Within the same priority level:
 | Title | `[Type] description` | Has bracket prefix, descriptive |
 | Background | Non-empty section | Explains why the issue exists |
 | Acceptance Criteria | 1+ testable items | Each criterion is specific and verifiable |
+| Execution notes | Present when needed | Dependencies, blockers, verification focus, or approval-sensitive actions are visible |
 | Labels | At least one | Feature / Bug / Improvement |
 | Priority | Set | Not "No priority" |
 
@@ -180,15 +204,18 @@ If any required element is missing, the issue is **not ready** and gets flagged.
 - Combine multiple issues into one branch
 - Skip triage at the start of a cycle
 - Ignore project context when prioritizing
+- Treat the cycle as blanket approval for risky mutations
+- Mark work done in Linear before the promised verification has run
 
 ## Quick Reference
 
 | Action | Rule |
 |--------|------|
-| Start cycle | Clear triage first via linear-triage |
+| Start cycle | Clear triage first via `/linear-superpowers linear-triage` |
 | Pull order | Priority, then project context, then age |
 | Incomplete issue | Flag with `needs-spec`, move to Backlog, skip |
-| Large issue | Decompose via brainstorming, create sub-issues |
+| Large issue | Decompose via `/linear-superpowers brainstorming`, create sub-issues via `/linear-superpowers linear-cowork` |
+| Approval check | Present issue packet unless already inside an approved low-risk envelope |
 | Execute | One issue per branch per PR |
-| After each issue | Pull next by priority |
+| After each issue | Sync factual outcome to Linear, then pull next by priority |
 | Stop when | No Todo issues left or user says stop |

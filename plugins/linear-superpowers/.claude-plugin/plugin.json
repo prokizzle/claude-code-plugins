@@ -1,7 +1,7 @@
 {
   "name": "linear-superpowers",
-  "description": "Linear integration skills for Claude Code: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-  "version": "1.2.0",
+  "description": "Approval-bounded Linear operator for Claude Code: triage issues, turn plans into tracked work, execute inside reviewable envelopes, and sync verified outcomes back to Linear",
+  "version": "1.3.0",
   "author": {
     "name": "prokizzle",
     "url": "https://github.com/prokizzle"
@@ -16,6 +16,9 @@
     "project-management",
     "issue-tracking",
     "workflows",
-    "cycles"
+    "cycles",
+    "orchestration",
+    "execution-planning",
+    "approval-gates"
   ]
 }

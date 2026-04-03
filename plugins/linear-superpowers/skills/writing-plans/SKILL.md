@@ -15,6 +15,8 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Context:** This should be run in a dedicated worktree (created by brainstorming skill).
 
+**Operator model:** See `references/approval-bounded-operator.md`. In linear-superpowers, a plan is not just a checklist — it is the reviewable execution packet that later gets previewed, approved, executed, verified, and synced back to Linear.
+
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
 
@@ -42,6 +44,17 @@ This structure informs the task decomposition. Each task should produce self-con
 - "Run the tests and make sure they pass" - step
 - "Commit" - step
 
+## Operator-Ready Task Requirements
+
+Each task should be ready to become either one execution-scoped Linear issue or an explicit decomposition decision. Every task must include:
+
+- **Dependencies** — what must land first, or `None`
+- **Verification** — exact commands/checks that prove the task is done
+- **Approval Gate** — `none` or the precise reason the controller must pause
+- **Linear Sync** — what outcome/evidence should be posted back to the mapped issue
+
+If you cannot fill these in precisely, the task is not ready yet. Refine the plan before moving on.
+
 ## Plan Document Header
 
 **Every plan MUST start with this header:**
@@ -49,7 +62,7 @@ This structure informs the task decomposition. Each task should produce self-con
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use linear-superpowers:subagent-driven-development (recommended) or linear-superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `/linear-superpowers subagent-driven-development` (recommended) or `/linear-superpowers executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Every task must include Dependencies, Verification, Approval Gate, and Linear Sync instructions.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -69,6 +82,14 @@ This structure informs the task decomposition. Each task should produce self-con
 - Create: `exact/path/to/file.py`
 - Modify: `exact/path/to/existing.py:123-145`
 - Test: `tests/exact/path/to/test.py`
+
+**Dependencies:** None
+
+**Verification:** `pytest tests/path/test.py::test_name -v`
+
+**Approval Gate:** none
+
+**Linear Sync:** Comment on the mapped issue with the verification result and any follow-up notes; only mark the issue as done after the verification step passes.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -117,6 +138,7 @@ Every step must contain the actual content an engineer needs. These are **plan f
 - Exact file paths always
 - Complete code in every step — if a step changes code, show the code
 - Exact commands with expected output
+- Explicit dependencies, verification, approval gates, and Linear sync expectations per task
 - DRY, YAGNI, TDD, frequent commits
 
 ## Self-Review
@@ -137,16 +159,16 @@ After saving the plan, offer execution choice:
 
 **"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
+**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration, and respect task-level approval gates
 
-**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
+**2. Inline Execution** - Execute tasks in this session using executing-plans, bounded execution with approval stops and explicit sync points
 
 **Which approach?"**
 
 **If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use linear-superpowers:subagent-driven-development
+- **REQUIRED SUB-SKILL:** Use `/linear-superpowers subagent-driven-development`
 - Fresh subagent per task + two-stage review
 
 **If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use linear-superpowers:executing-plans
-- Batch execution with checkpoints for review
+- **REQUIRED SUB-SKILL:** Use `/linear-superpowers executing-plans`
+- Bounded execution with approval stops and sync-ready summaries

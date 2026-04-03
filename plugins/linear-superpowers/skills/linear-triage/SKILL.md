@@ -1,13 +1,15 @@
 ---
 name: linear-triage
-description: "Use when the Linear triage queue has items that need processing. Brainstorms each triage item to get it fully spec'd with acceptance criteria, then moves it to the appropriate status."
+description: "Use when the Linear triage queue has items that need processing. Brainstorms each triage item into an execution-ready issue with acceptance criteria, sizing/dependency notes, and the right next status."
 ---
 
 # Linear Triage
 
-Process the Linear triage queue by brainstorming each item into a fully spec'd issue. Every triage item leaves this skill with a clear title, background, acceptance criteria, label, and priority — or gets rejected/merged as a duplicate.
+Process the Linear triage queue by brainstorming each item into an execution-ready issue. Every triage item leaves this skill with a clear title, background, acceptance criteria, sizing/dependency notes, label, and priority — or gets rejected/merged as a duplicate.
 
 **Announce at start:** "I'm using the linear-triage skill to process the triage queue."
+
+**Operator model:** See `references/approval-bounded-operator.md`. Triage should leave issues machine-usable for later planning/execution, not just human-readable.
 
 ## The Process
 
@@ -90,17 +92,18 @@ For each triage item, present it to the user and ask for a decision:
 
 ### Step 3: Brainstorm into a Spec
 
-For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **linear-superpowers:brainstorming** — not a full design process, but enough to produce:
+For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **`/linear-superpowers brainstorming`** — not a full design process, but enough to produce:
 
 1. **Title** with proper `[Type]` prefix
 2. **Background** — why this issue exists, what problem it solves
 3. **Acceptance Criteria** — specific, testable items
+4. **Execution notes** — dependencies/blockers, verification focus, and obvious approval-sensitive actions
 
 **Brainstorming for triage is conversational and quick:**
 
 - Explore codebase context if needed (Explore subagent)
 - Ask the user 1-3 clarifying questions to understand scope
-- Draft the spec and present for approval
+- Draft the spec and present it for approval, including the execution notes
 
 ```markdown
 ### ONE-42: Login fails on Safari
@@ -117,10 +120,15 @@ Safari strips the URL fragment on certain redirect types.
 - [ ] Auth token is correctly parsed from callback URL on all major browsers
 - [ ] Add Safari to the browser test matrix in CI
 
+**Execution notes:**
+- Dependencies/blockers: none identified
+- Verification focus: Safari callback path + CI browser matrix
+- Approval-sensitive actions: none
+
 **Priority:** High | **Label:** Bug | **Assignee:** me
 ```
 
-Wait for user approval before updating the issue.
+Wait for user approval before updating the issue. Approval here covers both the spec and the basic execution shape.
 
 ### Step 4: Update the Issue
 
@@ -147,12 +155,16 @@ linear issue update <ISSUE_ID> \
 
 **MCP fallback:** Dispatch a Haiku subagent to update via MCP tools.
 
+If execution notes matter but do not belong in the main description, add them in a concise follow-up comment so the later cycle has the context.
+
 ### Step 5: Size Check
 
 If the brainstormed spec reveals the issue is too large for a single branch/PR:
-1. Use **linear-superpowers:linear-cowork** (Part 2) to decompose into sub-issues
+1. Use **`/linear-superpowers linear-cowork`** to decompose into sub-issues
 2. Update the parent issue to reference the sub-issues
 3. Set the parent to an appropriate status
+
+If the issue is blocked by another issue, missing dependency, or external coordination, note that explicitly and do not send it to Todo until the user agrees on the right status.
 
 ### Step 6: Set Status
 
@@ -177,6 +189,7 @@ Every issue leaving triage must have:
 | Priority | Urgent / High / Medium / Low |
 | Assignee | Set (default "me") |
 | Status | Todo or Backlog (never remains in triage) |
+| Execution notes | Dependencies/blockers, verification focus, or approval-sensitive actions captured in the issue or follow-up comment |
 
 ## Execution Strategy
 
@@ -203,7 +216,7 @@ Every issue leaving triage must have:
 | Action | Rule |
 |--------|------|
 | Each triage item | User decides: accept, reject, or duplicate |
-| Accepted items | Brainstorm into full spec (title, background, criteria) |
+| Accepted items | Brainstorm into full spec plus execution notes |
 | Rejected items | Cancel with explanation comment |
 | Duplicates | Mark duplicate, link to original |
 | After spec | Set priority, label, assignee, status (Todo or Backlog) |

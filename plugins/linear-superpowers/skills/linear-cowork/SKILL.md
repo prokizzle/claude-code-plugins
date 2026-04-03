@@ -7,9 +7,11 @@ description: "Use when converting an implementation plan into Linear issues and 
 
 Convert implementation plans into Linear projects and issues. This skill owns the issue-creation workflow and the shared conventions that all Linear skills follow.
 
+Use the operating model in `references/approval-bounded-operator.md`: preview first, get approval, then mutate Linear.
+
 **Related skills:**
-- **linear-superpowers:linear-cycle** — Loop through issues and execute them
-- **linear-superpowers:linear-triage** — Process the triage queue via brainstorming
+- **`/linear-superpowers linear-cycle`** — Loop through issues and execute them
+- **`/linear-superpowers linear-triage`** — Process the triage queue via brainstorming
 
 ## MCP Setup
 
@@ -25,8 +27,8 @@ digraph when_to_use {
     "Process triage queue" [shape=box];
 
     "What do you need?" -> "Create issues from a plan" [label="have a plan"];
-    "What do you need?" -> "Work through issues" [label="linear-superpowers:linear-cycle"];
-    "What do you need?" -> "Process triage queue" [label="linear-superpowers:linear-triage"];
+    "What do you need?" -> "Work through issues" [label="/linear-superpowers linear-cycle"];
+    "What do you need?" -> "Process triage queue" [label="/linear-superpowers linear-triage"];
 }
 ```
 
@@ -77,9 +79,11 @@ digraph process {
 ### Step 1: Load Plan and Extract Tasks
 
 1. Read the plan file
-2. Extract every task with its full text, steps, files, and acceptance criteria
+2. Extract every task with its full text, steps, files, acceptance criteria, dependencies, verification, approval gates, and sync expectations
 3. Create a TodoWrite with all tasks
 4. Note the plan's Goal, Architecture, and Tech Stack for project context
+
+If the plan does not include explicit verification or approval-boundary information, stop and repair the plan with `/linear-superpowers writing-plans` before creating issues.
 
 ### Step 2: Check Linear Context
 
@@ -117,6 +121,9 @@ Before creating anything, draft and present ALL issues to the user in a single p
 
 ### Issue 1: [Feature] Add user authentication
 **Priority:** Medium | **Label:** Feature | **Status:** Todo | **Assignee:** me
+**Dependencies:** None
+**Verification:** `pnpm test auth` and sign-in happy-path smoke test
+**Approval-sensitive actions:** none
 **Description:**
 ## Background
 [From plan task context]
@@ -134,6 +141,8 @@ Before creating anything, draft and present ALL issues to the user in a single p
 - Change priorities
 - Remove or combine tasks
 - Add additional context
+- Reorder tasks based on dependencies or rollout risk
+- Split risky work into separate approval boundaries
 
 ### Step 5: Create Issues (Per Task)
 
@@ -145,6 +154,7 @@ For each approved task, sequentially:
    - Acceptance criteria derived from the plan's task steps
    - Map plan task type to label (Feature/Bug/Improvement)
    - Priority defaults to Medium (3) unless plan indicates otherwise
+   - Preserve dependency/ordering information in the project structure or issue preview notes
 
 2. **Create the issue in Linear.** Use `linear` CLI if available, falling back silently to MCP:
 
@@ -188,6 +198,10 @@ After all issues are created, present a summary:
 | 3 | ONE-44 | [Chore] Set up CI pipeline | Medium | Improvement |
 
 Project URL: [link]
+
+Recommended execution order: ONE-42 → ONE-43 → ONE-44
+
+Approval-sensitive issues: ONE-44 (dependency install)
 ```
 
 ## Issue Conventions
@@ -278,6 +292,7 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Always preview ALL issue content before submission
 - Content that users will see must be drafted by the main model for quality
 - One issue created at a time (sequential, not parallel) to maintain ordering
+- Do not create executable issues from plans that are missing verification or approval-boundary details
 
 ## Red Flags
 
@@ -289,6 +304,7 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Skip the project creation step when plan has 3+ tasks
 - Guess at team IDs or label IDs — always read from Linear first (use `linear team list` / `linear label list`)
 - Create all issues in parallel (ordering matters for dependencies)
+- Convert vague tasks into Linear issues without first repairing the plan
 
 ## Quick Reference
 
@@ -303,5 +319,6 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 | New issue status | Todo |
 | Project | Create if 3+ issues, reuse if exists |
 | Preview | Required before creating any issues |
+| Missing verification/approval info | Stop and repair the plan first |
 | Read/write Linear | Haiku subagent |
 | Draft issue content | Main model |
