@@ -30,7 +30,7 @@ Research output is saved to `.premium/research/` and automatically picked up by 
 
 ### Phase 1: Choose Web Framework
 
-Ask: "Which web framework? 1. Next.js  2. Astro"
+Ask: "Which web framework? 1. Next.js  2. React Router v7  3. Astro"
 
 **Next.js path:** Tell the user to invoke `/premium-web:nextjs full`.
 - This runs the full Next.js orchestrator: research → init → configure → design system → features → audit
@@ -39,6 +39,11 @@ Ask: "Which web framework? 1. Next.js  2. Astro"
 
 **Astro path:** Tell the user to invoke `/premium-web:astro full`.
 - This runs the full Astro orchestrator: research → init → configure → design system → features → audit
+- Record the web design decisions it produces and carry them forward into API/mobile phases
+- Wait for it to complete before proceeding to API phase
+
+**React Router path:** Tell the user to invoke `/premium-web:react-router full`.
+- This runs the full React Router orchestrator: research → init → configure → design system → features → audit
 - Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 

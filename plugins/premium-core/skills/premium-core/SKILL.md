@@ -20,7 +20,7 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | humanize | `${CLAUDE_PLUGIN_ROOT}/references/humanize.md` | AI copy detection and rewrite |
 | audit | `${CLAUDE_PLUGIN_ROOT}/references/audit.md` | Cross-platform quality audit |
 | full-stack | `${CLAUDE_PLUGIN_ROOT}/references/full-stack.md` | Cross-plugin orchestrator |
-| pr-fix-all | `${CLAUDE_PLUGIN_ROOT}/skills/pr-fix-all/SKILL.md` | Fix all PR review comments (CodeRabbit + Copilot + human) |
+| pr-fix-all | `${CLAUDE_PLUGIN_ROOT}/skills/pr-fix-all/SKILL.md` | Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts |
 
 ### No args — Interactive menu
 
@@ -33,7 +33,7 @@ Present to the user:
 > 3. humanize    — Detect and rewrite AI-generated copy
 > 4. audit       — Cross-platform quality audit (a11y, security, performance, copy)
 > 5. full-stack  — Orchestrate a full-stack project (web + mobile + API)
-> 6. pr-fix-all  — Fix all unresolved PR review comments (CodeRabbit, Copilot, human)
+> 6. pr-fix-all  — Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts
 >
 > Or describe what you need and I'll suggest the right workflow.
 
