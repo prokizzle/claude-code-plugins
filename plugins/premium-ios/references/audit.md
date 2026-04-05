@@ -165,7 +165,7 @@ Invoke `/copy-editing` skill to sweep all user-facing copy:
 - Brand voice matches context file?
 - Customer language used (not internal jargon)?
 - Benefits over features in value propositions?
-- No AI-isms (delegate to `/premium-humanize` for fixes)
+- No AI-isms (delegate to `/premium-core humanize` for fixes)
 
 ## Step 5: Axiom Agent Audits
 
@@ -268,7 +268,7 @@ Animations:       ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no shake)
 Icons:            ✓ Custom set, SF Symbols for system only
 Copy:             ✗ 6 AI-isms detected
-  → Run /premium-humanize
+  → Run /premium-core humanize
 Monetization:     ✓ StoreKit 2 complete
 Build:            ✓ tuist build succeeds (0 warnings)
 Security:         ✓ Keychain, ATS enabled, no hardcoded keys
@@ -314,5 +314,5 @@ Recommendations:
   /premium-ios refactor ios26-modernization  → migrate 6 deprecated patterns
   /premium-ios create widgets                → add widget target
   /premium-ios create app-intents            → add 3 missing intents
-  /premium-humanize                          → fix 6 AI-isms
+  /premium-core humanize                          → fix 6 AI-isms
 ```

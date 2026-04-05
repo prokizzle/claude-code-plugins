@@ -108,7 +108,7 @@ Animations:        ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no animation)
 Icons:             ✓ Custom set, Material Icons for system only
 Copy:              ✗ 6 AI-isms detected
-  → Run /premium-humanize
+  → Run /premium-core humanize
 Compose Stability: ✓ All state classes are data classes
 Recomposition:     ⚠ 1 broad state read
   → HomeScreen.kt:34 — reads entire state in parent
@@ -123,5 +123,5 @@ Recommendations:
   /premium-android create design           → simplify surface hierarchy and record clearer design direction
   /premium-android refactor design-tokens  → fix 3 hardcoded colors
   /premium-android refactor animations     → add 2 micro-interactions
-  /premium-humanize                        → fix 6 AI-isms
+  /premium-core humanize                        → fix 6 AI-isms
 ```

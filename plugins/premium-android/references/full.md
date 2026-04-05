@@ -110,13 +110,13 @@ This is the longest step — design system, animations, typography, icons, paywa
 
 ## Step 8: Growth
 
-Invoke `/premium-growth` for CRO sequence.
+Invoke `/premium-core growth` for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
 ## Step 9: Humanize
 
-Invoke `/premium-humanize` to audit and fix all copy.
+Invoke `/premium-core humanize` to audit and fix all copy.
 
 ## Step 10: Audit
 
