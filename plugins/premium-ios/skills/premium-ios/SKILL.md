@@ -25,6 +25,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | ui-kit | `references/ui-kit.md` | SwiftUI component library |
 | chrome | `references/chrome-theming.md` | Nav bar, tab bar, toolbar theming + Liquid Glass |
 | research | `references/research.md` | Market research + Axiom Apple platform research |
+| graphics | references/graphics.md | Graphics-rich app creation: custom rendering, designer assets, illustration pipelines |
 
 ### No args — Interactive menu
 
@@ -42,6 +43,7 @@ Present to the user:
 > 8. ui-kit        — SwiftUI component library
 > 9. chrome        — Nav bar, tab bar, Liquid Glass toolbar theming
 > 10. research     — Market research + Apple platform capabilities
+> 11. graphics     — Custom rendering, designer assets, illustration pipelines
 >
 > Or describe what you need and I'll suggest the right workflow.
 

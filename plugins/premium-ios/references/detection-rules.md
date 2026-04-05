@@ -261,3 +261,25 @@ See `references/ios26-modernization.md` for full deprecated → modern mapping.
 - ✗ No Sentry SDK, no error tracking
 - ⚠ SDK installed but silent failures present; missing breadcrumbs; no tracing
 - ✓ SDK + tracing + breadcrumbs at all key points + zero silent failures
+
+## Area: rendering-complexity
+
+Detects whether the app uses custom rendering beyond stock SwiftUI components.
+
+### ✗ stock
+- Only standard SwiftUI views (List, Form, NavigationStack, etc.)
+- No Canvas, Metal, SpriteKit, or RealityKit usage
+- No Rive files, few designer assets in asset catalog
+
+### ⚠ mixed
+- Some Canvas usage for custom views
+- A few designer illustrations in asset catalog
+- Standard navigation with occasional custom drawing
+
+### ✓ graphics-rich
+- Canvas views for core UI surfaces
+- Metal .metal shader files present
+- SpriteKit scenes or RealityKit entities in use
+- Rive .riv files in bundle
+- 50+ designer illustration assets in asset catalog
+- Custom CALayer subclasses

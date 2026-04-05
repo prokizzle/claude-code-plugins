@@ -253,3 +253,25 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ No FCM dependency, no `NotificationChannel` creation, no `POST_NOTIFICATIONS` permission
 - ⚠ FCM exists but channels not created or runtime permission not handled
 - ✓ FCM configured, channels created, permission flow implemented, `FirebaseMessagingService` present
+
+## Area: rendering-complexity
+
+Detects whether the app uses custom rendering beyond stock Compose components.
+
+### ✗ stock
+- Only standard Compose components (LazyColumn, Scaffold, etc.)
+- No Canvas composable, no AGSL shaders
+- No Rive files, few designer assets
+
+### ⚠ mixed
+- Some Canvas usage for custom views
+- A few designer illustrations in drawable resources
+- Standard Material 3 with occasional custom drawing
+
+### ✓ graphics-rich
+- Canvas composable for core UI surfaces
+- AGSL RuntimeShader files present
+- Custom RenderEffect usage
+- Rive .riv files in assets directory
+- 50+ designer illustration assets
+- Custom View.onDraw() implementations

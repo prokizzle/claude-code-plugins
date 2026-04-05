@@ -2,6 +2,17 @@
 
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
+## Step 0: Detect Visual Complexity
+
+Check the `rendering-complexity` detection area result:
+
+- If **✓ graphics-rich** or user explicitly requests custom graphics:
+  → Run `/premium-ios graphics` first to establish rendering layer choices and asset pipeline
+  → Then continue with the standard create flow below for remaining stock components
+
+- If **⚠ mixed**: Ask the user whether they want the graphics-rich workflow for custom portions
+- If **✗ stock**: Proceed with standard create flow (design tokens, component library, OmniLottie)
+
 ## Step 0: Product Marketing Context
 
 Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. This file provides target audience, personas, competitive landscape, brand voice, and proof points used throughout creation.

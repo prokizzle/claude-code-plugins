@@ -25,6 +25,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | research | `references/research.md` | Market and competitor research |
 | ui-kit | references/ui-kit.md | Compose component library |
 | chrome | references/chrome-theming.md | TopAppBar, BottomNav, NavigationRail, SystemBars theming |
+| graphics | references/graphics.md | Graphics-rich app creation: custom rendering, designer assets, illustration pipelines |
 
 ### No args — Interactive menu
 
@@ -42,6 +43,7 @@ Present to the user:
 > 8. research      — Market and competitor research
 > 9. ui-kit        — Compose component library
 > 10. chrome       — TopAppBar, BottomNav, NavigationRail theming
+> 11. graphics     — Custom rendering, designer assets, illustration pipelines
 >
 > Or describe what you need and I'll suggest the right workflow.
 

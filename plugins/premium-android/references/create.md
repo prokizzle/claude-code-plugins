@@ -2,6 +2,17 @@
 
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
+## Step 0: Detect Visual Complexity
+
+Check the `rendering-complexity` detection area result:
+
+- If **✓ graphics-rich** or user explicitly requests custom graphics:
+  → Run `/premium-android graphics` first to establish rendering layer choices and asset pipeline
+  → Then continue with the standard create flow below for remaining stock components
+
+- If **⚠ mixed**: Ask the user whether they want the graphics-rich workflow for custom portions
+- If **✗ stock**: Proceed with standard create flow (design tokens, component library, OmniLottie)
+
 ## Step 1: Detection
 
 Scan the project using `references/detection-rules.md`. Filter to areas with status `✗ missing` in creative/generative domains.
