@@ -1,12 +1,12 @@
 # Orchestrator Gap Fill — Design Spec
 
 > **Date:** 2026-04-05
-> **Scope:** 7 sub-projects filling gaps across all orchestrator plugins
+> **Scope:** 8 sub-projects filling gaps across all orchestrator plugins
 > **Plugins affected:** premium-ios, premium-android, premium-web, premium-watch, premium-core, ios-to-android-port
 
 ## Summary
 
-Systematic gap analysis of all 6 orchestrator plugins revealed 7 categories of gaps: stale cross-plugin references, missing Android detection areas and references, missing React Router v7 references, incomplete port pattern-mapping, outdated premium-core menu/full-stack text, a design-patterns-only premium-watch with no orchestrator, and no cross-platform observability/testing orchestration. This spec covers all 7.
+Systematic gap analysis of all 6 orchestrator plugins revealed 8 categories of gaps: stale cross-plugin references, missing Android detection areas and references, missing React Router v7 references, incomplete port pattern-mapping, outdated premium-core menu/full-stack text, a design-patterns-only premium-watch with no orchestrator, no cross-platform observability/testing orchestration, and no graphics-rich app support in the iOS/Android create workflows. This spec covers all 8.
 
 ## Dependency Graph
 
@@ -19,9 +19,10 @@ C (React Router 13 refs) ──────────────────�
 
 G (premium-core observability + testing) ─── after B/C (needs platform patterns)
 F (premium-watch full orchestrator) ─────── after A (stale refs fixed)
+H (graphics-rich app support) ──────────── independent (iOS + Android create phases)
 ```
 
-A through E can be parallelized. F and G come last.
+A through E and H can be parallelized. F and G come last.
 
 ---
 
@@ -294,6 +295,75 @@ Interactive menu: 6 → **8 items**. Sub-project E updates existing item text (p
 
 ---
 
+## Sub-project H: Graphics-Rich App Support (iOS + Android)
+
+Research into award-winning graphics-rich iOS apps (Feather, Denim, Play, Infinity Nikki) revealed a "custom core, system chrome" architecture pattern where apps keep system navigation (NavigationStack, TabView, Liquid Glass) but fill content areas with custom rendering (Canvas, Metal, SpriteKit, RealityKit). The current premium-ios and premium-android "create" phases only support the "stock premium" path (design tokens + component library + Lottie). This sub-project adds the "graphics-rich premium" path.
+
+### H1: New `graphics` sub-command for premium-ios
+
+Added to `premium-ios/skills/premium-ios/SKILL.md` router:
+
+| Command | Reference | Purpose |
+|---|---|---|
+| `graphics` | `references/graphics.md` | Graphics-rich app creation: custom rendering, designer assets, illustration pipelines |
+
+Interactive menu: 10 → **11 items** (after sub-project B adds ui-kit + chrome).
+
+### H2: Seven new reference files for premium-ios
+
+| File | Content |
+|---|---|
+| `references/graphics.md` | Router/orchestrator for graphics-rich app creation — detects app category, branches to appropriate rendering stack |
+| `references/rendering-layers.md` | Decision tree: app category → rendering tech. SwiftUI Canvas for data viz/custom drawing, Metal shaders for pixel-level effects, SpriteKit for game-like UIs/particles, RealityKit for 3D. Includes the "custom core, system chrome" architecture pattern for blending custom rendering with NavigationStack/TabView/Liquid Glass. |
+| `references/canvas-patterns.md` | SwiftUI Canvas reference: GraphicsContext API, rendersAsynchronously, gesture integration, interactive drawing, data visualization patterns. Includes DragGesture + Canvas pairing for sketching apps. |
+| `references/metal-shaders.md` | Metal shader integration for SwiftUI: layerEffect/colorEffect/distortionEffect modifiers, ShaderLibrary, ripple effects, color treatments, procedural patterns. Performance profiling guidance. |
+| `references/rive-integration.md` | Rive as interactive animation platform: state machines, data binding, Rive Editor workflow, comparison with Lottie (Rive for state-driven interaction, Lottie for designed sequences). SPM integration. |
+| `references/asset-pipeline.md` | End-to-end designer asset workflow: Figma → multi-format export (SVG icons, PDF vectors, @1x/2x/3x PNG) → asset catalog optimization (atlas grouping, 80% size reduction) → On-Demand Resources for 500+ assets → Background Assets framework for proactive download → CDN hosting for frequently-updated content. |
+| `references/illustration-workflow.md` | Managing illustration-heavy apps (Headspace/Calm/Duolingo model): asset organization by category/level, appearance mode variants (light/dark), delivery strategy (bundle vs ODR vs CDN), memory management for large asset sets, parallax layering for depth. |
+
+### H3: Detection branch in create workflow
+
+The existing `references/create.md` gets an added detection step at the top:
+
+```
+App Visual Complexity:
+  stock-premium:   Standard SwiftUI components + design tokens + Lottie
+  graphics-rich:   Custom rendering + designer assets + illustration pipeline
+
+If graphics-rich detected (signals: custom Canvas views, Metal shaders, SpriteKit scenes,
+100+ illustration assets, Rive files, designer-heavy Figma handoff):
+  → Delegate to /premium-ios graphics before continuing with standard create flow
+```
+
+### H4: Android equivalent
+
+Mirror the iOS structure for premium-android:
+
+| File | Content |
+|---|---|
+| `references/graphics.md` | Android graphics-rich app orchestrator |
+| `references/rendering-layers.md` | Compose Canvas, custom drawing, RenderEffect, AGSL shaders (Android equivalent of Metal), Compose animations vs Rive |
+| `references/canvas-patterns.md` | Compose Canvas (DrawScope API), custom Modifier.drawBehind/drawWithContent, gesture + canvas pairing |
+| `references/rive-integration.md` | Same Rive patterns adapted for Android — Rive Android SDK, Compose integration |
+| `references/asset-pipeline.md` | Figma → Android asset pipeline: vector drawables (SVG→XML), density variants (mdpi through xxxhdpi), app bundles with density splits, Play Asset Delivery for large asset sets |
+| `references/illustration-workflow.md` | Android illustration management: drawable resource organization, asset delivery, memory management with Coil, background prefetch |
+
+Add `graphics` sub-command to Android router (menu grows from 10 → **11 items**).
+
+### H5: New detection area
+
+Add `rendering-complexity` detection area to both iOS and Android detection-rules:
+
+| Area | ✗ stock | ⚠ mixed | ✓ graphics-rich |
+|---|---|---|---|
+| `rendering-complexity` | Only stock SwiftUI/Compose components | Some Canvas/custom drawing | Canvas, Metal/AGSL, SpriteKit, Rive, or 50+ designer assets |
+
+iOS detection areas: 14 → **15**. Android detection areas: 14 → **15**.
+
+**Acceptance:** `/premium-ios graphics` runs the full graphics-rich app workflow. `/premium-ios create` detects rendering complexity and branches to graphics sub-command when appropriate. Same for Android.
+
+---
+
 ## Files Created/Modified Summary
 
 | Sub-project | Files modified | Files created |
@@ -305,7 +375,8 @@ Interactive menu: 6 → **8 items**. Sub-project E updates existing item text (p
 | E | 2 (SKILL.md, full-stack.md) | 0 |
 | F | 1 (SKILL.md rewrite) | 9 references |
 | G | 1 (SKILL.md router update) | 2 references |
-| **Total** | **12 modified** | **28 created** |
+| H | 4 (iOS/Android create.md, detection-rules, router SKILLs) | 13 references (7 iOS + 6 Android) |
+| **Total** | **16 modified** | **41 created** |
 
 ## Version Bumps
 
@@ -313,8 +384,8 @@ Each affected plugin gets a patch or minor version bump in its `plugin.json`:
 
 | Plugin | Bump | Reason |
 |---|---|---|
-| premium-ios | patch | Stale ref fixes only |
-| premium-android | minor | New sub-commands + detection areas |
+| premium-ios | minor | Stale ref fixes + graphics-rich sub-command + 7 references + new detection area |
+| premium-android | minor | New sub-commands + detection areas + graphics-rich sub-command + 6 references |
 | premium-web | minor | 13 new React Router references |
 | premium-watch | major | Complete restructure from flat to orchestrator |
 | premium-core | minor | New sub-commands + menu updates |
