@@ -85,3 +85,87 @@ These should NOT be re-implemented for Android. The Android app connects to the 
 - Do NOT copy iOS permission flow timing -- Android has different permission UX expectations
 - Do NOT copy iOS paywall UI pixel-perfect -- adapt to Material 3 design language
 - Do NOT ignore platform-specific features (Android widgets, notification channels, dynamic color)
+
+## Accessibility
+
+| iOS | Android | Adaptation |
+|---|---|---|
+| VoiceOver + `accessibilityLabel` | TalkBack + `contentDescription` / `Modifier.semantics {}` | Compose uses `Modifier.semantics {}` block, not per-view modifiers |
+| Dynamic Type (`UIFont.TextStyle`) | `sp` units + system font scale | Android scales automatically with `sp`, no explicit TextStyle enum |
+| `accessibilityAction` | `Modifier.clickable` + custom semantics actions | Compose merges descendant semantics by default — different mental model |
+| `.accessibilityElement(children: .combine)` | `Modifier.semantics(mergeDescendants = true)` | Same concept, different API |
+| `UIAccessibility.post(.screenChanged)` | `AccessibilityManager.sendAccessibilityEvent()` | Android uses event types (TYPE_WINDOW_STATE_CHANGED) |
+
+## Monetization (Detailed)
+
+| iOS (StoreKit 2) | Android (Play Billing 7) | Adaptation |
+|---|---|---|
+| `Product.products(for:)` | `BillingClient.queryProductDetailsAsync()` | Callback-based — wrap in coroutine |
+| `product.purchase()` | `BillingClient.launchBillingFlow()` | Activity-scoped, not view-scoped. Requires Activity reference. |
+| `Transaction.currentEntitlements` | `BillingClient.queryPurchasesAsync()` | Must verify with backend — Play doesn't have reliable local entitlements |
+| `Transaction.updates` (async stream) | `PurchasesUpdatedListener` | Callback-based listener, not async stream |
+| `StoreKit.Configuration` (test file) | License testers + Play Console | No local StoreKit-like config file on Android. Use Play Console test tracks. |
+| `AppStore.sync()` (restore) | `BillingClient.queryPurchasesAsync()` | Same call as entitlement check — no separate restore API |
+
+## Notifications
+
+| iOS (APNs) | Android (FCM) | Adaptation |
+|---|---|---|
+| `UNUserNotificationCenter.requestAuthorization()` | `NotificationManagerCompat` + runtime permission (API 33+) | Android requires notification channels AND runtime permission |
+| `UNNotificationContent` | `NotificationCompat.Builder` | Builder pattern, not struct initialization |
+| Rich push (Notification Service Extension) | `FirebaseMessagingService` + custom layout | No extension model — handle in `onMessageReceived()` |
+| `UNNotificationCategory` + actions | `NotificationCompat.Action` | Actions attached per-notification, not per-category |
+| `UNNotificationSound.default` | `NotificationChannel.setSound()` | Sound set on channel, not per-notification |
+| Badge count (`UNUserNotificationCenter.setBadgeCount()`) | `ShortcutBadger` or launcher-specific APIs | No standard badge API on Android — fragmented |
+
+## Deep Links
+
+| iOS (Universal Links) | Android (App Links) | Adaptation |
+|---|---|---|
+| `apple-app-site-association` JSON | `assetlinks.json` + `<intent-filter>` in AndroidManifest | Android needs BOTH server file AND manifest declaration |
+| `NavigationPath` deep link handling | Navigation Compose `deepLinks` parameter on routes | Route strings with argument placeholders (`{id}`), not typed paths |
+| `NSUserActivity` / Handoff | No direct equivalent | Use App Links + `SavedStateHandle` for state restoration |
+| `webpageURL` on `NSUserActivity` | `intent.data` URI | Access incoming URL from Intent extras |
+| `UIApplication.open(url)` | `startActivity(Intent(ACTION_VIEW, uri))` | Intent-based, not URL-based dispatch |
+
+## Testing
+
+| iOS | Android | Adaptation |
+|---|---|---|
+| Swift Testing (`@Test`, `#expect`) | JUnit 5 + Kotest | Kotest is closest to Swift Testing's DSL style |
+| XCUITest | Compose Testing (`ComposeTestRule`) | Compose Testing is node-based (semantics tree), not element-based |
+| `@MainActor` test isolation | `@get:Rule ComposeContentTestRule` | Different isolation model — Compose uses test rules |
+| Preview-based visual testing | Compose Preview Screenshot Testing | Similar concept, different tooling |
+| `XCTAssertEqual` | `assertEquals` (JUnit) / `shouldBe` (Kotest) | Kotest matchers feel more like Swift Testing `#expect` |
+
+## Observability
+
+| iOS | Android | Adaptation |
+|---|---|---|
+| Sentry iOS SDK (`SentrySDK.start()`) | Sentry Android SDK (auto-init via manifest) | Same org/project can receive both — shared dashboard |
+| MetricKit (`MXMetricManager`) | Firebase Performance Monitoring | No direct MetricKit equivalent — Firebase Perf or custom Sentry transactions |
+| OSLog / `Logger` | Timber | Timber is the standard Android logging facade |
+| Instruments profiling | Android Studio Profiler | Different tool, same concepts (CPU, memory, network, energy traces) |
+| `os_signpost` | `Trace.beginSection()` / `Trace.endSection()` | System trace API for custom performance markers |
+
+## Shared Backend
+
+The Android app connects to the SAME backend as iOS. No backend changes required for most features.
+
+### Shared Verbatim
+- Firebase (Auth, Firestore, Realtime Database, Storage)
+- Supabase
+- REST/GraphQL API endpoints
+- Sentry org and projects (cross-platform error tracking)
+- PostHog / Amplitude (analytics SDKs available on both platforms)
+
+### Need Platform Adapters
+- Push notification registration: APNs token (iOS) → FCM token (Android) — same backend topic/channel model, different token type
+- Deep link routing: Universal Links → App Links — same URL scheme, different server verification file
+- Secure storage: Keychain → EncryptedSharedPreferences / Android Keystore
+
+### Platform-Exclusive (No Shared Equivalent)
+- HealthKit → Health Connect (Android equivalent, but separate integration)
+- StoreKit → Play Billing (completely separate purchase flows and verification)
+- CloudKit → No Android equivalent (use Firebase or Supabase instead)
+- App Clips → Instant Apps (rare, different setup, usually not ported)
