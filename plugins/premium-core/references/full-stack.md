@@ -140,6 +140,15 @@ Invoke `audit` — runs cross-platform quality checks. At the end, suggests plat
 - `/premium-android audit` for Compose stability and ProGuard
 - `/premium-web:nextjs audit` or `/premium-web:astro audit` for Core Web Vitals
 
+## Phase: Dev Environment Setup (any option)
+
+After the audit phase, set up the development environment for ongoing work:
+
+1. **CodeRabbit** — Invoke `setup-coderabbit` to generate `.coderabbit.yaml` with tools matching the detected stack
+2. **Claude Code automation** — Invoke `setup-automation` to configure hooks, permissions, and install domain-specific skills via `/find-skills`
+
+These run last because they need the full project structure to detect the right tools and skills.
+
 ## Chaining Tips
 
 - **Outputs feed inputs:** Research results in `.premium/research/` are automatically used by init, growth, and audit skills. Run research first.

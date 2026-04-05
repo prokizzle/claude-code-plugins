@@ -23,6 +23,8 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | pr-fix-all | `${CLAUDE_PLUGIN_ROOT}/skills/pr-fix-all/SKILL.md` | Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts |
 | observability | `${CLAUDE_PLUGIN_ROOT}/references/observability.md` | Cross-platform monitoring setup (Sentry, PostHog, analytics) |
 | testing | `${CLAUDE_PLUGIN_ROOT}/references/testing.md` | Cross-platform test infrastructure and CI |
+| setup-coderabbit | `${CLAUDE_PLUGIN_ROOT}/references/setup-coderabbit.md` | Generate project-customized .coderabbit.yaml for automated code review |
+| setup-automation | `${CLAUDE_PLUGIN_ROOT}/references/setup-automation.md` | Hooks, permissions, skill discovery via claude-automation-recommender + find-skills |
 
 ### No args — Interactive menu
 
@@ -37,7 +39,9 @@ Present to the user:
 > 5. full-stack  — Orchestrate a full-stack project (web + mobile + API)
 > 6. pr-fix-all  — Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts
 > 7. observability — Cross-platform monitoring setup (Sentry, PostHog, analytics)
-> 8. testing       — Cross-platform test infrastructure and CI
+> 8. testing          — Cross-platform test infrastructure and CI
+> 9. setup-coderabbit — Generate .coderabbit.yaml for automated PR code review
+> 10. setup-automation — Hooks, permissions, and skill discovery for Claude Code
 >
 > Or describe what you need and I'll suggest the right workflow.
 
