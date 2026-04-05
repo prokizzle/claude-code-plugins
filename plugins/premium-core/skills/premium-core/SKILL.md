@@ -21,6 +21,8 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | audit | `${CLAUDE_PLUGIN_ROOT}/references/audit.md` | Cross-platform quality audit |
 | full-stack | `${CLAUDE_PLUGIN_ROOT}/references/full-stack.md` | Cross-plugin orchestrator |
 | pr-fix-all | `${CLAUDE_PLUGIN_ROOT}/skills/pr-fix-all/SKILL.md` | Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts |
+| observability | `${CLAUDE_PLUGIN_ROOT}/references/observability.md` | Cross-platform monitoring setup (Sentry, PostHog, analytics) |
+| testing | `${CLAUDE_PLUGIN_ROOT}/references/testing.md` | Cross-platform test infrastructure and CI |
 
 ### No args — Interactive menu
 
@@ -34,6 +36,8 @@ Present to the user:
 > 4. audit       — Cross-platform quality audit (a11y, security, performance, copy)
 > 5. full-stack  — Orchestrate a full-stack project (web + mobile + API)
 > 6. pr-fix-all  — Fix all PR issues — review comments, CI/deploy failures, and CodeQL alerts
+> 7. observability — Cross-platform monitoring setup (Sentry, PostHog, analytics)
+> 8. testing       — Cross-platform test infrastructure and CI
 >
 > Or describe what you need and I'll suggest the right workflow.
 

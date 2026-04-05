@@ -23,6 +23,8 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | audit | `references/audit.md` | Compose stability, recomposition, architecture, a11y |
 | notifications | `references/notifications-workflow.md` | Push/local notification architecture |
 | research | `references/research.md` | Market and competitor research |
+| ui-kit | references/ui-kit.md | Compose component library |
+| chrome | references/chrome-theming.md | TopAppBar, BottomNav, NavigationRail, SystemBars theming |
 
 ### No args — Interactive menu
 
@@ -38,6 +40,8 @@ Present to the user:
 > 6. audit         — Architecture, Compose stability, quality review
 > 7. notifications — Push and local notification setup
 > 8. research      — Market and competitor research
+> 9. ui-kit        — Compose component library
+> 10. chrome       — TopAppBar, BottomNav, NavigationRail theming
 >
 > Or describe what you need and I'll suggest the right workflow.
 
