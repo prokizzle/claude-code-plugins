@@ -43,24 +43,31 @@ Present the full status matrix:
 Project Status for {App Name}
 ═════════════════════════════
 
-  infra:         ✗ No Tuist plugin or version catalog
-  architecture:  ⚠ MVVM in 4 screens
-  design-tokens: ✗ Default purple theme
-  typography:    ✗ Default Roboto
-  animations:    ✗ No premium animations
-  icons:         ⚠ Material Icons for bottom nav
-  copy:          ⚠ 8 AI-isms detected
-  monetization:  ✗ No Play Billing
-  security:      ✓ No issues
+  infra:                ✗ No Tuist plugin or version catalog
+  architecture:         ⚠ MVVM in 4 screens
+  design-tokens:        ✗ Default purple theme
+  typography:           ✗ Default Roboto
+  animations:           ✗ No premium animations
+  icons:                ⚠ Material Icons for bottom nav
+  copy:                 ⚠ 8 AI-isms detected
+  monetization:         ✗ No Play Billing
+  security:             ✓ No issues
+  project-config:       ⚠ CLAUDE.md missing build commands
+  components:           ✗ No shared Compose components
+  platform-integration: ✗ No shortcuts, widgets, or deep links
+  observability:        ✗ No Sentry or analytics configured
+  notifications:        ✗ No FCM or notification channels
 
 Plan:
-  1. init       → infra, design scaffold, monetization scaffold
+  1. init       → infra, project-config, design scaffold, monetization scaffold
   2. configure  → (nothing needed)
   3. refactor   → architecture (MVVM→Orbit MVI), icons, copy
-  4. create     → design system, animations, typography, icons, paywall
-  5. growth     → full CRO sequence
-  6. humanize   → fix 8 AI-isms
-  7. audit      → final verification
+  4. create     → design system, animations, typography, icons, paywall, components, platform-integration
+  5. configure  → observability (Sentry + analytics)
+  5.5 notify   → notifications (FCM, channels, permission flow)
+  6. growth     → full CRO sequence
+  7. humanize   → fix 8 AI-isms
+  8. audit      → final verification
 
 Proceed? [yes / adjust plan]
 ```

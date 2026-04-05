@@ -161,3 +161,95 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ API keys hardcoded in source
 - ⚠ Keys in config but not encrypted; missing ProGuard rules; cleartext allowed
 - ✓ EncryptedSharedPreferences for secrets; ProGuard enabled; cleartext disabled
+
+## Area: project-config
+
+**Primary signals:**
+- `glob **/CLAUDE.md` — Claude Code configuration
+- `glob **/.cursorrules` — Cursor rules
+- `glob **/.github/copilot-instructions.md` — Copilot instructions
+- `glob **/AGENTS.md` — Agent configuration
+
+**Quality signals:**
+- CLAUDE.md contains `./gradlew build` or `./gradlew assembleDebug` command
+- CLAUDE.md describes architecture pattern (MVI/Hilt/Compose)
+- CLAUDE.md mentions minSdk / targetSdk or deployment target
+- CLAUDE.md lists key module paths or feature structure
+- Multi-editor configs exist and are consistent with CLAUDE.md
+
+**Status:**
+- ✗ No CLAUDE.md
+- ⚠ CLAUDE.md exists but missing `./gradlew build` command or architecture description
+- ✓ Complete with build commands, architecture (MVI/Hilt/Compose), test commands, key paths
+
+## Area: components
+
+**Primary signals:**
+- `grep -r "PremiumButton\|PremiumCard\|PremiumTextField\|ToastManager" --include="*.kt"` — design-system components
+- `glob **/ui/components/**/*.kt **/designsystem/**/*.kt` — component library files
+
+**Quality signals:**
+- Count: stock `Button(` vs custom design-system button usage in feature screens
+- Count: manual card styling (`.background(` + `.clip(RoundedCornerShape`) vs shared card component
+- Check: components reference `MaterialTheme` tokens, not raw colors
+- Check: `@Preview` annotations on component files
+
+**Status:**
+- ✗ No shared `ui/components/` or `designsystem/` package
+- ⚠ Some shared Composables but no organized library or M3 theme integration
+- ✓ Organized component library with Material 3 tokens, @Preview annotations
+
+## Area: platform-integration
+
+**Primary signals:**
+- `grep -r "AppShortcutManager\|ShortcutManagerCompat" --include="*.kt"` — App Shortcuts usage
+- `glob **/res/xml/shortcuts.xml` — static shortcuts definition
+- `grep -r "AppWidgetProvider\|GlanceAppWidget" --include="*.kt"` — widget implementation
+- `grep -r "autoVerify.*true\|android\.intent\.action\.VIEW" --include="*.xml"` — deep link intent filter
+
+**Quality signals:**
+- Check: `shortcuts.xml` has at least one static shortcut
+- Check: deep link `intent-filter` includes `android:autoVerify="true"`
+- Check: Digital Asset Links file referenced for domain verification
+- Check: widget provider registered in `AndroidManifest.xml`
+
+**Status:**
+- ✗ No `shortcuts.xml`, no `AppWidgetProvider`/Glance, no deep links (`intent-filter` with `autoVerify`)
+- ⚠ Partial (e.g. deep links only, or shortcuts without widgets)
+- ✓ Shortcuts, widgets, and verified deep links all present
+
+## Area: observability
+
+**Primary signals:**
+- `grep "io.sentry" **/libs.versions.toml **/build.gradle.kts` — Sentry in version catalog or build file
+- `grep -r "SentryAndroid.init\|SentryOptions" --include="*.kt"` — Sentry SDK initialized
+- `grep -r "analytics\|FirebaseAnalytics\|Amplitude\|Mixpanel" --include="*.kt"` — analytics SDK usage
+
+**Quality signals:**
+- Check: `tracesSampleRate` > 0 (performance tracing enabled)
+- Check: DSN not hardcoded in source (build config or secrets manager)
+- Count: `try { } catch { }` blocks without `Sentry.captureException` (silent failures)
+- Check: breadcrumbs / structured logging at key decision points (navigation, purchases, auth)
+
+**Status:**
+- ✗ No Sentry in `libs.versions.toml`, no analytics SDK
+- ⚠ Partial (e.g. Firebase Analytics but no Sentry)
+- ✓ Sentry Android SDK + analytics + performance monitoring configured
+
+## Area: notifications
+
+**Primary signals:**
+- `grep "com.google.firebase:firebase-messaging" **/libs.versions.toml **/build.gradle.kts` — FCM dependency
+- `grep -r "NotificationChannel\|NotificationManager" --include="*.kt"` — notification channel creation
+- `grep -r "POST_NOTIFICATIONS" --include="*.xml"` — runtime permission declared
+- `grep -r "FirebaseMessagingService" --include="*.kt"` — FCM service implementation
+
+**Quality signals:**
+- Check: channels created at app startup (not deferred)
+- Check: runtime permission request flow implemented for Android 13+
+- Check: `onNewToken` override in `FirebaseMessagingService` for token refresh
+
+**Status:**
+- ✗ No FCM dependency, no `NotificationChannel` creation, no `POST_NOTIFICATIONS` permission
+- ⚠ FCM exists but channels not created or runtime permission not handled
+- ✓ FCM configured, channels created, permission flow implemented, `FirebaseMessagingService` present
