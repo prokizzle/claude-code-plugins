@@ -25,6 +25,27 @@ Shared audit criteria applicable to all platforms. Platform-specific audits exte
 | Auth configuration | Check auth provider setup | Proper OAuth config, no auth bypasses |
 | Input validation | Check user input handling | Sanitized at boundaries, no raw SQL/HTML injection |
 
+## Code Structure
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No single-use abstractions | Scan for functions called once, 1:1 interface-impl | Zero unnecessary abstractions |
+| No God classes | Classes >500 LOC or >10 public methods | All classes <500 LOC, <10 public methods |
+| No premature generalization | Base<T>/Abstract* with single subclass | Zero single-subclass abstractions |
+
+## Architecture
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No cargo-cult patterns | Factory/Singleton/Builder without justification | All patterns serve a clear purpose |
+| No redundant layers | Layer count per request path | ≤3 layers for simple CRUD |
+| Project style alignment | DI/architecture pattern consistency | 100% alignment with project conventions |
+
+## Error Handling
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No silent swallowing | Empty catch blocks, silent try? | Zero empty catch blocks |
+| No catch-all handlers | Generic exception catching | All catch blocks use specific error types |
+| No inappropriate fallbacks | Return nil/empty on error without context | All error paths have typed recovery |
+
 ## Performance
 
 | Check | How to Verify | Pass Criteria |
@@ -34,6 +55,26 @@ Shared audit criteria applicable to all platforms. Platform-specific audits exte
 | Memory management | Check for retain cycles / leaks | No strong reference cycles in closures/delegates |
 | Caching | Check network and image caching | Images cached (Nuke/Coil/next/image), API responses cached where appropriate |
 | Startup time | Measure cold launch | iOS: <2s. Android: <3s. Web LCP: <2.5s |
+
+## Testing Quality
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No coverage theater | Assertion density analysis | >1 meaningful assertion per test |
+| No implementation coupling | Tests reference only public API | Zero private method references in tests |
+| Edge case coverage | Error/failure/boundary test scan | Every module has error path tests |
+
+## Naming & Comments
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No generic names | handleClick, processData, utils.ts scan | Zero generic function/file names |
+| No AI comment artifacts | "This function handles..." scan | Zero AI-generated comments |
+| No stale TODOs | TODO/FIXME without linked issue | Zero unactionable TODOs |
+
+## Dependencies
+| Check | Detection | Pass Criteria |
+|---|---|---|
+| No trivial packages | Package size vs usage analysis | Zero packages replaceable by <20 LOC |
+| No unused imports | Import usage scan | Zero unused imports |
 
 ## Copy Quality
 
