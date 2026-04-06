@@ -114,9 +114,9 @@ Invoke `/premium-core growth` for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
-## Step 9: Humanize
+## Step 9: Reasoning Makeover
 
-Invoke `/premium-core humanize` to audit and fix all copy.
+Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass across all categories. Falls back to `/premium-core humanize` if reasoning makeover unavailable.
 
 ## Step 10: Audit
 

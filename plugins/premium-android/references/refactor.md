@@ -4,7 +4,7 @@ Detect and fix code-level issues. Detection-first: only refactors what needs wor
 
 ## Step 1: Detection
 
-Scan the project using `references/detection-rules.md`. Filter to areas with status `⚠ needs-work`.
+Scan the project using `references/detection-rules.md`. Load universal anti-AI detection rules from `.premium/detection/anti-ai-categories.json` (categories 1–11: anthropomorphism, generic advice, power dynamics, etc.). Filter to areas with status `⚠ needs-work`.
 
 Present findings with specifics:
 ```
@@ -106,7 +106,7 @@ If `animations` is ⚠:
 
 If `copy` is ⚠:
 
-Delegate to `premium-humanize`. Do not duplicate humanizer logic here.
+Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass. Falls back to `/premium-core humanize` if reasoning makeover unavailable. Do not duplicate humanizer logic here.
 
 ## Step 7: Verify
 
