@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web/watchOS development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "3.2.0",
+    "version": "4.0.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -58,10 +58,13 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Premium core — thinking-graph, context7, better-icons MCP servers. Shared research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "1.9.1",
+      "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
+      "version": "2.0.0",
       "category": "premium",
       "keywords": [
+        "anti-ai",
+        "makeover",
+        "reasoning",
         "research",
         "firecrawl",
         "perplexity",
@@ -71,7 +74,9 @@
         "shared",
         "thinking-graph",
         "context7",
-        "better-icons"
+        "better-icons",
+        "vibe-check",
+        "factory-droids"
       ]
     },
     {
