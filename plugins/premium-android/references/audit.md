@@ -15,6 +15,9 @@ If user specified an area, audit only that:
 
 Scan all areas using `references/detection-rules.md`. This gives the baseline ✗/⚠/✓ status for every area.
 
+### Load Shared Anti-AI Rules
+Before running platform-specific detection, load `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). Run universal detection commands alongside Android-specific checks.
+
 ## Step 3: Android-Specific Deep Checks
 
 Beyond detection signals, run deeper Android-specific audits:
@@ -125,3 +128,12 @@ Recommendations:
   /premium-android refactor animations     → add 2 micro-interactions
   /premium-core humanize                        → fix 6 AI-isms
 ```
+
+## Step 7: Makeover Mode (when invoked via reasoning makeover)
+
+If this audit was invoked through `/premium-core reasoning makeover`:
+1. Auto-fix all findings per the shared detection rules' auto-fix behavior
+2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
+3. Record all findings and fixes in thinking-graph
+4. Re-scan to verify fixes
+5. Present makeover report (see `premium-core/references/makeover.md`)

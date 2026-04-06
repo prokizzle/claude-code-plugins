@@ -9,6 +9,12 @@ For each area, run the glob/grep patterns. Classify as:
 - **⚠ Needs Work** — primary signals found but quality signals fail
 - **✓ Good** — primary + quality signals pass
 
+## Shared Base
+
+This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are Android-specific overlays (categories 12-15) plus the existing platform-specific areas.
+
+When running an audit, load the shared base FIRST, then apply these overlays.
+
 ## Area: infra
 
 **Primary signals:**
@@ -275,3 +281,50 @@ Detects whether the app uses custom rendering beyond stock Compose components.
 - Rive .riv files in assets directory
 - 50+ designer illustration assets
 - Custom View.onDraw() implementations
+
+## Area: compose-antipatterns
+
+### What to check
+- Unstable parameters causing unnecessary recomposition (non-data-class params, lambdas not remembered)
+- State managed in leaf composables instead of hoisted to ViewModel
+- `remember {}` holding values that should survive configuration changes (`rememberSaveable` or ViewModel)
+- `LaunchedEffect(Unit)` used as init block instead of ViewModel init
+- Side effects (network calls, DB writes) inside composable scope
+- `Modifier` chains >10 deep without extraction into custom modifier
+- Inline `Color(0xFF...)` instead of MaterialTheme color tokens
+
+### Status grades
+- ✗ Compose antipatterns detected: [count]
+- ✓ Idiomatic Compose throughout
+
+## Area: ai-ui-patterns
+
+### What to check
+Extends the existing Native Restraint Audit. Full "AI demo app" detection for Android:
+
+- **Material purple/pink**: Default Material 3 seed color never customized — check `colorScheme` in Theme.kt
+- **Uniform corners**: Same `RoundedCornerShape(8.dp)` on every surface — check shape usage diversity
+- **Card-ification**: Every list item, setting, or content block in a `Card` composable
+- **Faux dashboards**: `LazyVerticalGrid` with metric tiles on non-dashboard apps
+- **Glow/shimmer/parallax**: Animation effects as generic "premium" decoration
+- **iOS imitation**: Frosted glass effects, swipe-to-go-back, iOS-style tab bar at bottom with labels
+- **Bottom nav overload**: `NavigationBar` with >5 items
+- **Uniform elevation**: Every surface at the same `tonalElevation` — no visual hierarchy
+
+### Status grades
+- ✗ AI UI patterns detected: [count] — run makeover
+- ✓ UI feels intentional and Material 3 native
+
+## Area: android-accessibility-antipatterns
+
+### What to check
+- Missing `contentDescription` on `Icon`, `Image`, and custom clickable composables
+- Touch targets below 48dp (check `Modifier.size()` on interactive elements)
+- Missing `semantics { }` blocks on custom interactive components
+- Color-only status indicators (no icon or text fallback)
+- Missing TalkBack traversal order (`Modifier.semantics { traversalIndex = ... }`)
+- `clickable {}` without `role = Role.Button` in semantics
+
+### Status grades
+- ✗ AI accessibility antipatterns detected: [count]
+- ✓ Accessibility follows Material guidelines throughout
