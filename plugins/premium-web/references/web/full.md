@@ -260,7 +260,7 @@ Write all marketing copy using product-marketing-context as foundation:
 - CTA copy
 - Error messages and empty states
 
-Run ALL copy through `humanizer` to remove AI-isms.
+Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
 
 ### 4.2 CRO Sequence
 

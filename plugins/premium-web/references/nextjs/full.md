@@ -137,7 +137,7 @@ For Next.js products, make sure the growth pass considers the full relevant `mar
 
 Skips any already-completed marketing steps. Uses research data for personalization.
 
-All copy through humanizer. All visuals Nova-generated.
+Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available. All visuals Nova-generated.
 
 Email marketing setup: Resend + React Email for transactional and drip campaigns. See `references/nextjs/email-marketing.md`.
 

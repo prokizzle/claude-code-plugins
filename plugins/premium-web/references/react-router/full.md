@@ -68,6 +68,8 @@ Run `/premium-web react-router create` for the premium design system, app shell 
 
 If growth surfaces are needed, invoke the relevant marketing skills directly after product direction is stable.
 
+Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+
 ## Phase 6: Audit
 
 Run `/premium-web react-router audit`.

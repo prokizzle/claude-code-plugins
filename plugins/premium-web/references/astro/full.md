@@ -130,7 +130,7 @@ Order:
 4. Typography (Google Fonts)
 5. Icons + brand assets (Nova + better-icons)
 6. Paywall (if monetized)
-7. Humanize all copy
+7. Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
 
 **Gate:** User reviews recorded design decisions and visual output.
 
@@ -148,7 +148,7 @@ For Astro products, make sure the growth pass considers the full relevant `marke
 - **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
 - **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`, `launch-strategy`
 
-All copy through humanizer. All visuals Nova-generated.
+Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available. All visuals Nova-generated.
 
 Email marketing: Resend + React Email for transactional and drip campaigns.
 

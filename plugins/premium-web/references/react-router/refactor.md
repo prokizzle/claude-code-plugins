@@ -11,6 +11,8 @@ Look for:
 - URL state living only in local state
 - Zustand holding server truth
 
+Also load the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). Run these alongside framework-specific checks. If external signal sources are available (vibe-check-mcp, Factory Droids), query them in parallel — see `premium-core/references/shared/vibe-check-integration.md` and `premium-core/references/shared/factory-integration.md`.
+
 Present the concrete refactor opportunities before changing anything major.
 
 ## Step 2: Route-module cleanup
@@ -35,7 +37,13 @@ If the app is table/filter/form heavy, introduce or tighten:
 - TanStack Virtual for large lists/tables
 - TanStack Form only if form complexity warrants it
 
-## Step 5: Verify
+## Step 5: Copy + Anti-AI Quality Pass
+
+If copy issues or AI-isms were detected:
+
+Delegate to `/premium-core humanize` for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `/premium-core reasoning makeover`. See `premium-core/references/makeover.md`.
+
+## Step 6: Verify
 
 Run build/tests/typecheck and summarize:
 - what moved into route loaders/actions/query hooks
