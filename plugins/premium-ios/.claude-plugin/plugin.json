@@ -1,7 +1,7 @@
 {
   "name": "premium-ios",
   "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, Bedrock assets, iOS 26+ Liquid Glass. Requires premium-core plugin.",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
