@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -76,14 +76,15 @@
         "context7",
         "better-icons",
         "vibe-check",
-        "factory-droids"
+        "factory-droids",
+        "screenshots"
       ]
     },
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
-      "version": "4.2.1",
+      "version": "4.3.0",
       "category": "ios",
       "keywords": [
         "ios",
@@ -109,7 +110,7 @@
       "name": "premium-android",
       "source": "./plugins/premium-android",
       "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.8.1",
+      "version": "2.9.0",
       "category": "android",
       "keywords": [
         "android",
