@@ -9,6 +9,12 @@ For each area, run the glob/grep patterns. Classify as:
 - **⚠ Needs Work** — primary signals found but quality signals fail
 - **✓ Good** — primary + quality signals pass
 
+## Shared Base
+
+This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are iOS-specific overlays (categories 12-15) plus the existing platform-specific areas.
+
+When running an audit, load the shared base FIRST, then apply these overlays.
+
 ## Area: infra
 
 **Primary signals:**
@@ -283,3 +289,57 @@ Detects whether the app uses custom rendering beyond stock SwiftUI components.
 - Rive .riv files in bundle
 - 50+ designer illustration assets in asset catalog
 - Custom CALayer subclasses
+
+## Area: swiftui-antipatterns
+
+### What to check
+- `NavigationStack` nested >2 levels when flat path-based navigation would work
+- `GeometryReader` used for responsive layout (should use `ViewThatFits`, `Layout` protocol, or `containerRelativeFrame`)
+- `.sheet()` and `.fullScreenCover()` on every screen without differentiation
+- `@State` managing shared state across multiple views (should be `@Observable` model)
+- Manual `onAppear { Task { ... } }` data loading instead of `.task {}` modifier
+- `List { ForEach { ... } }` where plain `ForEach` in `ScrollView` would perform better
+- Inline `Color(red:green:blue:)` instead of design token colors
+
+### Status grades
+- ✗ SwiftUI antipatterns detected: [count] findings
+- ⚠ Some patterns acceptable in context (justified in code comments)
+- ✓ Idiomatic SwiftUI throughout
+
+## Area: ai-ui-patterns
+
+### What to check
+Extends the existing Generic Native AI UI Audit. Full "AI demo app" detection:
+
+- **Card-ification**: Every content piece in a rounded-corner card with shadow — check `RoundedRectangle` and `.shadow()` frequency vs distinct visual treatments
+- **Glass overuse**: `.glassEffect` or `.ultraThinMaterial` on >30% of surfaces
+- **Dashboard tiles**: `LazyVGrid` with metric cards on non-dashboard apps
+- **Hero headers**: Large title + subtitle + image at top of non-landing screens
+- **Decorative empty states**: Illustration-heavy empty states with no clear CTA
+- **Particle/confetti/glow**: Animation effects that don't celebrate a user achievement
+- **Uniform spacing**: Every gap is the same value (no visual hierarchy via spacing variation)
+- **Inter/SF Pro monotony**: No typographic personality — just system font at different weights
+- **Perfect symmetry**: Grid-locked layouts with no organic visual flow
+- **Settings card gallery**: Settings screen where every option is a card instead of grouped list
+
+### Status grades
+- ✗ AI UI patterns detected: [count] findings — run makeover
+- ⚠ Some patterns present but intentional (justified)
+- ✓ UI feels intentional and human-designed
+
+## Area: ios-accessibility-antipatterns
+
+### What to check
+AI-generated accessibility issues (beyond standard a11y audits):
+
+- Hardcoded font sizes instead of Dynamic Type (`.font(.system(size: 16))` vs `.font(.body)`)
+- Missing `accessibilityLabel` on custom interactive elements
+- Touch targets below 44x44pt (check frame sizes on Button, tap gesture views)
+- Color-only status indicators (no icon or text fallback)
+- Decorative images marked as informative (missing `accessibilityHidden(true)`)
+- Focus order following view hierarchy not logical flow
+- Missing `accessibilityAction` alternatives for gesture-only interactions
+
+### Status grades
+- ✗ AI accessibility antipatterns detected: [count]
+- ✓ Accessibility follows HIG throughout

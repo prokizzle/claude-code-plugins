@@ -31,6 +31,9 @@ If user specified an area, audit only that:
 
 Scan all areas using `references/detection-rules.md`. This gives the baseline ✗/⚠/✓ status for every area.
 
+### Load Shared Anti-AI Rules
+Before running platform-specific detection, load `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). Run universal detection commands alongside iOS-specific checks.
+
 ## Step 3: iOS-Specific Deep Checks
 
 Beyond detection signals, run deeper iOS-specific audits:
@@ -316,3 +319,12 @@ Recommendations:
   /premium-ios create app-intents            → add 3 missing intents
   /premium-core humanize                          → fix 6 AI-isms
 ```
+
+## Step 10: Makeover Mode (when invoked via reasoning makeover)
+
+If this audit was invoked through `/premium-core reasoning makeover`:
+1. Auto-fix all findings per the shared detection rules' auto-fix behavior
+2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
+3. Record all findings and fixes in thinking-graph
+4. Re-scan to verify fixes
+5. Present makeover report (see `premium-core/references/makeover.md`)
