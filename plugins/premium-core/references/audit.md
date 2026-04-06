@@ -25,6 +25,14 @@ Identify project type to adjust checks:
 
 Multiple platforms may be detected (e.g., monorepo). Audit all detected platforms.
 
+## Step 2b: Load Detection Rules
+
+Load the universal anti-AI detection rules:
+- Read `references/shared/anti-ai-detection-rules.md` — categories 1-11
+- Read the platform-specific `detection-rules.md` from the active plugin — categories 12-15
+
+These are the source of truth for what to scan and how to fix.
+
 ## Step 3: Run Checks
 
 Execute checks from `references/audit-checklist.md` for each targeted area.
@@ -43,6 +51,16 @@ After running cross-platform checks, suggest platform-specific audits:
 - **Next.js:** "Run `/premium-web:nextjs audit` for Core Web Vitals, bundle analysis, Lighthouse"
 - **Astro:** "Run `/premium-web:astro audit` for island hydration, zero-JS verification, Content Collections"
 
+## Step 3b: External Signal Sources (optional)
+
+If available, query additional signal sources in parallel with native checks:
+
+**vibe-check-mcp:** Query for architecture drift, complexity growth, structural quality. See `references/shared/vibe-check-integration.md`.
+
+**Factory Droids:** Run `droid exec` audit prompts per category. See `references/shared/factory-integration.md`.
+
+Merge external findings with native findings. Deduplicate by file:line:category. Tag each finding with its source.
+
 ## Step 4: Research Comparison
 
 If `.premium/research/competitors.json` exists, add competitive context:
@@ -58,6 +76,30 @@ Pricing: ✓ Aligned with market
 ```
 
 ## Step 5: Present Report
+
+### Example Report Output (with anti-AI categories)
+
+```
+Platform: iOS (SwiftUI, iOS 26)
+Signal Sources: Native ✓ | vibe-check ✓ | Factory ✗
+
+Code Structure:  ✗ 3 single-use abstractions, 1 God class
+Error Handling:  ✗ 5 empty catch blocks, 2 silent try?
+Architecture:    ✗ 2 cargo-cult singletons, 1 redundant layer
+Testing:         ✗ Coverage theater (92% coverage, 0.3 assertion density)
+Security:        ✓ No issues
+Performance:     ✗ 1 N+1 query
+Naming:          ✗ 4 generic function names, 2 generic file names
+Comments:        ✗ 12 AI disclaimer comments, 3 restating comments
+Dependencies:    ✓ No issues
+Copy:            ✗ 6 AI-isms detected
+Accessibility:   ✓ Passed
+Monetization:    ✓ Passed
+
+Auto-fixable: 38/42 (90%)
+Playbook-fixable: 3/42 (7%) via marketing-skills
+Novel decisions: 1/42 (2%)
+```
 
 ```
 Cross-Platform Audit Report
@@ -102,3 +144,14 @@ For each ⚠ or ✗ finding, suggest the specific verb to fix it:
 | No design tokens | `/premium-ios create` (design area) |
 | No paywall | `/premium-ios create` (monetization area) |
 | Incomplete onboarding CRO | `/premium-core growth` |
+
+## Full Makeover Mode
+
+When invoked via `/premium-core reasoning makeover` or as part of a `full` orchestrator run, the audit switches to makeover mode:
+
+1. All findings are auto-fixed (not just reported)
+2. Thinking-graph records all findings, fixes, and learnings
+3. Marketing-skills playbooks are consulted for UX-affecting changes
+4. Only truly novel product decisions pause for user input
+
+See `references/makeover.md` for the complete 9-step flow.
