@@ -6,6 +6,8 @@ Improve existing watchOS code for architecture, battery efficiency, connectivity
 
 Scan using `references/detection-rules.md`. Filter to areas with status `⚠ needs-work`.
 
+Load anti-AI detection rules from `.premium/shared/detection-rules.md` (includes vibe-check-mcp signals and Factory Droids assessment). These identify AI-generated patterns, synthetic content, and low-effort output before refactoring begins.
+
 Present findings:
 ```
 Areas needing refactor:

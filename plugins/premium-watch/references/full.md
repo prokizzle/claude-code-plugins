@@ -112,9 +112,9 @@ Run growth only if:
 - Watch app has its own onboarding
 - Watch is a standalone purchase
 
-## Step 9: Humanize
+## Step 9: Reasoning Makeover
 
-Invoke `/premium-core humanize` to audit and fix all watch copy.
+Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass.
 
 Watch-specific humanize rules:
 - Max 20 characters per label
