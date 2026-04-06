@@ -1,7 +1,7 @@
 {
   "name": "premium-android",
   "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3 design system, Lottie Compose, Play Billing 7+, Bedrock assets",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"

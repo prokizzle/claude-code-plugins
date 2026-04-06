@@ -83,7 +83,7 @@
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
-      "version": "4.2.0",
+      "version": "4.2.1",
       "category": "ios",
       "keywords": [
         "ios",
@@ -109,7 +109,7 @@
       "name": "premium-android",
       "source": "./plugins/premium-android",
       "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "category": "android",
       "keywords": [
         "android",
@@ -163,7 +163,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "category": "web",
       "keywords": [
         "nextjs",
@@ -199,7 +199,7 @@
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "1.0.0",
+      "version": "2.0.1",
       "category": "watchos",
       "keywords": [
         "watchos",
