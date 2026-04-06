@@ -95,6 +95,19 @@ Shared audit criteria applicable to all platforms. Platform-specific audits exte
 | Paywall display | Test paywall triggers | Shows at correct feature gates, dismissible |
 | Subscription management | Test upgrade/downgrade/cancel | All paths handled, cancel includes save offer |
 
+## Screenshots
+
+| Check | How to Verify | Pass Criteria |
+|-------|--------------|------------------|
+| Screenshot dimensions | Validate against store requirements per device | All screenshots match required dimensions |
+| No placeholder text | Scan for "Lorem ipsum", "TODO", "placeholder" in composed images | Zero placeholder text detected |
+| No debug indicators | Scan for status bar anomalies, debug banners | Clean status bars, no debug UI |
+| Brand consistency | Compare screenshot colors/fonts against design tokens | Screenshots use app's actual brand, not defaults |
+| ASO keyword coverage | Check headlines against target keywords | ≥3 screenshots contain target keywords |
+| Anti-AI visual variety | Compare layout variation across screenshot set | <80% identical layout structure |
+| Headline quality | Run headlines through humanizer | Zero AI-isms in screenshot text |
+| Metadata completeness | Check `.screenshots/metadata/` for all required files | description, keywords, release_notes, promotional_text all present |
+
 ## Research Comparison (if available)
 
 If `.premium/research/` exists, compare audit findings against competitor standards:
