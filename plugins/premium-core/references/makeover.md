@@ -13,10 +13,23 @@ If a marketing-skills skill covers the change (onboarding step count, paywall la
 ## Invocation
 
 ```
-/premium-core reasoning makeover
+/premium-core reasoning makeover           # full makeover — detect + auto-fix
+/premium-core reasoning makeover dry-run   # detect + report only, no fixes
 ```
 
 Or invoked automatically as part of `/premium-ios audit`, `/premium-android audit`, `/premium-web audit` when running the `full` orchestrator.
+
+## Dry Run Mode
+
+When invoked with `dry-run`, the makeover runs Steps 1-5 (Recall → Frame → Detect → Relate → Classify) but **skips Steps 6-7 (Fix and Verify)**. Steps 8-9 (Learn and Report) still run — patterns are still persisted and the full report is presented.
+
+This lets you preview exactly what the makeover would change before committing to it. The report shows:
+- Every finding with its category, severity, file:line, and description
+- The classification (auto-fix / playbook-fix / novel-decision) each finding would receive
+- Which signal sources contributed (native / vibe-check / factory)
+- Recurrences from prior sessions
+
+After reviewing the dry-run report, run `/premium-core reasoning makeover` (without `dry-run`) to execute all fixes.
 
 ## Flow
 

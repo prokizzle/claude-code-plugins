@@ -13,6 +13,7 @@ Routes to the right reasoning workflow based on the sub-command.
 |---|---|---|
 | (none) | `references/reasoning-standalone.md` | Standalone thinking-graph reasoning — the 6-step Recall → Frame → Reason → Research → Decide → Learn flow |
 | `makeover` | `references/makeover.md` | Anti-AI quality makeover — detect/classify/fix/verify/learn/report across all antipattern categories |
+| `makeover dry-run` | `references/makeover.md` | Dry run — detect/classify/report only, no fixes applied |
 | `diagnose` | `references/reasoning-standalone.md` | Structured debugging — same flow as standalone, framed for bug investigation |
 | `decide` | `references/reasoning-standalone.md` | Architecture decision — same flow as standalone, framed for decision-making |
 
@@ -29,6 +30,10 @@ Read `references/makeover.md` and follow the 9-step makeover flow. This invokes:
 - `references/shared/factory-integration.md` — Factory Droids signals (if available)
 - `references/shared/vibe-check-integration.md` — vibe-check-mcp signals (if available)
 - Platform-specific `detection-rules.md` from the active platform plugin
+
+### `makeover dry-run`
+
+Read `references/makeover.md`. Follow the flow but skip Steps 6-7 (Fix and Verify). Run detection, classification, and reporting only. See the "Dry Run Mode" section in makeover.md.
 
 ### `diagnose`
 
