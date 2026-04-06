@@ -4,7 +4,9 @@ Detect and fix code-level issues. Detection-first: only refactors what needs wor
 
 ## Step 1: Detection
 
-Scan the project using `references/detection-rules.md`. Load universal anti-AI detection rules from `.premium/detection/anti-ai-categories.json` (categories 1–11: anthropomorphism, generic advice, power dynamics, etc.). Filter to areas with status `⚠ needs-work`.
+Scan the project using `references/detection-rules.md`. Filter to areas with status `⚠ needs-work`.
+
+Also load the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). Run these alongside platform-specific checks. If external signal sources are available (vibe-check-mcp, Factory Droids), query them in parallel — see `premium-core/references/shared/vibe-check-integration.md` and `premium-core/references/shared/factory-integration.md`.
 
 Present findings with specifics:
 ```

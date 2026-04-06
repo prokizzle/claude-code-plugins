@@ -16,6 +16,8 @@ Do not proceed without this file.
 
 Scan the project using `references/detection-rules.md`. Filter to areas with status `⚠ needs-work`.
 
+Also load the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). Run these alongside platform-specific checks. If external signal sources are available (vibe-check-mcp, Factory Droids), query them in parallel — see `premium-core/references/shared/vibe-check-integration.md` and `premium-core/references/shared/factory-integration.md`.
+
 Present findings with specifics:
 ```
 Refactoring opportunities:
@@ -386,7 +388,7 @@ Invoke `/sentry-setup-logging` skill to add breadcrumbs to:
 
 If `copy` is ⚠:
 
-Delegate to `premium-humanize`. Do not duplicate humanizer logic here.
+Delegate to `/premium-core humanize` for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `/premium-core reasoning makeover`. See `premium-core/references/makeover.md`.
 
 ## Step 14: Update Project Configuration Files
 
