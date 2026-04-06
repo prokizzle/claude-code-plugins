@@ -55,6 +55,8 @@ After running cross-platform checks, suggest platform-specific audits:
 
 If available, query additional signal sources in parallel with native checks:
 
+**Auggie (MCP preferred, CLI fallback):** Query codebase architecture, conventions, dependency chains. Contextualizes native findings and discovers relationship-based antipatterns. See `references/shared/auggie-integration.md`.
+
 **vibe-check-mcp:** Query for architecture drift, complexity growth, structural quality. See `references/shared/vibe-check-integration.md`.
 
 **Factory Droids:** Run `droid exec` audit prompts per category. See `references/shared/factory-integration.md`.
@@ -81,7 +83,7 @@ Pricing: ✓ Aligned with market
 
 ```
 Platform: iOS (SwiftUI, iOS 26)
-Signal Sources: Native ✓ | vibe-check ✓ | Factory ✗
+Signal Sources: Native ✓ | Auggie ✓ | vibe-check ✓ | Factory ✗
 
 Code Structure:  ✗ 3 single-use abstractions, 1 God class
 Error Handling:  ✗ 5 empty catch blocks, 2 silent try?

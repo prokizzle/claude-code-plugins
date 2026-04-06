@@ -246,17 +246,23 @@ A comprehensive reference for identifying AI-generated or low-quality code patte
 
 ## 11. External Signal Sources
 
-### Factory Droids Output
-**Pattern**: Code matching patterns from Factory Droids analysis.
-**Reference**: Use `factory-droids-mcp` for structural analysis.
-**Severity**: Varies by pattern
-**Auto-fix**: Address pattern as specified by Droids output
+### Auggie (MCP preferred, CLI fallback)
 
-### Vibe-Check MCP
-**Pattern**: Subjective quality signals (naming, organization, patterns).
-**Reference**: Use `vibe-check-mcp` for code smell scanning.
-**Severity**: Varies by signal
-**Auto-fix**: Manual review based on MCP recommendations
+Codebase intelligence via real-time index. See `shared/auggie-integration.md`.
+
+Signals consumed: architecture pattern identification, dependency chain analysis, redundant layer detection, semantic relationship mapping, convention drift. Auggie contextualizes native findings (confirms whether a singleton is cargo-cult or intentional) and discovers antipatterns that grep can't find (unused abstractions in the dependency chain, layers that only forward calls).
+
+### Factory Droids (when `droid` on PATH)
+
+See `shared/factory-integration.md`.
+
+Signals consumed: cyclomatic complexity, coverage quality analysis, lint/format violations, compile warnings, dependency graph issues, security scan results.
+
+### vibe-check-mcp (when server available)
+
+See `shared/vibe-check-integration.md`.
+
+Signals consumed: architecture drift detection, complexity growth alerts, structural quality scoring.
 
 ---
 

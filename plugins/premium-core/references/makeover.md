@@ -72,7 +72,13 @@ Run all signal sources in parallel:
 - Query architecture drift, complexity growth, structural quality
 - Each finding → `think({ type: "detection", source: "vibe-check", ... })`
 
-**3c. Factory Droids (if `droid` on PATH):**
+**3c. Auggie (if MCP or CLI available):**
+- Query codebase architecture, conventions, dependency chains per `shared/auggie-integration.md`
+- Contextualizes native findings (confirms cargo-cult vs intentional patterns)
+- Discovers relationship-based antipatterns grep can't find (redundant layers, unused abstractions)
+- Each finding → `think({ type: "detection", source: "auggie", ... })`
+
+**3d. Factory Droids (if `droid` on PATH):**
 - Run `droid exec` prompts per `shared/factory-integration.md`
 - Parse JSON output
 - Each finding → `think({ type: "detection", source: "factory", ... })`
@@ -177,6 +183,7 @@ Output format:
 
 ### Signal Sources
 - Native detection: ✓ (11 categories)
+- Auggie: ✓ / ✗ not available
 - vibe-check-mcp: ✓ / ✗ not available
 - Factory Droids: ✓ / ✗ not available
 
