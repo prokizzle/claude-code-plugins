@@ -9,6 +9,12 @@ For each area, run the glob/grep patterns. Classify as:
 - **⚠ Needs Work** — primary signals found but quality signals fail
 - **✓ Good** — primary + quality signals pass
 
+## Shared Base
+
+This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are web/framework-specific overlays plus existing areas.
+
+When running an audit, load the shared base FIRST, then apply these overlays.
+
 ## Area: infra
 
 **Primary signals:**
@@ -260,3 +266,53 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ No event bus; background work done in route handlers
 - ⚠ Some Inngest functions but critical flows still synchronous
 - ✓ Inngest for all background work; webhooks routed through event bus
+
+## Area: nextjs-antipatterns
+
+### What to check
+- `"use client"` on components that could be Server Components (no useState/useEffect/event handlers)
+- `useEffect` for data fetching instead of Server Components or Route Handlers
+- Client-side `fetch` in `useEffect` when server actions would work
+- `useState` + `useEffect` for data that should live in server component props
+- Nested `layout.tsx` files creating unnecessary layout nesting
+- `next/dynamic` with `ssr: false` on components that don't need client-only rendering
+
+### Status grades
+- ✗ Next.js antipatterns detected: [count]
+- ✓ Idiomatic Next.js App Router usage
+
+## Area: ai-ui-patterns
+
+### What to check
+The "AI demo app" look for web:
+
+- **SaaS template order**: Hero → Features grid → Pricing → CTA always in that exact order
+- **shadcn/ui cargo-cult**: Components used with zero customization — default Zinc palette, default radii
+- **Dark mode = inverted**: No separate dark palette, just `dark:` variants flipping light values
+- **Tailwind soup**: `className` strings >100 characters — extract to component or `cn()` utility
+- **Magic numbers**: `w-[237px]`, `mt-[13px]` — arbitrary values defeating the design system
+- **Copy-paste responsive**: `md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` on every grid
+- **Inter/Figtree everywhere**: System font with no typographic personality
+- **Pastel gradient sameness**: Backgrounds using purple-to-blue or pink-to-orange gradients
+- **Missing states**: No loading, error, or empty states — just the happy path
+- **Div soup**: `<div role="button">` instead of `<button>`, `<div>` list items instead of `<li>`
+
+### Status grades
+- ✗ AI UI patterns detected: [count] — run makeover
+- ✓ UI has distinct personality and follows web standards
+
+## Area: web-accessibility-antipatterns
+
+### What to check
+- ARIA theater: `aria-label` on decorative divs, roles on wrong elements
+- Missing alt text on `<img>` or generic alt="image"
+- Tab order following DOM not logical flow
+- Color-only status indicators
+- Touch/click targets below 44x44px on interactive elements
+- Missing `<label>` elements on form inputs (using placeholder as label)
+- Heading level skips (h1 → h3)
+- Missing skip-to-content link
+
+### Status grades
+- ✗ AI web accessibility antipatterns detected: [count]
+- ✓ WCAG 2.1 AA compliant

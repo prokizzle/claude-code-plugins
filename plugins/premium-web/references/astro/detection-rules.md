@@ -9,6 +9,12 @@ For each area, run the glob/grep patterns. Classify as:
 - **⚠ Needs Work** — primary signals found but quality signals fail
 - **✓ Good** — primary + quality signals pass
 
+## Shared Base
+
+This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are web/framework-specific overlays plus existing areas.
+
+When running an audit, load the shared base FIRST, then apply these overlays.
+
 ## Area: infra
 
 **Primary signals:**
@@ -293,3 +299,34 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ No CMS dependency, Content Collections only
 - ⚠ CMS installed but no preview mode or missing webhooks
 - ✓ CMS + preview mode + webhooks + content validation
+
+## Area: astro-antipatterns
+
+### What to check
+- `client:load` on components that could be static `.astro` files
+- React/Vue/Svelte components for content that has no interactivity
+- Islands with `client:visible` on above-the-fold content (should be `client:load` or static)
+- Missing `transition:animate` on View Transitions-eligible pages
+- Fetching data in client-side JS when Astro content collections or `Astro.glob()` would work
+
+### Status grades
+- ✗ Astro antipatterns detected: [count]
+- ✓ Idiomatic Astro usage — static-first, islands only where needed
+
+## Area: ai-ui-patterns
+
+### What to check
+Same as Next.js `ai-ui-patterns` area — the "AI demo app" look is framework-agnostic. Apply all the same checks (SaaS template order, Tailwind soup, magic numbers, missing states, div soup, etc.)
+
+### Status grades
+- ✗ AI UI patterns detected: [count] — run makeover
+- ✓ UI has distinct personality and follows web standards
+
+## Area: web-accessibility-antipatterns
+
+### What to check
+Same as Next.js `web-accessibility-antipatterns` area. Apply all checks.
+
+### Status grades
+- ✗ AI web accessibility antipatterns detected: [count]
+- ✓ WCAG 2.1 AA compliant

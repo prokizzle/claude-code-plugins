@@ -9,6 +9,12 @@ For each area, run the glob/grep patterns. Classify as:
 - **⚠ Needs Work** — primary signals found but quality signals fail
 - **✓ Good** — primary + quality signals pass
 
+## Shared Base
+
+This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are web/framework-specific overlays plus existing areas.
+
+When running an audit, load the shared base FIRST, then apply these overlays.
+
 ## Area: infra
 
 **Primary signals:**
@@ -244,3 +250,34 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ No `meta` exports in route files; no sitemap route; no robots.txt route
 - ⚠ Basic `meta` export on some routes but missing OG tags; no structured data; static sitemap
 - ✓ `meta` exports on all public routes; dynamic sitemap; robots.txt; JSON-LD on key pages
+
+## Area: react-router-antipatterns
+
+### What to check
+- Client-side `useEffect` data fetching instead of `loader` functions
+- Form submission via `onSubmit` + `fetch` instead of `action` functions
+- Missing `<Await>` for deferred data — blocking render on slow data
+- `useNavigate()` for programmatic navigation where `<Link>` would work
+- Route-level `ErrorBoundary` missing (falls through to root error)
+
+### Status grades
+- ✗ React Router antipatterns detected: [count]
+- ✓ Idiomatic React Router v7 usage
+
+## Area: ai-ui-patterns
+
+### What to check
+Same as Next.js `ai-ui-patterns` area. Apply all checks.
+
+### Status grades
+- ✗ AI UI patterns detected: [count] — run makeover
+- ✓ UI has distinct personality and follows web standards
+
+## Area: web-accessibility-antipatterns
+
+### What to check
+Same as Next.js `web-accessibility-antipatterns` area. Apply all checks.
+
+### Status grades
+- ✗ AI web accessibility antipatterns detected: [count]
+- ✓ WCAG 2.1 AA compliant
