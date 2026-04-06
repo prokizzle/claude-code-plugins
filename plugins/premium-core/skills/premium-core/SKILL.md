@@ -25,6 +25,7 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | testing | `${CLAUDE_PLUGIN_ROOT}/references/testing.md` | Cross-platform test infrastructure and CI |
 | setup-coderabbit | `${CLAUDE_PLUGIN_ROOT}/references/setup-coderabbit.md` | Generate project-customized .coderabbit.yaml for automated code review |
 | setup-automation | `${CLAUDE_PLUGIN_ROOT}/references/setup-automation.md` | Hooks, permissions, skill discovery via claude-automation-recommender + find-skills |
+| screenshots | `${CLAUDE_PLUGIN_ROOT}/references/screenshots.md` | Screenshot pipeline — capture, compose, quality-check, metadata sync, upload |
 
 ### No args — Interactive menu
 
