@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "category": "premium",
       "keywords": [
         "anti-ai",

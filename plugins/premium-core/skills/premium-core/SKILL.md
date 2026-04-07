@@ -1,6 +1,6 @@
 ---
 name: premium-core
-description: Use when running shared premium workflows — research, growth CRO, copy humanization, cross-platform audit, or full-stack orchestration. Run without args for guided selection.
+description: Use when running shared premium workflows — research, growth CRO, copy humanization, cross-platform audit, full-stack orchestration, or configuring Swift/iOS tooling like SourceKit-LSP. Run without args for guided selection.
 ---
 
 ## Plugin Root
@@ -26,6 +26,7 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | setup-coderabbit | `${CLAUDE_PLUGIN_ROOT}/references/setup-coderabbit.md` | Generate project-customized .coderabbit.yaml for automated code review |
 | setup-automation | `${CLAUDE_PLUGIN_ROOT}/references/setup-automation.md` | Hooks, permissions, skill discovery via claude-automation-recommender + find-skills |
 | screenshots | `${CLAUDE_PLUGIN_ROOT}/references/screenshots.md` | Screenshot pipeline — capture, compose, quality-check, metadata sync, upload |
+| sourcekit-lsp | `${CLAUDE_PLUGIN_ROOT}/references/sourcekit-lsp.md` | Configure .sourcekit-lsp/config.json for Swift/iOS/watchOS/tvOS projects |
 
 ### No args — Interactive menu
 
@@ -43,6 +44,7 @@ Present to the user:
 > 8. testing          — Cross-platform test infrastructure and CI
 > 9. setup-coderabbit — Generate .coderabbit.yaml for automated PR code review
 > 10. setup-automation — Hooks, permissions, and skill discovery for Claude Code
+> 11. sourcekit-lsp   — Configure .sourcekit-lsp/config.json for Swift projects
 >
 > Or describe what you need and I'll suggest the right workflow.
 
