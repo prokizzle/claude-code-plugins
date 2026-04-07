@@ -27,8 +27,10 @@ If no PR found, ask user to create one first.
 
 Use the CodeRabbit autofix skill's thread-fetching approach:
 
+> **Important**: Always prefix `gh api` with `NO_COLOR=1` when saving output to a temp file for programmatic parsing. Without it, `gh` embeds ANSI color escape codes in the JSON, causing `json.load` to fail with a parse error.
+
 ```bash
-gh api graphql -f query='
+NO_COLOR=1 gh api graphql -f query='
 query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -81,7 +83,7 @@ Same GraphQL query, filter threads where:
 Also fetch code scanning alerts directly:
 
 ```bash
-gh api repos/{owner}/{repo}/code-scanning/alerts?ref=$(git branch --show-current) \
+NO_COLOR=1 gh api repos/{owner}/{repo}/code-scanning/alerts?ref=$(git branch --show-current) \
   --jq '.[] | select(.state == "open") | {rule: .rule.id, severity: .rule.security_severity_level // .rule.severity, description: .rule.description, path: .most_recent_instance.location.path, start_line: .most_recent_instance.location.start_line, end_line: .most_recent_instance.location.end_line}'
 ```
 
@@ -316,7 +318,7 @@ For each fixed issue, resolve the review thread:
 
 ```bash
 # Get thread IDs from the GraphQL response and resolve them
-gh api graphql -f query='
+NO_COLOR=1 gh api graphql -f query='
 mutation($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
     thread { isResolved }
