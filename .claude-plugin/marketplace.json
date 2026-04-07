@@ -252,6 +252,14 @@
         "notarization",
         "sparkle"
       ]
+    },
+    {
+      "name": "rooks",
+      "source": "./plugins/rooks",
+      "description": "Comprehensive skills for the Rooks React hooks library — intercepts custom hook writing and routes to the right Rooks hook",
+      "version": "1.0.0",
+      "category": "web",
+      "keywords": ["react", "hooks", "rooks", "debounce", "state", "events", "performance"]
     }
   ]
 }

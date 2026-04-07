@@ -1,0 +1,13 @@
+{
+  "name": "rooks",
+  "description": "Comprehensive skills for the Rooks React hooks library — orchestrator checks Rooks before writing custom hooks",
+  "version": "1.0.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": ["react", "hooks", "rooks", "debounce", "state", "events", "performance"],
+  "license": "MIT"
+}

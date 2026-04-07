@@ -50,5 +50,6 @@ Present to the user:
 8. `explore` is the plugin-level discovery and stack-selection phase. Framework-specific skills use `research` for platform-specific enrichment after a framework has been chosen.
 9. When delegating to framework-specific skills, invoke them directly (e.g., `/premium-web nextjs init`, `/premium-web react-router full`, `/premium-web tanstack full`)
 10. When delegating to other plugins, invoke them directly (e.g., `/premium-core research`)
-11. Before any provider-specific work (AWS, Bedrock, Vercel, Firebase/gcloud, Sentry, Linear, Supabase, Neon), follow `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md`: prefer MCP/CLI, authenticate first, discover org/project/profile context, and use `/find-skills` if support is missing.
-12. For growth, conversion, SEO, content, paid acquisition, and launch work, default to `/premium-core growth` so the full `marketing-skills` surface is considered rather than only the legacy CRO subset.
+11. Before writing any React hooks or custom React utility logic, invoke `/rooks` to check if a Rooks hook already solves the problem.
+12. Before any provider-specific work (AWS, Bedrock, Vercel, Firebase/gcloud, Sentry, Linear, Supabase, Neon), follow `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md`: prefer MCP/CLI, authenticate first, discover org/project/profile context, and use `/find-skills` if support is missing.
+13. For growth, conversion, SEO, content, paid acquisition, and launch work, default to `/premium-core growth` so the full `marketing-skills` surface is considered rather than only the legacy CRO subset.
