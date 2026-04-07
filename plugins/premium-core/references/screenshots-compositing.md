@@ -21,8 +21,13 @@ else
   exit 1
 fi
 
-# Optional easy-frame check
-if command -v easy-frame &> /dev/null; then
+# Optional easy-frame check (Swift CLI — github.com/alschmut/EasyFrameCommand)
+# Install: clone repo, then run with `swift run easy-frame <path>`
+# Or build once: `swift build -c release`, copy binary to PATH
+EASY_FRAME_REPO="${EASY_FRAME_REPO:-$HOME/.easy-frame}"
+if [ -d "$EASY_FRAME_REPO/Package.swift" ]; then
+  HAS_EASY_FRAME=true
+elif command -v easy-frame &> /dev/null; then
   HAS_EASY_FRAME=true
 else
   HAS_EASY_FRAME=false
@@ -80,7 +85,45 @@ $IM identify "$RESIZED_PNG"  # Should show WIDTHxHEIGHT
 
 Add device bezel using easy-frame (preferred) or ImageMagick fallback:
 
-#### Option A: easy-frame (Preferred)
+#### Option A: easy-frame (Preferred — github.com/alschmut/EasyFrameCommand)
+
+easy-frame uses an `EasyFrame.json` config file and a directory convention. It reads raw screenshots from `raw-screenshots/{locale}/` and outputs framed screenshots to `screenshots/{locale}/`.
+
+**Setup (one-time):**
+```bash
+# Clone to a known location
+git clone https://github.com/alschmut/EasyFrameCommand.git ~/.easy-frame
+# Or build a standalone binary
+cd ~/.easy-frame && swift build -c release
+cp .build/release/easy-frame /usr/local/bin/easy-frame
+```
+
+**EasyFrame.json** (place in `.screenshots/raw-screenshots/`):
+```json
+{
+  "pages": [
+    {
+      "languages": [
+        { "locale": "en-US", "title": "Headline Text", "description": "Subtext" }
+      ],
+      "screenshot": "1-screen-name"
+    }
+  ]
+}
+```
+
+**Run:**
+```bash
+# From cloned repo
+swift run easy-frame .screenshots
+
+# Or if binary is on PATH
+easy-frame .screenshots
+```
+
+easy-frame reads `raw-screenshots/` and outputs to `screenshots/`. It uses SwiftUI + ImageRenderer internally (~400 lines of Swift). Fork the repo for custom layouts — edit `Sources/EasyFrameCommand/View/ScreenshotDesignView.swift`.
+
+**Supported devices:** See `Sources/EasyFrameCommand/Model/SupportedDevice.swift`. Device frames sourced from fastlane/frameit-frames.
 
 ```bash
 DEVICE_ID="iPhone16ProMax"  # Device identifier for easy-frame

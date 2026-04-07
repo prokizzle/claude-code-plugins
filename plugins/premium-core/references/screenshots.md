@@ -7,7 +7,10 @@ Automates the full App Store / Play Store screenshot lifecycle. Run `/premium-co
 Check for required tools before running:
 - ImageMagick: `command -v magick` or `command -v convert` — install with `brew install imagemagick`
 - Fastlane: `command -v fastlane` — install with `gem install fastlane`
-- Optional: easy-frame for device bezels: `command -v easy-frame`
+- Optional: easy-frame for device bezels (github.com/alschmut/EasyFrameCommand)
+  - Install: `git clone https://github.com/alschmut/EasyFrameCommand.git ~/.easy-frame`
+  - Build: `cd ~/.easy-frame && swift build -c release && cp .build/release/easy-frame /usr/local/bin/`
+  - Or run directly: `cd ~/.easy-frame && swift run easy-frame <path>`
 
 Fail fast with install instructions if required tools missing.
 
