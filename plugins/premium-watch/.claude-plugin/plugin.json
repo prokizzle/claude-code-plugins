@@ -1,27 +1,27 @@
 {
-    "name": "premium-watch",
-    "description": "watchOS design patterns and best practices across 8 app categories. Covers glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, and watchOS 26 features.",
-    "version": "2.0.1",
-    "author": {
-        "name": "feeling-mindful",
-        "url": "https://github.com/feeling-mindful"
-    },
-    "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-    "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-    "keywords": [
-        "watchos",
-        "apple-watch",
-        "wearable",
-        "swiftui",
-        "complications",
-        "widgetkit",
-        "haptics",
-        "digital-crown",
-        "glanceability",
-        "fitness",
-        "health",
-        "smart-stack",
-        "live-activities"
-    ],
-    "license": "MIT"
+  "name": "premium-watch",
+  "description": "watchOS design patterns and best practices across 8 app categories. Covers glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, and watchOS 26 features.",
+  "version": "2.1.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": [
+    "watchos",
+    "apple-watch",
+    "wearable",
+    "swiftui",
+    "complications",
+    "widgetkit",
+    "haptics",
+    "digital-crown",
+    "glanceability",
+    "fitness",
+    "health",
+    "smart-stack",
+    "live-activities"
+  ],
+  "license": "MIT"
 }

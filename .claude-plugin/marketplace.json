@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -200,7 +200,7 @@
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "category": "watchos",
       "keywords": [
         "watchos",
@@ -222,7 +222,7 @@
       "name": "premium-tvos",
       "source": "./plugins/premium-tvos",
       "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "tvos",
       "keywords": [
         "tvos",

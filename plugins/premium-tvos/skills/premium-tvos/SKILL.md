@@ -1,6 +1,6 @@
 ---
 name: premium-tvos
-description: Use when building or improving a tvOS 26 app — focus engine, Siri Remote, 10-foot UI, Top Shelf, Liquid Glass. Sub-commands: full, init, create, refactor, audit, research.
+description: Use when building or improving a tvOS 26 app — focus engine, Siri Remote, 10-foot UI, Top Shelf, Liquid Glass. Sub-commands: full, init, create, refactor, audit, research, screenshots.
 ---
 
 ## Plugin Root
@@ -21,6 +21,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | refactor | `references/tvos-focus-engine.md` + `references/tvos-detection-rules.md` | Fix focus issues, remote input, 10-foot violations |
 | audit | `references/tvos-detection-rules.md` + `references/tvos-hig.md` | Full tvOS quality scan + Axiom deep analysis |
 | research | `references/tvos-hig.md` + `references/tvos-navigation.md` | Market research + Apple TV platform capabilities |
+| screenshots | `references/screenshots-capture.md` | App Store screenshot capture and upload for tvOS |
 
 ### No args — Interactive menu
 
@@ -33,7 +34,8 @@ Present to the user:
 > 3. create   — Build screens: focus engine, horizontal shelves, playback, Top Shelf
 > 4. refactor — Fix focus management, remote input, 10-foot UI violations
 > 5. audit    — tvOS quality scan: focus, navigation, typography, accessibility
-> 6. research — Market research + Apple TV platform capabilities
+> 6. research     — Market research + Apple TV platform capabilities
+> 7. screenshots  — App Store screenshot capture and upload
 >
 > Or describe what you need and I'll suggest the right workflow.
 

@@ -1,6 +1,6 @@
 ---
 name: premium-watch
-description: Use when designing or building watchOS apps, implementing WatchKit/SwiftUI watch interfaces, choosing watch interaction patterns, designing complications, or optimizing for wrist-worn glanceability. Accepts sub-commands: full, init, configure, create, refactor, audit, research, design-patterns. Run without args for guided selection.
+description: Use when designing or building watchOS apps, implementing WatchKit/SwiftUI watch interfaces, choosing watch interaction patterns, designing complications, or optimizing for wrist-worn glanceability. Accepts sub-commands: full, init, configure, create, refactor, audit, research, design-patterns, screenshots. Run without args for guided selection.
 ---
 
 ## Plugin Root
@@ -23,6 +23,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | audit | `references/audit.md` | 14-area quality scan |
 | research | `references/research.md` | watchOS market research |
 | design-patterns | `references/design-patterns.md` | Category-specific watch UX patterns (fitness, health, productivity, etc.) |
+| screenshots | `references/screenshots-capture.md` | App Store screenshot capture and upload for watchOS |
 
 ### No args — Interactive menu
 
@@ -38,6 +39,7 @@ Present to the user:
 > 6. audit           — 14-area quality scan
 > 7. research        — watchOS market research
 > 8. design-patterns — Category-specific watch UX patterns reference
+> 9. screenshots    — App Store screenshot capture and upload
 >
 > Or describe what you need and I'll suggest the right workflow.
 

@@ -32,7 +32,10 @@ Run once per project, or when screenshot strategy needs refresh.
 
 1. Detect platforms from project structure:
    - iOS: presence of `*.xcodeproj`, `*.xcworkspace`, `Package.swift`, or `Tuist/`
+   - watchOS: iOS project detected + any target with `WKExtension` or `watchkitapp` entitlement, or `*.watchkitapp` bundle
+   - tvOS: iOS project detected + any target with deployment target `appletvos`, or `TVTopShelfExtension`
    - Android: presence of `build.gradle`, `build.gradle.kts`, or `settings.gradle`
+   - Capture only platforms that have screenshot-eligible targets (require App Store listing)
 
 2. Query Auggie for app context:
    - App category, main user-facing screens, existing screenshot/UI tests
@@ -60,9 +63,20 @@ Run once per project, or when screenshot strategy needs refresh.
    │   ├── hero.yaml
    │   └── standard.yaml
    ├── assets/
-   ├── raw/          (add to .gitignore)
+   ├── raw/              (add to .gitignore)
+   │   ├── ios/
+   │   ├── watch/
+   │   ├── tvos/
+   │   └── android/
    ├── composed/
+   │   ├── ios/
+   │   ├── watch/
+   │   ├── tvos/
+   │   └── android/
    └── metadata/
+       ├── en-US/
+       ├── watch/en-US/   (watch-specific overrides)
+       └── apple_tv/en-US/ (tvOS-specific overrides)
    ```
 
 8. Add `.screenshots/raw/` to `.gitignore`
@@ -90,6 +104,24 @@ Read `premium-android/references/screenshots-capture.md` and follow its instruct
 3. Configure Gradle screenshot task
 4. Run `./gradlew screenshotTest` or `./gradlew updateScreenshotTest`
 5. Move output to `.screenshots/raw/android/`
+
+### watchOS Capture
+
+Read `premium-watch/references/screenshots-capture.md` and follow its instructions:
+1. Check for existing watch screenshot tests (separate target from iOS)
+2. If missing, generate `WatchScreenshotTests.swift` targeting the Watch App scheme
+3. Configure `Snapfile` for all 4 watch sizes (40mm, 44mm, 45mm, 49mm)
+4. Run `fastlane snapshot`
+5. Move output to `.screenshots/raw/watch/`
+
+### tvOS Capture
+
+Read `premium-tvos/references/screenshots-capture.md` and follow its instructions:
+1. Check for existing tvOS screenshot tests
+2. If missing, generate `TVScreenshotTests.swift` using `XCUIRemote` for navigation
+3. Configure `Snapfile` for Apple TV 4K simulator
+4. Run `fastlane snapshot`
+5. Move output to `.screenshots/raw/tvos/`
 
 ## Step 3: Compose
 
@@ -190,7 +222,9 @@ Pushes screenshots and metadata to stores.
 1. Show upload summary (platforms, screenshot count, metadata files)
 2. Wait for user confirmation — this is the only pause point in the pipeline
 3. iOS: `fastlane deliver --screenshots_path .screenshots/composed/ios --metadata_path .screenshots/metadata --skip_binary_upload true --force`
-4. Android: `fastlane supply --screenshots_path .screenshots/composed/android --metadata_path .screenshots/metadata --skip_upload_apk true`
+4. watchOS: `fastlane deliver --screenshots_path .screenshots/composed/watch --metadata_path .screenshots/metadata --skip_binary_upload true --force`
+5. tvOS: `fastlane deliver --screenshots_path .screenshots/composed/tvos --metadata_path .screenshots/metadata --skip_binary_upload true --force`
+6. Android: `fastlane supply --screenshots_path .screenshots/composed/android --metadata_path .screenshots/metadata --skip_upload_apk true`
 5. Report results (success/failure per asset)
 
 ## Commit
