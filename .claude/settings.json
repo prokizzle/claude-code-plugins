@@ -18,6 +18,14 @@
           {
             "type": "command",
             "command": "node .claude/hooks/check-marketplace-registration.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/validate-reference-paths.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/check-version-sync.mjs"
           }
         ]
       }

@@ -133,12 +133,55 @@ Validates all composed screenshots and auto-fixes failures.
 
 ## Step 5: Metadata Sync
 
-Generates store listing text in fastlane format.
+Generates store listing text in fastlane format. Every user-facing text field passes through `premium-core humanize` before writing to disk.
 
-1. **Description:** `marketing-skills copywriting` → humanize → `.screenshots/metadata/en-US/description.txt`
-2. **Keywords:** from `app-store-optimization` → `.screenshots/metadata/en-US/keywords.txt`
-3. **What's New:** from git log since last tag → summarize → humanize → `.screenshots/metadata/en-US/release_notes.txt`
-4. **Promotional text:** benefit-focused tagline → `.screenshots/metadata/en-US/promotional_text.txt`
+### 5a. App Store Description
+
+1. Invoke `marketing-skills copywriting` with: app name, category, top 3 keywords, key features from Auggie
+2. Structure as: hook sentence → benefit list → social proof / credibility → CTA
+3. **Run through `premium-core humanize`** — detect and fix AI-isms across all 11 categories
+4. Write to `.screenshots/metadata/en-US/description.txt`
+5. Humanize pass must resolve all HIGH/CRITICAL findings before saving. Re-run if issues remain.
+
+### 5b. Keywords
+
+1. Pull from `app-store-optimization` skill output (already generated in Step 1)
+2. Format: comma-separated, max 100 characters total (iOS), max 80 chars per tag (Android)
+3. No humanize needed — keywords are indexing tokens, not prose
+4. Write to `.screenshots/metadata/en-US/keywords.txt`
+
+### 5c. What's New / Release Notes
+
+1. Run `git log --oneline [last-tag]...HEAD` to extract commits since last release
+2. Filter to user-facing changes: `feat`, `fix`, `perf` — exclude `chore`, `refactor`, `ci`, `docs`
+3. Summarize each commit as a plain benefit statement ("Fixed a crash when...", "Added support for...")
+4. **Run through `premium-core humanize`** — strip changelog tone, bullet-list robotic phrasing, passive voice
+5. Tone target: conversational, direct, written like a developer updating their users personally
+6. Write to `.screenshots/metadata/en-US/release_notes.txt`
+
+### 5d. Promotional Text (iOS only)
+
+1. Invoke `marketing-skills copywriting` for a single-line benefit tagline (max 170 chars)
+2. Must not repeat the app name; must focus on the core value proposition
+3. **Run through `premium-core humanize`** — promotional text fails hardest on buzzwords and vague superlatives
+4. Key humanize checks: no "seamless", "effortless", "powerful", "revolutionize", "game-changing"
+5. Write to `.screenshots/metadata/en-US/promotional_text.txt`
+
+### 5e. TestFlight What to Test
+
+1. Extract the same `feat` and `fix` commits used for What's New
+2. Add any known edge cases, new flows, or areas of regression risk from commit messages / PR bodies
+3. Frame as: "In this build: [what changed]. Please test: [specific flows to exercise]."
+4. **Run through `premium-core humanize`** — strip bullet-list AI structure, make it sound like a dev wrote it in Slack
+5. Tone target: brief, direct, developer-to-tester. Not formal. Not a spec.
+6. Write to `.screenshots/metadata/en-US/review_information.txt` (used by `fastlane deliver` as test notes)
+
+### Humanize Quality Gate
+
+After generating all fields, run a final audit:
+- Re-read all 5 files in sequence
+- Flag any field that still reads as AI-generated (generic, hedged, imprecise)
+- Do not proceed to Step 6 until all fields pass the human voice check
 
 ## Step 6: Upload
 

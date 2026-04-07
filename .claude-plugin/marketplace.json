@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "2.3.1",
+      "version": "2.4.0",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -84,7 +84,7 @@
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
-      "version": "4.3.0",
+      "version": "4.4.0",
       "category": "ios",
       "keywords": [
         "ios",
