@@ -29,6 +29,28 @@ Use `--fields` to select only the fields you need. Use `--compact` for dense JSO
 
 When presenting results to the user, format them into readable tables — the JSON output is for your consumption, not theirs.
 
+## Thinking-Graph Integration
+
+The cycle uses thinking-graph tools (`think`, `relate`, `learn`, `recall`, `recommend-skills`) to build durable knowledge across cycles. This is NOT optional decoration — it enables pattern recognition across sprints.
+
+**When to use each tool:**
+
+| Tool | When | Example |
+|------|------|---------|
+| `recall` | Start of cycle — check for prior cycle knowledge | `recall({ query: "sprint cycle", crossProject: true })` |
+| `think` | Key observations during the cycle | Sprint status snapshot, stalled issue patterns, grooming decisions |
+| `relate` | Connect observations | Link a stalled issue to a recurring pattern; link a grooming decision to velocity data |
+| `learn` | End of each issue + end of cycle | Patterns discovered, velocity insights, recurring blockers |
+| `recommend-skills` | When an issue's domain is unfamiliar | `recommend-skills({ area: "security" })` before executing a security-related issue |
+
+**Minimum thinking-graph usage per cycle:**
+1. `recall` at cycle start (Step 0)
+2. `think` after sprint status (Step 0) — snapshot the sprint state
+3. `think` after backlog grooming (Step 4) — record grooming decisions
+4. `recommend-skills` before executing each issue (Step 9) — find relevant domain skills
+5. `learn` after each issue completes (Step 11) — record patterns
+6. `learn` at cycle end — record velocity/throughput insight
+
 ## The Loop
 
 ```dot
@@ -94,7 +116,13 @@ digraph cycle {
 
 ### Step 0: Sprint Status
 
-Orient before acting. Show the current sprint state:
+Orient before acting. First, recall prior cycle knowledge:
+
+```
+recall({ query: "sprint cycle velocity blockers", crossProject: false })
+```
+
+Then show the current sprint state:
 
 ```bash
 # Sprint overview — completion %, days remaining, issue breakdown
@@ -115,6 +143,18 @@ linear-cli notifications list --output json --compact --fields id,type,issue.ide
 Review notifications for anything that should change priorities. Mark as read:
 ```bash
 linear-cli notifications read-all --no-pager
+```
+
+Record the sprint snapshot in thinking-graph:
+
+```
+think({
+  thought: "Sprint status: <completion%>, <days remaining>, <N issues in progress>, <M in todo>. Velocity trend: <from recall>.",
+  type: "code_fact",
+  thoughtNumber: 1,
+  totalThoughts: 5,
+  nextThoughtNeeded: true
+})
 ```
 
 Present a brief sprint summary to the user before proceeding.
@@ -333,6 +373,15 @@ Before handing off to execution, invoke **`/premium-core:reasoning`** with:
 - Active projects and any related in-progress work
 - Recent completions from this cycle
 
+Before reasoning, check for specialized skills that match the issue's domain:
+
+```
+recommend-skills({ query: "<issue domain keywords>" })
+recommend-skills({ area: "<issue label category>" })
+```
+
+If a relevant skill is found (e.g., `axiom:accessibility-auditor` for an accessibility issue, `security-review` for a security fix), note it in the execution packet as an additional verification step.
+
 Ask reasoning to produce a compact **execution packet**:
 
 ```
@@ -394,6 +443,18 @@ If not on the issue's branch, fall back to:
 linear-cli issues update <ID> --state done --quiet
 ```
 
+Record what was learned from this issue:
+
+```
+learn({
+  content: "<what was learned — patterns, gotchas, approach that worked>",
+  type: "insight",  // or "pattern" if it's a reusable approach
+  relates: [
+    { type: "addresses", targetId: "<issue detection nodeId if recorded>" }
+  ]
+})
+```
+
 Then immediately return to **Step 6** and pull the next highest-priority Todo.
 
 Continue until:
@@ -427,6 +488,18 @@ linear-cli project-updates create "<PROJECT_NAME>" --body "Sprint cycle complete
 **3. Show velocity:**
 ```bash
 linear-cli sprint velocity --team <TEAM_KEY> --count 4 --no-pager
+```
+
+**4. Record cycle learnings in thinking-graph:**
+
+```
+learn({
+  content: "Sprint cycle completed. Velocity: <N issues/cycle>. Patterns: <recurring blockers, common root causes>. Issues completed: <list>. Carried over: <list>.",
+  type: "pattern",
+  relates: [
+    { type: "refines", targetId: "?sprint velocity" }
+  ]
+})
 ```
 
 Present a final summary to the user.

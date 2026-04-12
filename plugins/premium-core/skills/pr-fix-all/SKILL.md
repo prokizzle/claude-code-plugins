@@ -25,7 +25,31 @@ If no PR found, ask user to create one first.
 
 ### 1.2 Fetch CodeRabbit Reviews
 
-Use the CodeRabbit autofix skill's thread-fetching approach:
+**Preferred: Use CodeRabbit MCP tools** (faster, structured, no GraphQL parsing):
+
+```
+mcp__coderabbitai__get_coderabbit_reviews({ pullRequest: PR_NUM })
+```
+
+This returns all CodeRabbit reviews with structured data. For each review, get detailed comments:
+
+```
+mcp__coderabbitai__get_review_comments({ reviewId: REVIEW_ID })
+```
+
+For individual comment details (including the agent prompt):
+
+```
+mcp__coderabbitai__get_comment_details({ commentId: COMMENT_ID })
+```
+
+For each unresolved comment, extract:
+- **Agent prompt** from the `🤖 Prompt for AI Agents` section
+- **Severity** from header pattern `_([^_]+)_ \| _([^_]+)_`
+- **File path** and **line numbers**
+- **Description** (fallback if no agent prompt)
+
+**Fallback: Raw GraphQL** (if CodeRabbit MCP is unavailable):
 
 > **Important**: Always prefix `gh api` with `NO_COLOR=1` when saving output to a temp file for programmatic parsing. Without it, `gh` embeds ANSI color escape codes in the JSON, causing `json.load` to fail with a parse error.
 
@@ -56,12 +80,6 @@ query($owner: String!, $name: String!, $number: Int!) {
 Filter threads where:
 - `isResolved == false`
 - Author is `coderabbitai`, `coderabbit[bot]`, or `coderabbitai[bot]`
-
-For each thread, extract:
-- **Agent prompt** from `<details><summary>🤖 Prompt for AI Agents</summary>` section
-- **Severity** from header pattern `_([^_]+)_ \| _([^_]+)_`
-- **File path** and **line numbers**
-- **Description** (fallback if no agent prompt)
 
 ### 1.3 Fetch Copilot Reviews
 
@@ -192,11 +210,29 @@ Severity mapping:
 
 ### 1.8 Record in Thinking-Graph
 
-Use the `think` tool to record a `thought` node:
-- Content: the full unified issue list
-- Metadata: PR number, branch, source counts
+Use the `think` tool to record the gathered state:
 
-### 1.9 Present and Confirm
+```
+think({
+  thought: "PR #<NUM> has <N> unresolved issues: <breakdown by source and severity>",
+  type: "code_fact",
+  thoughtNumber: 1,
+  totalThoughts: 3,
+  nextThoughtNeeded: true
+})
+```
+
+### 1.9 Request CodeRabbit Full Review (if few/no CodeRabbit comments)
+
+If the PR has no CodeRabbit review yet, or the existing review is stale (older than the latest push), trigger a fresh review using the **`coderabbit:code-reviewer`** agent:
+
+Dispatch the `coderabbit:code-reviewer` agent with:
+- The PR number and repo context
+- Instruction to perform a thorough review
+
+This ensures we have the most current CodeRabbit analysis before fixing. Wait for the review to complete, then re-fetch comments via MCP (Step 1.2).
+
+### 1.10 Present and Confirm
 
 Show the unified table to the user. Ask:
 
@@ -207,32 +243,126 @@ Show the unified table to the user. Ask:
 > 3. **Review each** — approve/skip per issue
 > 4. **Cancel**
 
+## Phase 1.5: Update Branch and Resolve Conflicts
+
+Before diagnosing or fixing any review issues, ensure the branch is up to date with the default branch. Stale branches cause false CI failures and merge conflicts that waste fix effort.
+
+### 1.5.1 Check Branch Status
+
+```bash
+# Detect default branch
+DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')
+
+# Fetch latest
+git fetch origin "$DEFAULT_BRANCH"
+
+# Check if branch is behind
+BEHIND=$(git rev-list --count "HEAD..origin/$DEFAULT_BRANCH")
+echo "Branch is $BEHIND commits behind origin/$DEFAULT_BRANCH"
+```
+
+### 1.5.2 Rebase onto Default Branch
+
+If the branch is behind (BEHIND > 0):
+
+```bash
+git rebase "origin/$DEFAULT_BRANCH"
+```
+
+### 1.5.3 Resolve Merge Conflicts
+
+If the rebase produces conflicts:
+
+1. **List conflicted files:**
+   ```bash
+   git diff --name-only --diff-filter=U
+   ```
+
+2. **For each conflicted file**, read the conflict markers and resolve:
+   - **Trivial conflicts** (whitespace, import ordering, lock files): resolve automatically using the incoming change + our additions
+   - **Non-trivial conflicts** (both sides changed the same logic): read both versions, understand the intent, and merge intelligently. Use `mcp__auggie__codebase-retrieval` to understand the context of both changes if needed.
+   - **Dangerous conflicts** (migrations, schema files, config): stop and ask the user before resolving
+
+3. **After resolving each file:**
+   ```bash
+   git add <resolved-file>
+   git rebase --continue
+   ```
+
+4. **If rebase becomes unrecoverable** (too many conflicts, unclear intent):
+   ```bash
+   git rebase --abort
+   ```
+   Ask the user whether to try a merge instead or to resolve manually.
+
+### 1.5.4 Force-Push Updated Branch
+
+After successful rebase:
+
+```bash
+git push --force-with-lease
+```
+
+Wait for CI to re-run on the updated branch before proceeding to Phase 2. Some "failures" from Phase 1.5 may resolve themselves after the rebase.
+
+Re-fetch failed checks after CI completes:
+```bash
+# Wait briefly for CI to trigger, then check status
+gh pr checks $PR_NUM --watch --fail-fast 2>/dev/null || true
+gh pr checks $PR_NUM --json name,state --jq '.[] | select(.state == "FAILURE" or .state == "ERROR" or .state == "PENDING")'
+```
+
+If all checks now pass and all review threads are resolved, the PR is ready — skip to Phase 3.3 (post summary).
+
+---
+
 ## Phase 2: Diagnose and Fix
 
-### 2.1 Create Implementation Plan
+### 2.1 Root-Cause Each Issue via Reasoning
+
+For CRITICAL and HIGH issues, invoke **`/premium-core:reasoning diagnose`** to get structured root-cause analysis:
+
+The reasoning flow will:
+1. **Recall** — check thinking-graph for prior knowledge about these files/patterns
+2. **Frame** — record each issue as a `detection` node
+3. **Reason** — read the affected code, trace the root cause, record as `code_fact` nodes
+4. **Research** — if the root cause involves an unfamiliar API or library, use `research` tool
+5. **Decide** — record the root cause + fix as a `decision` node with `addresses` edge to the detection
+
+For MEDIUM and LOW issues, apply lightweight diagnosis:
+1. Read the file and surrounding context
+2. Hypothesize root cause
+3. Verify the hypothesis explains the issue completely
+4. Check for related instances of the same pattern
+
+If the root cause reveals the issue is a symptom of a deeper problem, expand the fix scope.
+
+### 2.2 Check for Relevant Skills
+
+Use `recommend-skills` to find specialized skills that match the issue types:
+
+```
+recommend-skills({ area: "security" })      # For CodeQL security findings
+recommend-skills({ verb: "audit" })          # For architectural issues
+recommend-skills({ query: "accessibility" }) # For a11y findings
+```
+
+If a specialized skill exists (e.g., `security-review` for security issues, `axiom:accessibility-auditor` for a11y), invoke it for the relevant subset of issues before applying fixes.
+
+### 2.3 Create Implementation Plan
 
 For each issue to fix, create a task:
 
 ```
 Task N: Fix "[issue title]" in [file:line]
   Source: [Deploy|CI|CodeQL|CodeRabbit|Copilot|Human(@name)]
-  Diagnosis: [from systematic-debugging — root cause, not symptom]
-  Fix: [error message if CI/deploy, rule fix if CodeQL, agent prompt if CodeRabbit, suggestion if Copilot, description if human]
+  Root cause: [from reasoning diagnose — the actual problem, not just the symptom]
+  Fix strategy: [agent prompt if CodeRabbit, suggestion if Copilot, description if human, error fix if CI]
+  Related issues: [other issues in same file or same pattern]
   Test: [how to verify the fix]
 ```
 
-### 2.2 Root-Cause Each Issue
-
-Before fixing, apply systematic-debugging principles to each issue:
-
-1. **Reproduce**: Read the file and understand the surrounding code
-2. **Hypothesize**: What is the root cause? (Not just the symptom the reviewer flagged)
-3. **Verify**: Does the root cause explain the issue completely?
-4. **Related**: Are there other instances of the same pattern elsewhere?
-
-If the root cause reveals the issue is a symptom of a deeper problem, expand the fix scope. Record the diagnosis as a `decision` node in thinking-graph.
-
-### 2.3 Dispatch Fixes via Subagent-Driven-Development
+### 2.4 Dispatch Fixes via Subagent-Driven-Development
 
 Use `/subagent-driven-development` workflow:
 
@@ -240,7 +370,7 @@ For each task (in severity order, CRITICAL first):
 
 1. **Dispatch implementer subagent** with:
    - The specific issue details (file, line, description)
-   - The root-cause diagnosis from 2.2
+   - The root-cause diagnosis from 2.1
    - The fix instruction (agent prompt / suggestion / description)
    - Context: related code, imports, types
 
@@ -252,14 +382,14 @@ For each task (in severity order, CRITICAL first):
 
 5. **Mark task complete**, move to next issue
 
-### 2.4 Handle Related Issues
+### 2.5 Handle Related Issues
 
 If multiple issues touch the same file or same pattern:
 - Group them into a single task to avoid conflicting edits
 - Apply all fixes in one pass
 - Note the grouping in the implementation plan
 
-### 2.5 Run Build/Test
+### 2.6 Run Build/Test
 
 After all fixes applied:
 
@@ -271,7 +401,7 @@ After all fixes applied:
 # Go: go test ./...
 ```
 
-If tests fail, apply systematic-debugging to the failure before continuing.
+If tests fail, apply `/premium-core:reasoning diagnose` to the failure before continuing.
 
 ## Phase 3: Commit and Report
 
@@ -312,12 +442,23 @@ EOF
 )"
 ```
 
-### 3.4 Resolve Threads
+### 3.4 Resolve CodeRabbit Threads via MCP
 
-For each fixed issue, resolve the review thread:
+For each fixed CodeRabbit issue, resolve the thread using MCP:
+
+```
+mcp__coderabbitai__resolve_comment({ commentId: COMMENT_ID })
+```
+
+Or resolve entire conversations:
+
+```
+mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
+```
+
+For non-CodeRabbit threads, resolve via GraphQL:
 
 ```bash
-# Get thread IDs from the GraphQL response and resolve them
 NO_COLOR=1 gh api graphql -f query='
 mutation($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
@@ -331,8 +472,8 @@ mutation($threadId: ID!) {
 If any issue was **not fixed** (user chose to skip, out of scope, requires broader refactor, or too risky to change in this PR), create a Linear issue for each:
 
 ```bash
-linear issue create \
-  --title "PR #$PR_NUM: [issue summary]" \
+linear-cli issues create "PR #$PR_NUM: [issue summary]" \
+  --team <TEAM_KEY> \
   --description "$(cat <<'EOF'
 ## Context
 From PR #$PR_NUM review — this issue was identified but deferred.
@@ -345,24 +486,60 @@ From PR #$PR_NUM review — this issue was identified but deferred.
 [Reason: out of scope / requires broader refactor / needs discussion / too risky for this PR]
 
 ## Root-Cause Diagnosis
-[From Phase 2.2 analysis — what the actual problem is]
+[From Phase 2.1 reasoning analysis — what the actual problem is]
 
 ## Suggested Fix
 [From the reviewer's suggestion or the agent's diagnosis]
 EOF
 )" \
-  --label "tech-debt"
+  --labels "tech-debt" \
+  --priority 3 \
+  --quiet --no-pager
 ```
 
-If `linear` CLI is not available, use the Linear MCP `save_issue` tool instead.
+If `linear-cli` is not available, use the Linear MCP `save_issue` tool instead.
 
 **Every deferred item MUST get a Linear issue.** No silent skips — if it was flagged, it either gets fixed now or tracked for later.
 
 Record the Linear issue ID in the PR summary comment (the `⏭️ Deferred → LIN-XXX` column).
 
-### 3.6 Record Learnings
+### 3.6 Record Learnings in Thinking-Graph
 
-Use `learn` tool to persist any patterns found:
+Use `learn` tool to persist patterns found during the fix cycle:
+
+```
+learn({
+  content: "<pattern or insight>",
+  type: "pattern",  // or "insight", "tech_debt"
+  relates: [
+    { type: "addresses", targetId: "<detection nodeId from Phase 2.1>" }
+  ]
+})
+```
+
 - If multiple issues had the same root cause → record as `pattern`
-- If a fix revealed a systemic issue → record as `tech_debt`
+- If a fix revealed a systemic issue → record as `tech_debt` with severity/effort/impact
 - If a reviewer's feedback taught something new → record as `insight`
+- If a CodeRabbit rule repeatedly fires → record as `pattern` noting which rule and the project's idiomatic fix
+
+## Execution Strategy
+
+| Task | Method | Fallback |
+|------|--------|----------|
+| Find PR | `gh pr list --head $(git branch --show-current)` | — |
+| Update branch | `git fetch && git rebase origin/<default>` | `git merge` |
+| Resolve conflicts | Auto-resolve trivial; ask user for dangerous | — |
+| Force-push rebased branch | `git push --force-with-lease` | — |
+| Fetch CodeRabbit reviews | `mcp__coderabbitai__get_coderabbit_reviews` | GraphQL via `gh api` |
+| Fetch CodeRabbit comment details | `mcp__coderabbitai__get_comment_details` | GraphQL via `gh api` |
+| Trigger fresh CodeRabbit review | `coderabbit:code-reviewer` agent | — |
+| Resolve CodeRabbit threads | `mcp__coderabbitai__resolve_comment` | GraphQL mutation |
+| Fetch Copilot/human reviews | GraphQL via `gh api` | — |
+| Fetch CodeQL alerts | `gh api repos/.../code-scanning/alerts` | — |
+| Fetch failed checks | `gh pr checks` + `gh run view --log-failed` | — |
+| Fetch deploy failures | `gh api` + Vercel MCP (if available) | — |
+| Root-cause diagnosis | `/premium-core:reasoning diagnose` | Lightweight manual diagnosis |
+| Find specialized skills | `recommend-skills` (thinking-graph) | — |
+| Fix implementation | `/subagent-driven-development` | Sequential editing |
+| Create Linear issues | `linear-cli issues create` | Linear MCP `save_issue` |
+| Record learnings | `learn` (thinking-graph) | — |
