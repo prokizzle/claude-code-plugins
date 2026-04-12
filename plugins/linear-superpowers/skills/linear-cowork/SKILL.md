@@ -87,18 +87,18 @@ If the plan does not include explicit verification or approval-boundary informat
 
 ### Step 2: Check Linear Context
 
-Check for existing projects and issues. Use `linear` CLI if available, falling back silently to MCP:
+Check for existing projects and issues. Use `linear-cli` CLI if available, falling back silently to MCP:
 
 **CLI (preferred):**
 ```bash
 # List projects
-linear project list --no-pager
+linear-cli projects list --no-pager
 
 # List recent issues on the team
-linear issue list --team <TEAM_KEY> --all-states --all-assignees --no-pager --limit 20
+linear-cli issues list --team <TEAM_KEY> --no-pager --limit 20
 
 # Get team labels
-linear label list --no-pager
+linear-cli labels list --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to query via MCP tools.
@@ -156,7 +156,7 @@ For each approved task, sequentially:
    - Priority defaults to Medium (3) unless plan indicates otherwise
    - Preserve dependency/ordering information in the project structure or issue preview notes
 
-2. **Create the issue in Linear.** Use `linear` CLI if available, falling back silently to MCP:
+2. **Create the issue in Linear.** Use `linear-cli` CLI if available, falling back silently to MCP:
 
    **CLI (preferred):**
    ```bash
@@ -168,16 +168,13 @@ For each approved task, sequentially:
    - [ ] [from plan task steps]
    EOF
 
-   linear issue create \
+   linear-cli issues create "[Type] Short description" \
      --team <TEAM_KEY> \
-     --title "[Type] Short description" \
-     --description-file /tmp/linear-issue-desc.md \
-     --label "Feature" \
+     --description "$(cat /tmp/linear-issue-desc.md)" \
+     --labels "Feature" \
      --priority 3 \
      --state "Todo" \
-     --assignee self \
-     --project "Project Name" \
-     --no-interactive
+     --assignee self
    ```
 
    **MCP fallback:** Dispatch a Haiku subagent to create via MCP tools.
@@ -278,15 +275,15 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 
 | Task | Method | Fallback |
 |------|--------|----------|
-| List projects | `linear project list` | Haiku subagent via MCP |
-| List recent issues | `linear issue list --team <KEY>` | Haiku subagent via MCP |
-| List labels | `linear label list` | Haiku subagent via MCP |
+| List projects | `linear-cli projects list` | Haiku subagent via MCP |
+| List recent issues | `linear-cli issues list --team <KEY>` | Haiku subagent via MCP |
+| List labels | `linear-cli labels list` | Haiku subagent via MCP |
 | Create project | Haiku subagent via MCP | — |
-| Create issue | `linear issue create --team <KEY>` | Haiku subagent via MCP |
+| Create issue | `linear-cli issues create "<TITLE>" --team <KEY>` | Haiku subagent via MCP |
 | Explore codebase | Explore subagent | — |
 | Draft issue content | Main model | — |
 
-**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 **Key rules:**
 - Always preview ALL issue content before submission
@@ -302,7 +299,7 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Use Backlog status for new issues (use Todo)
 - Create duplicate issues without checking existing ones first
 - Skip the project creation step when plan has 3+ tasks
-- Guess at team IDs or label IDs — always read from Linear first (use `linear team list` / `linear label list`)
+- Guess at team IDs or label IDs — always read from Linear first (use `linear-cli teams list` / `linear-cli labels list`)
 - Create all issues in parallel (ordering matters for dependencies)
 - Convert vague tasks into Linear issues without first repairing the plan
 

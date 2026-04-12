@@ -58,11 +58,11 @@ digraph cycle {
 
 ### Step 1: Clear Triage First
 
-Check the team's triage queue. Use `linear` CLI if available, falling back silently to MCP:
+Check the team's triage queue. Use `linear-cli` CLI if available, falling back silently to MCP:
 
 **CLI (preferred):**
 ```bash
-linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager --limit 5
+linear-cli issues list --team <TEAM_KEY> --state triage --no-pager --limit 5
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
@@ -71,11 +71,11 @@ If items exist, invoke **`/linear-superpowers linear-triage`** to process them. 
 
 ### Step 2: Review Active Projects
 
-List active Linear projects. Use `linear` CLI if available, falling back silently to MCP:
+List active Linear projects. Use `linear-cli` CLI if available, falling back silently to MCP:
 
 **CLI (preferred):**
 ```bash
-linear project list --no-pager
+linear-cli projects list --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list projects via MCP tools.
@@ -89,11 +89,11 @@ Keep project context in mind for the entire cycle, not just the first issue.
 
 ### Step 3: Pull Next Issue
 
-Get the highest-priority **Todo** issue. Use `linear` CLI if available, falling back silently to MCP:
+Get the highest-priority **Todo** issue. Use `linear-cli` CLI if available, falling back silently to MCP:
 
 **CLI (preferred):**
 ```bash
-linear issue list --team <TEAM_KEY> --state unstarted --sort priority --all-assignees --no-pager --limit 10
+linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --no-pager --limit 10
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list Todo issues via MCP tools.
@@ -189,12 +189,12 @@ If any required element is missing, the issue is **not ready** and gets flagged.
 
 | Task | Method | Fallback |
 |------|--------|----------|
-| Check triage queue | `linear issue list --team <KEY> --state triage` | Haiku subagent via MCP |
-| List active projects | `linear project list` | Haiku subagent via MCP |
-| Pull next Todo issue | `linear issue list --team <KEY> --state unstarted --sort priority` | Haiku subagent via MCP |
-| Flag incomplete issue | `linear issue update <ID> --label needs-spec --state backlog` | Haiku subagent via MCP |
+| Check triage queue | `linear-cli issues list --team <KEY> --state triage` | Haiku subagent via MCP |
+| List active projects | `linear-cli projects list` | Haiku subagent via MCP |
+| Pull next Todo issue | `linear-cli issues list --team <KEY> --state unstarted --sort priority` | Haiku subagent via MCP |
+| Flag incomplete issue | `linear-cli issues update <ID> --labels needs-spec --state backlog` | Haiku subagent via MCP |
 
-**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 ## Red Flags
 

@@ -54,11 +54,11 @@ digraph triage {
 
 ### Step 1: Read the Triage Queue
 
-List all issues in the triage state. Use the `linear` CLI if available (with team from session context), falling back silently to Linear MCP if not:
+List all issues in the triage state. Use the `linear-cli` CLI if available (with team from session context), falling back silently to Linear MCP if not:
 
 **CLI (preferred):**
 ```bash
-linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager
+linear-cli issues list --team <TEAM_KEY> --state triage --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list triage issues via MCP tools.
@@ -132,7 +132,7 @@ Wait for user approval before updating the issue. Approval here covers both the 
 
 ### Step 4: Update the Issue
 
-After user approves, update the issue. Use `linear` CLI if available, falling back silently to MCP:
+After user approves, update the issue. Use `linear-cli` CLI if available, falling back silently to MCP:
 
 **CLI (preferred):**
 ```bash
@@ -145,10 +145,10 @@ cat > /tmp/linear-desc.md <<'EOF'
 - [ ] [criterion 1]
 EOF
 
-linear issue update <ISSUE_ID> \
+linear-cli issues update <ISSUE_ID> \
   --title "[Type] Short description" \
-  --description-file /tmp/linear-desc.md \
-  --label "Feature" \
+  --description "$(cat /tmp/linear-desc.md)" \
+  --labels "Feature" \
   --priority 3 \
   --assignee self
 ```
@@ -195,12 +195,12 @@ Every issue leaving triage must have:
 
 | Task | Method | Fallback |
 |------|--------|----------|
-| Read triage queue | `linear issue list --team <KEY> --state triage` | Haiku subagent via MCP |
-| Update issues (status, labels, comments) | `linear issue update` / `linear issue comment add` | Haiku subagent via MCP |
+| Read triage queue | `linear-cli issues list --team <KEY> --state triage` | Haiku subagent via MCP |
+| Update issues (status, labels, comments) | `linear-cli issues update` / `linear-cli comments create` | Haiku subagent via MCP |
 | Explore codebase for context | Explore subagent | — |
 | Brainstorm spec content | Main model | — |
 
-**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
 
 ## Red Flags
 
