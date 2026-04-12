@@ -240,6 +240,7 @@ linear-cli relations list <ID> --output json --compact --no-pager
 |-----------|--------|
 | PR merged and tests pass | `linear-cli done` (if on branch) or `linear-cli issues update <ID> --state done --quiet`; add sync comment |
 | PR open, CI passing, approved | Merge the PR; move to **Done** |
+| PR open, has review feedback (changes requested) | Invoke **`/linear-superpowers receiving-code-review`** to process the feedback, apply fixes, then re-check |
 | PR open, CI failing | Already handled in Step 2 via pr-fix-all |
 | PR open, awaiting review | Leave In Progress; note it; continue |
 | No PR exists (expected to have one) | Flag with `needs-pr` label; add comment; leave In Progress |
@@ -425,11 +426,13 @@ This creates a GitHub PR with the Linear issue linked in the description. Use `-
 
 ---
 
-### Step 11: Sync to Linear and Pull Next
+### Step 11: Verify, Sync to Linear, and Pull Next
 
-After execution completes:
+**11a. Verification gate** — invoke **`/linear-superpowers verification-before-completion`** before claiming the issue is done. This enforces the iron law: no completion claims without fresh verification evidence. Run the project's test suite, check the build, and confirm acceptance criteria are met with actual output.
 
-**Sync to Linear:**
+If verification fails, do NOT mark done — return to Step 10 to fix the issue.
+
+**11b. Sync to Linear:**
 ```bash
 # If on the issue's branch (preferred — auto-detects issue ID):
 linear-cli done --quiet

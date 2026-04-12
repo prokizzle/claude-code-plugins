@@ -320,7 +320,7 @@ If all checks now pass and all review threads are resolved, the PR is ready — 
 
 ### 2.1 Root-Cause Each Issue via Reasoning
 
-For CRITICAL and HIGH issues, invoke **`/premium-core:reasoning diagnose`** to get structured root-cause analysis:
+For CRITICAL and HIGH issues, use **`/superpowers systematic-debugging`** methodology combined with **`/premium-core:reasoning diagnose`** for structured root-cause analysis:
 
 The reasoning flow will:
 1. **Recall** — check thinking-graph for prior knowledge about these files/patterns
@@ -364,7 +364,7 @@ Task N: Fix "[issue title]" in [file:line]
 
 ### 2.4 Dispatch Fixes via Subagent-Driven-Development
 
-Use `/subagent-driven-development` workflow:
+Use **`/superpowers dispatching-parallel-agents`** pattern when fixes are independent (different files, different subsystems). Use `/subagent-driven-development` workflow for the actual dispatch:
 
 For each task (in severity order, CRITICAL first):
 
