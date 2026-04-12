@@ -1,6 +1,6 @@
 ---
 name: linear-cowork
-description: "Use when converting an implementation plan into Linear issues and a project, or when any skill needs to create/update Linear issues. The shared conventions and issue-creation workflow for all Linear skills."
+description: Use when converting an implementation plan into Linear issues and a project, or when any skill needs to create/update Linear issues. The shared conventions and issue-creation workflow for all Linear skills.
 ---
 
 # Linear Cowork
@@ -9,6 +9,8 @@ Convert implementation plans into Linear projects and issues. This skill owns th
 
 Use the operating model in `references/approval-bounded-operator.md`: preview first, get approval, then mutate Linear.
 
+**CLI source:** [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli) v0.3.22+ via `cargo install linear-cli`.
+
 **Related skills:**
 - **`/linear-superpowers linear-cycle`** — Loop through issues and execute them
 - **`/linear-superpowers linear-triage`** — Process the triage queue via brainstorming
@@ -16,6 +18,20 @@ Use the operating model in `references/approval-bounded-operator.md`: preview fi
 ## MCP Setup
 
 Before using this skill, ensure the Linear MCP server is installed and authenticated. See `skills/linear-cowork/setup-guide.md` for detailed instructions.
+
+## Agent-Optimized Output Convention
+
+All `linear-cli` commands in this skill SHOULD use agent-optimized flags:
+
+```bash
+# List commands: JSON + compact + field selection
+linear-cli <command> --output json --compact --fields <relevant> --no-pager
+
+# Mutations: quiet mode + id-only for chaining
+linear-cli <command> --quiet --id-only --no-pager
+```
+
+Use `--id-only` on create/update commands when you need the resulting ID for chaining (e.g., creating an issue then setting its parent).
 
 ## When to Use
 
@@ -53,6 +69,7 @@ digraph process {
         label="Per Task";
         "Main: Draft issue (title, description, criteria)" [shape=box];
         "CLI: Create issue in Linear" [shape=box];
+        "CLI: Set relations (parent, blocking)" [shape=box];
         "Mark task complete in TodoWrite" [shape=box];
     }
 
@@ -67,7 +84,8 @@ digraph process {
     "Revise based on feedback" -> "Preview project + all issues to user";
     "User approves?" -> "Main: Draft issue (title, description, criteria)" [label="yes"];
     "Main: Draft issue (title, description, criteria)" -> "CLI: Create issue in Linear";
-    "CLI: Create issue in Linear" -> "Mark task complete in TodoWrite";
+    "CLI: Create issue in Linear" -> "CLI: Set relations (parent, blocking)";
+    "CLI: Set relations (parent, blocking)" -> "Mark task complete in TodoWrite";
     "Mark task complete in TodoWrite" -> "More tasks?";
     "More tasks?" -> "Main: Draft issue (title, description, criteria)" [label="yes"];
     "More tasks?" -> "Summary: List all created issues with IDs" [label="no"];
@@ -87,18 +105,20 @@ If the plan does not include explicit verification or approval-boundary informat
 
 ### Step 2: Check Linear Context
 
-Check for existing projects and issues. Use `linear` CLI if available, falling back silently to MCP:
+Check for existing projects and issues. Also search for potential duplicates:
 
-**CLI (preferred):**
 ```bash
 # List projects
-linear project list --no-pager
+linear-cli projects list --output json --compact --fields id,name,state --no-pager
 
 # List recent issues on the team
-linear issue list --team <TEAM_KEY> --all-states --all-assignees --no-pager --limit 20
+linear-cli issues list --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name,priority --no-pager --limit 20
 
 # Get team labels
-linear label list --no-pager
+linear-cli labels list --output json --compact --fields id,name,color --no-pager
+
+# Search for potential duplicates of planned work
+linear-cli search issues "<plan feature name>" --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name --no-pager --limit 10
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to query via MCP tools.
@@ -122,6 +142,7 @@ Before creating anything, draft and present ALL issues to the user in a single p
 ### Issue 1: [Feature] Add user authentication
 **Priority:** Medium | **Label:** Feature | **Status:** Todo | **Assignee:** me
 **Dependencies:** None
+**Blocks:** Issue 2 (sessions depend on auth)
 **Verification:** `pnpm test auth` and sign-in happy-path smoke test
 **Approval-sensitive actions:** none
 **Description:**
@@ -133,6 +154,7 @@ Before creating anything, draft and present ALL issues to the user in a single p
 ---
 
 ### Issue 2: [Feature] Add session management
+**Blocked by:** Issue 1
 ...
 ```
 
@@ -156,9 +178,8 @@ For each approved task, sequentially:
    - Priority defaults to Medium (3) unless plan indicates otherwise
    - Preserve dependency/ordering information in the project structure or issue preview notes
 
-2. **Create the issue in Linear.** Use `linear` CLI if available, falling back silently to MCP:
+2. **Create the issue in Linear.** Use `linear-cli` CLI if available, falling back silently to MCP:
 
-   **CLI (preferred):**
    ```bash
    cat > /tmp/linear-issue-desc.md <<'EOF'
    ## Background
@@ -168,21 +189,31 @@ For each approved task, sequentially:
    - [ ] [from plan task steps]
    EOF
 
-   linear issue create \
+   linear-cli issues create "[Type] Short description" \
      --team <TEAM_KEY> \
-     --title "[Type] Short description" \
-     --description-file /tmp/linear-issue-desc.md \
-     --label "Feature" \
+     --description "$(cat /tmp/linear-issue-desc.md)" \
+     --labels "Feature" \
      --priority 3 \
      --state "Todo" \
      --assignee self \
-     --project "Project Name" \
-     --no-interactive
+     --id-only --quiet --no-pager
    ```
+
+   Capture the returned issue ID for relationship setup.
 
    **MCP fallback:** Dispatch a Haiku subagent to create via MCP tools.
 
-3. Mark the task complete in TodoWrite
+3. **Set relationships** for dependency tracking:
+
+   ```bash
+   # If this issue blocks another (created earlier in the sequence):
+   linear-cli relations add <THIS_ID> -r blocks <OTHER_ID> --quiet --no-pager
+
+   # If this issue has a parent (decomposition):
+   linear-cli relations parent <THIS_ID> <PARENT_ID> --quiet --no-pager
+   ```
+
+4. Mark the task complete in TodoWrite
 
 ### Step 6: Summary
 
@@ -191,15 +222,16 @@ After all issues are created, present a summary:
 ```markdown
 ## Created Linear Project: [Name]
 
-| # | Issue ID | Title | Priority | Label |
-|---|----------|-------|----------|-------|
-| 1 | ONE-42 | [Feature] Add user auth | Medium | Feature |
-| 2 | ONE-43 | [Feature] Add sessions | Medium | Feature |
-| 3 | ONE-44 | [Chore] Set up CI pipeline | Medium | Improvement |
+| # | Issue ID | Title | Priority | Label | Blocked By |
+|---|----------|-------|----------|-------|------------|
+| 1 | ONE-42 | [Feature] Add user auth | Medium | Feature | — |
+| 2 | ONE-43 | [Feature] Add sessions | Medium | Feature | ONE-42 |
+| 3 | ONE-44 | [Chore] Set up CI pipeline | Medium | Improvement | — |
 
 Project URL: [link]
 
 Recommended execution order: ONE-42 → ONE-43 → ONE-44
+Blocking chain: ONE-42 blocks ONE-43
 
 Approval-sensitive issues: ONE-44 (dependency install)
 ```
@@ -246,6 +278,7 @@ Each plan task becomes one Linear issue. The mapping:
 | Task steps + verifications | Acceptance Criteria |
 | Task type (new feature, fix, etc.) | Label (Feature/Bug/Improvement) |
 | Plan priority hints | Priority (default Medium) |
+| Task dependencies | `relations add -r blocks` / `relations parent` |
 
 ### Labels
 
@@ -276,22 +309,28 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 
 ## Execution Strategy
 
-| Task | Method | Fallback |
-|------|--------|----------|
-| List projects | `linear project list` | Haiku subagent via MCP |
-| List recent issues | `linear issue list --team <KEY>` | Haiku subagent via MCP |
-| List labels | `linear label list` | Haiku subagent via MCP |
+| Task | CLI | Fallback |
+|------|-----|----------|
+| List projects | `linear-cli projects list` | Haiku subagent via MCP |
+| List recent issues | `linear-cli issues list --team <KEY>` | Haiku subagent via MCP |
+| List labels | `linear-cli labels list` | Haiku subagent via MCP |
+| Search for duplicates | `linear-cli search issues "<query>"` | Haiku subagent via MCP |
 | Create project | Haiku subagent via MCP | — |
-| Create issue | `linear issue create --team <KEY>` | Haiku subagent via MCP |
+| Create issue | `linear-cli issues create "<TITLE>" --team <KEY> --id-only` | Haiku subagent via MCP |
+| Set blocking relationship | `linear-cli relations add <A> -r blocks <B>` | Haiku subagent via MCP |
+| Set parent/child | `linear-cli relations parent <CHILD> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase | Explore subagent | — |
 | Draft issue content | Main model | — |
 
-**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+
+**Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet --id-only` for mutations when chaining.
 
 **Key rules:**
 - Always preview ALL issue content before submission
 - Content that users will see must be drafted by the main model for quality
 - One issue created at a time (sequential, not parallel) to maintain ordering
+- Set `relations` after each issue creation to track dependencies
 - Do not create executable issues from plans that are missing verification or approval-boundary details
 
 ## Red Flags
@@ -300,11 +339,12 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Create issues without user preview and approval
 - Skip the Background or Acceptance Criteria sections
 - Use Backlog status for new issues (use Todo)
-- Create duplicate issues without checking existing ones first
+- Create duplicate issues without checking existing ones first (use `search issues`)
 - Skip the project creation step when plan has 3+ tasks
-- Guess at team IDs or label IDs — always read from Linear first (use `linear team list` / `linear label list`)
+- Guess at team IDs or label IDs — always read from Linear first (use `linear-cli teams list` / `linear-cli labels list`)
 - Create all issues in parallel (ordering matters for dependencies)
 - Convert vague tasks into Linear issues without first repairing the plan
+- Skip setting `relations` when the plan has explicit dependency ordering
 
 ## Quick Reference
 
@@ -317,8 +357,10 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 | Label | Auto-apply: Feature / Bug / Improvement |
 | Priority | Default to Medium (3) |
 | New issue status | Todo |
+| Dependencies | `relations add -r blocks` for blocking, `relations parent` for hierarchy |
 | Project | Create if 3+ issues, reuse if exists |
 | Preview | Required before creating any issues |
+| Duplicate check | `search issues` before creating |
 | Missing verification/approval info | Stop and repair the plan first |
-| Read/write Linear | Haiku subagent |
+| Read/write Linear | CLI with `--quiet --id-only` for chaining |
 | Draft issue content | Main model |

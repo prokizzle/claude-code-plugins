@@ -1,6 +1,6 @@
 ---
 name: linear-triage
-description: "Use when the Linear triage queue has items that need processing. Brainstorms each triage item into an execution-ready issue with acceptance criteria, sizing/dependency notes, and the right next status."
+description: Use when the Linear triage queue has items that need processing. Brainstorms each triage item into an execution-ready issue with acceptance criteria, sizing/dependency notes, and the right next status.
 ---
 
 # Linear Triage
@@ -10,6 +10,22 @@ Process the Linear triage queue by brainstorming each item into an execution-rea
 **Announce at start:** "I'm using the linear-triage skill to process the triage queue."
 
 **Operator model:** See `references/approval-bounded-operator.md`. Triage should leave issues machine-usable for later planning/execution, not just human-readable.
+
+**CLI source:** [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli) v0.3.22+ via `cargo install linear-cli`.
+
+## Agent-Optimized Output Convention
+
+All `linear-cli` commands in this skill SHOULD use agent-optimized flags:
+
+```bash
+# List commands: JSON + compact + field selection
+linear-cli <command> --output json --compact --fields <relevant> --no-pager
+
+# Mutations: quiet mode
+linear-cli <command> --quiet --no-pager
+```
+
+Format results into readable tables for the user — don't show raw JSON.
 
 ## The Process
 
@@ -24,6 +40,7 @@ digraph triage {
     "User decision?" [shape=diamond];
     "CLI: Cancel with comment" [shape=box];
     "CLI: Mark Duplicate, link original" [shape=box];
+    "Snooze for later" [shape=box];
     "Brainstorm into spec" [shape=box];
     "CLI: Update issue with spec" [shape=box];
     "Issue too large?" [shape=diamond];
@@ -37,9 +54,11 @@ digraph triage {
     "Present item to user" -> "User decision?";
     "User decision?" -> "CLI: Cancel with comment" [label="reject"];
     "User decision?" -> "CLI: Mark Duplicate, link original" [label="duplicate"];
+    "User decision?" -> "Snooze for later" [label="snooze"];
     "User decision?" -> "Brainstorm into spec" [label="accept"];
     "CLI: Cancel with comment" -> "Next item";
     "CLI: Mark Duplicate, link original" -> "Next item";
+    "Snooze for later" -> "Next item";
     "Brainstorm into spec" -> "CLI: Update issue with spec";
     "CLI: Update issue with spec" -> "Issue too large?";
     "Issue too large?" -> "Decompose into sub-issues\nvia linear-cowork Part 2" [label="yes"];
@@ -54,11 +73,10 @@ digraph triage {
 
 ### Step 1: Read the Triage Queue
 
-List all issues in the triage state. Use the `linear-cli` CLI if available (with team from session context), falling back silently to Linear MCP if not:
+List all triage issues using the dedicated triage command:
 
-**CLI (preferred):**
 ```bash
-linear-cli issues list --team <TEAM_KEY> --state triage --no-pager
+linear-cli triage list --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt,description --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list triage issues via MCP tools.
@@ -81,14 +99,34 @@ For each triage item, present it to the user and ask for a decision:
 
 **Accept** — The item is real work. Proceed to brainstorming (Step 3).
 
-**Reject** — The item won't be done. Use a Haiku subagent to:
-- Set status to **Canceled**
-- Add a comment explaining why (e.g., "Won't fix — edge case with no user impact")
+**Reject** — The item won't be done. Cancel with explanation:
+```bash
+linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues comment <ID> --body "Won't fix — <reason>"
+```
 
-**Duplicate** — Already covered by another issue. Use a Haiku subagent to:
-- Set status to **Duplicate**
-- Link to the existing issue
-- Add a comment: "Duplicate of ONE-XX"
+**Duplicate** — Already covered by another issue. Search for the original first:
+```bash
+linear-cli search issues "<keywords from triage item>" --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name --no-pager --limit 5
+```
+
+Then mark as duplicate:
+```bash
+linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues comment <ID> --body "Duplicate of <ORIGINAL_ID>"
+linear-cli relations add <ID> -r duplicate <ORIGINAL_ID> --quiet --no-pager
+```
+
+**Snooze** — Not now, but don't reject. Defer for later:
+```bash
+# Default 1 day; use --duration 1w for a week, 2w for two weeks
+linear-cli triage snooze <ID> --duration 1w --quiet --no-pager
+```
+
+**Claim** — Quick accept + assign to self + move to backlog (for items that don't need brainstorming):
+```bash
+linear-cli triage claim <ID> --quiet --no-pager
+```
 
 ### Step 3: Brainstorm into a Spec
 
@@ -132,9 +170,8 @@ Wait for user approval before updating the issue. Approval here covers both the 
 
 ### Step 4: Update the Issue
 
-After user approves, update the issue. Use `linear-cli` CLI if available, falling back silently to MCP:
+After user approves, update the issue:
 
-**CLI (preferred):**
 ```bash
 # Write description to temp file for proper markdown formatting
 cat > /tmp/linear-desc.md <<'EOF'
@@ -150,18 +187,22 @@ linear-cli issues update <ISSUE_ID> \
   --description "$(cat /tmp/linear-desc.md)" \
   --labels "Feature" \
   --priority 3 \
-  --assignee self
+  --assignee self \
+  --quiet --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to update via MCP tools.
 
-If execution notes matter but do not belong in the main description, add them in a concise follow-up comment so the later cycle has the context.
+If execution notes matter but do not belong in the main description, add them in a concise follow-up comment so the later cycle has the context:
+```bash
+linear-cli issues comment <ISSUE_ID> --body "Execution notes: <notes>"
+```
 
 ### Step 5: Size Check
 
 If the brainstormed spec reveals the issue is too large for a single branch/PR:
 1. Use **`/linear-superpowers linear-cowork`** to decompose into sub-issues
-2. Update the parent issue to reference the sub-issues
+2. Set parent relationships: `linear-cli relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
 3. Set the parent to an appropriate status
 
 If the issue is blocked by another issue, missing dependency, or external coordination, note that explicitly and do not send it to Todo until the user agrees on the right status.
@@ -193,14 +234,22 @@ Every issue leaving triage must have:
 
 ## Execution Strategy
 
-| Task | Method | Fallback |
-|------|--------|----------|
-| Read triage queue | `linear-cli issues list --team <KEY> --state triage` | Haiku subagent via MCP |
-| Update issues (status, labels, comments) | `linear-cli issues update` / `linear-cli comments create` | Haiku subagent via MCP |
+| Task | CLI | Fallback |
+|------|-----|----------|
+| Read triage queue | `linear-cli triage list --team <KEY>` | Haiku subagent via MCP |
+| Search for duplicates | `linear-cli search issues "<query>" --team <KEY>` | Haiku subagent via MCP |
+| Snooze issue | `linear-cli triage snooze <ID> --duration 1w` | — |
+| Claim issue (quick accept) | `linear-cli triage claim <ID>` | — |
+| Update issue (spec, labels, priority) | `linear-cli issues update <ID>` | Haiku subagent via MCP |
+| Add comments | `linear-cli issues comment <ID> --body "..."` | Haiku subagent via MCP |
+| Mark duplicate relationship | `linear-cli relations add <ID> -r duplicate <ORIGINAL>` | Haiku subagent via MCP |
+| Set parent/child | `linear-cli relations parent <SUB> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase for context | Explore subagent | — |
 | Brainstorm spec content | Main model | — |
 
 **CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+
+**Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet` for mutations.
 
 ## Red Flags
 
@@ -210,15 +259,18 @@ Every issue leaving triage must have:
 - Accept an item without brainstorming it into a proper spec
 - Auto-reject items without user input
 - Set accepted items to Backlog without asking the user
+- Guess at duplicate targets — always `search issues` first
 
 ## Quick Reference
 
 | Action | Rule |
 |--------|------|
-| Each triage item | User decides: accept, reject, or duplicate |
+| Each triage item | User decides: accept, reject, duplicate, snooze, or claim |
 | Accepted items | Brainstorm into full spec plus execution notes |
 | Rejected items | Cancel with explanation comment |
-| Duplicates | Mark duplicate, link to original |
+| Duplicates | Search first, then cancel + link via `relations add` |
+| Snoozed items | `triage snooze` with duration — revisit later |
+| Claimed items | `triage claim` for quick accept-and-assign |
 | After spec | Set priority, label, assignee, status (Todo or Backlog) |
-| Large items | Decompose into sub-issues via linear-cowork |
+| Large items | Decompose into sub-issues via linear-cowork + `relations parent` |
 | Goal | Empty triage queue, every item fully spec'd or resolved |

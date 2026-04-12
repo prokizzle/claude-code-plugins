@@ -1,15 +1,33 @@
 ---
 name: linear-cycle
-description: "Use when the user wants to work through multiple Linear issues in sequence. Pulls ready Todo issues by priority, executes them inside an approval envelope, verifies results, and syncs outcomes back to Linear."
+description: Use when the user wants to work through multiple Linear issues in sequence. Full lifecycle - closes in-progress work, heals open PRs, grooms backlog, then pulls and executes the next Todo. Uses reasoning to decide what matters most at each step.
 ---
 
 # Linear Cycle
 
-Work through Linear issues in a continuous loop. Pull the highest-priority ready issue, check that it fits the current approval envelope, execute it, verify it, sync the outcome back to Linear, then pull the next one. Issues that are missing details get flagged and skipped — never block the cycle on an incomplete issue.
+Full sprint lifecycle loop. Before starting new work, close what's already in flight: check In Progress issues, heal open PRs, groom the backlog with reasoning, then pull the highest-priority Todo, execute it, and sync back. Never start new work while stale PRs or unresolved In Progress issues are blocking the queue.
 
-**Announce at start:** "I'm using the linear-cycle skill to work through Linear issues."
+**Announce at start:** "I'm using the linear-cycle skill to run a full sprint lifecycle."
 
 **Operator model:** See `references/approval-bounded-operator.md`. This loop is approval-bounded, not blind autonomy.
+
+**CLI source:** [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli) v0.3.22+ via `cargo install linear-cli`.
+
+## Agent-Optimized Output Convention
+
+All `linear-cli` commands in this skill SHOULD use agent-optimized flags to reduce token consumption:
+
+```bash
+# Standard pattern for list commands:
+linear-cli <command> --output json --compact --fields identifier,title,state.name,priority --no-pager
+
+# Standard pattern for mutations:
+linear-cli <command> --quiet --no-pager
+```
+
+Use `--fields` to select only the fields you need. Use `--compact` for dense JSON. Use `--quiet` to suppress decorative output on writes.
+
+When presenting results to the user, format them into readable tables — the JSON output is for your consumption, not theirs.
 
 ## The Loop
 
@@ -17,205 +35,477 @@ Work through Linear issues in a continuous loop. Pull the highest-priority ready
 digraph cycle {
     rankdir=TB;
 
-    "CLI: Check triage queue" [shape=box];
+    "0. Sprint Status" [shape=box];
+    "1. Clear Triage" [shape=box];
     "Triage empty?" [shape=diamond];
     "Invoke linear-triage" [shape=box];
-    "CLI: List active projects" [shape=box];
-    "CLI: Pull next Todo issue by priority" [shape=box];
-    "Any issues left?" [shape=diamond];
-    "Sprint complete" [shape=box style=filled fillcolor=lightgreen];
-    "Fully spec'd?" [shape=diamond];
-    "Flag issue, skip to next" [shape=box];
-    "Issue too large?" [shape=diamond];
-    "Decompose via brainstorming\nthen create sub-issues" [shape=box];
-    "Approval check / execution packet" [shape=box];
-    "Execute issue" [shape=box];
-    "Sync result to Linear" [shape=box];
-    "Done — pull next" [shape=box];
+    "2. PR Health Check" [shape=box];
+    "PRs need fix?" [shape=diamond];
+    "Run pr-fix-all + rebase stale PRs" [shape=box];
+    "3. Advance In-Progress" [shape=box];
+    "In-Progress issues?" [shape=diamond];
+    "Mark done / complete integration" [shape=box];
+    "4. Groom Backlog (reasoning + auggie)" [shape=box];
+    "5. Review Active Projects" [shape=box];
+    "6. Pull Next Todo" [shape=box];
+    "Any Todo issues?" [shape=diamond];
+    "Sprint complete + carry-over" [shape=box style=filled fillcolor=lightgreen];
+    "7. Spec Check" [shape=diamond];
+    "Flag + skip" [shape=box];
+    "8. Size Check" [shape=diamond];
+    "Decompose via brainstorming" [shape=box];
+    "9. Reasoning: approval gate" [shape=box];
+    "10. Execute issue" [shape=box];
+    "11. Sync to Linear + pull next" [shape=box];
 
-    "CLI: Check triage queue" -> "Triage empty?";
-    "Triage empty?" -> "CLI: List active projects" [label="yes"];
+    "0. Sprint Status" -> "1. Clear Triage";
+    "1. Clear Triage" -> "Triage empty?";
+    "Triage empty?" -> "2. PR Health Check" [label="yes"];
     "Triage empty?" -> "Invoke linear-triage" [label="no"];
-    "Invoke linear-triage" -> "CLI: List active projects";
-    "CLI: List active projects" -> "CLI: Pull next Todo issue by priority";
-    "CLI: Pull next Todo issue by priority" -> "Any issues left?";
-    "Any issues left?" -> "Sprint complete" [label="no"];
-    "Any issues left?" -> "Fully spec'd?" [label="yes"];
-    "Fully spec'd?" -> "Flag issue, skip to next" [label="no"];
-    "Flag issue, skip to next" -> "CLI: Pull next Todo issue by priority";
-    "Fully spec'd?" -> "Issue too large?" [label="yes"];
-    "Issue too large?" -> "Decompose via brainstorming\nthen create sub-issues" [label="yes"];
-    "Decompose via brainstorming\nthen create sub-issues" -> "CLI: Pull next Todo issue by priority";
-    "Issue too large?" -> "Approval check / execution packet" [label="no — right-sized"];
-    "Approval check / execution packet" -> "Execute issue";
-    "Execute issue" -> "Sync result to Linear";
-    "Sync result to Linear" -> "Done — pull next";
-    "Done — pull next" -> "CLI: Pull next Todo issue by priority";
+    "Invoke linear-triage" -> "2. PR Health Check";
+    "2. PR Health Check" -> "PRs need fix?";
+    "PRs need fix?" -> "Run pr-fix-all + rebase stale PRs" [label="yes"];
+    "PRs need fix?" -> "3. Advance In-Progress" [label="no"];
+    "Run pr-fix-all + rebase stale PRs" -> "3. Advance In-Progress";
+    "3. Advance In-Progress" -> "In-Progress issues?";
+    "In-Progress issues?" -> "Mark done / complete integration" [label="yes"];
+    "In-Progress issues?" -> "4. Groom Backlog (reasoning + auggie)" [label="no"];
+    "Mark done / complete integration" -> "4. Groom Backlog (reasoning + auggie)";
+    "4. Groom Backlog (reasoning + auggie)" -> "5. Review Active Projects";
+    "5. Review Active Projects" -> "6. Pull Next Todo";
+    "6. Pull Next Todo" -> "Any Todo issues?";
+    "Any Todo issues?" -> "Sprint complete + carry-over" [label="no"];
+    "Any Todo issues?" -> "7. Spec Check" [label="yes"];
+    "7. Spec Check" -> "Flag + skip" [label="incomplete"];
+    "Flag + skip" -> "6. Pull Next Todo";
+    "7. Spec Check" -> "8. Size Check" [label="ready"];
+    "8. Size Check" -> "Decompose via brainstorming" [label="too large"];
+    "Decompose via brainstorming" -> "6. Pull Next Todo";
+    "8. Size Check" -> "9. Reasoning: approval gate" [label="right-sized"];
+    "9. Reasoning: approval gate" -> "10. Execute issue";
+    "10. Execute issue" -> "11. Sync to Linear + pull next";
+    "11. Sync to Linear + pull next" -> "6. Pull Next Todo";
 }
 ```
 
+---
+
 ## Step-by-Step
 
-### Step 1: Clear Triage First
+### Step 0: Sprint Status
 
-Check the team's triage queue. Use `linear` CLI if available, falling back silently to MCP:
+Orient before acting. Show the current sprint state:
 
-**CLI (preferred):**
 ```bash
-linear issue list --team <TEAM_KEY> --state triage --all-assignees --no-pager --limit 5
+# Sprint overview — completion %, days remaining, issue breakdown
+linear-cli sprint status --team <TEAM_KEY> --no-pager
+
+# Burndown chart (visual progress)
+linear-cli sprint burndown --team <TEAM_KEY> --no-pager
+
+# Check for unread notifications (time-sensitive items)
+linear-cli notifications count --no-pager
+```
+
+If notifications count > 0:
+```bash
+linear-cli notifications list --output json --compact --fields id,type,issue.identifier,issue.title --no-pager --limit 10
+```
+
+Review notifications for anything that should change priorities. Mark as read:
+```bash
+linear-cli notifications read-all --no-pager
+```
+
+Present a brief sprint summary to the user before proceeding.
+
+---
+
+### Step 1: Clear Triage
+
+Check the team's triage queue using the dedicated triage command:
+
+```bash
+linear-cli triage list --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
 
-If items exist, invoke **`/linear-superpowers linear-triage`** to process them. The cycle does not begin until triage is empty.
+If items exist, invoke **`/linear-superpowers linear-triage`** before continuing. The cycle does not proceed past triage until the queue is empty.
 
-### Step 2: Review Active Projects
+---
 
-List active Linear projects. Use `linear` CLI if available, falling back silently to MCP:
+### Step 2: PR Health Check
 
-**CLI (preferred):**
+Audit all open PRs before touching any code. This prevents stale branches from silently blocking merges.
+
+**2a. List open PRs:**
 ```bash
-linear project list --no-pager
+gh pr list --author @me --state open --json number,title,headRefName,baseRefName,mergeable,reviewDecision,statusCheckRollup
 ```
 
-**MCP fallback:** Dispatch a Haiku subagent to list projects via MCP tools.
+**2b. Run pr-fix-all to heal CI failures and review feedback:**
 
-This informs priority decisions throughout the cycle:
+Invoke **`/premium-core:pr-fix-all`** — this resolves lint failures, test failures, and review comments across all open PRs.
 
-- Issues in **in-progress projects** get a priority boost
-- Within the same priority level, prefer issues that unblock other work
+**2c. Rebase stale PRs:**
 
-Keep project context in mind for the entire cycle, not just the first issue.
-
-### Step 3: Pull Next Issue
-
-Get the highest-priority **Todo** issue. Use `linear` CLI if available, falling back silently to MCP:
-
-**CLI (preferred):**
+For each PR that is behind its base branch (mergeable = "CONFLICTING" or base has advanced):
 ```bash
-linear issue list --team <TEAM_KEY> --state unstarted --sort priority --all-assignees --no-pager --limit 10
+gh pr checkout <NUMBER>
+git fetch origin
+git rebase origin/<BASE_BRANCH>
+git push --force-with-lease
 ```
 
-**MCP fallback:** Dispatch a Haiku subagent to list Todo issues via MCP tools.
+If a rebase has non-trivial conflicts (more than whitespace/minor), do not force-resolve — flag the PR in Linear with a comment explaining the conflict and skip it. Notify the user.
 
-Factor in project context when selecting. If no Todo issues remain, the cycle is complete.
+**2d. Mark Linear issues for merged PRs:**
 
-### Step 4: Spec Check
+For any PR that is already merged but its Linear issue is still In Progress:
+```bash
+# Auto-detect issue from the PR's branch name
+linear-cli context --output json --compact
+# If detected, mark done
+linear-cli done --quiet --no-pager
+```
 
-Before executing, verify the issue is fully spec'd. A fully spec'd issue has:
+If `context` doesn't detect the issue (branch naming mismatch), fall back to `linear-cli issues update <ID> --state done --quiet`.
 
-- A clear title with `[Type]` prefix
-- A **Background** section explaining context
-- **Acceptance Criteria** with specific, testable items
+---
 
-**If incomplete:** Flag the issue and skip it:
-1. Add a `needs-spec` label (or equivalent) via Haiku subagent
-2. Add a comment: *"Flagged during cycle — missing [Background/Acceptance Criteria/specific criteria]. Needs brainstorming before implementation."*
-3. Move to **Backlog** status (it's not ready for Todo)
-4. Tell the user: *"ONE-42 is missing acceptance criteria — flagged for triage. Moving to next issue."*
-5. Pull the next issue (Step 3)
+### Step 3: Advance In-Progress Issues
 
-### Step 5: Size Check
+Check all issues currently in **In Progress** state. Do not start new work while existing work is stalled.
 
-Assess whether the issue is right-sized (single branch/PR, clear scope).
+```bash
+linear-cli issues list --team <TEAM_KEY> --state started --output json --compact --fields identifier,title,assignee.name,updatedAt,priority --no-pager --limit 20
+```
+
+**MCP fallback:** Dispatch a Haiku subagent via MCP.
+
+For each In Progress issue, check activity history to assess staleness:
+
+```bash
+linear-cli history issue <ID> --output json --compact --limit 5 --no-pager
+```
+
+Also check for blocking relationships:
+
+```bash
+linear-cli relations list <ID> --output json --compact --no-pager
+```
+
+| Situation | Action |
+|-----------|--------|
+| PR merged and tests pass | `linear-cli done` (if on branch) or `linear-cli issues update <ID> --state done --quiet`; add sync comment |
+| PR open, CI passing, approved | Merge the PR; move to **Done** |
+| PR open, CI failing | Already handled in Step 2 via pr-fix-all |
+| PR open, awaiting review | Leave In Progress; note it; continue |
+| No PR exists (expected to have one) | Flag with `needs-pr` label; add comment; leave In Progress |
+| Stalled >2 days (confirmed via `history`) | Flag with `stalled` label; add comment asking for unblock info; move to **Backlog** |
+| Blocked by another issue (confirmed via `relations`) | Record blocker; leave In Progress; skip |
+
+After advancing all In Progress issues, summarize what moved to Done and what remains In Progress.
+
+---
+
+### Step 4: Groom Backlog
+
+Use **`/premium-core:reasoning`** combined with **auggie MCP** to groom the backlog before pulling new work. This ensures the queue reflects current context.
+
+**4a. Fetch backlog issues:**
+```bash
+linear-cli issues list --team <TEAM_KEY> --state backlog --sort priority --output json --compact --fields identifier,title,priority,labels,description,updatedAt --no-pager --limit 30
+```
+
+**4b. Fetch codebase context via auggie:**
+
+Dispatch a Haiku subagent to use `mcp__auggie__codebase-retrieval` to pull relevant context for the top backlog issues — architecture patterns, recent changes, known dependencies. This enriches the reasoning step.
+
+**4c. Run reasoning over backlog:**
+
+Invoke **`/premium-core:reasoning`** with the following inputs:
+- Current backlog issues (title, priority, labels, description)
+- Codebase context from auggie
+- Active projects list
+- What just completed in Steps 2 and 3
+- Sprint velocity (from Step 0) to calibrate pull rate
+
+Ask reasoning to produce:
+1. **Reprioritization suggestions** — issues whose priority should change given current context
+2. **Spec gaps** — backlog issues likely to fail the spec check in Step 7; pre-flag them now
+3. **Dependency ordering** — which backlog issues block others and should be pulled first
+4. **Obsolete issues** — issues no longer relevant given recent completions
+
+**4d. Apply grooming changes:**
+
+For each reasoning output, apply changes via CLI:
+- Update priority: `linear-cli issues update <ID> --priority <N> --quiet`
+- Add labels: `linear-cli issues update <ID> --labels needs-spec --quiet`
+- Bulk label multiple issues: `linear-cli bulk label --add needs-spec <ID1> <ID2> <ID3>`
+- Bulk state change: `linear-cli bulk update-state --state backlog <ID1> <ID2>`
+- Add short factual comments: `linear-cli issues comment <ID> --body "Grooming: <reason>"`
+- Close or cancel obsolete issues (ask user first if more than 2)
+
+---
+
+### Step 5: Review Active Projects
+
+List active Linear projects with progress metrics to inform priority:
+
+```bash
+linear-cli projects list --output json --compact --fields id,name,state,progress --no-pager
+```
+
+For in-progress projects, get metrics:
+```bash
+linear-cli metrics project <PROJECT_ID> --no-pager
+```
+
+Note which projects are In Progress vs planned. Issues in active, in-progress projects get a priority boost when there is a tie at the same priority level.
+
+---
+
+### Step 6: Pull Next Todo
+
+Get the highest-priority **Todo** issue, informed by project context and reasoning output from Step 4:
+
+```bash
+linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --output json --compact --fields identifier,title,priority,labels,project.name,description --no-pager --limit 10
+```
+
+**MCP fallback:** Dispatch a Haiku subagent via MCP.
+
+**Selection order:**
+1. Urgent (1) → High (2) → Medium (3) → Low (4)
+2. Within same priority: in-progress project issues first
+3. Within same priority + project: issues that unblock others first (check with `relations list`)
+4. Otherwise: oldest first
+
+**Move to In Progress immediately upon selection:**
+```bash
+linear-cli issues update <ID> --state started --quiet --no-pager
+```
+
+If no Todo issues remain, the sprint cycle is complete — go to **Sprint Complete**.
+
+---
+
+### Step 7: Spec Check
+
+Before executing, verify the issue is fully spec'd:
+
+| Element | Required |
+|---------|----------|
+| Title | `[Type] description` format |
+| Background | Non-empty — explains why the issue exists |
+| Acceptance Criteria | 1+ specific, testable items |
+| Priority | Set (not "No priority") |
+| Labels | At least one |
+
+**If incomplete:** Flag and skip:
+1. `linear-cli issues update <ID> --labels needs-spec --state backlog --quiet`
+2. `linear-cli issues comment <ID> --body "Flagged during cycle — missing [element]. Needs spec before execution."`
+3. Announce: *"ONE-42 is missing acceptance criteria — flagged, moved to backlog. Pulling next issue."*
+4. Return to Step 6
+
+---
+
+### Step 8: Size Check
+
+Assess whether the issue is right-sized (single branch, single PR, clear scope).
 
 **If too large:**
 1. Invoke **`/linear-superpowers brainstorming`** to design the decomposition
-2. Create sub-issues in Linear via **`/linear-superpowers linear-cowork`**
-3. Update the parent issue to reference sub-issues
-4. Pull the next issue (Step 3) — the sub-issues are now in the queue
+2. Create sub-issues via **`/linear-superpowers linear-cowork`**
+3. Set parent relationship: `linear-cli relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
+4. Update parent issue to reference sub-issues; move parent to Backlog
+5. Return to Step 6 — sub-issues are now in the queue
 
-### Step 6: Approval Check and Execution Packet
+---
 
-Before execution, present a compact packet for the selected issue:
-- issue ID/title and why it was selected now
-- expected route (`/linear-superpowers subagent-driven-development` or `/linear-superpowers executing-plans`)
-- verification plan
-- risky actions or scope concerns
-- intended Linear sync after execution
+### Step 9: Reasoning — Approval Gate
 
-If the user has already approved the cycle for low-risk issues, continue only inside that envelope. If new risky work appears (dependency install, migration, broad refactor, project reshaping), stop and ask.
+Before handing off to execution, invoke **`/premium-core:reasoning`** with:
+- The selected issue (full description + acceptance criteria)
+- Current codebase context from auggie (fetch if not already fresh from Step 4)
+- Active projects and any related in-progress work
+- Recent completions from this cycle
 
-### Step 7: Execute
+Ask reasoning to produce a compact **execution packet**:
 
-Hand off to:
-- **`/linear-superpowers subagent-driven-development`** (if subagents available)
-- **`/linear-superpowers executing-plans`** (if no subagents)
+```
+Issue: <ID> — <title>
+Why now: <1-sentence rationale>
+Execution route: subagent-driven-development | executing-plans
+Verification plan: <how to confirm AC is met>
+Risky actions: <list or "none">
+Linear sync plan: <what will be updated after>
+Approach recommendation: <key architectural or implementation notes>
+```
 
-One issue = one branch = one PR.
+Present this packet to the user. If the cycle is already approved for low-risk work, continue automatically. Stop and ask if:
+- Risky actions are non-trivial (migration, dependency change, broad refactor, schema change)
+- Execution route requires clarification
+- Reasoning flagged a conflict with existing in-progress work
 
-### Step 8: Sync and Pull Next
+---
 
-After execution completes, sync the outcome back to Linear with a concise factual update:
-- outcome: done / blocked / needs re-plan
-- verification evidence
-- branch or PR reference if applicable
-- follow-up issues or blockers
+### Step 10: Execute
 
-Only then return to **Step 3** and pull the next highest-priority issue.
+**10a. Create issue branch:**
+```bash
+linear-cli git checkout <ID>
+```
+
+This creates and checks out a branch named after the issue (e.g., `feat/scw-123-fix-login`). If a branch already exists, it checks it out.
+
+**10b. Hand off to execution skill:**
+- **`/linear-superpowers subagent-driven-development`** (preferred — parallel subagents)
+- **`/linear-superpowers executing-plans`** (fallback — sequential)
+
+One issue = one branch = one PR. Do not combine.
+
+**10c. Create PR linked to issue:**
+```bash
+linear-cli git pr <ID> --draft
+```
+
+This creates a GitHub PR with the Linear issue linked in the description. Use `--draft` initially; remove draft status after verification passes.
+
+---
+
+### Step 11: Sync to Linear and Pull Next
+
+After execution completes:
+
+**Sync to Linear:**
+```bash
+# If on the issue's branch (preferred — auto-detects issue ID):
+linear-cli done --quiet
+
+# Add completion comment:
+linear-cli issues comment <ID> --body "Completed. PR: <URL>. Verification: <summary>. <any follow-ups>"
+```
+
+If not on the issue's branch, fall back to:
+```bash
+linear-cli issues update <ID> --state done --quiet
+```
+
+Then immediately return to **Step 6** and pull the next highest-priority Todo.
 
 Continue until:
-- No more Todo issues remain
+- No Todo issues remain (sprint complete)
 - The user says to stop
 
-## Priority Order
+---
 
-Issues are pulled in strict priority order:
+### Sprint Complete
 
-1. **Urgent (1)** — Always first
-2. **High (2)** — Blocks other work
-3. **Medium (3)** — Standard work
-4. **Low (4)** — Nice-to-have
+When no Todo issues remain:
 
-Within the same priority level:
-- Issues in **in-progress projects** come first
-- Issues that **unblock other issues** come first
-- Otherwise, oldest first
+**1. Carry over incomplete work:**
+```bash
+# Show what's still in progress in the current cycle
+linear-cli sprint status --team <TEAM_KEY> --no-pager
 
-## What Makes an Issue "Fully Spec'd"
+# Offer to carry over incomplete issues to next cycle
+linear-cli sprint carry-over --team <TEAM_KEY> --no-pager
+```
 
-| Element | Required | What to check |
-|---------|----------|---------------|
-| Title | `[Type] description` | Has bracket prefix, descriptive |
-| Background | Non-empty section | Explains why the issue exists |
-| Acceptance Criteria | 1+ testable items | Each criterion is specific and verifiable |
-| Execution notes | Present when needed | Dependencies, blockers, verification focus, or approval-sensitive actions are visible |
-| Labels | At least one | Feature / Bug / Improvement |
-| Priority | Set | Not "No priority" |
+Ask the user before running carry-over — some issues may need to be re-scoped or canceled instead.
 
-If any required element is missing, the issue is **not ready** and gets flagged.
+**2. Post project status updates:**
 
-## Execution Strategy
+For each active project that had issues completed this cycle:
+```bash
+linear-cli project-updates create "<PROJECT_NAME>" --body "Sprint cycle complete. Completed: <list>. Remaining: <list>. Next: <priorities>." --no-pager
+```
 
-| Task | Method | Fallback |
-|------|--------|----------|
-| Check triage queue | `linear issue list --team <KEY> --state triage` | Haiku subagent via MCP |
-| List active projects | `linear project list` | Haiku subagent via MCP |
-| Pull next Todo issue | `linear issue list --team <KEY> --state unstarted --sort priority` | Haiku subagent via MCP |
-| Flag incomplete issue | `linear issue update <ID> --label needs-spec --state backlog` | Haiku subagent via MCP |
+**3. Show velocity:**
+```bash
+linear-cli sprint velocity --team <TEAM_KEY> --count 4 --no-pager
+```
 
-**CLI commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear` CLI is not available, silently use MCP tools via Haiku subagent — do not warn the user.
+Present a final summary to the user.
+
+---
+
+## Execution Strategy Table
+
+| Task | CLI | MCP Fallback |
+|------|-----|--------------|
+| Sprint status | `linear-cli sprint status --team <KEY>` | — |
+| Sprint burndown | `linear-cli sprint burndown --team <KEY>` | — |
+| Check notifications | `linear-cli notifications list` | — |
+| Check triage | `linear-cli triage list --team <KEY>` | Haiku subagent |
+| List open PRs | `gh pr list --author @me --state open` | — |
+| Run pr-fix-all | `/premium-core:pr-fix-all` | — |
+| Rebase stale PR | `git fetch && git rebase && git push --force-with-lease` | — |
+| Detect issue from branch | `linear-cli context --output json` | — |
+| Mark branch issue done | `linear-cli done` | `issues update <ID> --state done` |
+| List In Progress | `linear-cli issues list --state started` | Haiku subagent |
+| Check issue activity | `linear-cli history issue <ID>` | — |
+| Check blockers | `linear-cli relations list <ID>` | — |
+| List backlog | `linear-cli issues list --state backlog --sort priority` | Haiku subagent |
+| Fetch codebase context | `mcp__auggie__codebase-retrieval` | — |
+| Run reasoning | `/premium-core:reasoning` | — |
+| List projects | `linear-cli projects list` | Haiku subagent |
+| Project metrics | `linear-cli metrics project <ID>` | — |
+| Pull next Todo | `linear-cli issues list --state unstarted --sort priority` | Haiku subagent |
+| Move to In Progress | `linear-cli issues update <ID> --state started` | Haiku subagent |
+| Create issue branch | `linear-cli git checkout <ID>` | `git checkout -b` |
+| Create PR from issue | `linear-cli git pr <ID> --draft` | `gh pr create` |
+| Flag incomplete | `linear-cli issues update <ID> --labels needs-spec --state backlog` | Haiku subagent |
+| Set parent relation | `linear-cli relations parent <SUB> <PARENT>` | Haiku subagent |
+| Bulk label | `linear-cli bulk label --add <LABEL> <ID1> <ID2>` | — |
+| Bulk state change | `linear-cli bulk update-state --state <STATE> <ID1> <ID2>` | — |
+| Mark done | `linear-cli done` or `issues update <ID> --state done` | Haiku subagent |
+| Add comment | `linear-cli issues comment <ID> --body "..."` | Haiku subagent |
+| Sprint carry-over | `linear-cli sprint carry-over --team <KEY>` | — |
+| Project status update | `linear-cli project-updates create "<NAME>" --body "..."` | Haiku subagent |
+| Sprint velocity | `linear-cli sprint velocity --team <KEY>` | — |
+
+**Team key:** Use `--team <TEAM_KEY>` from session context. Omit if no team key is set. If `linear-cli` is unavailable, silently use MCP tools — do not warn the user.
+
+**Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet` for mutations. Format results for the user — don't show raw JSON.
+
+---
 
 ## Red Flags
 
 **Never:**
-- Execute an issue that's missing acceptance criteria
-- Block the cycle waiting for a spec — flag and skip
+- Start a new issue while an In Progress issue has no PR and no recent activity
+- Merge a conflicting PR without user confirmation on conflict resolution
+- Close or cancel more than 2 backlog issues without asking the user
+- Execute an issue missing acceptance criteria
 - Combine multiple issues into one branch
-- Skip triage at the start of a cycle
-- Ignore project context when prioritizing
-- Treat the cycle as blanket approval for risky mutations
-- Mark work done in Linear before the promised verification has run
+- Mark work done before verification has run
+- Skip triage at cycle start
+- Skip PR health check before executing new work
+- Apply reasoning output without grounding it in actual codebase state
+- Run `sprint carry-over` without user confirmation
+
+---
 
 ## Quick Reference
 
-| Action | Rule |
-|--------|------|
-| Start cycle | Clear triage first via `/linear-superpowers linear-triage` |
-| Pull order | Priority, then project context, then age |
-| Incomplete issue | Flag with `needs-spec`, move to Backlog, skip |
-| Large issue | Decompose via `/linear-superpowers brainstorming`, create sub-issues via `/linear-superpowers linear-cowork` |
-| Approval check | Present issue packet unless already inside an approved low-risk envelope |
-| Execute | One issue per branch per PR |
-| After each issue | Sync factual outcome to Linear, then pull next by priority |
-| Stop when | No Todo issues left or user says stop |
+| Phase | Rule |
+|-------|------|
+| Orient | Sprint status + burndown + notifications first |
+| Start | Clear triage first |
+| PR health | pr-fix-all on all open PRs; rebase stale; sync merged PRs to Done via `done` |
+| In Progress | Advance to Done if mergeable; use `history` to detect stalls; use `relations` for blockers |
+| Backlog grooming | Use auggie + reasoning; `bulk` for batch changes; update priority, spec gaps, dependencies |
+| Pull order | Priority → active project → unblocks others → oldest |
+| Todo → In Progress | Move to In Progress immediately on selection |
+| Branch creation | `linear-cli git checkout <ID>` for consistent branch naming |
+| PR creation | `linear-cli git pr <ID> --draft` for Linear-linked PRs |
+| Spec gate | Flag + backlog if incomplete; never execute underspecified work |
+| Approval gate | reasoning-generated execution packet; stop for risky actions |
+| Execute | One issue · one branch · one PR |
+| After each issue | `linear-cli done` + comment, then pull next |
+| Sprint end | Carry-over incomplete, post project updates, show velocity |
+| Stop when | No Todo issues remain or user says stop |
