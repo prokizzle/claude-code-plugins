@@ -448,30 +448,31 @@ EOF
 )"
 ```
 
-### 3.4 Resolve CodeRabbit Threads via MCP
+### 3.4 Resolve ALL CodeRabbit and Copilot Threads
 
-For each fixed CodeRabbit issue, resolve the thread using MCP:
+> **Critical**: Open review threads block auto-merge regardless of whether the issue was fixed, deferred, or commented on. ALL CodeRabbit and Copilot threads must be closed via the GitHub GraphQL API before the PR can auto-merge.
 
-```
-mcp__coderabbitai__resolve_comment({ commentId: COMMENT_ID })
-```
-
-Or resolve entire conversations:
-
-```
-mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
-```
-
-For non-CodeRabbit threads, resolve via GraphQL:
+Resolve every thread whose `id` was collected in Phase 1 — fixed, deferred, and commented-on alike:
 
 ```bash
+# For each thread ID from the Phase 1 GraphQL response (CodeRabbit + Copilot authors):
 NO_COLOR=1 gh api graphql -f query='
 mutation($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
     thread { isResolved }
   }
-}'  -f threadId="$THREAD_ID"
+}' -f threadId="$THREAD_ID"
 ```
+
+Loop over all collected CodeRabbit and Copilot thread IDs and run this mutation for each. Do not filter by "fixed only" — resolve all of them.
+
+If CodeRabbit MCP is available, also call it to keep CodeRabbit's own state in sync (optional, GitHub GraphQL is authoritative for auto-merge):
+
+```
+mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
+```
+
+**Do not** rely on CodeRabbit MCP alone — it does not resolve the GitHub review thread that blocks auto-merge. The GraphQL mutation is always required.
 
 ### 3.5 Create Linear Issues for Deferred Items
 
