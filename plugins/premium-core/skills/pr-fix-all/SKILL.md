@@ -60,6 +60,7 @@ query($owner: String!, $name: String!, $number: Int!) {
     pullRequest(number: $number) {
       reviewThreads(first: 100) {
         nodes {
+          id
           isResolved
           comments(first: 10) {
             nodes {
@@ -131,19 +132,20 @@ For each thread, extract:
 ### 1.5 Fetch Failed PR Checks
 
 ```bash
-gh pr checks $PR_NUM --json name,state,description,detailsUrl --jq '.[] | select(.state == "FAILURE" or .state == "ERROR")'
+NO_COLOR=1 gh pr checks $PR_NUM --json name,state,description,detailsUrl --jq '.[] | select(.state == "FAILURE" or .state == "ERROR")'
 ```
 
 For each failed check, extract:
 - **Check name** (e.g., `Build`, `Lint`, `Type Check`, `Tests`)
 - **Failure description** from the check output
-- **Details URL** for the full log
+- **Details URL** for the full log (format: `https://github.com/{owner}/{repo}/actions/runs/{RUN_ID}/jobs/{JOB_ID}`)
 
 Then fetch the actual failure logs:
 
 ```bash
-# Get the run ID from the check details URL, then fetch logs
-gh run view <RUN_ID> --log-failed 2>/dev/null | tail -100
+# Extract the numeric run ID from the detailsUrl
+RUN_ID=$(echo "$DETAILS_URL" | grep -oE 'runs/[0-9]+' | grep -oE '[0-9]+')
+gh run view "$RUN_ID" --log-failed 2>/dev/null | tail -100
 ```
 
 Categorize failures:
@@ -157,13 +159,17 @@ Categorize failures:
 Check for Vercel or other deploy failures:
 
 ```bash
-# GitHub deployment statuses
-gh api repos/{owner}/{repo}/pulls/$PR_NUM/commits \
-  --jq '.[0].sha' | xargs -I{} \
-  gh api repos/{owner}/{repo}/deployments?sha={} \
-  --jq '.[] | select(.environment == "Preview") | .id' | head -1 | xargs -I{} \
-  gh api repos/{owner}/{repo}/deployments/{}/statuses \
-  --jq '.[0] | select(.state == "failure" or .state == "error") | {state, description, log_url}'
+# GitHub deployment statuses — export NO_COLOR so all gh api calls in this block suppress ANSI
+export NO_COLOR=1
+
+COMMIT_SHA=$(gh api repos/{owner}/{repo}/pulls/$PR_NUM/commits --jq '.[0].sha')
+DEPLOY_ID=$(gh api "repos/{owner}/{repo}/deployments?sha=$COMMIT_SHA" \
+  --jq '.[] | select(.environment == "Preview") | .id' | head -1)
+
+if [ -n "$DEPLOY_ID" ]; then
+  gh api "repos/{owner}/{repo}/deployments/$DEPLOY_ID/statuses" \
+    --jq '.[0] | select(.state == "failure" or .state == "error") | {state, description, log_url}'
+fi
 ```
 
 If Vercel MCP is available, also use:

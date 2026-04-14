@@ -58,8 +58,8 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, and full-stack orchestration workflows.",
-      "version": "2.7.0",
+      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
+      "version": "2.7.1",
       "category": "premium",
       "keywords": [
         "anti-ai",
