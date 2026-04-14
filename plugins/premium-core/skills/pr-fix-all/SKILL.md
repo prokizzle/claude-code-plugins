@@ -474,9 +474,11 @@ mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
 
 **Do not** rely on CodeRabbit MCP alone — it does not resolve the GitHub review thread that blocks auto-merge. The GraphQL mutation is always required.
 
-### 3.5 Create Linear Issues for Deferred Items
+### 3.5 Create Linear Issues for Deferred Items and Resolve Their Threads
 
-If any issue was **not fixed** (user chose to skip, out of scope, requires broader refactor, or too risky to change in this PR), create a Linear issue for each:
+For every **requested change** that was deferred (user chose to skip, out of scope, requires broader refactor, or too risky for this PR), do both steps — in order:
+
+#### Step A: Create a Linear issue
 
 ```bash
 linear-cli issues create "PR #$PR_NUM: [issue summary]" \
@@ -506,9 +508,24 @@ EOF
 
 If `linear-cli` is not available, use the Linear MCP `save_issue` tool instead.
 
-**Every deferred item MUST get a Linear issue.** No silent skips — if it was flagged, it either gets fixed now or tracked for later.
+**Every deferred requested change MUST get a Linear issue.** No silent skips.
 
 Record the Linear issue ID in the PR summary comment (the `⏭️ Deferred → LIN-XXX` column).
+
+#### Step B: Resolve the thread
+
+After creating the Linear issue, resolve the GitHub review thread so it does not block auto-merge:
+
+```bash
+NO_COLOR=1 gh api graphql -f query='
+mutation($threadId: ID!) {
+  resolveReviewThread(input: {threadId: $threadId}) {
+    thread { isResolved }
+  }
+}' -f threadId="$THREAD_ID"
+```
+
+The thread resolution in step 3.4 covers all CodeRabbit/Copilot threads in bulk — this step ensures deferred human reviewer threads are also resolved after their Linear issue is created.
 
 ### 3.6 Record Learnings in Thinking-Graph
 
