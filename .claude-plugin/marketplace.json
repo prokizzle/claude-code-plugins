@@ -4,8 +4,8 @@
     "name": "feeling-mindful"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful \u2014 premium iOS/Android/web/watchOS development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "4.0.0",
+    "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web/watchOS development, marketing/CRO, legal docs, font tools, and project management",
+    "version": "4.1.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -58,7 +58,7 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
+      "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
       "version": "2.8.0",
       "category": "premium",
       "keywords": [
@@ -83,7 +83,7 @@
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
-      "description": "Premium iOS 26+ app skills \u2014 research, init, configure, refactor, create, audit, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
+      "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
       "version": "4.4.0",
       "category": "ios",
       "keywords": [
@@ -109,7 +109,7 @@
     {
       "name": "premium-android",
       "source": "./plugins/premium-android",
-      "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
+      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
       "version": "2.9.0",
       "category": "android",
       "keywords": [
@@ -163,7 +163,7 @@
     {
       "name": "premium-web",
       "source": "./plugins/premium-web",
-      "description": "Premium web orchestrator \u2014 explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
+      "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
       "version": "2.4.1",
       "category": "web",
       "keywords": [
@@ -181,7 +181,7 @@
     {
       "name": "premium-ipad",
       "source": "./plugins/premium-ipad",
-      "description": "iPad-specific companion to premium-ios \u2014 iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction",
+      "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction",
       "version": "1.0.1",
       "category": "ipad",
       "keywords": [
@@ -199,7 +199,7 @@
     {
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
-      "description": "watchOS design patterns and best practices across 8 app categories \u2014 glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
+      "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
       "version": "2.1.0",
       "category": "watchos",
       "keywords": [
@@ -221,7 +221,7 @@
     {
       "name": "premium-tvos",
       "source": "./plugins/premium-tvos",
-      "description": "Premium tvOS 26 app skills \u2014 focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass",
+      "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass",
       "version": "1.1.0",
       "category": "tvos",
       "keywords": [
@@ -238,7 +238,7 @@
     {
       "name": "premium-macos",
       "source": "./plugins/premium-macos",
-      "description": "Premium macOS Tahoe app skills \u2014 AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct)",
+      "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct)",
       "version": "1.0.1",
       "category": "macos",
       "keywords": [
@@ -256,7 +256,7 @@
     {
       "name": "rooks",
       "source": "./plugins/rooks",
-      "description": "Comprehensive skills for the Rooks React hooks library \u2014 intercepts custom hook writing and routes to the right Rooks hook",
+      "description": "Comprehensive skills for the Rooks React hooks library — intercepts custom hook writing and routes to the right Rooks hook",
       "version": "1.0.0",
       "category": "web",
       "keywords": [
