@@ -15,7 +15,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
-| full | `references/macos-init.md` + all | Complete transformation orchestrator — runs init, create, refactor, audit in sequence |
+| full | `references/full.md` | Complete transformation orchestrator — runs init, create, refactor, growth, humanize, screenshots, audit |
 | init | `references/macos-init.md` | Scaffold macOS target, signing, sandbox, Sentry, distribution strategy |
 | create | `references/macos-appkit.md` + `references/macos-window-management.md` + `references/macos-menu-bar.md` | Build AppKit + SwiftUI views, Liquid Glass chrome, window management, menus |
 | refactor | `references/macos-appkit.md` + `references/macos-detection-rules.md` | Fix detection warnings — modernize AppKit bridges, adopt Liquid Glass, fix sandbox |

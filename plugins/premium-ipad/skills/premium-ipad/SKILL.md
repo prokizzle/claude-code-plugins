@@ -1,6 +1,6 @@
 ---
 name: premium-ipad
-description: "Use when building or improving an iPad app — iPadOS 26 windowing, multitasking, menu bar, pointer interaction. Companion to premium-ios."
+description: "Use when building or improving an iPad app — iPadOS 26 windowing, multitasking, menu bar, pointer interaction. Sub-commands: full, audit, refactor, create. Companion to premium-ios."
 ---
 
 ## Plugin Root
@@ -15,6 +15,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
+| full | `references/full.md` | Complete iPad transformation — create, refactor, humanize, audit |
 | audit | `references/ipad-detection-rules.md` | Scan iPad readiness across 6 areas |
 | refactor | `references/ipad-windowing.md` + `references/ipad-detection-rules.md` | Fix detected iPad issues |
 | create | `references/ipad-windowing.md` | Add iPad windowing, menu bar, pointer support from scratch |
@@ -25,13 +26,19 @@ Present to the user:
 
 > What would you like to do with your iPad app?
 >
-> 1. audit    — Scan iPad readiness: windowing, menu bar, navigation, pointer, external display, drag & drop
-> 2. refactor — Fix detected iPad issues (runs audit first, then applies fixes)
-> 3. create   — Add iPad windowing, menu bar, and pointer support from scratch
+> 1. full     — Complete iPad transformation (detects state, chains everything)
+> 2. audit    — Scan iPad readiness: windowing, menu bar, navigation, pointer, external display, drag & drop
+> 3. refactor — Fix detected iPad issues (runs audit first, then applies fixes)
+> 4. create   — Add iPad windowing, menu bar, and pointer support from scratch
 >
 > Or describe what you need and I'll suggest the right workflow.
 
 ### Execution
+
+#### full
+
+1. Read `references/full.md`
+2. Follow the orchestrator steps exactly — detection, create, refactor, humanize, audit
 
 #### audit
 

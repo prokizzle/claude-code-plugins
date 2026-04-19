@@ -1,6 +1,6 @@
 ---
 name: premium-android
-description: Use when building or improving an Android app with the premium stack (Gradle, Hilt, Orbit MVI, Material 3, Compose, Play Billing). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, research. Run without args for guided selection.
+description: Use when building or improving an Android app with the premium stack (Gradle, Hilt, Orbit MVI, Material 3, Compose, Play Billing). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, research, paywall. Run without args for guided selection.
 ---
 
 ## Plugin Root
@@ -26,6 +26,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | ui-kit | references/ui-kit.md | Compose component library |
 | chrome | references/chrome-theming.md | TopAppBar, BottomNav, NavigationRail, SystemBars theming |
 | graphics | references/graphics.md | Graphics-rich app creation: custom rendering, designer assets, illustration pipelines |
+| paywall | `references/paywall-orchestrator.md` | End-to-end subscriptions: pricing strategy, Play Console setup, Play Billing paywall, screenshots |
 
 ### No args — Interactive menu
 
@@ -44,6 +45,7 @@ Present to the user:
 > 9. ui-kit        — Compose component library
 > 10. chrome       — TopAppBar, BottomNav, NavigationRail theming
 > 11. graphics     — Custom rendering, designer assets, illustration pipelines
+> 12. paywall      — End-to-end subscriptions: pricing, Play Console setup, Play Billing paywall, screenshots
 >
 > Or describe what you need and I'll suggest the right workflow.
 

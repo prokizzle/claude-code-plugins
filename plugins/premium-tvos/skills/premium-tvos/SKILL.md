@@ -15,7 +15,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 
 | Command | Reference | Purpose |
 |---------|-----------|---------|
-| full | `references/tvos-init.md` then all others | Complete tvOS project setup + quality pass |
+| full | `references/full.md` | Complete tvOS transformation — init, create, refactor, growth, humanize, screenshots, audit |
 | init | `references/tvos-init.md` | Scaffold tvOS target, Top Shelf, SPM deps, Sentry |
 | create | `references/tvos-focus-engine.md` + `references/tvos-navigation.md` | Build screens with focus engine, shelves, playback |
 | refactor | `references/tvos-focus-engine.md` + `references/tvos-detection-rules.md` | Fix focus issues, remote input, 10-foot violations |

@@ -73,7 +73,8 @@ Plan:
   4. create        → design system, animations, typography, icons, paywall, App Intents, widgets
   5. growth        → full CRO sequence
   6. humanize      → fix 8 AI-isms
-  7. audit         → final verification (14-area scan + Axiom deep analysis)
+  7. screenshots   → App Store screenshot capture
+  8. audit         → final verification (14-area scan + Axiom deep analysis)
 
 Proceed? [yes / adjust plan]
 ```
@@ -126,7 +127,20 @@ Skips any marketing-skills steps already completed. Uses research data for perso
 
 Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
 
-## Step 10: Audit
+## Step 10: Screenshots
+
+Invoke `/premium-core screenshots` to capture and upload App Store screenshots.
+
+This uses `references/screenshots-capture.md` for the full fastlane snapshot workflow:
+- Configure Snapfile with devices and languages
+- Add screenshot UI tests for key screens
+- Run `fastlane snapshot` to capture
+- Composite with device frames if needed
+- Upload via `fastlane deliver`
+
+**Skip if:** Screenshots were already captured in a previous session or via the paywall orchestrator.
+
+## Step 11: Audit
 
 Run `/premium-ios audit` for final verification.
 

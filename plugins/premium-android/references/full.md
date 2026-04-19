@@ -67,7 +67,8 @@ Plan:
   5.5 notify   → notifications (FCM, channels, permission flow)
   6. growth     → full CRO sequence
   7. humanize   → fix 8 AI-isms
-  8. audit      → final verification
+  8. screenshots → Play Store screenshot capture
+  9. audit      → final verification
 
 Proceed? [yes / adjust plan]
 ```
@@ -118,7 +119,19 @@ Skips any marketing-skills steps already completed. Uses research data for perso
 
 Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass across all categories. Falls back to `/premium-core humanize` if reasoning makeover unavailable.
 
-## Step 10: Audit
+## Step 10: Screenshots
+
+Invoke `/premium-core screenshots` to capture and upload Play Store screenshots.
+
+Reference `${CLAUDE_PLUGIN_ROOT}/references/screenshots-capture.md` for the full workflow:
+- Add Compose screenshot tests for key screens
+- Run `./gradlew testDebugUnitTest --tests "*.screenshots.*"` to capture
+- Composite with device frames if needed
+- Upload via `fastlane supply`
+
+**Skip if:** Screenshots were already captured in a previous session or via the paywall orchestrator.
+
+## Step 11: Audit
 
 Run `/premium-android audit` for final verification.
 

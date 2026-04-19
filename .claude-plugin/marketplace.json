@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins by feeling-mindful — premium iOS/Android/web/watchOS development, marketing/CRO, legal docs, font tools, and project management",
-    "version": "4.3.0",
+    "version": "4.4.0",
     "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins"
   },
   "plugins": [
@@ -84,7 +84,7 @@
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
-      "version": "4.5.0",
+      "version": "4.6.0",
       "category": "ios",
       "keywords": [
         "ios",
@@ -109,8 +109,8 @@
     {
       "name": "premium-android",
       "source": "./plugins/premium-android",
-      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Bedrock assets",
-      "version": "2.9.0",
+      "description": "Premium Android app skills — research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Google Play Console API, Bedrock assets",
+      "version": "3.0.0",
       "category": "android",
       "keywords": [
         "android",
@@ -131,7 +131,7 @@
       "name": "marketing-skills",
       "source": "./plugins/marketing-skills",
       "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "marketing",
       "keywords": [
         "marketing",
@@ -181,8 +181,8 @@
     {
       "name": "premium-ipad",
       "source": "./plugins/premium-ipad",
-      "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction",
-      "version": "1.0.1",
+      "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction. Full orchestrator with create, refactor, humanize, audit.",
+      "version": "1.1.0",
       "category": "ipad",
       "keywords": [
         "ipad",
@@ -221,8 +221,8 @@
     {
       "name": "premium-tvos",
       "source": "./plugins/premium-tvos",
-      "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass",
-      "version": "1.1.0",
+      "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass. Full orchestrator with growth, humanize, screenshots, audit.",
+      "version": "1.2.0",
       "category": "tvos",
       "keywords": [
         "tvos",
@@ -238,8 +238,8 @@
     {
       "name": "premium-macos",
       "source": "./plugins/premium-macos",
-      "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct)",
-      "version": "1.0.1",
+      "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct). Full orchestrator with growth, humanize, screenshots, audit.",
+      "version": "1.1.0",
       "category": "macos",
       "keywords": [
         "macos",
