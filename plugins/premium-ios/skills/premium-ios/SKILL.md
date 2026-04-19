@@ -1,6 +1,6 @@
 ---
 name: premium-ios
-description: Use when building or improving an iOS 26+ app with the premium stack (Tuist, MVI, Liquid Glass, SwiftData, StoreKit 2, App Intents, Axiom). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, ui-kit, chrome, research. Run without args for guided selection.
+description: Use when building or improving an iOS 26+ app with the premium stack (Tuist, MVI, Liquid Glass, SwiftData, StoreKit 2, App Intents, Axiom). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, ui-kit, chrome, research, paywall, graphics. Run without args for guided selection.
 ---
 
 ## Plugin Root
@@ -26,6 +26,7 @@ Parse the user's args for a sub-command. If found, read the matching reference d
 | chrome | `references/chrome-theming.md` | Nav bar, tab bar, toolbar theming + Liquid Glass |
 | research | `references/research.md` | Market research + Axiom Apple platform research |
 | graphics | references/graphics.md | Graphics-rich app creation: custom rendering, designer assets, illustration pipelines |
+| paywall | `references/paywall-orchestrator.md` | End-to-end subscriptions: pricing strategy, ASC setup, StoreKit paywall, screenshots |
 
 ### No args — Interactive menu
 
@@ -44,6 +45,7 @@ Present to the user:
 > 9. chrome        — Nav bar, tab bar, Liquid Glass toolbar theming
 > 10. research     — Market research + Apple platform capabilities
 > 11. graphics     — Custom rendering, designer assets, illustration pipelines
+> 12. paywall      — End-to-end subscriptions: pricing, ASC setup, StoreKit paywall, screenshots
 >
 > Or describe what you need and I'll suggest the right workflow.
 
