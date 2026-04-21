@@ -58,8 +58,8 @@
     "knowledge-graph": {
       "command": "npx",
       "args": [
-        "tsx",
-        "${CLAUDE_PLUGIN_ROOT}/../../packages/knowledge-graph/src/mcp/index.ts"
+        "-y",
+        "@feelingmindful/knowledge-graph@latest"
       ],
       "env": {
         "KG_VAULT_PATH": "~/.premium/vault"

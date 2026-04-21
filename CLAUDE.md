@@ -63,6 +63,24 @@ The orchestrator plugins reference skills from other plugins in this marketplace
 - Keep skills under 300 lines; move heavy reference to `references/` directory
 - Use `references/` for code templates, API docs, pattern mappings (>50 lines)
 
+## MCP Packages
+
+Two MCP servers live in `packages/` and publish to the `@feelingmindful/` npm scope:
+
+- `packages/thinking-graph` → `@feelingmindful/thinking-graph` — persistent reasoning graph
+- `packages/knowledge-graph` → `@feelingmindful/knowledge-graph` — Obsidian vault knowledge graph
+
+### Conventions
+
+Both packages follow these conventions:
+
+- **SQLite:** `better-sqlite3` with WAL mode, foreign keys, busy timeout (5000ms)
+- **Migrations:** `migrations/*.sql`, applied in lexicographic order, idempotent (`IF NOT EXISTS`)
+- **Path resolution:** All path env vars are expanded via `expandHome()` at startup (`~` → `homedir()`)
+- **npm bin:** Entry point is the MCP server (`dist/index.js` or `dist/mcp/index.js`)
+- **plugin.json:** Launched via `npx -y @feelingmindful/<name>@latest`
+- **Local testing:** `npx tsx packages/<name>/src/index.ts` (or `src/mcp/index.ts`)
+
 ## Validation
 
 ```bash
