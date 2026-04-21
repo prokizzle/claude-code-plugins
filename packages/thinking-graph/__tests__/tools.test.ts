@@ -475,6 +475,73 @@ describe('tool handlers', () => {
       expect(data.error).toContain('not found');
     });
 
+    it('auto-prepends NotebookLM steps for how_to intent', async () => {
+      const result = await researchHandler(graph, {
+        query: 'How do I configure CloudKit sharing in SwiftData?',
+        intent: 'how_to',
+      });
+      const data = parseResponse(result);
+      expect(data.actionPlan[0].tool).toBe('mcp__notebooklm__search_notebooks');
+      expect(data.actionPlan[1].tool).toBe('mcp__notebooklm__ask_question');
+      // Perplexity fallback should still come after
+      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
+      expect(perplexityStep).toBeDefined();
+    });
+
+    it('auto-prepends NotebookLM for fact_check and current_state', async () => {
+      for (const intent of ['fact_check', 'current_state'] as const) {
+        const result = await researchHandler(graph, { query: 'test', intent });
+        const data = parseResponse(result);
+        expect(data.actionPlan[0].tool).toBe('mcp__notebooklm__search_notebooks');
+      }
+    });
+
+    it('does not prepend NotebookLM for explore or compare intents', async () => {
+      for (const intent of ['explore', 'compare'] as const) {
+        const result = await researchHandler(graph, { query: 'test', intent });
+        const data = parseResponse(result);
+        const hasNotebookLM = data.actionPlan.some((s: any) =>
+          s.tool.startsWith('mcp__notebooklm__'),
+        );
+        expect(hasNotebookLM).toBe(false);
+      }
+    });
+
+    it('selects specific notebook when notebookId provided', async () => {
+      const result = await researchHandler(graph, {
+        query: 'test',
+        intent: 'how_to',
+        notebookId: 'nb-123',
+      });
+      const data = parseResponse(result);
+      expect(data.actionPlan[0].tool).toBe('mcp__notebooklm__select_notebook');
+      expect(data.actionPlan[0].args.id).toBe('nb-123');
+      expect(data.actionPlan[1].tool).toBe('mcp__notebooklm__ask_question');
+    });
+
+    it('grounded_qa intent is NotebookLM-only (no Perplexity fallback)', async () => {
+      const result = await researchHandler(graph, {
+        query: 'What does the style guide say about buttons?',
+        intent: 'grounded_qa',
+      });
+      const data = parseResponse(result);
+      expect(data.actionPlan.every((s: any) => s.tool.startsWith('mcp__notebooklm__'))).toBe(true);
+    });
+
+    it('skipGrounded flag disables NotebookLM prepend even on preferred intents', async () => {
+      const result = await researchHandler(graph, {
+        query: 'test',
+        intent: 'how_to',
+        skipGrounded: true,
+      });
+      const data = parseResponse(result);
+      const hasNotebookLM = data.actionPlan.some((s: any) =>
+        s.tool.startsWith('mcp__notebooklm__'),
+      );
+      expect(hasNotebookLM).toBe(false);
+      expect(data.actionPlan[0].tool).toBe('mcp__perplexity__perplexity_ask');
+    });
+
     it('applies recency and domain filters to action plan', async () => {
       const result = await researchHandler(graph, {
         query: 'iOS 26 new APIs',
@@ -483,9 +550,9 @@ describe('tool handlers', () => {
         domainFilter: ['developer.apple.com'],
       });
       const data = parseResponse(result);
-      const step = data.actionPlan[0];
-      expect(step.args.search_recency_filter).toBe('month');
-      expect(step.args.search_domain_filter).toEqual(['developer.apple.com']);
+      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
+      expect(perplexityStep.args.search_recency_filter).toBe('month');
+      expect(perplexityStep.args.search_domain_filter).toEqual(['developer.apple.com']);
     });
   });
 

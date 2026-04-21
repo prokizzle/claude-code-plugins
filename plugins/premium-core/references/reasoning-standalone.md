@@ -152,11 +152,11 @@ When you hit something you're unsure about, use the `research` tool:
 ```
 research({
   query: "Does SwiftData support CloudKit sharing in iOS 26?",
-  intent: "fact_check"       // or "compare", "explore", "how_to", "current_state"
+  intent: "fact_check"       // or "compare", "explore", "how_to", "current_state", "grounded_qa"
 })
 ```
 
-This returns an **action plan** with pre-filled Perplexity/Firecrawl calls. Execute the plan, then pipe findings back:
+This returns an **action plan** with pre-filled tool calls. Execute the plan, then pipe findings back:
 
 ```
 research({
@@ -170,13 +170,26 @@ research({
 
 **Intent guide:**
 
-| Intent | When | Tool selected |
+| Intent | When | Tools selected |
 |--------|------|---------------|
-| `fact_check` | Verify a specific claim | perplexity_ask |
+| `fact_check` | Verify a specific claim | NotebookLM (if notebook exists) → perplexity_ask |
 | `compare` | Evaluate alternatives | perplexity_reason |
 | `explore` | Open-ended investigation | perplexity_research (slow, thorough) |
-| `how_to` | Find implementation guidance | perplexity_ask (high context) |
-| `current_state` | Check what's current (versions, status) | perplexity_ask (recency filter) |
+| `how_to` | Find implementation guidance | NotebookLM (if notebook exists) → perplexity_ask (high context) |
+| `current_state` | Check what's current (versions, status) | NotebookLM (if notebook exists) → perplexity_ask (recency filter) |
+| `grounded_qa` | Query your curated NotebookLM library only (zero hallucinations) | NotebookLM only — no web fallback |
+
+**NotebookLM auto-prepend** — for `how_to`, `fact_check`, and `current_state`, the action plan begins with a NotebookLM `search_notebooks` step. If no matching notebook exists in your library, skip the NotebookLM steps and run the Perplexity fallback. To bypass NotebookLM entirely, pass `skipGrounded: true`. To pin a specific notebook, pass `notebookId: "<id>"`.
+
+**When to choose `grounded_qa`** — you've uploaded curated docs to NotebookLM (framework reference, internal design system, API specs) and want a citation-backed answer that refuses to speculate. Example:
+
+```
+research({
+  query: "What does our design system say about button hierarchy?",
+  intent: "grounded_qa",
+  notebookId: "design-system-2026"   // optional; otherwise search_notebooks picks one
+})
+```
 
 ### Step 4b: Find Skills — Leverage installed tools
 

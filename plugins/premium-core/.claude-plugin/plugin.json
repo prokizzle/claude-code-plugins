@@ -1,7 +1,7 @@
 {
   "name": "premium-core",
-  "description": "Shared research, growth, and audit skills for premium orchestrator plugins with anti-AI quality makeover. Multi-provider web research (Firecrawl, Perplexity, Tavily), CRO growth sequence, copy humanization, cross-platform audit, and vibe-check MCP server for architecture drift detection.",
-  "version": "2.8.0",
+  "description": "Shared research, growth, and audit skills for premium orchestrator plugins with anti-AI quality makeover. Multi-provider web research (Firecrawl, Perplexity, Tavily, NotebookLM), CRO growth sequence, copy humanization, cross-platform audit, and vibe-check MCP server for architecture drift detection.",
+  "version": "2.9.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -22,7 +22,8 @@
     "orchestrator",
     "shared",
     "reasoning",
-    "thinking-graph"
+    "thinking-graph",
+    "notebooklm"
   ],
   "license": "MIT",
   "mcpServers": {
@@ -69,6 +70,14 @@
       "args": [
         "-y",
         "@feelingmindful/vibe-check-mcp"
+      ],
+      "env": {}
+    },
+    "notebooklm": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "notebooklm-mcp@latest"
       ],
       "env": {}
     }

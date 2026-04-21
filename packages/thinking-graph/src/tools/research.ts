@@ -13,7 +13,12 @@ const RESEARCH_INTENTS = [
   'compare',       // Compare options, libraries, approaches
   'how_to',        // Find implementation guidance
   'current_state', // Get current state of something (version, status, etc.)
+  'grounded_qa',   // Query a curated knowledge base (NotebookLM notebook) — zero hallucinations
 ] as const;
+
+// Intents that should preferentially route through a NotebookLM notebook when available.
+// These are the cases where a curated, citation-backed source is most valuable.
+const GROUNDED_PREFERRED_INTENTS = new Set(['how_to', 'fact_check', 'current_state', 'grounded_qa']);
 
 const findingSchema = z.object({
   content: z.string().describe('What was found'),
@@ -34,6 +39,8 @@ export const researchSchema = z.object({
   scrapeUrls: z.array(z.string()).optional().describe('Specific URLs to scrape with Firecrawl'),
   recencyFilter: z.enum(['hour', 'day', 'week', 'month', 'year']).optional().describe('How recent results should be'),
   domainFilter: z.array(z.string()).optional().describe('Restrict to these domains'),
+  notebookId: z.string().optional().describe('Specific NotebookLM notebook ID to query. If omitted, action plan will list notebooks first so the caller can pick the best match.'),
+  skipGrounded: coerceBool.optional().describe('Skip NotebookLM step even when it would normally auto-prepend'),
 });
 
 export type ResearchInput = z.infer<typeof researchSchema>;
@@ -44,9 +51,54 @@ interface ActionStep {
   args: Record<string, unknown>;
 }
 
+function buildGroundedSteps(input: ResearchInput): ActionStep[] {
+  const steps: ActionStep[] = [];
+  const query = input.query;
+
+  // If caller specified a notebookId, select it then ask directly.
+  if (input.notebookId) {
+    steps.push({
+      tool: 'mcp__notebooklm__select_notebook',
+      description: 'Select the specified NotebookLM notebook',
+      args: { id: input.notebookId },
+    });
+    steps.push({
+      tool: 'mcp__notebooklm__ask_question',
+      description: 'Ask NotebookLM (grounded, citation-backed)',
+      args: { question: query },
+    });
+    return steps;
+  }
+
+  // Otherwise: search the library for the best match, then the agent picks one and asks.
+  steps.push({
+    tool: 'mcp__notebooklm__search_notebooks',
+    description: 'Find a NotebookLM notebook matching this query. Skip remaining NotebookLM steps if no match.',
+    args: { query },
+  });
+  steps.push({
+    tool: 'mcp__notebooklm__ask_question',
+    description: 'Ask the selected NotebookLM notebook. Only run after search_notebooks returns a match; fall back to the web-grounded steps below if the library has no relevant notebook.',
+    args: { question: query },
+  });
+  return steps;
+}
+
 function buildActionPlan(input: ResearchInput): ActionStep[] {
   const steps: ActionStep[] = [];
   const query = input.query;
+
+  // Grounded NotebookLM path (preferred for how_to / fact_check / current_state / grounded_qa).
+  const shouldPrependGrounded =
+    !input.skipGrounded && GROUNDED_PREFERRED_INTENTS.has(input.intent ?? 'explore');
+  if (shouldPrependGrounded) {
+    steps.push(...buildGroundedSteps(input));
+  }
+
+  // grounded_qa is NotebookLM-only — no web fallback steps.
+  if (input.intent === 'grounded_qa') {
+    return steps;
+  }
 
   // Choose Perplexity tool based on intent
   switch (input.intent) {

@@ -50,6 +50,25 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/reasoning-standalone.md`. Frame as an arc
 - **Before Step 2:** Query Auggie to understand current implementation — `codebase-retrieval({ information_request: "How is [area] currently implemented?", directory_path: "<root>" })`. See `${CLAUDE_PLUGIN_ROOT}/references/shared/auggie-integration.md`.
 - Step 2 (Frame): type as `thought` describing the decision to make
 - Step 3 (Reason): create `assumption` nodes for each option's trade-offs. Use Auggie for impact analysis of proposed changes.
-- Step 4 (Research): always research — check Context7 docs, existing implementations
+- Step 4 (Research): always research — check Context7 docs, existing implementations, and NotebookLM (if a notebook exists for the framework)
 - Step 5 (Decide): type as `decision` with `depends_on` edges to the key trade-offs
 - Step 6 (Learn): always learn — architecture decisions are worth persisting
+
+## Research Provider: NotebookLM
+
+NotebookLM is the preferred source for curated documentation Q&A (framework docs, internal design systems, API references) — zero hallucinations, citation-backed.
+
+The `research` tool (thinking-graph ≥ 1.12.0) auto-prepends a NotebookLM `search_notebooks` step for `how_to`, `fact_check`, and `current_state` intents. New `grounded_qa` intent is NotebookLM-only. See `${CLAUDE_PLUGIN_ROOT}/references/research-providers.md` for the full provider matrix.
+
+**Setup once**: say "Log me in to NotebookLM" in chat, then populate the library with framework/domain notebooks. Use tags (`"Add [link] to library tagged 'ios, swiftdata, framework'"`) so the auto-selection picks the right notebook for each task.
+
+**Manual fallback for older thinking-graph versions** — if the `research` tool doesn't emit NotebookLM steps yet, call it alongside the action plan:
+
+```
+// 1. Try NotebookLM first
+mcp__notebooklm__search_notebooks({ query: "<topic>" })
+mcp__notebooklm__ask_question({ question: "<query>" })
+
+// 2. If no notebook matches, execute research({ ... }) action plan
+// 3. Pipe both NotebookLM and Perplexity findings back via research({ researchId, findings })
+```
