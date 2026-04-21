@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { join } from 'path';
+import { homedir } from 'os';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ThinkingGraph } from './engine/graph.js';
@@ -18,6 +20,10 @@ import { executePlanSchema, executePlanHandler } from './tools/execute-plan.js';
 import { executeSkillsSchema, executeSkillsHandler } from './tools/execute-skills.js';
 // Legacy compat shim removed — use `think` tool directly
 
+function expandHome(p: string): string {
+  return p.startsWith('~') ? join(homedir(), p.slice(1)) : p;
+}
+
 // ─── Storage setup ───────────────────────────────────────
 
 const memoryOnly = process.env.THINKING_GRAPH_MEMORY_ONLY === 'true';
@@ -25,12 +31,12 @@ const memoryOnly = process.env.THINKING_GRAPH_MEMORY_ONLY === 'true';
 const storage = memoryOnly
   ? new InMemoryAdapter()
   : new SQLiteAdapter({
-      dbPath: process.env.THINKING_GRAPH_PROJECT_DB || '.premium/thinking.db',
+      dbPath: expandHome(process.env.THINKING_GRAPH_PROJECT_DB || '.premium/thinking.db'),
     });
 
 // ─── Vault bridge ────────────────────────────────────────
 
-const vaultPath = process.env.THINKING_GRAPH_VAULT_PATH || '~/.premium/vault';
+const vaultPath = expandHome(process.env.THINKING_GRAPH_VAULT_PATH || '~/.premium/vault');
 const vault = new VaultBridge(vaultPath);
 
 // Derive project slug from env or DB path (e.g. "feeling-mindful-plugins")
