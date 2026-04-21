@@ -49,6 +49,18 @@ export async function seedSkillRegistry(storage: StorageAdapter): Promise<number
 export async function seedAll(
   storage: StorageAdapter,
 ): Promise<{ principles: number; skills: number }> {
+  // Ensure a 'seed' session exists for FK constraint on seed nodes
+  const seedSession = await storage.getSession('seed');
+  if (!seedSession) {
+    const now = new Date().toISOString();
+    await storage.insertSession({
+      id: 'seed',
+      description: 'Seed data session',
+      startedAt: now,
+      lastActiveAt: now,
+    });
+  }
+
   const principles = await seedPrinciples(storage);
   const skills = await seedSkillRegistry(storage);
   return { principles, skills };
