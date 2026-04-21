@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 8 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
+A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 17 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
 
 ## Architecture
 
@@ -79,7 +79,41 @@ Both packages follow these conventions:
 - **Path resolution:** All path env vars are expanded via `expandHome()` at startup (`~` → `homedir()`)
 - **npm bin:** Entry point is the MCP server (`dist/index.js` or `dist/mcp/index.js`)
 - **plugin.json:** Launched via `npx -y @feelingmindful/<name>@latest`
-- **Local testing:** `npx tsx packages/<name>/src/index.ts` (or `src/mcp/index.ts`)
+- **Local testing:**
+  - thinking-graph: `npx tsx packages/thinking-graph/src/index.ts`
+  - knowledge-graph: `npx tsx packages/knowledge-graph/src/mcp/index.ts`
+
+## MCP Package Development
+
+### Build & Test
+
+```bash
+# From packages/<name>/
+npm run build      # Compile TypeScript → dist/
+npm test           # Run Vitest test suite
+npm run dev        # Watch mode (thinking-graph only)
+
+# knowledge-graph CLI (inspect/query the vault index)
+npm run cli
+```
+
+### Publishing
+
+```bash
+cd packages/<name>
+npm run build
+npm publish --access public
+```
+
+### Gotcha: Stale Caches
+
+MCP servers launched via `npx -y @feelingmindful/<name>@latest` cache aggressively. After publishing a new version, all three of these steps are required:
+
+1. **Clear npx cache** — `rm -rf ~/.npm/_npx/` (or target specific package dirs)
+2. **Push commits to remote** — the plugin cache is fetched from remote git, not the local working tree
+3. **Run `/reload-plugins`** in Claude Code to re-fetch the plugin cache
+
+Skipping any step means Claude Code keeps running the old version even if `npm publish` succeeded.
 
 ## Validation
 
