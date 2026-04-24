@@ -1,7 +1,7 @@
 {
   "name": "premium-watch",
   "description": "watchOS design patterns and best practices across 8 app categories. Covers glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, and watchOS 26 features.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"

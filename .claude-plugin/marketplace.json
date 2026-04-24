@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, notebooklm, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.10.0",
+      "version": "2.10.1",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -215,7 +215,7 @@
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "category": "watchos",
       "keywords": [
         "watchos",
