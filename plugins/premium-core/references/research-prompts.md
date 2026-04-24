@@ -11,7 +11,7 @@ key features, pricing model, design quality, and user complaints. Focus on apps
 competing with {APP_NAME} which {APP_DESCRIPTION}.
 ```
 - Schema: `competitor-analysis.json`
-- Provider: Perplexity `research` → Tavily
+- Provider: Fireplexity `research` → Tavily
 - Feeds: `full` step 1, `growth` positioning
 
 ### Competitor Identification
@@ -21,7 +21,7 @@ Find direct and indirect competitors to {APP_NAME}, a {CATEGORY} app that
 adjacent products users might choose instead.
 ```
 - Schema: `competitor-analysis.json`
-- Provider: Perplexity `search` → Tavily
+- Provider: Fireplexity `search` → Tavily
 
 ## Design System Prompts
 
@@ -42,7 +42,7 @@ color palettes, typography, iconography style, animation patterns, and
 premium indicators. Compare {PLATFORM} (iOS/Android/web) specific trends.
 ```
 - Schema: `design-system-research.json`
-- Provider: Perplexity `research`
+- Provider: Fireplexity `research`
 
 ## Architecture Prompts
 
@@ -54,7 +54,7 @@ scaling considerations, and recommended cloud services. Target audience
 is {AUDIENCE} and the app is {APP_DESCRIPTION}.
 ```
 - Schema: `refactoring-research.json`
-- Provider: Perplexity `research`
+- Provider: Fireplexity `research`
 
 ### Scaling Patterns
 ```
@@ -63,7 +63,7 @@ bottlenecks, API rate limits, caching strategies, background job patterns,
 and cost thresholds. Focus on the path from 1K to 100K users.
 ```
 - Schema: `refactoring-research.json`
-- Provider: Perplexity `reason`
+- Provider: Fireplexity `reason`
 
 ## Growth Prompts
 
@@ -74,7 +74,7 @@ free vs freemium vs paid split, trial lengths, annual discount percentages,
 and regional pricing strategies. Focus on {PLATFORM}.
 ```
 - Schema: `competitor-analysis.json` (pricing fields)
-- Provider: Perplexity `reason`
+- Provider: Fireplexity `reason`
 
 ### Onboarding Patterns
 ```
@@ -83,7 +83,7 @@ Find: permission request timing, time-to-value strategies, onboarding
 flow lengths, and conversion rates from free to paid. Focus on apps
 similar to {APP_DESCRIPTION}.
 ```
-- Provider: Perplexity `research` → Firecrawl (for specific competitor URLs)
+- Provider: Fireplexity `research` → Firecrawl (for specific competitor URLs)
 
 ### Paywall Patterns
 ```
@@ -91,7 +91,7 @@ Research paywall and upgrade flow patterns for {CATEGORY} apps in the
 {PRICE_RANGE} range. Find: paywall trigger points, design patterns,
 trial vs freemium conversion data, and social proof strategies.
 ```
-- Provider: Perplexity `research`
+- Provider: Fireplexity `research`
 
 ## Audit Prompts
 
@@ -101,7 +101,7 @@ What are the current {PLATFORM} app quality standards for {YEAR}?
 Focus on: accessibility requirements, performance benchmarks, security
 best practices, and App Store / Play Store review guidelines.
 ```
-- Provider: Perplexity `ask` (fast factual lookup)
+- Provider: Fireplexity `ask` (fast factual lookup)
 
 ## Template Variables
 

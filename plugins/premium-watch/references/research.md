@@ -101,10 +101,10 @@ Proceed to `/premium-watch full` to implement? Or adjust strategy?
 
 ## Fallback
 
-If research providers (Exa, Perplexity, web search) are unavailable:
+If research providers (Exa, Fireplexity, web search) are unavailable:
 
 > "Research providers unavailable. Proceeding with generic watchOS best practices for {category} apps. Recommendations will not be personalized to your competitive landscape.
 >
-> To get personalized research later, ensure Exa or Perplexity MCP is configured and run `/premium-watch research` again."
+> To get personalized research later, ensure Exa or Fireplexity MCP is configured and run `/premium-watch research` again."
 
 Use `references/design-patterns.md` category patterns as fallback guidance.

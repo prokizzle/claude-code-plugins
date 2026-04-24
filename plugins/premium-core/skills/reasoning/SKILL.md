@@ -70,5 +70,5 @@ mcp__notebooklm__search_notebooks({ query: "<topic>" })
 mcp__notebooklm__ask_question({ question: "<query>" })
 
 // 2. If no notebook matches, execute research({ ... }) action plan
-// 3. Pipe both NotebookLM and Perplexity findings back via research({ researchId, findings })
+// 3. Pipe both NotebookLM and Fireplexity findings back via research({ researchId, findings })
 ```

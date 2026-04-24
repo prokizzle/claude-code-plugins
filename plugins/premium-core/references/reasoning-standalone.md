@@ -172,14 +172,14 @@ research({
 
 | Intent | When | Tools selected |
 |--------|------|---------------|
-| `fact_check` | Verify a specific claim | NotebookLM (if notebook exists) → perplexity_ask |
-| `compare` | Evaluate alternatives | perplexity_reason |
-| `explore` | Open-ended investigation | perplexity_research (slow, thorough) |
-| `how_to` | Find implementation guidance | NotebookLM (if notebook exists) → perplexity_ask (high context) |
-| `current_state` | Check what's current (versions, status) | NotebookLM (if notebook exists) → perplexity_ask (recency filter) |
+| `fact_check` | Verify a specific claim | NotebookLM (if notebook exists) → fireplexity_ask |
+| `compare` | Evaluate alternatives | fireplexity_reason |
+| `explore` | Open-ended investigation | fireplexity_research (slow, thorough) |
+| `how_to` | Find implementation guidance | NotebookLM (if notebook exists) → fireplexity_ask (high context) |
+| `current_state` | Check what's current (versions, status) | NotebookLM (if notebook exists) → fireplexity_ask (recency filter) |
 | `grounded_qa` | Query your curated NotebookLM library only (zero hallucinations) | NotebookLM only — no web fallback |
 
-**NotebookLM auto-prepend** — for `how_to`, `fact_check`, and `current_state`, the action plan begins with a NotebookLM `search_notebooks` step. If no matching notebook exists in your library, skip the NotebookLM steps and run the Perplexity fallback. To bypass NotebookLM entirely, pass `skipGrounded: true`. To pin a specific notebook, pass `notebookId: "<id>"`.
+**NotebookLM auto-prepend** — for `how_to`, `fact_check`, and `current_state`, the action plan begins with a NotebookLM `search_notebooks` step. If no matching notebook exists in your library, skip the NotebookLM steps and run the Fireplexity fallback (or Perplexity if unavailable). To bypass NotebookLM entirely, pass `skipGrounded: true`. To pin a specific notebook, pass `notebookId: "<id>"`.
 
 **When to choose `grounded_qa`** — you've uploaded curated docs to NotebookLM (framework reference, internal design system, API specs) and want a citation-backed answer that refuses to speculate. Example:
 
@@ -279,5 +279,5 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 - **Think-only mode:** Using `think` for everything without `relate` or `learn`. The graph becomes a linear notepad. After every 2-3 thinks, connect something.
 - **Skipping recall:** Starting from scratch when the graph already has relevant knowledge. Always recall first.
 - **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
-- **Orphan research:** Calling Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
+- **Orphan research:** Calling Fireplexity/Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
 - **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
