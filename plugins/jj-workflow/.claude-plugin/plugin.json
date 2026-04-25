@@ -1,0 +1,22 @@
+{
+  "name": "jj-workflow",
+  "description": "jj (Jujutsu VCS) workflow for AI-coded projects — co-locates with git, replaces staging/stash/rebase with simpler primitives, includes guard hook and setup automation",
+  "version": "1.0.0",
+  "author": {
+    "name": "feeling-mindful",
+    "url": "https://github.com/feeling-mindful"
+  },
+  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "keywords": [
+    "jj",
+    "jujutsu",
+    "git",
+    "version-control",
+    "ai-workflow",
+    "co-location",
+    "rebasing",
+    "conflicts"
+  ],
+  "license": "MIT"
+}

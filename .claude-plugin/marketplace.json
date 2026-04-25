@@ -283,6 +283,23 @@
         "events",
         "performance"
       ]
+    },
+    {
+      "name": "jj-workflow",
+      "source": "./plugins/jj-workflow",
+      "description": "jj (Jujutsu VCS) workflow for AI-coded projects — co-locates with git, eliminates index.lock contention, automatic rebasing, first-class conflicts, guard hook for git write interception",
+      "version": "1.0.0",
+      "category": "workflow",
+      "keywords": [
+        "jj",
+        "jujutsu",
+        "git",
+        "version-control",
+        "ai-workflow",
+        "co-location",
+        "rebasing",
+        "conflicts"
+      ]
     }
   ]
 }
