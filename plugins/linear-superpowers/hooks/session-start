@@ -27,7 +27,7 @@ if command -v linear-cli &>/dev/null; then
 
     # Auto-detect if no .linear.toml found
     if [ -z "$LINEAR_TEAM_KEY" ]; then
-        team_output=$(linear-cli teams list --no-pager 2>/dev/null || true)
+        team_output=$(linear-teams list --no-pager 2>/dev/null || true)
         team_count=$(echo "$team_output" | grep -c '[A-Z]' || true)
         if [ "$team_count" -eq 1 ]; then
             LINEAR_TEAM_KEY=$(echo "$team_output" | grep -oE '[A-Z]{2,}' | head -1)
@@ -37,9 +37,9 @@ if command -v linear-cli &>/dev/null; then
 fi
 
 if [ -n "$LINEAR_TEAM_KEY" ]; then
-    LINEAR_TEAM_INFO="\n\n**Linear Team Context:** Team key is \`${LINEAR_TEAM_KEY}\`. All Linear CLI commands should use \`--team ${LINEAR_TEAM_KEY}\`. The \`linear-cli\` CLI is available on PATH.\nWhen dispatching subagents for Linear operations, prefer \`linear-cli\` CLI commands over MCP tools. If a CLI command fails, silently fall back to MCP."
+    LINEAR_TEAM_INFO="\n\n**Linear Team Context:** Team key is \`${LINEAR_TEAM_KEY}\`. All linear-* skills should use \`--team ${LINEAR_TEAM_KEY}\`. The \`linear-cli\` is available on PATH.\nWhen dispatching subagents for Linear operations, prefer linear-* skills over MCP tools. If a skill fails, silently fall back to MCP."
 elif [ "$LINEAR_CLI_AVAILABLE" = "true" ]; then
-    LINEAR_TEAM_INFO="\n\n**Linear CLI:** Available on PATH but no team detected. If the user has multiple teams, ask which team to use and suggest running \`linear-cli config\` in the repo root to set a default."
+    LINEAR_TEAM_INFO="\n\n**Linear CLI:** Available on PATH but no team detected. If the user has multiple teams, ask which team to use and suggest invoking the \`linear-config\` skill to set a default."
 fi
 
 # Check if legacy skills directory exists and build warning

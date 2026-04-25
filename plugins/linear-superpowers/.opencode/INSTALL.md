@@ -1,12 +1,15 @@
-# Installing Superpowers for OpenCode
+# Installing Linear-Superpowers for OpenCode
 
 ## Prerequisites
 
 - [OpenCode.ai](https://opencode.ai) installed
+- (Optional) [linear-cli](https://github.com/Finesssee/linear-cli) for full Linear workflow automation
 
 ## Installation
 
-Add superpowers to the `plugin` array in your `opencode.json` (global or project-level):
+### Option 1: Global plugin (recommended)
+
+Add to `~/.config/opencode/opencode.json`:
 
 ```json
 {
@@ -14,70 +17,86 @@ Add superpowers to the `plugin` array in your `opencode.json` (global or project
 }
 ```
 
-Restart OpenCode. That's it — the plugin auto-installs and registers all skills.
+### Option 2: Local reference
 
-Verify by asking: "Tell me about your superpowers"
-
-## Migrating from the old symlink-based install
-
-If you previously installed superpowers using `git clone` and symlinks, remove the old setup:
-
-```bash
-# Remove old symlinks
-rm -f ~/.config/opencode/plugins/superpowers.js
-rm -rf ~/.config/opencode/skills/superpowers
-
-# Optionally remove the cloned repo
-rm -rf ~/.config/opencode/superpowers
-
-# Remove skills.paths from opencode.json if you added one for superpowers
-```
-
-Then follow the installation steps above.
-
-## Usage
-
-Use OpenCode's native `skill` tool:
-
-```
-use skill tool to list skills
-use skill tool to load superpowers/brainstorming
-```
-
-## Updating
-
-Superpowers updates automatically when you restart OpenCode.
-
-To pin a specific version:
+If you have the repo locally, reference it directly:
 
 ```json
 {
-  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git#v5.0.3"]
+  "plugin": ["/path/to/feeling-mindful-plugins/plugins/linear-superpowers/.opencode/plugins/superpowers.js"]
 }
 ```
 
+Restart OpenCode. The plugin auto-installs — skills are discovered and bootstrap content is injected.
+
+## Skills
+
+The plugin auto-discovers skills from the `skills/` directory. Available skills:
+
+| Skill | Purpose |
+|-------|---------|
+| `using-superpowers` | Bootstrap skill — always loaded |
+| `brainstorming` | Design exploration before implementation |
+| `writing-plans` | Create implementation plans from specs |
+| `executing-plans` | Execute plans in parallel sessions |
+| `subagent-driven-development` | Same-session parallel task execution |
+| `systematic-debugging` | Root-cause-first debugging |
+| `finishing-a-development-branch` | Merge/PR/cleanup decisions |
+| `linear-triage` | Process Linear triage queue |
+| `linear-cycle` | Sprint planning and execution |
+| `linear-cowork` | Pair programming decomposition |
+| `verification-before-completion` | Pre-commit verification |
+| `requesting-code-review` | Code review workflow |
+| `receiving-code-review` | Respond to review feedback |
+| `dispatching-parallel-agents` | Parallel subagent dispatch |
+| `using-git-worktrees` | Isolated branch workspaces |
+| `writing-skills` | Create new skills |
+
+## Commands
+
+Slash commands available after installation:
+
+```
+/brainstorm        — Brainstorm ideas into designs
+/write-plan        — Write implementation plan from spec
+/execute-plan      — Execute a written plan
+```
+
+## Migrating from Claude Code
+
+If you're coming from Claude Code's linear-superpowers plugin:
+
+- **Skills**: Same content, different discovery path. Skills auto-load from `skills/`.
+- **Hooks**: Session-start context (Linear team detection) works automatically via plugin.
+- **Commands**: Same slash commands available as `/brainstorm`, `/write-plan`, `/execute-plan`.
+- **Tools**: Claude Code tool names map to OpenCode equivalents (TodoWrite → todowrite, Task → @mention).
+
+## Updating
+
+```json
+{
+  "plugin": ["superpowers@git+https://github.com/obra/superpowers.git#v5.x.x"]
+}
+```
+
+Pin a version for stability, or omit `#ref` for latest.
+
 ## Troubleshooting
 
-### Plugin not loading
-
-1. Check logs: `opencode run --print-logs "hello" 2>&1 | grep -i superpowers`
-2. Verify the plugin line in your `opencode.json`
-3. Make sure you're running a recent version of OpenCode
-
 ### Skills not found
+Use `skill` tool to list discovered skills. Verify the plugin loaded:
+```bash
+opencode run --print-logs "hello" 2>&1 | grep -i superpowers
+```
 
-1. Use `skill` tool to list what's discovered
-2. Check that the plugin is loading (see above)
+### Linear CLI not detected
+Set the team key manually:
+```bash
+export LINEAR_TEAM_KEY=YOUR_TEAM_KEY
+```
 
-### Tool mapping
-
-When skills reference Claude Code tools:
+### Tool mapping not working
+Skills reference Claude Code tools. OpenCode equivalents are:
 - `TodoWrite` → `todowrite`
-- `Task` with subagents → `@mention` syntax
-- `Skill` tool → OpenCode's native `skill` tool
-- File operations → your native tools
-
-## Getting Help
-
-- Report issues: https://github.com/obra/superpowers/issues
-- Full documentation: https://github.com/obra/superpowers/blob/main/docs/README.opencode.md
+- `Task` subagents → `@mention` syntax  
+- `Skill` tool → OpenCode `skill` tool
