@@ -1,0 +1,8 @@
+{
+  "name": "fireplexity-mcp",
+  "version": "0.1.0",
+  "description": "Firecrawl-powered Perplexity-style MCP server for search, ask, reasoning, and deep research with citations",
+  "author": {
+    "name": "feeling-mindful"
+  }
+}
