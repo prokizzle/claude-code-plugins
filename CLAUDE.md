@@ -115,6 +115,74 @@ MCP servers launched via `npx -y @feelingmindful/<name>@latest` cache aggressive
 
 Skipping any step means Claude Code keeps running the old version even if `npm publish` succeeded.
 
+## Version Control: jj (Jujutsu) + Git Co-location
+
+This repo uses **jj** (Jujutsu VCS) co-located with git. Both tools share the same `.git/` store. jj is the preferred tool for local version control operations; git is used for remote operations and GitHub integration.
+
+### Why jj
+
+jj eliminates the three biggest friction points in AI-agent workflows:
+1. **No index.lock** — parallel operations never fail on lock contention
+2. **Automatic rebasing** — descendant commits rebase automatically when ancestors change
+3. **First-class conflicts** — conflicts are data, not broken states. Never leaves the repo unrecoverable.
+
+### Command Reference
+
+Use jj commands instead of git commands for local operations:
+
+| Operation | Use this (jj) | NOT this (git) |
+|---|---|---|
+| See what changed | `jj status` | ~~git status~~ |
+| See diff | `jj diff` | ~~git diff~~ |
+| See history | `jj log` | ~~git log~~ |
+| Commit all changes | `jj commit -m "type: description"` | ~~git add -A && git commit~~ |
+| Commit specific files | `jj commit -m "..." <paths>` | ~~git add <files> && git commit~~ |
+| Split changes across commits | `jj split` | ~~git add -p~~ |
+| Start new change | `jj new` | ~~git checkout -b~~ |
+| Push to GitHub | `jj git push` | ~~git push~~ |
+| Pull from GitHub | `jj git fetch && jj rebase -d main@origin` | ~~git pull~~ |
+| Create a bookmark (branch) | `jj bookmark create <name>` | ~~git branch~~ |
+| Amend current change | `jj squash` | ~~git commit --amend~~ |
+| Stash work | Not needed — just `jj new` | ~~git stash~~ |
+| Rebase onto main | `jj rebase -d main` (or automatic) | ~~git rebase main~~ |
+| Resolve conflicts | Edit files normally, then `jj squash` | ~~git mergetool && git rebase --continue~~ |
+
+### Commit Message Format
+
+Same conventional commits format as git — jj doesn't change this:
+```
+<type>: <description>
+
+<optional body>
+```
+
+### Pull Request Workflow
+
+```bash
+# 1. Create a bookmark for the PR branch
+jj bookmark create feat/my-feature
+
+# 2. Push to GitHub
+jj git push
+
+# 3. Create PR using gh CLI (unchanged)
+gh pr create --title "feat: my feature" --body "..."
+```
+
+### Rules for AI Agents
+
+1. **Prefer jj for all local operations** — status, diff, log, commit, split, squash
+2. **Use git only for**: submodule operations (`git submodule`), and as fallback if jj command fails
+3. **Never run `git add`** — jj tracks all changes automatically. There is no staging area.
+4. **Never run `git stash`** — just `jj new` to start a fresh change, then `jj edit <prev>` to go back
+5. **Never run `git rebase`** — jj rebases descendants automatically
+6. **`jj git push` before `gh pr create`** — jj pushes git refs that GitHub understands
+7. **Conflicts are safe** — if `jj status` shows conflicts, edit the files to resolve, then `jj squash`. No `--continue` needed.
+
+### Escape Hatch
+
+If something goes wrong with jj, git still works. The co-location means both tools read/write the same `.git/` store. You can always fall back to raw git commands — they will work. Run `jj git import` after any direct git operation to sync jj's state.
+
 ## Validation
 
 ```bash
