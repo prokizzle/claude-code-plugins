@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# SessionStart hook for premium-core plugin
+# Injects horizontal knowledge that agents need on every task:
+# - Research provider availability and fallback order
+# - Retrieval-first reasoning instruction
+# - Available MCP tools summary
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+# Detect available research providers by checking MCP tool prefixes
+# This runs fast — just checks if env vars / commands exist
+providers=""
+
+if [ -n "${FIRECRAWL_API_KEY:-}" ]; then
+  providers="${providers}fireplexity (primary research: fireplexity_search, fireplexity_ask, fireplexity_reason, fireplexity_research), "
+  providers="${providers}firecrawl (scraping: firecrawl_scrape, firecrawl_search, firecrawl_crawl), "
+fi
+
+if [ -n "${PERPLEXITY_API_KEY:-}" ]; then
+  providers="${providers}perplexity (fallback research: perplexity_ask, perplexity_reason, perplexity_research), "
+fi
+
+# Context7 is always available (no API key needed)
+providers="${providers}context7 (library docs: resolve-library-id + query-docs), "
+
+# NotebookLM — check if the MCP is likely configured
+providers="${providers}notebooklm (curated docs Q&A: search_notebooks + ask_question)"
+
+# Build the horizontal knowledge payload
+horizontal_knowledge="## Research Providers\\n\\nAvailable: ${providers}\\n\\nFallback order: Fireplexity > Perplexity > Context7 > Firecrawl (scrape). Use NotebookLM first for framework docs if a notebook exists.\\n\\n## Retrieval-First Reasoning\\n\\nPrefer retrieval-led reasoning over training-led reasoning. Your training data may not reflect current framework versions. Always check docs (Context7, NotebookLM, or web search) before relying on training knowledge for framework-specific APIs.\\n\\n## Thinking Graph\\n\\nFor non-trivial reasoning, use the thinking-graph MCP: think() to record steps, relate() to connect them, research() for web-grounded findings, learn() to persist insights. Recall() before reasoning from scratch — prior knowledge may exist."
+
+# Escape for JSON
+escape_for_json() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    s="${s//$'\r'/\\r}"
+    s="${s//$'\t'/\\t}"
+    printf '%s' "$s"
+}
+
+context_escaped=$(escape_for_json "$horizontal_knowledge")
+
+# Output for Claude Code
+if [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
+  printf '{\n  "additional_context": "%s"\n}\n' "$context_escaped"
+elif [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -z "${COPILOT_CLI:-}" ]; then
+  printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$context_escaped"
+else
+  printf '{\n  "additionalContext": "%s"\n}\n' "$context_escaped"
+fi
+
+exit 0
