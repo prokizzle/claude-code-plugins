@@ -1,7 +1,7 @@
 {
   "name": "linear-superpowers",
   "description": "Approval-bounded Linear operator for Claude Code: triage issues, turn plans into tracked work, execute inside reviewable envelopes, and sync verified outcomes back to Linear",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "author": {
     "name": "prokizzle",
     "url": "https://github.com/prokizzle"

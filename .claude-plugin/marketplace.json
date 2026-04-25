@@ -28,7 +28,7 @@
       "name": "linear-superpowers",
       "source": "./plugins/linear-superpowers",
       "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "category": "workflow",
       "keywords": [
         "linear",
@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, notebooklm, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.10.2",
+      "version": "2.10.3",
       "category": "premium",
       "keywords": [
         "anti-ai",
