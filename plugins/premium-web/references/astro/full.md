@@ -7,7 +7,7 @@ Smart orchestrator that chains all verb skills with detection. Skips what's done
 Before starting, verify:
 - Node.js 18+ installed (`node --version`)
 - Vercel CLI installed (`vercel --version`)
-- nova-canvas MCP configured (for Bedrock asset generation)
+- Bedrock Image MCP configured (for Bedrock asset generation)
 - **marketing-skills plugin enabled** (for growth phase)
 - **premium-core plugin enabled** (for research/growth/humanize/audit)
 

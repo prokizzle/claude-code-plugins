@@ -8,7 +8,7 @@ Before starting, verify:
 - Android Studio installed with Gradle 8.5+
 - JDK 17+
 - Tuist CLI installed (`tuist version`) — install via `curl -Ls https://install.tuist.io | bash`
-- nova-canvas MCP configured (for Bedrock asset generation)
+- Bedrock Image MCP configured (for Bedrock asset generation)
 - **marketing-skills plugin enabled** (for growth phase)
 - **premium-core plugin enabled** (for research/growth/humanize/audit)
 

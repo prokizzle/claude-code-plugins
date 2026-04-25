@@ -157,7 +157,7 @@ If `icons` is missing:
 
 ### 5.1 Custom Icon Set
 
-Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`:
+Use Bedrock Image MCP to generate complete set. See `references/bedrock-assets.md`:
 - **Bottom navigation icons** — prefer a custom set when tabs are product-defining; keep system icons when clarity is stronger
 - **Feature section icons** — match design system style
 - **Settings menu icons** — consistent with set
@@ -172,7 +172,7 @@ Use thinking-graph to plan illustration needs:
 - Section headers
 - Error states
 
-Include theme color palette in all nova-canvas prompts.
+Include theme color palette in all Bedrock Image prompts.
 Cache with Coil, display with `AsyncImage`.
 
 **No emojis.** Never use emojis anywhere in the UI.

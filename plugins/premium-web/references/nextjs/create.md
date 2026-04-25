@@ -134,7 +134,7 @@ Choose ONE icon library for consistency (Lucide recommended for DaisyUI 5 compat
 
 ### 5.2 Custom Brand Icons
 
-Use nova-canvas MCP to generate brand-specific icons. See `references/nextjs/nova-assets.md`:
+Use Bedrock Image MCP to generate brand-specific icons. See `references/nextjs/nova-assets.md`:
 - **Navigation icons** — sidebar, tab bar (if applicable)
 - **Feature section icons** — match design system style
 - **Empty state illustrations** — consistent with brand
@@ -142,13 +142,13 @@ Use nova-canvas MCP to generate brand-specific icons. See `references/nextjs/nov
 
 ### 5.3 Marketing Illustrations
 
-Use nova-canvas for:
+Use Bedrock Image MCP for:
 - Hero section artwork
 - Feature showcase illustrations
 - Onboarding step graphics
 - Error/404 page illustrations
 
-Include theme color palette in all nova-canvas prompts.
+Include theme color palette in all Bedrock Image prompts.
 
 **No emojis.** Never use emojis anywhere in the UI.
 

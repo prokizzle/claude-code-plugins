@@ -203,7 +203,7 @@ If `icons` is missing:
 
 ### 5.1 Custom Icon Set
 
-Use nova-canvas MCP to generate complete set. See `references/bedrock-assets.md`:
+Use Bedrock Image MCP to generate complete set. See `references/bedrock-assets.md`:
 - **Tab bar icons** — NEVER use SF Symbols for these
 - **Feature section icons** — match design system style
 - **Settings menu icons** — consistent with set
@@ -226,7 +226,7 @@ Use thinking-graph to plan illustration needs:
 - Section headers
 - Error states
 
-Include theme color palette in all nova-canvas prompts.
+Include theme color palette in all Bedrock Image prompts.
 Cache with Nuke, display with `LazyImage`.
 
 **No emojis.** Never use emojis anywhere in the UI.
@@ -424,10 +424,10 @@ Ensure every new feature has proper error handling with Sentry capture:
 
 ## Step 12: AWS Asset Generation
 
-Ensure nova-canvas MCP is configured per `references/aws-setup.md`.
+Ensure Bedrock Image MCP is configured per `references/aws-setup.md`.
 Ensure IAM MCP is available for team access management.
 
-Use nova-canvas MCP to generate all visual assets in Steps 5 (icons, illustrations) with the design system color palette baked into every prompt.
+Use Bedrock Image MCP to generate all visual assets in Steps 5 (icons, illustrations) with the design system color palette baked into every prompt.
 
 If AWS credentials are not configured, guide user through `references/aws-setup.md`.
 

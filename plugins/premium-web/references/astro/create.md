@@ -167,14 +167,14 @@ If icons/assets are missing:
 Use better-icons MCP — choose ONE icon collection for consistency across the site.
 
 ### 5.2 Brand Assets
-Use nova-canvas MCP for custom brand artwork. See `references/astro/nova-assets.md` (if exists) or generate:
+Use Bedrock Image MCP for custom brand artwork. See `references/astro/nova-assets.md` (if exists) or generate:
 - Logo / wordmark
 - Hero illustrations
 - OG images for social sharing
 - Empty state illustrations
 - Error page artwork
 
-Include theme color palette in all nova-canvas prompts.
+Include theme color palette in all Bedrock Image prompts.
 
 ### 5.3 Favicon + PWA Icons
 Generate favicon set: `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`.

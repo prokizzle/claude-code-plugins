@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- nova-canvas MCP server configured with AWS_PROFILE=bedrock
+- Bedrock Image MCP server configured with AWS_PROFILE=bedrock
 - AWS account with Bedrock model access enabled (Amazon Nova Canvas model)
 - React Router v7 project with Vite
 

@@ -1,6 +1,6 @@
 # AWS Setup for Premium iOS
 
-Configure AWS profiles for Bedrock asset generation (nova-canvas) and IAM management.
+Configure AWS profiles for Bedrock asset generation (Bedrock Image) and IAM management.
 
 ## Prerequisites
 
@@ -27,7 +27,7 @@ aws configure --profile premium-ios
 
 The `premium-ios` profile needs two permission sets:
 
-### Bedrock Permissions (for nova-canvas asset generation)
+### Bedrock Permissions (for Bedrock Image asset generation)
 
 ```json
 {
@@ -86,7 +86,7 @@ Create a single policy `PremiumiOSFullAccess` combining both permission sets. At
 Or use the IAM MCP server itself to create the policy:
 ```
 Use the IAM MCP server to create a policy called PremiumiOSFullAccess
-with Bedrock InvokeModel access to nova-canvas and IAM user/role management permissions.
+with Bedrock InvokeModel access to Nova Canvas and IAM user/role management permissions.
 ```
 
 ## Step 3: Verify Configuration
@@ -103,13 +103,19 @@ aws iam get-user --profile premium-ios
 
 Both MCP servers are declared in plugin.json and use the `AWS_PROFILE` env var.
 
-### nova-canvas MCP
+### Bedrock Image MCP
 
-Generates images via Amazon Bedrock Nova Canvas. Used by `/premium-ios create` for icons, illustrations, and onboarding assets.
+Generates and edits images via Amazon Bedrock. Used by `/premium-android create` for icons, illustrations, and onboarding assets.
 
-Tools available:
-- `generate_image` — text-to-image generation
-- `generate_image_with_colors` — generation with color palette constraint
+Tools available (21 total):
+- **Nova Canvas:** `generate_image`, `generate_image_with_colors`
+- **Stable Diffusion 3.5:** `generate_image_sd35`, `transform_image_sd35`
+- **Upscaling:** `upscale_fast`, `upscale_conservative`, `upscale_creative`
+- **Editing:** `inpaint_image`, `outpaint_image`, `search_and_replace`, `search_and_recolor`, `remove_object`, `remove_background`
+- **Style Control:** `sketch_to_image`, `structure_control`, `style_guide`, `style_transfer`
+- **Mask Utilities:** `create_rectangular_mask`, `create_ellipse_mask`, `create_full_mask`
+
+See `references/bedrock-assets.md` for tool usage workflows.
 
 ### IAM MCP
 
@@ -124,8 +130,8 @@ Tools available:
 ### Manual MCP Setup (if not auto-configured by plugin)
 
 ```bash
-# Add nova-canvas MCP
-claude mcp add-json "nova-canvas" '{"command":"uvx","args":["awslabs.nova-canvas-mcp-server@latest"],"env":{"AWS_PROFILE":"premium-ios","AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
+# Add Bedrock Image MCP
+claude mcp add-json "bedrock-image" '{"command":"uvx","args":["bedrock-image-mcp-server@latest"],"env":{"AWS_PROFILE":"premium-ios","AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
 
 # Add IAM MCP
 claude mcp add-json "aws-iam" '{"command":"uvx","args":["awslabs.iam-mcp-server@latest"],"env":{"AWS_PROFILE":"premium-ios","AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'

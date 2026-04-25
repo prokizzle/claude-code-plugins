@@ -1,7 +1,7 @@
 {
   "name": "premium-ios",
-  "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, ASC subscription API, Bedrock assets, iOS 26+ Liquid Glass. Requires premium-core plugin.",
-  "version": "4.6.0",
+  "description": "Premium iOS app skills: research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist, MVI + Factory, native SwiftUI design system, StoreKit 2, ASC subscription API, Bedrock Image assets, iOS 26+ Liquid Glass. Requires premium-core plugin.",
+  "version": "4.6.1",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -19,7 +19,7 @@
     "factory",
     "storekit",
     "bedrock",
-    "nova-canvas",
+    "bedrock-image",
     "swiftui",
     "design-tokens",
     "theming",
@@ -37,10 +37,10 @@
   ],
   "license": "MIT",
   "mcpServers": {
-    "nova-canvas": {
+    "bedrock-image": {
       "command": "uvx",
       "args": [
-        "awslabs.nova-canvas-mcp-server@latest"
+        "bedrock-image-mcp-server@latest"
       ],
       "env": {
         "AWS_PROFILE": "${AWS_PROFILE:-premium-ios}",

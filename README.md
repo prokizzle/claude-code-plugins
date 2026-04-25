@@ -79,7 +79,7 @@ Three plugins bundle MCP servers that are automatically configured when the plug
 | premium-core | `thinking-graph` | npx | Session reasoning graph for structured thinking |
 | premium-core | `context7` | npx | Library documentation lookup |
 | premium-core | `better-icons` | npx | Icon search and recommendations |
-| premium-ios | `nova-canvas` | uvx | Amazon Bedrock image generation |
+| premium-ios | `bedrock-image` | uvx | Amazon Bedrock image generation, editing, upscaling (21 tools) |
 | premium-ios | `aws-iam` | uvx | AWS IAM management |
 | font-tools | `font-mcp` | node | AI font advisor (bundled, requires build) |
 

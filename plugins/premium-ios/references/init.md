@@ -173,11 +173,11 @@ Do NOT open .xcodeproj directly. Always use tuist generate first.
 
 ## Step 7: AWS Setup
 
-If the project will use Bedrock asset generation (nova-canvas) or IAM management:
+If the project will use Bedrock asset generation (Bedrock Image) or IAM management:
 
 1. Check if `AWS_PROFILE` is configured: `aws sts get-caller-identity --profile premium-ios`
 2. If not configured, guide user through `references/aws-setup.md`
-3. Verify nova-canvas MCP is responsive
+3. Verify Bedrock Image MCP is responsive
 4. Verify IAM MCP is responsive (for team member access management)
 
 Skip if user confirms no AWS services needed.

@@ -1,7 +1,7 @@
 {
   "name": "premium-core",
   "description": "Shared research, growth, and audit skills for premium orchestrator plugins with anti-AI quality makeover. Multi-provider web research (Fireplexity, Firecrawl, Perplexity, Tavily, NotebookLM), CRO growth sequence, copy humanization, cross-platform audit, and vibe-check MCP server for architecture drift detection.",
-  "version": "2.10.1",
+  "version": "2.10.2",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -69,9 +69,13 @@
       "command": "npx",
       "args": [
         "-y",
-        "@feelingmindful/vibe-check-mcp"
+        "@pv-bhat/vibe-check-mcp",
+        "start",
+        "--stdio"
       ],
-      "env": {}
+      "env": {
+        "GEMINI_API_KEY": "${env:GEMINI_API_KEY}"
+      }
     },
     "notebooklm": {
       "command": "npx",

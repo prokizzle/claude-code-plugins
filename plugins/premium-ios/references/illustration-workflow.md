@@ -264,7 +264,7 @@ Never show a broken image. Always have a fallback at each level.
 
 ## Integration with Premium-iOS Create Flow
 
-1. **Step 6 (Icons + Illustrations):** Use `nova-canvas` MCP to generate initial illustration set. Organise output using the folder structure above.
+1. **Step 6 (Icons + Illustrations):** Use `bedrock-image` MCP to generate initial illustration set. Organise output using the folder structure above.
 2. **Step 4 (Animations):** For animated illustrations, pair static assets with Rive state machines (see `references/rive-integration.md`).
 3. **Asset Pipeline:** Route illustrations through the delivery strategy decision tree in `references/asset-pipeline.md`.
 4. **Seasonal Updates:** Use Background Assets framework to pre-position seasonal illustrations. Tag ODR groups by season.

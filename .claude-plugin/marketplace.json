@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, notebooklm, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.10.1",
+      "version": "2.10.2",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -98,8 +98,8 @@
     {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
-      "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock nova-canvas + IAM MCP servers",
-      "version": "4.6.0",
+      "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock Image + IAM MCP servers",
+      "version": "4.6.1",
       "category": "ios",
       "keywords": [
         "ios",
@@ -115,7 +115,7 @@
         "app-intents",
         "sentry",
         "axiom",
-        "nova-canvas",
+        "bedrock-image",
         "research",
         "refactor",
         "audit"
@@ -125,7 +125,7 @@
       "name": "premium-android",
       "source": "./plugins/premium-android",
       "description": "Premium Android app skills — research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Google Play Console API, Bedrock assets",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "category": "android",
       "keywords": [
         "android",
@@ -179,7 +179,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.1",
+      "version": "2.4.2",
       "category": "web",
       "keywords": [
         "nextjs",

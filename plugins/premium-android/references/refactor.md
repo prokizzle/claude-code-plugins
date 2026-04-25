@@ -93,7 +93,7 @@ If `icons` is ⚠:
 1. Identify Material Icons used for non-system-action purposes
 2. List what needs custom replacement (bottom nav, feature headers, settings)
 3. **Do not generate icons here** — queue them for `/premium-android create`
-4. Report: "Found {N} icons needing custom replacement. Run `/premium-android create` to generate via nova-canvas."
+4. Report: "Found {N} icons needing custom replacement. Run `/premium-android create` to generate via Bedrock Image MCP."
 
 ## Step 5: Animation Refactor
 

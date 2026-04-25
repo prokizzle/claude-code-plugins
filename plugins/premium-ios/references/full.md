@@ -8,7 +8,7 @@ Before starting, verify:
 - Tuist installed (`tuist version`) — if not, run `setup.sh`
 - Xcode with valid development team, iOS 26 SDK
 - AWS profile configured (`aws sts get-caller-identity --profile premium-ios`) — see `references/aws-setup.md`
-- nova-canvas MCP configured (for Bedrock asset generation)
+- Bedrock Image MCP configured (for Bedrock asset generation)
 - IAM MCP configured (for team access management)
 - **marketing-skills plugin enabled** (for growth phase)
 - **premium-core plugin enabled** (for research/growth/humanize/audit)

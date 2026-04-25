@@ -1,7 +1,7 @@
 # AWS Bedrock Asset Generation Reference
 
 ## Prerequisites
-- nova-canvas MCP server configured with AWS_PROFILE=bedrock
+- Bedrock Image MCP server configured with AWS_PROFILE=bedrock
 - AWS account with Bedrock model access enabled
 
 ## Illustration Categories
@@ -31,6 +31,65 @@ Define prompt templates for each category:
 - Dimensions: 1024x1024 (scale down to @2x/@3x or mdpi-xxxhdpi)
 - Export: PDF vector (iOS) or SVG/WebP (Android)
 - Generate a complete set of 15-30 icons covering all app sections
+
+## Advanced Image Tools
+
+The Bedrock Image MCP server provides tools beyond basic generation. Use these for iterative refinement and production polish.
+
+### Upscaling
+
+| Tool | Use Case |
+|---|---|
+| `upscale_fast` | Quick 2× upscale for previews and prototypes |
+| `upscale_conservative` | Faithful upscale preserving fine detail (icons, UI elements) |
+| `upscale_creative` | AI-enhanced upscale adding detail (illustrations, hero images) |
+
+Generate at 1024×1024, then upscale to final resolution. Faster and cheaper than generating at high resolution directly.
+
+### Image Editing
+
+| Tool | Use Case |
+|---|---|
+| `remove_background` | Extract subjects for compositing onto app backgrounds |
+| `remove_object` | Clean up unwanted elements from generated illustrations |
+| `inpaint_image` | Fix specific regions while keeping the rest intact |
+| `outpaint_image` | Extend canvas for different aspect ratios (portrait → landscape) |
+| `search_and_replace` | Swap subjects in an illustration ("replace tree with mountain") |
+| `search_and_recolor` | Change colour of specific elements to match brand palette |
+
+### Style Control
+
+| Tool | Use Case |
+|---|---|
+| `sketch_to_image` | Convert wireframe sketches to polished illustrations |
+| `style_transfer` | Apply consistent visual style across an asset set |
+| `style_guide` | Generate variations following a reference image's style |
+| `structure_control` | Preserve layout/composition while changing visual content |
+
+### Stable Diffusion 3.5
+
+| Tool | Use Case |
+|---|---|
+| `generate_image_sd35` | Alternative model for photorealistic or complex scenes |
+| `transform_image_sd35` | Image-to-image transformation with SD 3.5 |
+
+### Mask Utilities (for inpaint/remove-object)
+
+| Tool | Use Case |
+|---|---|
+| `create_rectangular_mask` | Rectangular selection for inpainting |
+| `create_ellipse_mask` | Circular/oval selection for inpainting |
+| `create_full_mask` | Full-image mask for style transfer operations |
+
+### Recommended Workflows
+
+**Icon set consistency:** Generate one icon → use `style_guide` with it as reference for all others.
+
+**Brand colour iteration:** Generate illustration → use `search_and_recolor` to test palette variations without regenerating.
+
+**Aspect ratio adaptation:** Generate at 1:1 → use `outpaint_image` for 16:9 hero, 9:16 story, 3:1 header variants.
+
+**Wireframe-to-asset:** Sketch rough layout → use `sketch_to_image` for rapid ideation, then `upscale_creative` for production.
 
 ## Style Guide for Consistency
 - Always include theme color palette in prompt

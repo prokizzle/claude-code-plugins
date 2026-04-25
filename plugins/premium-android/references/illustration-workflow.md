@@ -336,7 +336,7 @@ Keep parallax subtle — 2-3 layers maximum. Check `LocalReducedMotion` and disa
 
 ## Integration with Premium-Android Create Flow
 
-1. **Step 6 (Icons + Illustrations):** Organise generated illustrations using the directory structure above. Use `nova-canvas` MCP for initial illustration generation.
+1. **Step 6 (Icons + Illustrations):** Organise generated illustrations using the directory structure above. Use `bedrock-image` MCP for initial illustration generation.
 2. **Step 4 (Animations):** For animated illustrations, pair static assets with Rive state machines (see `references/rive-integration.md`).
 3. **Asset Pipeline:** Route illustrations through the delivery strategy decision tree in `references/asset-pipeline.md`.
 4. **Seasonal Updates:** Use WorkManager + CDN manifest to pre-position seasonal illustrations. Prefetch on Wi-Fi before the season starts.
