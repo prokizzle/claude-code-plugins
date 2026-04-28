@@ -16,6 +16,7 @@
 
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
+import { execSync } from 'child_process';
 
 const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
 
@@ -76,6 +77,50 @@ for (const allowed of gitAllowedPatterns) {
   if (allowed.test(command)) {
     process.exit(0);
   }
+}
+
+// Submodule pointer escape hatch — jj cannot record gitlink updates, so
+// `git add <submodule-path>` and the corresponding `git commit` MUST go
+// through git directly. Allow them when scoped to .gitmodules and submodule
+// paths only; refuse to widen if a non-submodule path slips into the same
+// commit (which would silently bypass jj for normal files).
+function getSubmodulePaths() {
+  try {
+    const content = readFileSync(resolve(cwd, '.gitmodules'), 'utf-8');
+    return content.split('\n')
+      .map(l => l.match(/^\s*path\s*=\s*(.+)$/))
+      .filter(Boolean)
+      .map(m => m[1].trim());
+  } catch {
+    return [];
+  }
+}
+
+function isSubmoduleScopedAdd(cmd) {
+  const m = cmd.match(/^\s*git\s+add\s+(.+)$/);
+  if (!m) return false;
+  const paths = m[1].split(/\s+/).filter(t => t && !t.startsWith('-'));
+  if (paths.length === 0) return false;
+  const allowed = new Set(['.gitmodules', ...getSubmodulePaths()]);
+  return paths.every(p => allowed.has(p));
+}
+
+function isSubmoduleScopedCommit(cmd) {
+  if (!/^\s*git\s+commit\b/.test(cmd)) return false;
+  try {
+    const staged = execSync('git diff --cached --name-only', {
+      cwd, encoding: 'utf-8',
+    }).split('\n').map(s => s.trim()).filter(Boolean);
+    if (staged.length === 0) return false;
+    const allowed = new Set(['.gitmodules', ...getSubmodulePaths()]);
+    return staged.every(p => allowed.has(p));
+  } catch {
+    return false;
+  }
+}
+
+if (isSubmoduleScopedAdd(command) || isSubmoduleScopedCommit(command)) {
+  process.exit(0);
 }
 
 // Check write patterns
