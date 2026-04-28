@@ -9,4 +9,4 @@
 	url = https://github.com/blader/humanizer.git
 [submodule "packages/knowledge-graph"]
 	path = packages/knowledge-graph
-	url = https://github.com/obra/knowledge-graph.git
+	url = https://github.com/feeling-mindful/knowledge-graph.git
