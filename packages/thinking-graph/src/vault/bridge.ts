@@ -169,7 +169,24 @@ export class VaultBridge {
     const fileContent = matter.stringify(opts.content, fm);
     writeFileSync(absPath, fileContent, 'utf-8');
 
+    this.markPendingIndex();
+
     return relative(this.vaultRoot, absPath);
+  }
+
+  /**
+   * Drop a sentinel at the vault root so the knowledge-graph indexer knows
+   * there are pending writes to flush on the next search. Best-effort: a
+   * failure here must not break the write path, since the consequence is
+   * just a stale `kg_search()` until the next manual `kg_index()`.
+   */
+  private markPendingIndex(): void {
+    try {
+      const sentinel = join(this.vaultRoot, '.kg-pending-index');
+      writeFileSync(sentinel, new Date().toISOString(), 'utf-8');
+    } catch {
+      // Non-fatal — manual `kg_index()` still works as a backstop.
+    }
   }
 
   // ─── Read ───────────────────────────────────────────

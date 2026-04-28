@@ -41,6 +41,9 @@ Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks w
 ├─────────────────────────────────────────────────────┤
 │  6. LEARN — Persist what's worth remembering.       │
 │     Insights and patterns carry to future sessions.  │
+├─────────────────────────────────────────────────────┤
+│  6.5. INDEX — kg_index() once at end of session.    │
+│       Mandatory if any vault writes occurred.        │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -63,7 +66,7 @@ kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 
 `recall()` searches the thinking-graph SQLite store and can include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault.
 
-If you need the very latest semantic results after new vault writes or external vault edits, run `kg_index()` first. Otherwise, treat `kg_search()` as eventually consistent with the latest `learn()` output.
+`kg_search()` reads a separate index that **does not auto-refresh** when `learn()` writes new notes. Recall is therefore eventually-consistent: it sees everything indexed before the previous session ended. Step 6 guarantees that. Do not run `kg_index()` here — the cost-optimal place to refresh is once at the end of this session, not on every Recall.
 
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
 
@@ -259,7 +262,17 @@ learn({
 
 `learn()` already writes durable knowledge into the project-scoped vault and returns the `vaultPath` it wrote. Use `kg_create_node()` only when you want to create an extra curated vault note outside the normal `learn()` flow.
 
-If you need that new note to appear immediately in semantic search, run `kg_index()` after the write. Otherwise, it will show up the next time the knowledge graph is indexed.
+### Step 6.5: Index (mandatory if any vault writes occurred this session)
+
+After the **final** `learn()` or `kg_create_node()` of this reasoning task, run `kg_index()` exactly once:
+
+```
+kg_index()
+```
+
+**This is unconditional, not "if you need it".** The cost is incremental — `kg_index()` only re-embeds files that changed, so it's near-free when nothing was written and bounded when something was. The cost of skipping it is permanent: the next session's `kg_search()` and the eventual `recall()` semantic match will not see what you just learned.
+
+Skip this step only when **zero vault writes happened in this session** (no `learn()`, no `kg_create_node()`, no `kg_annotate_node()`).
 
 ## Minimum Viable Reasoning
 
@@ -281,3 +294,4 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 - **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
 - **Orphan research:** Calling Fireplexity/Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
 - **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
+- **Skipping the final `kg_index()`:** Writing notes via `learn()` and never indexing. The vault accumulates knowledge but `kg_search()` keeps returning stale results. Always run `kg_index()` once at end-of-session if any vault writes occurred.
