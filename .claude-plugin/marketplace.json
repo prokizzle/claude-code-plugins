@@ -84,7 +84,7 @@
       "name": "fireplexity",
       "source": "./plugins/fireplexity",
       "description": "Firecrawl-powered Perplexity-style extension for web search, Q&A, reasoning, and deep research with citations",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "research",
       "keywords": [
         "firecrawl",
