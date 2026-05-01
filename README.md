@@ -72,16 +72,49 @@ git submodule update --init --recursive
 
 ## MCP Servers
 
-Three plugins bundle MCP servers that are automatically configured when the plugin is installed:
+Several plugins bundle MCP servers that are automatically configured when the plugin is installed:
 
-| Plugin | Server | Runtime | Purpose |
-|--------|--------|---------|---------|
-| premium-core | `thinking-graph` | npx | Session reasoning graph for structured thinking |
-| premium-core | `context7` | npx | Library documentation lookup |
-| premium-core | `better-icons` | npx | Icon search and recommendations |
-| premium-ios | `bedrock-image` | uvx | Amazon Bedrock image generation, editing, upscaling (21 tools) |
-| premium-ios | `aws-iam` | uvx | AWS IAM management |
-| font-tools | `font-mcp` | node | AI font advisor (bundled, requires build) |
+| Plugin | Server | Runtime | Required env var | Purpose |
+|--------|--------|---------|------------------|---------|
+| premium-core | `thinking-graph` | npx | — | Session reasoning graph for structured thinking |
+| premium-core | `context7` | npx | — | Library documentation lookup |
+| premium-core | `better-icons` | npx | — | Icon search and recommendations |
+| premium-core | `vibe-check` | npx | `GEMINI_API_KEY` | Architecture drift / vibe checks |
+| premium-core | `firecrawl` | npx | `FIRECRAWL_API_KEY` | Web crawling / extraction |
+| premium-core | `perplexity` | npx | `PERPLEXITY_API_KEY` | Web-grounded search & research |
+| premium-core | `coderabbitai` | npx | `GITHUB_PAT` | CodeRabbit PR review integration |
+| premium-core | `notebooklm` | npx | — | Google NotebookLM session research |
+| fireplexity | `fireplexity` | npx | `FIRECRAWL_API_KEY` | Firecrawl-powered research with citations |
+| fireplexity | `perplexity` | npx | `PERPLEXITY_API_KEY` | Perplexity fallback for the research chain |
+| premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling (21 tools) |
+| premium-ios | `aws-iam` | uvx | (AWS creds) | AWS IAM management |
+| font-tools | `font-mcp` | node | — | AI font advisor (bundled, requires build) |
+
+### API keys for MCP servers
+
+The servers above that list a `Required env var` need that variable set
+**in your shell environment** before launching Claude Code. They inherit
+it automatically — there is no plugin-side wiring.
+
+```bash
+# In ~/.zshrc, ~/.bashrc, or your shell rc of choice:
+export GEMINI_API_KEY="..."
+export FIRECRAWL_API_KEY="..."
+export PERPLEXITY_API_KEY="pplx-..."
+export GITHUB_PAT="ghp_..."
+```
+
+Then restart Claude Code so the new env reaches the spawned MCP children.
+
+> **Why no `${env:...}` placeholders in `plugin.json`?** Claude Code's
+> plugin manifest loader does not expand any `${...}` substitution syntax
+> in `mcpServers[].env` blocks (see [anthropics/claude-code#9427][cc9427]).
+> Setting `"env": { "FOO_API_KEY": "${env:FOO_API_KEY}" }` ships the
+> literal placeholder string to the MCP server as the API key, producing
+> silent 401s. Plugins in this marketplace omit the `env` block entirely
+> and rely on POSIX env inheritance from the parent Claude Code process.
+>
+> [cc9427]: https://github.com/anthropics/claude-code/issues/9427
 
 ## Architecture
 
