@@ -1,7 +1,7 @@
 {
   "name": "fireplexity",
   "description": "Firecrawl-powered Perplexity-style extension for web search, Q&A, reasoning, and deep research with citations",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -23,13 +23,6 @@
       "args": [
         "-y",
         "@feelingmindful/fireplexity-mcp@latest"
-      ]
-    },
-    "perplexity": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@perplexity-ai/mcp-server"
       ]
     }
   }

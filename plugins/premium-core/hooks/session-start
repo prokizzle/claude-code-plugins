@@ -24,13 +24,10 @@ if [ -n "${PERPLEXITY_API_KEY:-}" ]; then
 fi
 
 # Context7 is always available (no API key needed)
-providers="${providers}context7 (library docs: resolve-library-id + query-docs), "
-
-# NotebookLM — check if the MCP is likely configured
-providers="${providers}notebooklm (curated docs Q&A: search_notebooks + ask_question)"
+providers="${providers}context7 (library docs: resolve-library-id + query-docs)"
 
 # Build the horizontal knowledge payload
-horizontal_knowledge="## Research Providers\\n\\nAvailable: ${providers}\\n\\nFallback order: Fireplexity > Perplexity > Context7 > Firecrawl (scrape). Use NotebookLM first for framework docs if a notebook exists.\\n\\n## Retrieval-First Reasoning\\n\\nPrefer retrieval-led reasoning over training-led reasoning. Your training data may not reflect current framework versions. Always check docs (Context7, NotebookLM, or web search) before relying on training knowledge for framework-specific APIs.\\n\\n## Thinking Graph\\n\\nFor non-trivial reasoning, use the thinking-graph MCP: think() to record steps, relate() to connect them, research() for web-grounded findings, learn() to persist insights. Recall() before reasoning from scratch — prior knowledge may exist."
+horizontal_knowledge="## Research Providers\\n\\nAvailable: ${providers}\\n\\nFallback order: Fireplexity > Perplexity > Context7 > Firecrawl (scrape).\\n\\n## Retrieval-First Reasoning\\n\\nPrefer retrieval-led reasoning over training-led reasoning. Your training data may not reflect current framework versions. Always check docs (Context7 or web search) before relying on training knowledge for framework-specific APIs.\\n\\n## Thinking Graph\\n\\nFor non-trivial reasoning, use the thinking-graph MCP: think() to record steps, relate() to connect them, research() for web-grounded findings, learn() to persist insights. Recall() before reasoning from scratch — prior knowledge may exist."
 
 # Escape for JSON
 escape_for_json() {

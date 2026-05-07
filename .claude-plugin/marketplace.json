@@ -58,8 +58,8 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, notebooklm, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.14.1",
+      "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
+      "version": "2.14.2",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -83,8 +83,8 @@
     {
       "name": "fireplexity",
       "source": "./plugins/fireplexity",
-      "description": "Firecrawl-powered Perplexity-style extension for web search, Q&A, reasoning, and deep research with citations",
-      "version": "0.2.1",
+      "description": "Firecrawl-powered web search, Q&A, reasoning, and deep research with citations (use premium-core's perplexity MCP as fallback)",
+      "version": "0.2.2",
       "category": "research",
       "keywords": [
         "firecrawl",

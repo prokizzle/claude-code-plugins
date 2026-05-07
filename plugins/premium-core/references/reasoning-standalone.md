@@ -175,24 +175,13 @@ research({
 
 | Intent | When | Tools selected |
 |--------|------|---------------|
-| `fact_check` | Verify a specific claim | NotebookLM (if notebook exists) → fireplexity_ask |
+| `fact_check` | Verify a specific claim | fireplexity_ask |
 | `compare` | Evaluate alternatives | fireplexity_reason |
 | `explore` | Open-ended investigation | fireplexity_research (slow, thorough) |
-| `how_to` | Find implementation guidance | NotebookLM (if notebook exists) → fireplexity_ask (high context) |
-| `current_state` | Check what's current (versions, status) | NotebookLM (if notebook exists) → fireplexity_ask (recency filter) |
-| `grounded_qa` | Query your curated NotebookLM library only (zero hallucinations) | NotebookLM only — no web fallback |
+| `how_to` | Find implementation guidance | fireplexity_ask (high context) |
+| `current_state` | Check what's current (versions, status) | fireplexity_ask (recency filter) |
 
-**NotebookLM auto-prepend** — for `how_to`, `fact_check`, and `current_state`, the action plan begins with a NotebookLM `search_notebooks` step. If no matching notebook exists in your library, skip the NotebookLM steps and run the Fireplexity fallback (or Perplexity if unavailable). To bypass NotebookLM entirely, pass `skipGrounded: true`. To pin a specific notebook, pass `notebookId: "<id>"`.
-
-**When to choose `grounded_qa`** — you've uploaded curated docs to NotebookLM (framework reference, internal design system, API specs) and want a citation-backed answer that refuses to speculate. Example:
-
-```
-research({
-  query: "What does our design system say about button hierarchy?",
-  intent: "grounded_qa",
-  notebookId: "design-system-2026"   // optional; otherwise search_notebooks picks one
-})
-```
+If Fireplexity is unavailable, fall back to Perplexity for the same intents.
 
 ### Step 4b: Find Skills — Leverage installed tools
 
