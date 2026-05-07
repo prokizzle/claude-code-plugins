@@ -99,7 +99,7 @@
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock Image + IAM MCP servers",
-      "version": "4.6.2",
+      "version": "4.6.3",
       "category": "ios",
       "keywords": [
         "ios",

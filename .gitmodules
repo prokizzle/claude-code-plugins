@@ -4,6 +4,7 @@
 [submodule "plugins/marketing-skills/upstream"]
 	path = plugins/marketing-skills/upstream
 	url = https://github.com/coreyhaines31/marketingskills.git
+	ignore = dirty
 [submodule "plugins/marketing-skills/skills/humanizer/upstream"]
 	path = plugins/marketing-skills/skills/humanizer/upstream
 	url = https://github.com/blader/humanizer.git
