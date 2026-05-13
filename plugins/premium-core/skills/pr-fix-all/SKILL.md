@@ -1,6 +1,6 @@
 ---
 name: pr-fix-all
-description: Use when a PR has unresolved review comments from CodeRabbit, GitHub Copilot, or human reviewers, OR when PR checks or deploys are failing — gathers all feedback plus CI/deploy failures, diagnoses root causes, and fixes everything using subagent-driven-development
+description: Use when a PR has unresolved review comments from CodeRabbit, GitHub Copilot, or human reviewers, OR when PR checks, SonarQube quality gate, or deploys are failing — gathers all feedback plus CI/deploy/SonarQube failures, diagnoses root causes, and fixes everything using subagent-driven-development
 ---
 
 # PR Fix All
@@ -129,6 +129,122 @@ For each thread, extract:
 - **File path** and **line numbers**
 - **Whether it's a suggestion** (look for GitHub suggestion blocks)
 
+### 1.4.2 Fetch SonarQube Issues
+
+**Detect SonarQube usage first** — skip this section entirely if the project doesn't use SonarQube:
+
+```bash
+# Check for SonarQube project config
+SONAR_KEY=""
+if [ -f sonar-project.properties ]; then
+  SONAR_KEY=$(grep '^sonar.projectKey=' sonar-project.properties | cut -d= -f2)
+fi
+
+# Also check if a SonarQube check run exists on this PR
+SQ_CHECK=$(NO_COLOR=1 gh pr checks $PR_NUM --json name --jq '[.[] | select(.name | test("sonar|SonarQube|SonarCloud"; "i"))] | length')
+```
+
+If `SONAR_KEY` is empty AND `SQ_CHECK` is 0, skip this section.
+
+**Step 1: Check quality gate status first** — this determines whether to fetch issues or a coverage plan (or both):
+
+```
+mcp__sonarqube__get_project_quality_gate_status({ pullRequestKey: PR_NUM })
+```
+
+Inspect the returned `conditions` array. Note which conditions have `status: "ERROR"`:
+- **Issue-based conditions** (`new_blocker_violations`, `new_critical_violations`, `new_vulnerabilities`, `reliability_rating`, `security_rating`, etc.) → fetch issues below
+- **Coverage conditions** (`new_coverage`, `new_line_coverage`, `new_branch_coverage`) → trigger Coverage Plan (§ 1.4.3)
+- **Other conditions** (`new_duplicated_lines_density`, `open_issues`, etc.) → note in unified list but do not auto-fix
+
+**Step 2: Fetch issues** (for issue-based gate failures and general SQ scan):
+
+**Primary — SonarQube CLI** (if `sonar` is on PATH and `SONAR_KEY` is known):
+
+```bash
+sonar list issues -p "$SONAR_KEY" --pr "$PR_NUM" --statuses OPEN --format json
+```
+
+**Fallback — SonarQube MCP** (if `mcp__sonarqube__*` tools are available in this session):
+
+```
+mcp__sonarqube__search_issues({ pullRequest: PR_NUM, statuses: ["OPEN", "CONFIRMED"] })
+```
+
+**Second fallback — GitHub check annotations** (always available when SQ posts GitHub checks):
+
+```bash
+# Find the SonarQube check run ID
+SQ_RUN_ID=$(NO_COLOR=1 gh pr checks $PR_NUM --json name,databaseId \
+  --jq '[.[] | select(.name | test("sonar|SonarQube|SonarCloud"; "i"))][0].databaseId')
+
+# Fetch per-file annotations (max 50 per check run)
+if [ -n "$SQ_RUN_ID" ]; then
+  NO_COLOR=1 gh api "repos/{owner}/{repo}/check-runs/$SQ_RUN_ID/annotations"
+fi
+```
+
+For each issue found, extract:
+- **Rule key** (e.g., `java:S2077`, `python:S2077`)
+- **Severity** (BLOCKER, CRITICAL, MAJOR, MINOR, INFO)
+- **Message** and remediation hint
+- **File path** and **line number**
+
+Severity mapping:
+- SonarQube BLOCKER → 🔴 CRITICAL (always blocks quality gate)
+- SonarQube CRITICAL/HIGH → 🟠 HIGH
+- SonarQube MAJOR/MEDIUM → 🟡 MEDIUM
+- SonarQube MINOR/LOW → 🔵 LOW
+- SonarQube INFO → ⚪ INFO (do not add to unified list unless user requests)
+
+### 1.4.3 SonarQube Coverage Gap Analysis
+
+**Only run if** the quality gate check in § 1.4.2 found a failing coverage condition (`new_coverage`, `new_line_coverage`, or `new_branch_coverage`).
+
+**Calculate the gap:**
+
+```
+gap_pct = errorThreshold - actualValue
+# e.g. threshold=85, actual=72.3 → gap=12.7 percentage points
+```
+
+**Find uncovered files in the PR's new code:**
+
+```
+mcp__sonarqube__search_files_by_coverage({
+  pullRequest: PR_NUM,
+  maxCoverage: <errorThreshold - 1>   // files below the required threshold
+})
+```
+
+**Drill into each returned file for uncovered line ranges:**
+
+```
+mcp__sonarqube__get_file_coverage_details({
+  key: "<projectKey>:<filePath>",
+  pullRequest: PR_NUM
+})
+```
+
+**Build a Coverage Plan** — a structured list of test-writing tasks, one per file:
+
+```
+Coverage Plan for PR #123 — gap: 12.7pp (need 85%, have 72.3%)
+
+File                        | Uncovered new lines        | Est. tests needed
+src/api/handler.ts          | 45-52, 67, 89-93           | 3
+src/services/processor.ts   | 112-134                    | 2
+src/utils/parser.ts         | 18, 34-38                  | 2
+```
+
+Add a single entry in the unified issue list representing the coverage gate:
+
+```
+| N | SonarQube | 🔴 CRITICAL | Coverage gate failing: 72.3% of new code covered (need 85%) | — |
+```
+
+This Coverage Plan entry is handled in Phase 2.7 (not the standard sonar-fix-issue flow).
+
 ### 1.5 Fetch Failed PR Checks
 
 ```bash
@@ -195,19 +311,23 @@ PR #123 — Unresolved Issues
 | 1 | Deploy | 🔴 CRITICAL | Build failed: Cannot find module './missing' | src/page.tsx:3 |
 | 2 | CI: Tests | 🔴 CRITICAL | test "login flow" assertion failed | src/__tests__/auth.test.ts:42 |
 | 3 | CodeQL | 🔴 CRITICAL | js/sql-injection: Query built from user input | src/api/query.ts:18 |
-| 4 | CodeRabbit | 🔴 CRITICAL | Auth check inverted | src/auth.ts:42 |
-| 5 | Copilot | 🟠 HIGH | Missing null check | src/api/handler.ts:89 |
-| 6 | CodeQL | 🟠 HIGH | js/prototype-pollution | src/utils.ts:55 |
-| 7 | Human (@alice) | 🟠 HIGH | Race condition in cache | src/cache.ts:15 |
-| 8 | CI: Lint | 🟡 MEDIUM | ESLint: no-unused-vars | src/utils.ts:3 |
-| 9 | CodeRabbit | 🟡 MEDIUM | Unused import | src/utils.ts:3 |
-| 10 | Copilot | 🟢 LOW | Naming convention | src/types.ts:12 |
+| 4 | SonarQube | 🔴 CRITICAL | java:S2077 SQL injection in query builder | src/api/query.ts:24 |
+| 5 | CodeRabbit | 🔴 CRITICAL | Auth check inverted | src/auth.ts:42 |
+| 6 | Copilot | 🟠 HIGH | Missing null check | src/api/handler.ts:89 |
+| 7 | CodeQL | 🟠 HIGH | js/prototype-pollution | src/utils.ts:55 |
+| 8 | SonarQube | 🟠 HIGH | python:S2259 Null dereference | src/utils.ts:71 |
+| 9 | Human (@alice) | 🟠 HIGH | Race condition in cache | src/cache.ts:15 |
+| 10 | CI: Lint | 🟡 MEDIUM | ESLint: no-unused-vars | src/utils.ts:3 |
+| 11 | SonarQube | 🟡 MEDIUM | python:S3776 Cognitive complexity too high | src/services/processor.ts:88 |
+| 12 | CodeRabbit | 🟡 MEDIUM | Unused import | src/utils.ts:3 |
+| 13 | Copilot | 🔵 LOW | Naming convention | src/types.ts:12 |
 ```
 
 Severity mapping:
 - Deploy failures: always 🔴 CRITICAL (blocks preview/merge)
 - CI build/test failures: 🔴 CRITICAL (blocks merge)
 - CI lint/format: 🟡 MEDIUM
+- SonarQube BLOCKER: 🔴 CRITICAL; CRITICAL/HIGH: 🟠 HIGH; MAJOR/MEDIUM: 🟡 MEDIUM; MINOR/LOW: 🔵 LOW; INFO: omit
 - CodeRabbit: use their severity header (🔴 Critical/High → CRITICAL, 🟠 Medium → HIGH, etc.)
 - Copilot: treat suggested changes as HIGH, informational as MEDIUM
 - Human: treat requested changes as HIGH, comments as MEDIUM, suggestions as LOW
@@ -242,7 +362,7 @@ This ensures we have the most current CodeRabbit analysis before fixing. Wait fo
 
 Show the unified table to the user. Ask:
 
-> Found **N** unresolved issues (V check/deploy failures, W CodeQL, X CodeRabbit, Y Copilot, Z human).
+> Found **N** unresolved issues (V check/deploy failures, W CodeQL, X SonarQube, Y CodeRabbit, Z Copilot, A human).
 >
 > 1. **Fix all** — diagnose and fix every issue using subagent-driven-development
 > 2. **Fix critical/high only** — skip medium and low severity
@@ -355,6 +475,15 @@ recommend-skills({ query: "accessibility" }) # For a11y findings
 
 If a specialized skill exists (e.g., `security-review` for security issues, `axiom:accessibility-auditor` for a11y), invoke it for the relevant subset of issues before applying fixes.
 
+For SonarQube issues specifically, invoke the **`sonar-fix-issue`** skill per rule:
+
+```
+sonar-fix-issue <rule-key> <file>:<line>
+# e.g.: sonar-fix-issue java:S2077 src/api/query.ts:24
+```
+
+The skill looks up the rule definition via MCP before editing, ensuring the fix is correct per the SonarQube remediation guidance. Group multiple SonarQube issues in the same file into a single `sonar-fix-issue` invocation per file.
+
 ### 2.3 Create Implementation Plan
 
 For each issue to fix, create a task:
@@ -409,6 +538,54 @@ After all fixes applied:
 
 If tests fail, apply `/premium-core:reasoning diagnose` to the failure before continuing.
 
+### 2.7 Execute Coverage Plan (if coverage gate is failing)
+
+**Only run if** a Coverage Plan was built in § 1.4.3.
+
+For each file in the Coverage Plan, dispatch a subagent with:
+
+```
+Task: Write tests to cover uncovered new lines in <file>
+
+Context:
+- File: <path>
+- Uncovered new lines: <line ranges from § 1.4.3>
+- Current coverage on new code: <actualValue>%
+- Required threshold: <errorThreshold>%
+- Gap to close: <gap_pct> percentage points (distributed across all plan files)
+
+Instructions:
+1. Read the file — understand the functions/branches at the uncovered lines
+2. Read existing tests for this file to match patterns (test framework, import style, mocking approach)
+3. Write the minimum tests needed to cover those specific lines — do not write tests for already-covered lines
+4. Prefer narrow, focused test cases over broad integration tests
+5. Each test case must exercise at least one uncovered line from the plan
+6. Do not modify the source file — tests only
+```
+
+**Verification loop** — after writing all planned tests:
+
+```bash
+# Run tests and capture coverage
+# TypeScript: npx jest --coverage --coverageReporters=text-summary
+# Python: pytest --cov=<module> --cov-report=term-missing
+# Go: go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
+# Swift: xcodebuild test ... (check coverage report)
+```
+
+Then re-check the SonarQube quality gate (MCP, after pushing the branch):
+
+```
+mcp__sonarqube__get_project_quality_gate_status({ pullRequestKey: PR_NUM })
+```
+
+If the coverage condition is still failing after the first round of tests:
+1. Re-run `sonar-coverage --pr $PR_NUM` to see the remaining gap on new code
+2. Write additional targeted tests for the still-uncovered lines
+3. Repeat until the gate passes OR the remaining gap requires >50 net-new test lines (in which case, stop and ask the user)
+
+**Boundary**: If the gap requires writing >50 lines of tests across all files, present the Coverage Plan to the user and ask before proceeding. Coverage rewrites are high-risk.
+
 ## Phase 3: Commit and Report
 
 ### 3.1 Single Consolidated Commit
@@ -435,10 +612,13 @@ Resolved **N** issues across **M** files.
 | 1 | Deploy | Build failed: Cannot find module | ✅ Fixed |
 | 2 | CI: Tests | login flow assertion failed | ✅ Fixed |
 | 3 | CodeQL | js/sql-injection in query.ts | ✅ Fixed |
-| 4 | CodeRabbit | Auth check inverted | ✅ Fixed |
-| 5 | Copilot | Missing null check | ✅ Fixed |
-| 6 | @alice | Race condition in cache | ✅ Fixed |
-| 7 | CI: Lint | Unused var in utils | ⏭️ Deferred → LIN-XXX |
+| 4 | SonarQube | java:S2077 SQL injection in query.ts | ✅ Fixed |
+| 5 | SonarQube | Coverage gate: 72.3% → 86.1% on new code | ✅ Fixed (3 tests added) |
+| 6 | CodeRabbit | Auth check inverted | ✅ Fixed |
+| 7 | Copilot | Missing null check | ✅ Fixed |
+| 8 | SonarQube | python:S3776 Cognitive complexity | ⏭️ Deferred → LIN-XXX |
+| 9 | @alice | Race condition in cache | ✅ Fixed |
+| 10 | CI: Lint | Unused var in utils | ✅ Fixed |
 
 **Commit:** `<sha>`
 **Branch:** `<branch>`
@@ -560,6 +740,12 @@ learn({
 | Resolve CodeRabbit threads | `mcp__coderabbitai__resolve_comment` | GraphQL mutation |
 | Fetch Copilot/human reviews | GraphQL via `gh api` | — |
 | Fetch CodeQL alerts | `gh api repos/.../code-scanning/alerts` | — |
+| Detect SonarQube usage | `sonar-project.properties` exists + `gh pr checks` name match | — |
+| SonarQube quality gate | `mcp__sonarqube__get_project_quality_gate_status` | — |
+| Fetch SonarQube issues | `sonar list issues -p <key> --pr <num>` | SonarQube MCP → check annotations |
+| Fix SonarQube issues | `sonar-fix-issue` skill (looks up rule via MCP) | Read rule docs + Edit |
+| Coverage gap analysis | `mcp__sonarqube__search_files_by_coverage` + `get_file_coverage_details` | `sonar-coverage --pr <num>` |
+| Write coverage tests | Subagent per file with uncovered line ranges (§ 2.7) | — |
 | Fetch failed checks | `gh pr checks` + `gh run view --log-failed` | — |
 | Fetch deploy failures | `gh api` + Vercel MCP (if available) | — |
 | Root-cause diagnosis | `/premium-core:reasoning diagnose` | Lightweight manual diagnosis |
