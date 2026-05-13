@@ -542,25 +542,18 @@ If tests fail, apply `/premium-core:reasoning diagnose` to the failure before co
 
 **Only run if** a Coverage Plan was built in § 1.4.3.
 
-For each file in the Coverage Plan, dispatch a subagent with:
+For each file in the Coverage Plan, dispatch the **`coverage-test-writer`** agent in parallel (one per file) with:
 
 ```
-Task: Write tests to cover uncovered new lines in <file>
+Task: Close coverage gap for <file>
 
 Context:
 - File: <path>
 - Uncovered new lines: <line ranges from § 1.4.3>
 - Current coverage on new code: <actualValue>%
 - Required threshold: <errorThreshold>%
-- Gap to close: <gap_pct> percentage points (distributed across all plan files)
 
-Instructions:
-1. Read the file — understand the functions/branches at the uncovered lines
-2. Read existing tests for this file to match patterns (test framework, import style, mocking approach)
-3. Write the minimum tests needed to cover those specific lines — do not write tests for already-covered lines
-4. Prefer narrow, focused test cases over broad integration tests
-5. Each test case must exercise at least one uncovered line from the plan
-6. Do not modify the source file — tests only
+The agent will write minimum tests for those uncovered lines and may refactor the source for testability (extract function, inject dependency, split unit, promote helper visibility) when the refactor unlocks coverage without changing observable behavior. The agent's own constraints apply — no behavior changes, blast-radius cap on refactors.
 ```
 
 **Verification loop** — after writing all planned tests:
@@ -582,9 +575,9 @@ mcp__sonarqube__get_project_quality_gate_status({ pullRequestKey: PR_NUM })
 If the coverage condition is still failing after the first round of tests:
 1. Re-run `sonar-coverage --pr $PR_NUM` to see the remaining gap on new code
 2. Write additional targeted tests for the still-uncovered lines
-3. Repeat until the gate passes OR the remaining gap requires >50 net-new test lines (in which case, stop and ask the user)
+3. Repeat until the gate passes — no size limit. Auto-write coverage tests to whatever extent is needed to close the gap.
 
-**Boundary**: If the gap requires writing >50 lines of tests across all files, present the Coverage Plan to the user and ask before proceeding. Coverage rewrites are high-risk.
+**Coverage tests and supporting refactors are auto-written.** Do NOT ask the user before writing tests OR refactoring source for testability when the Coverage Plan needs it. Dispatch coverage-test-writer per file and let it run. The agent's own boundaries (no behavior changes, refactor blast-radius cap, no test renaming) are the only checks — gap size is not a stopping condition.
 
 ## Phase 3: Commit and Report
 
