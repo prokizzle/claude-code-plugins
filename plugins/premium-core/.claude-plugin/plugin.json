@@ -1,7 +1,7 @@
 {
   "name": "premium-core",
   "description": "Shared research, growth, and audit skills for premium orchestrator plugins with anti-AI quality makeover. Multi-provider web research (Fireplexity, Firecrawl, Perplexity, Tavily), CRO growth sequence, copy humanization, cross-platform audit, and vibe-check MCP server for architecture drift detection.",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -29,6 +29,11 @@
     "../commands/fix-pr.md",
     "../commands/babysit.md",
     "../commands/reason.md"
+  ],
+  "agents": [
+    "../agents/coverage-test-writer.md",
+    "../agents/sonarqube-issue-fixer.md",
+    "../agents/anti-ai-pattern-detector.md"
   ],
   "mcpServers": {
     "thinking-graph": {

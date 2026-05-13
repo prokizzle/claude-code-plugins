@@ -28,7 +28,7 @@
       "name": "linear-superpowers",
       "source": "./plugins/linear-superpowers",
       "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "category": "workflow",
       "keywords": [
         "linear",
@@ -59,7 +59,7 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.15.0",
+      "version": "2.16.0",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -146,7 +146,7 @@
       "name": "marketing-skills",
       "source": "./plugins/marketing-skills",
       "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "category": "marketing",
       "keywords": [
         "marketing",
