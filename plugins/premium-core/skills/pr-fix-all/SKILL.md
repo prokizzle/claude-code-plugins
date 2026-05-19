@@ -1,6 +1,6 @@
 ---
 name: pr-fix-all
-description: Use when a PR has unresolved review comments from CodeRabbit, GitHub Copilot, or human reviewers, OR when PR checks, SonarQube quality gate, or deploys are failing — gathers all feedback plus CI/deploy/SonarQube failures, diagnoses root causes, and fixes everything using subagent-driven-development
+description: Use when a PR has unresolved review comments from CodeRabbit, GitHub Copilot, or human reviewers, OR when PR checks, SonarQube quality gate, or deploys are failing — gathers all feedback plus CI/deploy/SonarQube failures, diagnoses root causes, and fixes everything (including large refactors when the root cause requires them — does not defer "broader" or "out of scope" fixes to backlog) using subagent-driven-development
 ---
 
 # PR Fix All
@@ -509,20 +509,42 @@ For each task (in severity order, CRITICAL first):
    - The fix instruction (agent prompt / suggestion / description)
    - Context: related code, imports, types
 
-2. **Implementer applies the fix** following the agent prompt literally (for CodeRabbit) or the suggestion (for Copilot) or the review comment (for humans)
+2. **Implementer applies the fix at the root cause**. Do NOT band-aid a symptom and leave the underlying problem to be filed as tech debt — that converts "fix it right" into "fix it later," which rarely happens. If the reviewer's comment or the CI failure points to a deeper structural problem, expand the fix to address the structure.
 
-3. **Spec review**: Verify the fix addresses exactly what the reviewer asked for — no over-engineering, no under-fixing
+3. **Spec review**: Verify the fix addresses exactly what the reviewer asked for and the root cause it points to — no over-engineering beyond the root cause, no under-fixing that leaves the cause in place.
 
-4. **Code quality review**: Standard quality gates
+4. **Code quality review**: Standard quality gates. Refactored code must have tests proving behavior preservation.
 
 5. **Mark task complete**, move to next issue
+
+### 2.4.1 Escalating to a Larger Refactor (no scope-based deferral)
+
+**Refactors are auto-actions, not deferrals.** When a fix requires more than the reviewer's literal suggestion — extracting a unit, splitting a class, threading a dependency, eliminating a duplicated pattern across files — do the refactor in this PR.
+
+Trigger an escalation when any of these are true:
+
+- The root-cause diagnosis (2.1) shows the bug is structural, not local
+- A specialist agent (`sonarqube-issue-fixer`, `coverage-test-writer`) returns `STOPPED: <scope reason>`
+- The same pattern appears in multiple files (DRY violation, copy-paste bug)
+- A reviewer's comment names a refactor explicitly ("this whole module should be split", "extract this", "this needs a proper abstraction")
+
+Escalation procedure:
+
+1. **Frame the refactor as a plan node** in the thinking-graph (`type: "decision"`) with `addresses` edges to the detections it resolves.
+2. **Dispatch `/superpowers subagent-driven-development`** with: the root cause, the target shape after the refactor, the files in scope, and the behavior-preservation contract (which tests must keep passing).
+3. **Require behavior-preservation tests.** Either the existing test suite already covers the refactored behavior (verify by running it), or new characterization tests are written before the refactor lands.
+4. **Update the PR title/description** if scope materially changed. Add a "Scope expanded" note: what was originally asked, what was actually done, why.
+5. **Commit the refactor separately** from the targeted fixes when it's substantial: `refactor: <what>` followed by `fix: <original issue>`. Reviewers can read the refactor and the symptom-level fix as independent units.
+
+Do NOT defer a refactor to Linear because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5.
 
 ### 2.5 Handle Related Issues
 
 If multiple issues touch the same file or same pattern:
 - Group them into a single task to avoid conflicting edits
 - Apply all fixes in one pass
-- Note the grouping in the implementation plan
+- If the pattern repeats across multiple files, this is a refactor signal — escalate per § 2.4.1 to fix the pattern everywhere, not just on the lines reviewers happened to flag
+- Note the grouping (and any refactor escalation) in the implementation plan
 
 ### 2.6 Run Build/Test
 
@@ -649,7 +671,21 @@ mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
 
 ### 3.5 Create Linear Issues for Deferred Items and Resolve Their Threads
 
-For every **requested change** that was deferred (user chose to skip, out of scope, requires broader refactor, or too risky for this PR), do both steps — in order:
+**Deferral is a last resort.** A deferred Linear "tech debt" issue rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
+
+**Allowed deferral reasons (narrow list):**
+
+- The user explicitly chose to skip this issue in the Phase 1.10 confirmation
+- The change requires a **product or design decision** that engineering can't make unilaterally (not "this is risky" — that's a refactor-with-tests problem; only genuine product/UX choices)
+- An **external blocker** prevents the fix in this session (missing credentials, third-party API outage, dependency on an unreleased upstream version)
+
+**Disallowed deferral reasons (these now trigger the refactor in § 2.4.1):**
+
+- "Requires broader refactor" → do the refactor
+- "Out of scope for this PR" → expand the scope, update the PR description
+- "Too risky" → add behavior-preservation tests and do it
+
+For every requested change that legitimately falls under the allowed list above, do both steps — in order:
 
 #### Step A: Create a Linear issue
 

@@ -1,6 +1,6 @@
 ---
 name: babysit-prs
-description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto main, triages bot comments, resolves conflicts where intent is clear, fixes CI failures, and closes SonarQube quality gate gaps (including coverage gaps via the coverage-test-writer agent, which may refactor source for testability). Runs without prompting the user. Pair with /loop for continuous monitoring.
+description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto main, triages bot comments, resolves conflicts where intent is clear, fixes CI failures at the root cause (including large refactors via subagent-driven-development when the fix requires it, not deferred to backlog), and closes SonarQube quality gate gaps (including coverage gaps via the coverage-test-writer agent, which may refactor source for testability). Runs without prompting the user. Pair with /loop for continuous monitoring.
 ---
 
 # Babysit PRs
@@ -64,10 +64,10 @@ gh api repos/{owner}/{repo}/issues/<number>/comments
 ```
 
 Auto-action per comment:
-- **Bot comment with concrete actionable suggestion** (CodeRabbit, Bugbot, Dependabot, SonarCloud): apply the fix if it's `<20` lines and stays in files already touched by this PR. Commit per fix: `fix(review): <bot> - <one-line summary>`. Reply with `Fixed in <SHA>`.
+- **Bot comment with concrete actionable suggestion** (CodeRabbit, Bugbot, Dependabot, SonarCloud): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply with `Fixed in <SHA>` (or `Refactored in <SHA>` when scope expanded). Do NOT defer because the fix grew larger than the literal suggestion.
 - **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): react with 👀 and skip.
-- **Human comment requesting a change**: apply the fix if it's `<20` lines and stays in this PR's files. Commit + reply with `Fixed in <SHA>`.
-- **Human comment marked "blocking" / "request changes"** that needs more than 20 lines, a design decision, or touches files outside the PR scope: leave the comment unresolved and mark PR `blocked: <reason>` in the final report. Do NOT reply asking for clarification.
+- **Human comment requesting a change**: apply the fix at the root cause, regardless of size. Files outside the PR's original diff are in scope when the root cause lives there — touch them. Commit + reply with `Fixed in <SHA>` or `Refactored in <SHA>`.
+- **Human comment requiring a product or design decision** (e.g., "which behavior do you want here?", "should this be feature-flagged?"): leave unresolved and mark PR `blocked: needs product decision — <one-line>`. Do NOT guess and do NOT reply asking for clarification.
 - **Comment already addressed by a later commit**: reply with the SHA. Mark resolved.
 
 ### 3. Resolve Merge Conflicts
@@ -95,14 +95,16 @@ gh pr checks <number> --json name,state,conclusion
 For each FAILING check:
 1. `gh run view <run-id> --log-failed | tail -200`
 2. Diagnose root cause from the tail of the log.
-3. Apply a **scoped fix** (≤20 lines, files already in this PR's diff).
-4. Commit: `fix(ci): <one-line root cause>`. Push.
-5. Wait for re-run, re-check.
+3. Apply a **root-cause fix**, regardless of size. For small fixes (typo, missing import, wrong type), commit `fix(ci): <one-line root cause>`. For fixes that require restructuring (extract a unit so it's actually testable, untangle a circular import, fix a shared abstraction whose contract was wrong), follow § 4.6 — dispatch `superpowers:subagent-driven-development`, ensure behavior-preservation tests cover the change, then commit as `refactor: <what>` plus a separate `fix(ci):` for the symptom.
+4. Files outside the PR's original diff are in scope when the root cause lives there. Touch them. The original PR was about a feature; CI is failing because of a structural problem the feature exposed — the fix belongs in this PR, not in a backlog ticket.
+5. Push.
+6. Wait for re-run, re-check.
 
 **Auto-skip rules:**
-- Fix requires >20 lines OR touches files outside this PR: mark PR `blocked: CI fix out of scope (<check name>)` and continue.
 - Same check failed twice with the same error after two fix attempts: mark `blocked: CI flaky or root cause not found` and continue.
 - Check is a `pending`/`queued` status: skip this PR for now; the next loop iteration will retry.
+- Fix requires a product or design decision (e.g., which behavior is correct?): mark `blocked: needs product decision — <one-line>` and continue.
+- External blocker (missing credentials, third-party outage, dependency on an unreleased upstream version): mark `blocked: external — <one-line>` and continue.
 
 ### 4.5 SonarQube Quality Gate
 
@@ -128,9 +130,11 @@ For each failing condition:
    ```bash
    sonar list issues -p "$SONAR_KEY" --pr <number> --severity BLOCKER,CRITICAL --statuses OPEN --format json
    ```
-2. Dispatch the **`sonarqube-issue-fixer`** agent in parallel — one invocation per issue, passing `(rule-key, file, line)`. Agents return PASS or `STOPPED: needs human`.
+2. Dispatch the **`sonarqube-issue-fixer`** agent in parallel — one invocation per issue, passing `(rule-key, file, line)`. Agents return PASS or a `STOPPED: <reason>` payload with the rule's proposed approach.
 3. Commit successful fixes: `fix(sonar): resolve quality gate blockers`. Push.
-4. For each `STOPPED` agent result: add the rule + file to the PR's `blocked` reasons. Do NOT prompt.
+4. For each `STOPPED` agent result:
+   - **Scope STOPPED** (`>20 line fix`, `multi-file`, `requires restructuring`): escalate to § 4.6 — dispatch `superpowers:subagent-driven-development` with the rule, the file, the agent's proposed approach, and a behavior-preservation contract. Land the refactor as `refactor: <rule key> — <what changed>`. Do NOT mark blocked.
+   - **Design/product STOPPED** (the agent flagged that the rule's fix is itself a code-review judgment call): mark PR `blocked: SonarQube rule <key> needs human judgment — <reason>` and continue.
 
 **Coverage-based** (`new_coverage`, `new_line_coverage`, `new_branch_coverage`):
 1. Compute uncovered new lines per file:
@@ -145,7 +149,29 @@ For each failing condition:
 
 **Other** (`new_duplicated_lines_density`, `open_issues`): record in the report; do not auto-fix.
 
-### 5. Mark Merge-Ready or Blocked
+### 4.6 Escalate to Refactor (no scope-based deferral)
+
+When Step 2, Step 4, or Step 4.5 hits a fix that's larger than a one-spot edit — extract a unit, split a class, untangle a duplicated pattern, thread a dependency through several call sites — **do the refactor in this PR**. Do not mark `blocked: out of scope` and do not file a Linear issue to "come back to it later." Deferred refactors accumulate as tech debt that rarely gets paid down, which is precisely what this skill exists to prevent.
+
+Escalation procedure (autonomous, no user prompt):
+
+1. **Capture the root cause** as a `decision` node in the thinking-graph via the `think` tool, with `addresses` edges to the comment/CI failure/SonarQube finding that triggered it.
+2. **Dispatch `superpowers:subagent-driven-development`** with:
+   - The root-cause diagnosis
+   - The target shape of the code after the refactor
+   - The files in scope (the original PR diff plus any files the root cause touches)
+   - The behavior-preservation contract — which tests must keep passing, plus a directive to write characterization tests first if existing coverage is thin
+3. **Run the full affected test suite** before committing. If any test that previously passed now fails, abandon the refactor branch and mark PR `blocked: refactor broke <test>` so the human can review.
+4. **Commit structure**: refactor and symptom-level fix as separate commits.
+   - `refactor: <what changed at the structural level>`
+   - `fix(<source>): <original symptom>`
+   Reviewers can read each as an independent unit and revert one without the other.
+5. **Update the PR description** with a "Scope expanded" note: what was originally asked, what was actually done, and the root-cause justification. The PR title stays as-is unless the refactor genuinely supersedes the original intent.
+6. **Flag the PR** in the final report under `🛠️ Refactored (scope expanded)` so the human can audit.
+
+**Refactors are auto-actions.** They do not need user confirmation. The safety net is: behavior-preservation tests pass, the refactor and fix are separate commits, and the final report flags the PR for human review.
+
+### 5. Mark Merge-Ready, Refactored, or Blocked
 
 PR is **merge-ready** when ALL true:
 - No unresolved bot/human comments needing action
@@ -156,7 +182,9 @@ PR is **merge-ready** when ALL true:
 
 If merge-ready, leave it alone — do NOT auto-merge (out of scope; user merges when they're ready).
 
-If blocked: record the structured reason for the final report.
+PR is **refactored (scope expanded)** when this sweep landed a refactor via § 4.6. The PR may also be merge-ready — the refactor flag is additive and exists so the human can audit the autonomous structural change.
+
+If blocked: record the structured reason for the final report. Blockers are now narrow — see "Hard Boundaries" below.
 
 ---
 
@@ -169,14 +197,23 @@ Babysit sweep complete — N open PRs processed
    #101  feat: add export endpoint (auto-rebased, 2 bot comments fixed)
    #103  fix: handle null user (CI fixed, coverage 91.2%)
 
+🛠️ Refactored (scope expanded — review the structural change): R
+   #104  fix: auth bug → expanded to split AuthService into AuthService + TokenStore (root cause)
+         Commits: refactor: extract TokenStore (a1b2c3d) + fix: invalidate tokens on logout (e4f5g6h)
+         Behavior-preservation: 47 existing tests pass + 3 new characterization tests added
+   #107  CI failing → expanded to untangle circular import between core/ and utils/
+         Commits: refactor: move shared types to types/ (h7i8j9k) + fix(ci): build now passes (l0m1n2o)
+
 🔧 Updated, not yet ready: K
    #105  refactor: split auth module (3 CI checks still running)
 
 🚫 Blocked: B
-   #108  semantic merge conflict in src/api/handler.ts:42
-   #110  CI fix out of scope (build/integration)
-   #112  coverage gap remains after auto-write + refactor (src/services/worker.ts)
+   #108  semantic merge conflict in src/api/handler.ts:42 (intent unclear, needs human)
+   #110  needs product decision: feature flag rollout strategy
+   #112  external blocker: STRIPE_TEST_KEY missing in CI secrets
 ```
+
+PRs in `🛠️ Refactored` are also typically `✅ Merge-ready`, but they appear here so the human can audit the structural change before approving the merge. The refactor flag persists in the report until a human acknowledges it (by approving, merging, or commenting on the PR).
 
 ## Using with /loop
 
@@ -197,18 +234,23 @@ For faster cadence on a small number of PRs:
 These all run without confirmation:
 - Rebase onto main
 - Force-push with `--force-with-lease` after rebase or conflict resolution
-- Apply fixes from bot comments (within scope rules)
+- Apply fixes from bot comments at the root cause, **regardless of size**
 - Resolve conflicts matching the auto-resolve rules
 - Write coverage tests via the coverage-test-writer agent (any size)
 - Refactor source for testability when it unlocks coverage (extract function, split long method, inject dependency)
-- Fix SonarQube BLOCKER/CRITICAL issues via the sonarqube-issue-fixer agent (within agent's ≤20 line rule)
+- Fix SonarQube BLOCKER/CRITICAL issues via the sonarqube-issue-fixer agent
+- **Escalate to a larger refactor via `superpowers:subagent-driven-development`** (§ 4.6) when a fix's root cause requires extracting a unit, splitting a class, eliminating a duplicated pattern, threading a dependency, or touching files outside the PR's original diff. Behavior-preservation tests are mandatory; the refactor and the symptom-level fix go in separate commits; the PR appears in the report's `🛠️ Refactored` bucket for human audit.
 
 ## Hard Boundaries (auto-skip, mark blocked, continue)
 
-- Semantic merge conflicts that don't match auto-resolve rules
-- CI fixes that need >20 lines or files outside the PR's diff
-- SonarQube fixes that the agent returns as `STOPPED`
-- Coverage gaps where even refactoring won't make the code testable (e.g., requires external service mocks the project doesn't have)
-- Comments requesting architectural changes or design discussions
+Blockers are narrow and require **human judgment**, not just larger scope:
 
-For all of these: record the blocker in the report and move to the next PR. The user reviews the blocked list at their cadence.
+- **Semantic merge conflicts** that don't match auto-resolve rules — intent is unclear
+- **Product or design decisions** — "which behavior do you want?", "should this be feature-flagged?", "is this the right UX?"
+- **External blockers** — missing credentials, third-party API outages, dependencies on an unreleased upstream version
+- **Refactor broke a previously-passing test** that the autonomous agent can't diagnose — § 4.6 requires behavior preservation
+- **Coverage gaps where refactor + tests still can't reach the code** (e.g., the uncovered branch requires an external service mock the project doesn't have)
+
+Scope is **not** a blocker. "Out of scope," "files outside the PR's diff," "needs broader refactor," and "too risky" are now refactor triggers (§ 4.6), not stop conditions. Deferring those to Linear converts engineering judgment into permanent backlog, which is the failure mode this skill exists to prevent.
+
+For genuine blockers (the narrow list above): record the structured reason in the report and move to the next PR. The user reviews the blocked list at their cadence.
