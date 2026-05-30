@@ -2,6 +2,8 @@ import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import type { Node, Edge, Session, SkillRegistryEntry } from '../engine/types.js';
 import { InMemoryAdapter } from './memory.js';
+import { embedText } from './embedding.js';
+import { VectorIndex } from './vector-index.js';
 
 export interface JSONLAdapterOpts {
   dir: string;
@@ -12,6 +14,8 @@ export class JSONLAdapter extends InMemoryAdapter {
   private readonly edgesPath: string;
   private readonly sessionsPath: string;
   private readonly skillsPath: string;
+  private readonly embeddingsPath: string;
+  private readonly vectorIndex = new VectorIndex();
 
   constructor(opts: JSONLAdapterOpts) {
     super();
@@ -19,6 +23,7 @@ export class JSONLAdapter extends InMemoryAdapter {
     this.edgesPath = join(opts.dir, 'edges.jsonl');
     this.sessionsPath = join(opts.dir, 'sessions.jsonl');
     this.skillsPath = join(opts.dir, 'skills.jsonl');
+    this.embeddingsPath = join(opts.dir, 'embeddings.ndjson');
   }
 
   async initialize(): Promise<void> {
@@ -51,6 +56,8 @@ export class JSONLAdapter extends InMemoryAdapter {
     for (const sk of skillMap.values()) {
       await super.insertSkill(sk);
     }
+
+    this.vectorIndex.load(this.embeddingsPath);
   }
 
   async close(): Promise<void> {}
@@ -60,6 +67,23 @@ export class JSONLAdapter extends InMemoryAdapter {
   async insertNode(node: Node): Promise<void> {
     await super.insertNode(node);
     appendLine(this.nodesPath, node);
+    const vec = await embedText(node.content);
+    if (vec) this.vectorIndex.append(this.embeddingsPath, node.id, vec);
+  }
+
+  override async searchContent(query: string): Promise<Node[]> {
+    const vec = await embedText(query);
+    if (!vec) return super.searchContent(query);
+
+    const matches = this.vectorIndex.search(vec, 20).filter(m => m.score >= 0.5);
+    if (matches.length === 0) return super.searchContent(query);
+
+    const nodes: Node[] = [];
+    for (const { id } of matches) {
+      const node = await super.getNode(id);
+      if (node) nodes.push(node);
+    }
+    return nodes;
   }
 
   // ─── Edges ─────────────────────────────────────────────
