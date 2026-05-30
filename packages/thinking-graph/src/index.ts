@@ -4,7 +4,7 @@ import { homedir } from 'os';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ThinkingGraph } from './engine/graph.js';
-import { SQLiteAdapter } from './storage/sqlite.js';
+import { JSONLAdapter } from './storage/jsonl.js';
 import { InMemoryAdapter } from './storage/memory.js';
 import { VaultBridge } from './vault/bridge.js';
 import { thinkSchema, thinkHandler } from './tools/think.js';
@@ -30,8 +30,8 @@ const memoryOnly = process.env.THINKING_GRAPH_MEMORY_ONLY === 'true';
 
 const storage = memoryOnly
   ? new InMemoryAdapter()
-  : new SQLiteAdapter({
-      dbPath: expandHome(process.env.THINKING_GRAPH_PROJECT_DB || '.premium/thinking.db'),
+  : new JSONLAdapter({
+      dir: expandHome(process.env.THINKING_GRAPH_DATA_DIR || '.premium/thinking'),
     });
 
 // ─── Vault bridge ────────────────────────────────────────
@@ -87,9 +87,9 @@ async function main() {
 
   if (!process.env.DISABLE_THOUGHT_LOGGING) {
     console.error('thinking-graph MCP server started');
-    console.error(`  Storage: ${memoryOnly ? 'in-memory' : 'SQLite'}`);
+    console.error(`  Storage: ${memoryOnly ? 'in-memory' : 'JSONL'}`);
     if (!memoryOnly) {
-      console.error(`  DB: ${process.env.THINKING_GRAPH_PROJECT_DB || '.premium/thinking.db'}`);
+      console.error(`  Dir: ${process.env.THINKING_GRAPH_DATA_DIR || '.premium/thinking'}`);
     }
     console.error(`  Vault: ${vault.root}`);
     console.error(`  Project: ${projectSlug}`);

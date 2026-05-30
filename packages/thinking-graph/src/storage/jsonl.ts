@@ -1,0 +1,108 @@
+import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'fs';
+import { join } from 'path';
+import type { Node, Edge, Session, SkillRegistryEntry } from '../engine/types.js';
+import { InMemoryAdapter } from './memory.js';
+
+export interface JSONLAdapterOpts {
+  dir: string;
+}
+
+export class JSONLAdapter extends InMemoryAdapter {
+  private readonly nodesPath: string;
+  private readonly edgesPath: string;
+  private readonly sessionsPath: string;
+  private readonly skillsPath: string;
+
+  constructor(opts: JSONLAdapterOpts) {
+    super();
+    this.nodesPath = join(opts.dir, 'nodes.jsonl');
+    this.edgesPath = join(opts.dir, 'edges.jsonl');
+    this.sessionsPath = join(opts.dir, 'sessions.jsonl');
+    this.skillsPath = join(opts.dir, 'skills.jsonl');
+  }
+
+  async initialize(): Promise<void> {
+    mkdirSync(join(this.nodesPath, '..'), { recursive: true });
+
+    for (const line of readLines(this.nodesPath)) {
+      await super.insertNode(JSON.parse(line) as Node);
+    }
+
+    for (const line of readLines(this.edgesPath)) {
+      await super.insertEdge(JSON.parse(line) as Edge);
+    }
+
+    // Sessions: last line wins for each id (handles updateSession appends)
+    const sessionMap = new Map<string, Session>();
+    for (const line of readLines(this.sessionsPath)) {
+      const s = JSON.parse(line) as Session;
+      sessionMap.set(s.id, s);
+    }
+    for (const s of sessionMap.values()) {
+      await super.insertSession(s);
+    }
+
+    // Skills: deduplicated by id
+    const skillMap = new Map<string, SkillRegistryEntry>();
+    for (const line of readLines(this.skillsPath)) {
+      const sk = JSON.parse(line) as SkillRegistryEntry;
+      skillMap.set(sk.id, sk);
+    }
+    for (const sk of skillMap.values()) {
+      await super.insertSkill(sk);
+    }
+  }
+
+  async close(): Promise<void> {}
+
+  // ─── Nodes ─────────────────────────────────────────────
+
+  async insertNode(node: Node): Promise<void> {
+    await super.insertNode(node);
+    appendLine(this.nodesPath, node);
+  }
+
+  // ─── Edges ─────────────────────────────────────────────
+
+  async insertEdge(edge: Edge): Promise<boolean> {
+    const created = await super.insertEdge(edge);
+    if (created) appendLine(this.edgesPath, edge);
+    return created;
+  }
+
+  // ─── Sessions ──────────────────────────────────────────
+
+  async insertSession(session: Session): Promise<void> {
+    await super.insertSession(session);
+    appendLine(this.sessionsPath, session);
+  }
+
+  async updateSession(id: string, fields: Partial<Session>): Promise<void> {
+    await super.updateSession(id, fields);
+    const updated = await super.getSession(id);
+    if (updated) appendLine(this.sessionsPath, updated);
+  }
+
+  // ─── Skill Registry ───────────────────────────────────
+
+  async insertSkill(entry: SkillRegistryEntry): Promise<void> {
+    // Idempotent: skip if already in memory (loaded from file or previously seeded)
+    const existing = await this.querySkills({ id: entry.id });
+    if (existing.length > 0) return;
+    await super.insertSkill(entry);
+    appendLine(this.skillsPath, entry);
+  }
+}
+
+// ─── Helpers ───────────────────────────────────────────
+
+function readLines(path: string): string[] {
+  if (!existsSync(path)) return [];
+  return readFileSync(path, 'utf-8')
+    .split('\n')
+    .filter(line => line.trim().length > 0);
+}
+
+function appendLine(path: string, value: unknown): void {
+  appendFileSync(path, JSON.stringify(value) + '\n', 'utf-8');
+}
