@@ -4,6 +4,7 @@ import type { Node, Edge, Session, SkillRegistryEntry } from '../engine/types.js
 import { InMemoryAdapter } from './memory.js';
 import { embedText } from './embedding.js';
 import { VectorIndex } from './vector-index.js';
+import { migrateSqliteToJsonl } from './migrate-sqlite.js';
 
 export interface JSONLAdapterOpts {
   dir: string;
@@ -28,6 +29,8 @@ export class JSONLAdapter extends InMemoryAdapter {
 
   async initialize(): Promise<void> {
     mkdirSync(join(this.nodesPath, '..'), { recursive: true });
+
+    await this.maybeRunSqliteMigration();
 
     for (const line of readLines(this.nodesPath)) {
       await super.insertNode(JSON.parse(line) as Node);
@@ -61,6 +64,29 @@ export class JSONLAdapter extends InMemoryAdapter {
   }
 
   async close(): Promise<void> {}
+
+  private async maybeRunSqliteMigration(): Promise<void> {
+    const dbPath = process.env.THINKING_GRAPH_PROJECT_DB;
+    if (!dbPath) return;
+    if (!existsSync(dbPath)) return;
+    // Only migrate if JSONL store is empty (first run after upgrade)
+    if (existsSync(this.nodesPath)) return;
+
+    console.error(`[thinking-graph] Migrating SQLite data from ${dbPath} to JSONL...`);
+    try {
+      const counts = await migrateSqliteToJsonl({
+        dbPath,
+        nodesPath: this.nodesPath,
+        edgesPath: this.edgesPath,
+        sessionsPath: this.sessionsPath,
+        skillsPath: this.skillsPath,
+      });
+      console.error(`[thinking-graph] Migration complete: ${counts.nodes} nodes, ${counts.edges} edges, ${counts.sessions} sessions, ${counts.skills} skills`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[thinking-graph] SQLite migration skipped: ${msg}`);
+    }
+  }
 
   // ─── Nodes ─────────────────────────────────────────────
 
