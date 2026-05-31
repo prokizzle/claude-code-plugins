@@ -52,9 +52,23 @@ fi
 
 **Auto-action rules:**
 - Branch already on top of `origin/main` (no rebase needed): continue silently.
-- Rebase succeeds cleanly: push and continue.
+- Rebase succeeds cleanly: push, then await bot re-review (see Step 1.5), then continue.
 - Rebase produces conflicts: drop to Step 3 with the rebase context.
 - Push rejected (someone else updated remote): `git fetch && git rebase origin/<branch>` once, retry push. If still rejected, mark PR `blocked: remote diverged` and continue to next PR.
+
+### 1.5 Await Bot Re-review (after rebase push)
+
+After a rebase push, bots like CodeRabbit re-review the updated branch. Watch for new comments before triaging to avoid acting on stale findings:
+
+```bash
+# Wait up to 5 minutes for new bot comments to arrive; exits immediately on detection
+npx agent-reviews --pr <number> --watch --bots-only --interval 30 --timeout 300
+```
+
+**Auto-action rules:**
+- Bot comments detected → proceed to Step 2 immediately (don't wait for full timeout).
+- Timeout with no new comments → proceed to Step 2 (triage existing comments).
+- Branch had no rebase (was already up to date in Step 1) → skip this step; bots haven't been triggered by a new push.
 
 ### 2. Triage Comments
 
