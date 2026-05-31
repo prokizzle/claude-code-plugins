@@ -117,7 +117,7 @@ After resolution (jj): `jj squash` then `jj git push`. After resolution (git): `
 ### 4. Fix CI
 
 ```bash
-gh pr checks <number> --json name,state,conclusion
+gh pr checks <number> --json name,state,bucket
 ```
 
 For each FAILING check:

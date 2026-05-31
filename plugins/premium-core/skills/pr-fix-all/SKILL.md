@@ -182,8 +182,8 @@ mcp__sonarqube__search_issues({ pullRequest: PR_NUM, statuses: ["OPEN", "CONFIRM
 
 ```bash
 # Find the SonarQube check run ID
-SQ_RUN_ID=$(NO_COLOR=1 gh pr checks $PR_NUM --json name,databaseId \
-  --jq '[.[] | select(.name | test("sonar|SonarQube|SonarCloud"; "i"))][0].databaseId')
+SQ_RUN_ID=$(NO_COLOR=1 gh pr checks $PR_NUM --json name,link \
+  --jq '[.[] | select(.name | test("sonar|SonarQube|SonarCloud"; "i"))][0].link | split("/") | .[-1]')
 
 # Fetch per-file annotations (max 50 per check run)
 if [ -n "$SQ_RUN_ID" ]; then
@@ -255,7 +255,7 @@ This Coverage Plan entry is handled in Phase 2.7 (not the standard sonar-fix-iss
 ### 1.5 Fetch Failed PR Checks
 
 ```bash
-NO_COLOR=1 gh pr checks $PR_NUM --json name,state,description,detailsUrl --jq '.[] | select(.state == "FAILURE" or .state == "ERROR")'
+NO_COLOR=1 gh pr checks $PR_NUM --json name,state,bucket,description,link --jq '.[] | select(.bucket == "fail")'
 ```
 
 For each failed check, extract:
@@ -266,8 +266,8 @@ For each failed check, extract:
 Then fetch the actual failure logs:
 
 ```bash
-# Extract the numeric run ID from the detailsUrl
-RUN_ID=$(echo "$DETAILS_URL" | grep -oE 'runs/[0-9]+' | grep -oE '[0-9]+')
+# Extract the numeric run ID from the link URL
+RUN_ID=$(echo "$LINK" | grep -oE 'runs/[0-9]+' | grep -oE '[0-9]+')
 gh run view "$RUN_ID" --log-failed 2>/dev/null | tail -100
 ```
 
@@ -442,7 +442,7 @@ Re-fetch failed checks after CI completes:
 ```bash
 # Wait briefly for CI to trigger, then check status
 gh pr checks $PR_NUM --watch --fail-fast 2>/dev/null || true
-gh pr checks $PR_NUM --json name,state --jq '.[] | select(.state == "FAILURE" or .state == "ERROR" or .state == "PENDING")'
+gh pr checks $PR_NUM --json name,state --jq '.[] | select(.bucket == "fail" or .state == "PENDING")'
 ```
 
 If all checks now pass and all review threads are resolved, the PR is ready — skip to Phase 3.3 (post summary).
@@ -704,7 +704,7 @@ For every requested change that legitimately falls under the allowed list above,
 #### Step A: Create a Linear issue
 
 ```bash
-linear-cli i create "PR #$PR_NUM: [issue summary]" \
+linear-cli issues create "PR #$PR_NUM: [issue summary]" \
   --team <TEAM_KEY> \
   --description "$(cat <<'EOF'
 ## Context
@@ -796,5 +796,5 @@ learn({
 | Root-cause diagnosis | `/premium-core:reasoning diagnose` | Lightweight manual diagnosis |
 | Find specialized skills | `recommend-skills` (thinking-graph) | — |
 | Fix implementation | `/subagent-driven-development` | Sequential editing |
-| Create Linear issues | `linear-cli i create` | Linear MCP `save_issue` |
+| Create Linear issues | `linear-cli issues create` | Linear MCP `save_issue` |
 | Record learnings | `learn` (thinking-graph) | — |

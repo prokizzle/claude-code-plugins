@@ -112,7 +112,7 @@ Check for existing projects and issues. Also search for potential duplicates:
 linear-cli projects list --output json --compact --fields id,name,state --no-pager
 
 # List recent issues on the team
-linear-cli i list --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name,priority --no-pager --limit 20
+linear-cli issues list --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name,priority --no-pager --limit 20
 
 # Get team labels
 linear-labels list --output json --compact --fields id,name,color --no-pager
@@ -189,7 +189,7 @@ For each approved task, sequentially:
    - [ ] [from plan task steps]
    EOF
 
-   linear-cli i create "[Type] Short description" \
+   linear-cli issues create "[Type] Short description" \
      --team <TEAM_KEY> \
      --description "$(cat /tmp/linear-issue-desc.md)" \
      --labels "Feature" \
@@ -312,11 +312,11 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 | Task | CLI | Fallback |
 |------|-----|----------|
 | List projects | `linear-cli projects list` | Haiku subagent via MCP |
-| List recent issues | `linear-cli i list --team <KEY>` | Haiku subagent via MCP |
+| List recent issues | `linear-cli issues list --team <KEY>` | Haiku subagent via MCP |
 | List labels | `linear-labels list` | Haiku subagent via MCP |
 | Search for duplicates | `linear-search "<query>"` | Haiku subagent via MCP |
 | Create project | Haiku subagent via MCP | — |
-| Create issue | `linear-cli i create "<TITLE>" --team <KEY> --id-only` | Haiku subagent via MCP |
+| Create issue | `linear-cli issues create "<TITLE>" --team <KEY> --id-only` | Haiku subagent via MCP |
 | Set blocking relationship | `linear-relations add <A> -r blocks <B>` | Haiku subagent via MCP |
 | Set parent/child | `linear-relations parent <CHILD> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase | Explore subagent | — |

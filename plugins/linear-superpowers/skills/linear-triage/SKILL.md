@@ -76,7 +76,7 @@ digraph triage {
 List all triage issues using the dedicated triage command:
 
 ```bash
-linear-cli i list --state Triage --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt,description --no-pager
+linear-cli triage list --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt,description --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list triage issues via MCP tools.
@@ -101,8 +101,8 @@ For each triage item, present it to the user and ask for a decision:
 
 **Reject** — The item won't be done. Cancel with explanation:
 ```bash
-linear-cli i update <ID> --state canceled --quiet --no-pager
-linear-cli i comment <ID> --body "Won't fix — <reason>"
+linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues comment <ID> --body "Won't fix — <reason>"
 ```
 
 **Duplicate** — Already covered by another issue. Search for the original first:
@@ -112,8 +112,8 @@ linear-search "<keywords from triage item>" --team <TEAM_KEY> --output json --co
 
 Then mark as duplicate:
 ```bash
-linear-cli i update <ID> --state canceled --quiet --no-pager
-linear-cli i comment <ID> --body "Duplicate of <ORIGINAL_ID>"
+linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues comment <ID> --body "Duplicate of <ORIGINAL_ID>"
 linear-relations add <ID> -r duplicate <ORIGINAL_ID> --quiet --no-pager
 ```
 
@@ -182,7 +182,7 @@ cat > /tmp/linear-desc.md <<'EOF'
 - [ ] [criterion 1]
 EOF
 
-linear-cli i update <ISSUE_ID> \
+linear-cli issues update <ISSUE_ID> \
   --title "[Type] Short description" \
   --description "$(cat /tmp/linear-desc.md)" \
   --labels "Feature" \
@@ -195,7 +195,7 @@ linear-cli i update <ISSUE_ID> \
 
 If execution notes matter but do not belong in the main description, add them in a concise follow-up comment so the later cycle has the context:
 ```bash
-linear-cli i comment <ISSUE_ID> --body "Execution notes: <notes>"
+linear-cli issues comment <ISSUE_ID> --body "Execution notes: <notes>"
 ```
 
 ### Step 5: Size Check
@@ -236,12 +236,12 @@ Every issue leaving triage must have:
 
 | Task | CLI | Fallback |
 |------|-----|----------|
-| Read triage queue | `linear-cli i list --state Triage --team <KEY>` | Haiku subagent via MCP |
+| Read triage queue | `linear-cli triage list --team <KEY>` | Haiku subagent via MCP |
 | Search for duplicates | `linear-search "<query>" --team <KEY>` | Haiku subagent via MCP |
 | Snooze issue | `linear-cli triage snooze <ID> --duration 1w` | — |
 | Claim issue (quick accept) | `linear-cli triage claim <ID>` | — |
-| Update issue (spec, labels, priority) | `linear-cli i update <ID>` | Haiku subagent via MCP |
-| Add comments | `linear-cli i comment <ID> --body "..."` | Haiku subagent via MCP |
+| Update issue (spec, labels, priority) | `linear-cli issues update <ID>` | Haiku subagent via MCP |
+| Add comments | `linear-cli issues comment <ID> --body "..."` | Haiku subagent via MCP |
 | Mark duplicate relationship | `linear-relations add <ID> -r duplicate <ORIGINAL>` | Haiku subagent via MCP |
 | Set parent/child | `linear-relations parent <SUB> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase for context | Explore subagent | — |
