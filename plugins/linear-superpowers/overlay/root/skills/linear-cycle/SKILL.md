@@ -11,7 +11,7 @@ Full sprint lifecycle loop. Before starting new work, close what's already in fl
 
 **Operator model:** See `references/approval-bounded-operator.md`. This loop is approval-bounded, not blind autonomy.
 
-**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`/linear-projects`, `/linear-list`, etc.).
+**CLI reference:** See `references/linear-cli-reference.md` for verified subcommand syntax, filter patterns, agent flags, lifecycle states, and anti-patterns.
 
 ## Agent-Optimized Output Convention
 

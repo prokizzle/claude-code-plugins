@@ -9,7 +9,7 @@ Convert implementation plans into Linear projects and issues. This skill owns th
 
 Use the operating model in `references/approval-bounded-operator.md`: preview first, get approval, then mutate Linear.
 
-**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`/linear-projects`, `/linear-list`, etc.).
+**CLI reference:** See `references/linear-cli-reference.md` for verified subcommand syntax, filter patterns, agent flags, lifecycle states, and anti-patterns.
 
 **Related skills:**
 - **`/linear-superpowers linear-cycle`** — Loop through issues and execute them

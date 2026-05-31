@@ -11,7 +11,7 @@ Process the Linear triage queue by brainstorming each item into an execution-rea
 
 **Operator model:** See `references/approval-bounded-operator.md`. Triage should leave issues machine-usable for later planning/execution, not just human-readable.
 
-**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`/linear-projects`, `/linear-list`, etc.).
+**CLI reference:** See `references/linear-cli-reference.md` for verified subcommand syntax, filter patterns, agent flags, lifecycle states, and anti-patterns.
 
 ## Agent-Optimized Output Convention
 
