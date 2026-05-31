@@ -184,11 +184,22 @@ Audit all open PRs before touching any code. This prevents stale branches from s
 gh pr list --author @me --state open --json number,title,headRefName,baseRefName,mergeable,reviewDecision,statusCheckRollup
 ```
 
-**2b. Run pr-fix-all to heal CI failures and review feedback:**
+**2b. Sync existing Graphite stacks (if gt available):**
+
+Before pr-fix-all, ensure any existing gt stacks are rebased onto current main:
+```bash
+if which gt > /dev/null 2>&1; then
+  gt sync   # fetches trunk + restacks all stack branches
+fi
+```
+
+If `gt sync` surfaces conflicts, resolve them, then `gt continue`. Re-submit the stack after sync: `gt submit --stack --no-interactive --no-edit`.
+
+**2c. Run pr-fix-all to heal CI failures and review feedback:**
 
 Invoke **`/premium-core:pr-fix-all`** — this resolves lint failures, test failures, and review comments across all open PRs.
 
-**2c. Rebase stale PRs:**
+**2d. Rebase stale PRs:**
 
 For each PR that is behind its base branch (mergeable = "CONFLICTING" or base has advanced):
 ```bash
@@ -200,7 +211,7 @@ git push --force-with-lease
 
 If a rebase has non-trivial conflicts (more than whitespace/minor), do not force-resolve — flag the PR in Linear with a comment explaining the conflict and skip it. Notify the user.
 
-**2d. Mark Linear issues for merged PRs:**
+**2e. Mark Linear issues for merged PRs:**
 
 For any PR that is already merged but its Linear issue is still In Progress:
 ```bash
@@ -324,9 +335,12 @@ linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --out
 3. Within same priority + project: issues that unblock others first (check with `relations list`)
 4. Otherwise: oldest first
 
+**Graphite stack detection (auto-trigger):** If `gt` is available (`which gt`), invoke **`/linear-superpowers graphite-workflow`** detect-stack on the selected issue before moving it to In Progress. This checks `linear-relations list <ID>` for a blocking chain in Todo state and presents it as a stack proposal. If the user confirms, pull ALL chain issues to In Progress as a batch. If declined or gt unavailable, proceed with single-issue flow.
+
 **Move to In Progress immediately upon selection:**
 ```bash
 linear-cli issues update <ID> --state started --quiet --no-pager
+# (If stack confirmed above, repeat for all stack issue IDs)
 ```
 
 If no Todo issues remain, the sprint cycle is complete — go to **Sprint Complete**.
@@ -405,6 +419,15 @@ Present this packet to the user. If the cycle is already approved for low-risk w
 ### Step 10: Execute
 
 **10a. Create issue branch:**
+
+If Graphite stack was confirmed in Step 6 (gt available + chain detected):
+```
+# Use graphite-workflow for stack branch creation (one gt create per issue in order)
+# See /linear-superpowers graphite-workflow Step 2
+mcp__graphite__run_gt_cmd(args: ["create", "-m", "<title> (<ID>)", "<ID>/<slug>"], ...)
+```
+
+Otherwise (single-issue or gt unavailable):
 ```bash
 linear-git checkout <ID>
 ```
@@ -418,6 +441,13 @@ This creates and checks out a branch named after the issue (e.g., `feat/scw-123-
 One issue = one branch = one PR. Do not combine.
 
 **10c. Create PR linked to issue:**
+
+If using Graphite stack:
+```
+mcp__graphite__run_gt_cmd(args: ["submit", "--stack", "--no-interactive", "--no-edit"], ...)
+```
+
+Otherwise:
 ```bash
 linear-pr <ID> --draft
 ```
@@ -532,8 +562,12 @@ Present a final summary to the user.
 | Project metrics | `linear-metrics project <ID>` | — |
 | Pull next Todo | `linear-cli issues list --state unstarted --sort priority` | Haiku subagent |
 | Move to In Progress | `linear-cli issues update <ID> --state started` | Haiku subagent |
-| Create issue branch | `linear-git checkout <ID>` | `git checkout -b` |
-| Create PR from issue | `linear-pr <ID> --draft` | `gh pr create` |
+| Sync gt stacks | `gt sync` (if gt available) | — |
+| Detect Linear stack | `/linear-superpowers graphite-workflow` Step 1 | — |
+| Create stack branch | `mcp__graphite__run_gt_cmd(["create", ...])` | `linear-git checkout <ID>` |
+| Submit stack PRs | `mcp__graphite__run_gt_cmd(["submit", "--stack", "--no-interactive", "--no-edit"])` | `linear-pr <ID> --draft` |
+| Create issue branch (no stack) | `linear-git checkout <ID>` | `git checkout -b` |
+| Create PR from issue (no stack) | `linear-pr <ID> --draft` | `gh pr create` |
 | Flag incomplete | `linear-cli issues update <ID> --labels needs-spec --state backlog` | Haiku subagent |
 | Set parent relation | `linear-relations parent <SUB> <PARENT>` | Haiku subagent |
 | Bulk label | `linear-bulk label --add <LABEL> <ID1> <ID2>` | — |
