@@ -199,10 +199,42 @@ Escalation procedure (autonomous, no user prompt):
 
 **Refactors are auto-actions.** They do not need user confirmation. The safety net is: behavior-preservation tests pass, the refactor and fix are separate commits, and the final report flags the PR for human review.
 
+### 4.7 Dismiss CodeRabbit Change Request (if blocking)
+
+After resolving threads in Step 2, check whether CodeRabbit placed a review-level `CHANGES_REQUESTED` vote on the PR. This is distinct from individual comment threads — it's a blocking review state that prevents merge even when every thread is resolved.
+
+```bash
+OWNER_REPO=$(gh repo view --json nameWithOwner --jq '.nameWithOwner')
+REVIEW_ID=$(NO_COLOR=1 gh pr view <number> --json reviews \
+  --jq '[.reviews[] | select(.author.login | test("coderabbit"; "i")) | select(.state == "CHANGES_REQUESTED")] | last | .id // empty')
+
+if [ -n "$REVIEW_ID" ]; then
+  gh api -X PUT "repos/$OWNER_REPO/pulls/<number>/reviews/$REVIEW_ID/dismissals" \
+    -f message="All review comments addressed"
+fi
+```
+
+**Auto-action rules:**
+- No `CHANGES_REQUESTED` review found: skip silently.
+- Review found + dismissed: continue to Step 5.
+- If CodeRabbit MCP available: `mcp__coderabbitai__resolve_conversation` can also be used per-thread, but the review-level dismissal still requires the GitHub API call above.
+
+---
+
 ### 5. Mark Merge-Ready, Refactored, or Blocked
 
+Before marking merge-ready, run the final gate — do not assume triage was complete:
+
+```bash
+# Must return [] (empty array) to proceed
+npx agent-reviews --pr <number> --unresolved --json
+```
+
+If any unresolved comments remain, loop back to Step 2 for those specific comments.
+
 PR is **merge-ready** when ALL true:
-- No unresolved bot/human comments needing action
+- `npx agent-reviews --pr <number> --unresolved --json` returns `[]` (verified)
+- No CodeRabbit `CHANGES_REQUESTED` review remaining (dismissed in Step 4.7 if present)
 - `mergeable: MERGEABLE`
 - All CI checks passing
 - SonarQube quality gate passing (if used)

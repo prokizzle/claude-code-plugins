@@ -683,6 +683,23 @@ mutation($threadId: ID!) {
 }' -f threadId="$THREAD_ID"
 ```
 
+### 3.4.1 Dismiss CodeRabbit Change Request
+
+After resolving all review threads in 3.4, check whether CodeRabbit left a review-level `CHANGES_REQUESTED` state. This is a separate blocking flag — distinct from individual comment threads — that prevents auto-merge even when every thread is resolved.
+
+```bash
+OWNER_REPO=$(gh repo view --json nameWithOwner --jq '.nameWithOwner')
+REVIEW_ID=$(NO_COLOR=1 gh pr view $PR_NUM --json reviews \
+  --jq '[.reviews[] | select(.author.login | test("coderabbit"; "i")) | select(.state == "CHANGES_REQUESTED")] | last | .id // empty')
+
+if [ -n "$REVIEW_ID" ]; then
+  gh api -X PUT "repos/$OWNER_REPO/pulls/$PR_NUM/reviews/$REVIEW_ID/dismissals" \
+    -f message="All review comments addressed in $(git rev-parse --short HEAD)"
+fi
+```
+
+If `REVIEW_ID` is empty, skip silently. Do NOT dismiss a `CHANGES_REQUESTED` review before resolving all comment threads — the dismissal should be the final act after 3.4 is complete.
+
 ### 3.5 Create Linear Issues for Deferred Items and Resolve Their Threads
 
 **Deferral is a last resort.** A deferred Linear "tech debt" issue rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
@@ -750,7 +767,30 @@ mutation($threadId: ID!) {
 
 The thread resolution in step 3.4 covers all CodeRabbit/Copilot threads in bulk — this step ensures deferred human reviewer threads are also resolved after their Linear issue is created.
 
-### 3.6 Record Learnings in Thinking-Graph
+### 3.6 Final Merge-Gate Verification
+
+Before declaring the PR fix complete, verify zero unresolved comments remain. Do not rely on having run the triage correctly — confirm it:
+
+```bash
+# Must return [] to proceed
+REMAINING=$(npx agent-reviews --pr $PR_NUM --unresolved --json)
+echo "$REMAINING" | jq 'length'
+```
+
+If `length` > 0: loop back to 3.4 for the remaining comments. Do not post the fix summary to Linear or tell the user the PR is ready until this returns empty.
+
+Also verify no blocking CodeRabbit review slipped through:
+
+```bash
+NO_COLOR=1 gh pr view $PR_NUM --json reviews \
+  --jq '[.reviews[] | select(.author.login | test("coderabbit"; "i")) | select(.state == "CHANGES_REQUESTED")] | length'
+```
+
+If > 0: re-run the dismissal from 3.4.1.
+
+**PR is ready to merge only when both checks return 0/`[]`.**
+
+### 3.7 Record Learnings in Thinking-Graph
 
 Use `learn` tool to persist patterns found during the fix cycle:
 
@@ -784,6 +824,8 @@ learn({
 | Fetch Copilot reviews | `npx agent-reviews --pr ... --bots-only --unresolved --json` \| jq copilot filter | GraphQL via `gh api` |
 | Fetch human reviews | `npx agent-reviews --pr ... --humans-only --unresolved --json` | GraphQL via `gh api` |
 | Reply + resolve review threads | `npx agent-reviews --reply <id> "Fixed in <SHA>" --resolve` | GraphQL `resolveReviewThread` mutation |
+| Dismiss CodeRabbit CHANGES_REQUESTED | `gh api -X PUT repos/.../reviews/$REVIEW_ID/dismissals` | — |
+| Final unresolved check | `npx agent-reviews --pr $PR_NUM --unresolved --json` → must return `[]` | — |
 | Fetch CodeQL alerts | `gh api repos/.../code-scanning/alerts` | — |
 | Detect SonarQube usage | `sonar-project.properties` exists + `gh pr checks` name match | — |
 | SonarQube quality gate | `mcp__sonarqube__get_project_quality_gate_status` | — |
