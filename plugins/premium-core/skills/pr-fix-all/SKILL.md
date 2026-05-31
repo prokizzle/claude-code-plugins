@@ -84,18 +84,22 @@ Filter threads where:
 
 ### 1.3 Fetch Copilot Reviews
 
-Same GraphQL query, filter threads where:
-- `isResolved == false`
-- Author is `copilot` or `github-copilot[bot]`
+```bash
+npx agent-reviews --pr $PR_NUM --bots-only --unresolved --json \
+  | jq '[.[] | select(.author | test("copilot"; "i"))]'
+```
 
-For each thread, extract:
+For each comment, extract:
 - **Suggestion** (look for code blocks with suggested changes)
 - **Description** of the issue
 - **File path** and **line numbers**
+- **Comment ID** (numeric, for reply+resolve in Phase 3.4)
+
+**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by author `copilot` or `github-copilot[bot]`.
 
 ### 1.4 Fetch CodeQL / GitHub Code Quality Reviews
 
-Same GraphQL query, filter threads where:
+Same GraphQL query from 1.2, filter threads where:
 - `isResolved == false`
 - Author is `github-code-scanning[bot]`, `github-advanced-security[bot]`, or `lgtm-com[bot]`
 
@@ -119,15 +123,18 @@ Severity mapping:
 
 ### 1.4.1 Fetch Human Reviews
 
-Same GraphQL query, filter threads where:
-- `isResolved == false`
-- Author is NOT any bot (not coderabbitai, copilot, github-actions, github-code-scanning, etc.)
+```bash
+npx agent-reviews --pr $PR_NUM --humans-only --unresolved --json
+```
 
-For each thread, extract:
-- **Reviewer name**
+For each comment, extract:
+- **Reviewer name** (`author` field)
 - **Comment body**
 - **File path** and **line numbers**
 - **Whether it's a suggestion** (look for GitHub suggestion blocks)
+- **Comment ID** (numeric, for reply+resolve in Phase 3.4)
+
+**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by non-bot authors.
 
 ### 1.4.2 Fetch SonarQube Issues
 
@@ -645,12 +652,29 @@ EOF
 
 ### 3.4 Resolve ALL CodeRabbit and Copilot Threads
 
-> **Critical**: Open review threads block auto-merge regardless of whether the issue was fixed, deferred, or commented on. ALL CodeRabbit and Copilot threads must be closed via the GitHub GraphQL API before the PR can auto-merge.
+> **Critical**: Open review threads block auto-merge regardless of whether the issue was fixed, deferred, or commented on. ALL CodeRabbit and Copilot threads must be closed before the PR can auto-merge.
 
-Resolve every thread whose `id` was collected in Phase 1 — fixed, deferred, and commented-on alike:
+Reply to each thread with the fix summary and resolve it — this closes the thread and leaves an audit trail:
 
 ```bash
-# For each thread ID from the Phase 1 GraphQL response (CodeRabbit + Copilot authors):
+# For each comment ID collected in Phase 1 (CodeRabbit + Copilot authors):
+npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+
+# For deferred issues, use a descriptive message:
+npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <LIN-XXX>" --resolve
+```
+
+Loop over all collected comment IDs. Do not filter by "fixed only" — resolve all of them.
+
+If CodeRabbit MCP is available, also call it to keep CodeRabbit's own state in sync (optional):
+
+```
+mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
+```
+
+**Fallback** (if `agent-reviews` unavailable — e.g., you have thread node IDs from GraphQL instead of numeric comment IDs): use the GraphQL mutation directly:
+
+```bash
 NO_COLOR=1 gh api graphql -f query='
 mutation($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
@@ -658,16 +682,6 @@ mutation($threadId: ID!) {
   }
 }' -f threadId="$THREAD_ID"
 ```
-
-Loop over all collected CodeRabbit and Copilot thread IDs and run this mutation for each. Do not filter by "fixed only" — resolve all of them.
-
-If CodeRabbit MCP is available, also call it to keep CodeRabbit's own state in sync (optional, GitHub GraphQL is authoritative for auto-merge):
-
-```
-mcp__coderabbitai__resolve_conversation({ conversationId: CONVERSATION_ID })
-```
-
-**Do not** rely on CodeRabbit MCP alone — it does not resolve the GitHub review thread that blocks auto-merge. The GraphQL mutation is always required.
 
 ### 3.5 Create Linear Issues for Deferred Items and Resolve Their Threads
 
@@ -767,7 +781,9 @@ learn({
 | Fetch CodeRabbit comment details | `mcp__coderabbitai__get_comment_details` | GraphQL via `gh api` |
 | Trigger fresh CodeRabbit review | `coderabbit:code-reviewer` agent | — |
 | Resolve CodeRabbit threads | `mcp__coderabbitai__resolve_comment` | GraphQL mutation |
-| Fetch Copilot/human reviews | GraphQL via `gh api` | — |
+| Fetch Copilot reviews | `npx agent-reviews --pr ... --bots-only --unresolved --json` \| jq copilot filter | GraphQL via `gh api` |
+| Fetch human reviews | `npx agent-reviews --pr ... --humans-only --unresolved --json` | GraphQL via `gh api` |
+| Reply + resolve review threads | `npx agent-reviews --reply <id> "Fixed in <SHA>" --resolve` | GraphQL `resolveReviewThread` mutation |
 | Fetch CodeQL alerts | `gh api repos/.../code-scanning/alerts` | — |
 | Detect SonarQube usage | `sonar-project.properties` exists + `gh pr checks` name match | — |
 | SonarQube quality gate | `mcp__sonarqube__get_project_quality_gate_status` | — |

@@ -59,16 +59,30 @@ fi
 ### 2. Triage Comments
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/<number>/comments
-gh api repos/{owner}/{repo}/issues/<number>/comments
+# Unanswered bot comments — highest priority, need a reply+fix
+npx agent-reviews --pr <number> --bots-only --unanswered --expanded --json
+
+# Unresolved human comments
+npx agent-reviews --pr <number> --humans-only --unresolved --json
 ```
 
 Auto-action per comment:
-- **Bot comment with concrete actionable suggestion** (CodeRabbit, Bugbot, Dependabot, SonarCloud): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply with `Fixed in <SHA>` (or `Refactored in <SHA>` when scope expanded). Do NOT defer because the fix grew larger than the literal suggestion.
-- **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): react with 👀 and skip.
-- **Human comment requesting a change**: apply the fix at the root cause, regardless of size. Files outside the PR's original diff are in scope when the root cause lives there — touch them. Commit + reply with `Fixed in <SHA>` or `Refactored in <SHA>`.
+- **Bot comment with concrete actionable suggestion** (CodeRabbit, Bugbot, Dependabot, SonarCloud): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply and resolve:
+  ```bash
+  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+  # or: --reply <COMMENT_ID> "Refactored in <SHA>" --resolve
+  ```
+  Do NOT defer because the fix grew larger than the literal suggestion.
+- **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): skip (no reply needed).
+- **Human comment requesting a change**: apply the fix at the root cause, regardless of size. Files outside the PR's original diff are in scope when the root cause lives there — touch them. Commit + reply:
+  ```bash
+  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+  ```
 - **Human comment requiring a product or design decision** (e.g., "which behavior do you want here?", "should this be feature-flagged?"): leave unresolved and mark PR `blocked: needs product decision — <one-line>`. Do NOT guess and do NOT reply asking for clarification.
-- **Comment already addressed by a later commit**: reply with the SHA. Mark resolved.
+- **Comment already addressed by a later commit**: reply with the SHA and resolve:
+  ```bash
+  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Already addressed in <SHA>" --resolve
+  ```
 
 ### 3. Resolve Merge Conflicts
 
