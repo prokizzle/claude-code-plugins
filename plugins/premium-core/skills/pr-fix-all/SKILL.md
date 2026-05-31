@@ -704,7 +704,7 @@ For every requested change that legitimately falls under the allowed list above,
 #### Step A: Create a Linear issue
 
 ```bash
-linear-create "PR #$PR_NUM: [issue summary]" \
+linear-cli i create "PR #$PR_NUM: [issue summary]" \
   --team <TEAM_KEY> \
   --description "$(cat <<'EOF'
 ## Context
@@ -729,7 +729,7 @@ EOF
   --quiet --no-pager
 ```
 
-If `linear-*` skills fail, use the Linear MCP `save_issue` tool instead.
+If `linear-cli` fails, use the Linear MCP `save_issue` tool instead.
 
 **Every deferred requested change MUST get a Linear issue.** No silent skips.
 
@@ -796,5 +796,5 @@ learn({
 | Root-cause diagnosis | `/premium-core:reasoning diagnose` | Lightweight manual diagnosis |
 | Find specialized skills | `recommend-skills` (thinking-graph) | — |
 | Fix implementation | `/subagent-driven-development` | Sequential editing |
-| Create Linear issues | `linear-create` | Linear MCP `save_issue` |
+| Create Linear issues | `linear-cli i create` | Linear MCP `save_issue` |
 | Record learnings | `learn` (thinking-graph) | — |

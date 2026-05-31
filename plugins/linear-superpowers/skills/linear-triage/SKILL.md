@@ -11,7 +11,7 @@ Process the Linear triage queue by brainstorming each item into an execution-rea
 
 **Operator model:** See `references/approval-bounded-operator.md`. Triage should leave issues machine-usable for later planning/execution, not just human-readable.
 
-**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`linear-projects`, `linear-list`, etc.).
+**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`/linear-projects`, `/linear-list`, etc.).
 
 ## Agent-Optimized Output Convention
 
@@ -76,7 +76,7 @@ digraph triage {
 List all triage issues using the dedicated triage command:
 
 ```bash
-linear-triage list --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt,description --no-pager
+linear-cli i list --state Triage --team <TEAM_KEY> --output json --compact --fields identifier,title,creator.name,createdAt,description --no-pager
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent to list triage issues via MCP tools.
@@ -101,8 +101,8 @@ For each triage item, present it to the user and ask for a decision:
 
 **Reject** — The item won't be done. Cancel with explanation:
 ```bash
-linear-update <ID> --state canceled --quiet --no-pager
-linear-comments <ID> --body "Won't fix — <reason>"
+linear-cli i update <ID> --state canceled --quiet --no-pager
+linear-cli i comment <ID> --body "Won't fix — <reason>"
 ```
 
 **Duplicate** — Already covered by another issue. Search for the original first:
@@ -112,20 +112,20 @@ linear-search "<keywords from triage item>" --team <TEAM_KEY> --output json --co
 
 Then mark as duplicate:
 ```bash
-linear-update <ID> --state canceled --quiet --no-pager
-linear-comments <ID> --body "Duplicate of <ORIGINAL_ID>"
+linear-cli i update <ID> --state canceled --quiet --no-pager
+linear-cli i comment <ID> --body "Duplicate of <ORIGINAL_ID>"
 linear-relations add <ID> -r duplicate <ORIGINAL_ID> --quiet --no-pager
 ```
 
 **Snooze** — Not now, but don't reject. Defer for later:
 ```bash
 # Default 1 day; use --duration 1w for a week, 2w for two weeks
-linear-triage snooze <ID> --duration 1w --quiet --no-pager
+linear-cli triage snooze <ID> --duration 1w --quiet --no-pager
 ```
 
 **Claim** — Quick accept + assign to self + move to backlog (for items that don't need brainstorming):
 ```bash
-linear-triage claim <ID> --quiet --no-pager
+linear-cli triage claim <ID> --quiet --no-pager
 ```
 
 ### Step 3: Brainstorm into a Spec
@@ -182,7 +182,7 @@ cat > /tmp/linear-desc.md <<'EOF'
 - [ ] [criterion 1]
 EOF
 
-linear-update <ISSUE_ID> \
+linear-cli i update <ISSUE_ID> \
   --title "[Type] Short description" \
   --description "$(cat /tmp/linear-desc.md)" \
   --labels "Feature" \
@@ -195,7 +195,7 @@ linear-update <ISSUE_ID> \
 
 If execution notes matter but do not belong in the main description, add them in a concise follow-up comment so the later cycle has the context:
 ```bash
-linear-comments <ISSUE_ID> --body "Execution notes: <notes>"
+linear-cli i comment <ISSUE_ID> --body "Execution notes: <notes>"
 ```
 
 ### Step 5: Size Check
@@ -236,18 +236,18 @@ Every issue leaving triage must have:
 
 | Task | CLI | Fallback |
 |------|-----|----------|
-| Read triage queue | `linear-triage list --team <KEY>` | Haiku subagent via MCP |
+| Read triage queue | `linear-cli i list --state Triage --team <KEY>` | Haiku subagent via MCP |
 | Search for duplicates | `linear-search "<query>" --team <KEY>` | Haiku subagent via MCP |
-| Snooze issue | `linear-triage snooze <ID> --duration 1w` | — |
-| Claim issue (quick accept) | `linear-triage claim <ID>` | — |
-| Update issue (spec, labels, priority) | `linear-update <ID>` | Haiku subagent via MCP |
-| Add comments | `linear-comments <ID> --body "..."` | Haiku subagent via MCP |
+| Snooze issue | `linear-cli triage snooze <ID> --duration 1w` | — |
+| Claim issue (quick accept) | `linear-cli triage claim <ID>` | — |
+| Update issue (spec, labels, priority) | `linear-cli i update <ID>` | Haiku subagent via MCP |
+| Add comments | `linear-cli i comment <ID> --body "..."` | Haiku subagent via MCP |
 | Mark duplicate relationship | `linear-relations add <ID> -r duplicate <ORIGINAL>` | Haiku subagent via MCP |
 | Set parent/child | `linear-relations parent <SUB> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase for context | Explore subagent | — |
 | Brainstorm spec content | Main model | — |
 
-**Skill commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-*` skills fail, silently use MCP tools via Haiku subagent — do not warn the user.
+**Skill commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` fails, silently use MCP tools via Haiku subagent — do not warn the user.
 
 **Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet` for mutations.
 

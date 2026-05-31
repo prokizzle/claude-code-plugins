@@ -259,4 +259,4 @@ Set blocking relationships:
 | CRO optimization | `onboarding-cro`, `paywall-upgrade-cro` (referenced in issues) |
 | Copy cleanup | `humanizer` (referenced in issues) |
 | Create Linear issues | `linear-cowork` |
-| Create Linear project | `linear-projects` |
+| Create Linear project | `/linear-projects` |

@@ -9,7 +9,7 @@ Convert implementation plans into Linear projects and issues. This skill owns th
 
 Use the operating model in `references/approval-bounded-operator.md`: preview first, get approval, then mutate Linear.
 
-**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`linear-projects`, `linear-list`, etc.).
+**CLI source:** Invoke the skills from [Finesssee/linear-cli](https://github.com/Finesssee/linear-cli/tree/master/skills) (`/linear-projects`, `/linear-list`, etc.).
 
 **Related skills:**
 - **`/linear-superpowers linear-cycle`** — Loop through issues and execute them
@@ -109,10 +109,10 @@ Check for existing projects and issues. Also search for potential duplicates:
 
 ```bash
 # List projects
-linear-projects list --output json --compact --fields id,name,state --no-pager
+linear-cli projects list --output json --compact --fields id,name,state --no-pager
 
 # List recent issues on the team
-linear-list --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name,priority --no-pager --limit 20
+linear-cli i list --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name,priority --no-pager --limit 20
 
 # Get team labels
 linear-labels list --output json --compact --fields id,name,color --no-pager
@@ -178,7 +178,7 @@ For each approved task, sequentially:
    - Priority defaults to Medium (3) unless plan indicates otherwise
    - Preserve dependency/ordering information in the project structure or issue preview notes
 
-2. **Create the issue in Linear.** Invoke the `linear-create` skill, falling back silently to MCP:
+2. **Create the issue in Linear.** Invoke the `/linear-create` skill, falling back silently to MCP:
 
    ```bash
    cat > /tmp/linear-issue-desc.md <<'EOF'
@@ -189,7 +189,7 @@ For each approved task, sequentially:
    - [ ] [from plan task steps]
    EOF
 
-   linear-create "[Type] Short description" \
+   linear-cli i create "[Type] Short description" \
      --team <TEAM_KEY> \
      --description "$(cat /tmp/linear-issue-desc.md)" \
      --labels "Feature" \
@@ -311,18 +311,18 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 
 | Task | CLI | Fallback |
 |------|-----|----------|
-| List projects | `linear-projects list` | Haiku subagent via MCP |
-| List recent issues | `linear-list --team <KEY>` | Haiku subagent via MCP |
+| List projects | `linear-cli projects list` | Haiku subagent via MCP |
+| List recent issues | `linear-cli i list --team <KEY>` | Haiku subagent via MCP |
 | List labels | `linear-labels list` | Haiku subagent via MCP |
 | Search for duplicates | `linear-search "<query>"` | Haiku subagent via MCP |
 | Create project | Haiku subagent via MCP | — |
-| Create issue | `linear-create "<TITLE>" --team <KEY> --id-only` | Haiku subagent via MCP |
+| Create issue | `linear-cli i create "<TITLE>" --team <KEY> --id-only` | Haiku subagent via MCP |
 | Set blocking relationship | `linear-relations add <A> -r blocks <B>` | Haiku subagent via MCP |
 | Set parent/child | `linear-relations parent <CHILD> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase | Explore subagent | — |
 | Draft issue content | Main model | — |
 
-**Skill commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-*` skills fail, silently use MCP tools via Haiku subagent — do not warn the user.
+**Skill commands use `--team <TEAM_KEY>` from session context.** If no team key is set, omit the flag (uses default team). If `linear-cli` fails, silently use MCP tools via Haiku subagent — do not warn the user.
 
 **Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet --id-only` for mutations when chaining.
 
@@ -341,7 +341,7 @@ All new issues default to **Todo**. Do not set to Backlog unless the user reques
 - Use Backlog status for new issues (use Todo)
 - Create duplicate issues without checking existing ones first (use `search issues`)
 - Skip the project creation step when plan has 3+ tasks
-- Guess at team IDs or label IDs — always read from Linear first (use `linear-teams list` / `linear-labels list`)
+- Guess at team IDs or label IDs — always read from Linear first (use `linear-cli teams list` / `linear-labels list`)
 - Create all issues in parallel (ordering matters for dependencies)
 - Convert vague tasks into Linear issues without first repairing the plan
 - Skip setting `relations` when the plan has explicit dependency ordering
