@@ -37,9 +37,13 @@ public class MyModuleNameModule: Module {
     }
 
     AsyncFunction("fetchData") { (url: String, promise: Promise) in
+      guard let requestURL = URL(string: url) else {
+        promise.reject("INVALID_URL", "The URL '\(url)' is malformed")
+        return
+      }
       Task {
         do {
-          let (data, _) = try await URLSession.shared.data(from: URL(string: url)!)
+          let (data, _) = try await URLSession.shared.data(from: requestURL)
           let json = try JSONSerialization.jsonObject(with: data)
           promise.resolve(json)
         } catch {
@@ -86,8 +90,9 @@ AsyncFunction("doWork") { (promise: Promise) in
 TypeScript:
 try {
   const result = await MyModule.doWork();
-} catch (error: any) {
-  switch (error.code) {
+} catch (error: unknown) {
+  const code = (error as { code?: string })?.code;
+  switch (code) {
     case 'INVALID_INPUT': /* handle */ break;
     default: /* handle unknown */;
   }

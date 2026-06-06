@@ -27,7 +27,7 @@ For each area, run the glob/grep patterns. Classify as:
 
 ## Area: architecture
 
-**Primary:** grep "zustand" **/package.json, glob **/lib/stores/*.ts, grep "expo-router" **/app.json
+**Primary:** grep '"zustand"' **/package.json, glob **/lib/stores/*.ts, grep "expo-router" **/app.json
 **Quality:** Stores focused (one concern per file), selectors used, logic in stores not views
 - ✗ No state management, logic in components
 - ⚠ Some stores but inconsistent; mixed patterns
@@ -59,7 +59,7 @@ For each area, run the glob/grep patterns. Classify as:
 
 ## Area: monetization
 
-**Primary:** grep "react-native-revenuecat" **/package.json, glob **/lib/revenuecat.ts, glob **/lib/stores/useRevenueCatStore.ts
+**Primary:** grep "react-native-purchases" **/package.json, glob **/lib/revenuecat.ts, glob **/lib/stores/useRevenueCatStore.ts
 **Quality:** API keys via env vars, purchase/restore flows, entitlement guards
 - ✗ No RevenueCat or IAP setup
 - ⚠ RevenueCat installed but not configured; or missing store

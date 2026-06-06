@@ -26,7 +26,7 @@ Record to .premium/monetization/pricing.md.
 lib/stores/usePaywallStore.ts:
 
 import { create } from 'zustand';
-import Purchases, { type PurchasesPackage, type PurchasesOfferings, type CustomerInfo } from 'react-native-revenuecat';
+import Purchases, { type PurchasesPackage, type PurchasesOfferings, type CustomerInfo } from 'react-native-purchases';
 
 interface PaywallState {
   offerings: PurchasesOfferings | null;
@@ -49,7 +49,11 @@ export const usePaywallStore = create<PaywallState>((set, get) => ({
       const offerings = await Purchases.getOfferings();
       const current = offerings.current;
       set({ offerings, selectedPackage: current?.availablePackages[0] ?? null });
-    } catch (e: any) { set({ error: e.message }); }
+    } catch (e: unknown) {
+      const message = (e as { message?: string })?.message ?? String(e ?? 'Failed to load offerings');
+      console.error('[PaywallStore] Failed to load offerings:', e);
+      set({ error: message });
+    }
   },
   selectPackage: (pkg) => set({ selectedPackage: pkg }),
   purchase: async () => {
@@ -60,8 +64,11 @@ export const usePaywallStore = create<PaywallState>((set, get) => ({
       const { customerInfo } = await Purchases.purchasePackage(selectedPackage);
       set({ isPurchasing: false });
       return customerInfo;
-    } catch (e: any) {
-      if (!e.userCancelled) set({ error: e.message });
+    } catch (e: unknown) {
+      const message = (e as { message?: string })?.message ?? String(e ?? 'Purchase failed');
+      console.error('[PaywallStore] Purchase failed:', e);
+      const userCancelled = (e as { userCancelled?: boolean })?.userCancelled ?? false;
+      if (!userCancelled) set({ error: message });
       set({ isPurchasing: false });
       return null;
     }
@@ -72,7 +79,12 @@ export const usePaywallStore = create<PaywallState>((set, get) => ({
       const customerInfo = await Purchases.restorePurchases();
       set({ isPurchasing: false });
       return customerInfo;
-    } catch (e: any) { set({ error: e.message, isPurchasing: false }); return null; }
+    } catch (e: unknown) {
+      const message = (e as { message?: string })?.message ?? String(e ?? 'Restore failed');
+      console.error('[PaywallStore] Restore failed:', e);
+      set({ error: message, isPurchasing: false });
+      return null;
+    }
   },
 }));
 

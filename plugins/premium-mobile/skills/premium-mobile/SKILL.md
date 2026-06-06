@@ -49,6 +49,4 @@ Parse args for a sub-command. If found, read the matching reference doc and foll
 
 ### Key References
 
-- `expo-strategy.md` — Greenfield vs brownfield decision tree, stack overview
 - `detection-rules.md` — 14 detection areas for project state classification
-- `aws-setup.md` — AWS Bedrock + IAM profile configuration

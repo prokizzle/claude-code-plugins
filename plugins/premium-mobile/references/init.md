@@ -20,7 +20,7 @@ npx create-expo-app@latest . --template blank-typescript
 npx expo install expo-router expo-linking expo-constants expo-status-bar
 npx expo install react-native-screens react-native-safe-area-context
 npx expo install react-native-gesture-handler react-native-reanimated
-npx expo install zustand react-native-unistyles react-native-revenuecat
+npx expo install zustand react-native-unistyles react-native-purchases
 ```
 
 ## Step 4: Configure Expo Router
@@ -127,9 +127,7 @@ export const lightTheme = {
 } as const;
 
 export const darkTheme = {
-  ...lightTheme,
   colors: {
-    ...lightTheme.colors,
     background: '#0a0a0a',
     foreground: '#fafafa',
     primary: '#60a5fa',
@@ -188,7 +186,7 @@ export const stylesheet = createStyleSheet((theme) => ({
 
 ```ts
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL } from 'react-native-revenuecat';
+import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 
 const API_KEYS = {
   ios: process.env.EXPO_PUBLIC_RC_IOS_API_KEY ?? '',
@@ -198,32 +196,60 @@ const API_KEYS = {
 export function configureRevenueCat() {
   const apiKey = Platform.select(API_KEYS);
   if (!apiKey) {
-    console.warn('RevenueCat API key not configured for this platform');
+    const msg = 'RevenueCat API key not configured. Set EXPO_PUBLIC_RC_IOS_API_KEY and EXPO_PUBLIC_RC_ANDROID_API_KEY in .env.local';
+    console.error(msg);
     return;
   }
   Purchases.setLogLevel(LOG_LEVEL.DEBUG);
   Purchases.configure({ apiKey, entitlementVerificationMode: 'INFORMATIONAL' });
 }
 
-export async function getOfferings() { return Purchases.getOfferings(); }
-export async function getCustomerInfo() { return Purchases.getCustomerInfo(); }
-export async function purchasePackage(pkg: PurchasesPackage) {
-  const { customerInfo } = await Purchases.purchasePackage(pkg);
-  return customerInfo;
+export async function getOfferings() {
+  try {
+    return await Purchases.getOfferings();
+  } catch (e: unknown) {
+    console.error('[RevenueCat] Failed to get offerings:', e);
+    throw e;
+  }
 }
-export async function restorePurchases() { return Purchases.restorePurchases(); }
+export async function getCustomerInfo() {
+  try {
+    return await Purchases.getCustomerInfo();
+  } catch (e: unknown) {
+    console.error('[RevenueCat] Failed to get customer info:', e);
+    throw e;
+  }
+}
+export async function purchasePackage(pkg: PurchasesPackage) {
+  try {
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    return customerInfo;
+  } catch (e: unknown) {
+    console.error('[RevenueCat] Purchase failed for package:', pkg.identifier, e);
+    throw e;
+  }
+}
+export async function restorePurchases() {
+  try {
+    return await Purchases.restorePurchases();
+  } catch (e: unknown) {
+    console.error('[RevenueCat] Restore failed:', e);
+    throw e;
+  }
+}
 ```
 
 **lib/stores/useRevenueCatStore.ts:**
 
 ```ts
 import { create } from 'zustand';
-import Purchases, { type CustomerInfo, type PurchasesOfferings } from 'react-native-revenuecat';
+import Purchases, { type CustomerInfo, type PurchasesOfferings } from 'react-native-purchases';
 
 interface RevenueCatState {
   customerInfo: CustomerInfo | null;
   offerings: PurchasesOfferings | null;
   isReady: boolean;
+  error: string | null;
   refresh: () => Promise<void>;
 }
 
@@ -231,12 +257,19 @@ export const useRevenueCatStore = create<RevenueCatState>((set) => ({
   customerInfo: null,
   offerings: null,
   isReady: false,
+  error: null,
   refresh: async () => {
-    const [customerInfo, offerings] = await Promise.all([
-      Purchases.getCustomerInfo(),
-      Purchases.getOfferings(),
-    ]);
-    set({ customerInfo, offerings, isReady: true });
+    try {
+      const [customerInfo, offerings] = await Promise.all([
+        Purchases.getCustomerInfo(),
+        Purchases.getOfferings(),
+      ]);
+      set({ customerInfo, offerings, isReady: true, error: null });
+    } catch (e: unknown) {
+      const message = (e as { message?: string })?.message ?? String(e ?? 'Unknown error');
+      console.error('[RevenueCatStore] Failed to refresh:', e);
+      set({ isReady: true, error: message });
+    }
   },
 }));
 ```
@@ -267,9 +300,9 @@ Configure `eas.json`:
   "submit": {
     "production": {
       "ios": {
-        "appleId": "${EXPO_APPLE_ID}",
-        "ascAppId": "${EXPO_ASC_APP_ID}",
-        "appleTeamId": "${EXPO_APPLE_TEAM_ID}"
+        "appleId": "user@example.com",
+        "ascAppId": "1234567890",
+        "appleTeamId": "ABCDEF1234"
       }
     }
   }
@@ -293,7 +326,7 @@ If no CLAUDE.md exists or build commands section missing:
 - Framework: Expo SDK 54+ with Expo Router (file-based routing)
 - State: Zustand stores in `lib/stores/`
 - Design: Unistyles with typed themes in `lib/theme/tokens.ts`
-- IAP: RevenueCat via `react-native-revenuecat`
+- IAP: RevenueCat via `react-native-purchases`
 - Native: Expo Modules API for platform features
 ```
 

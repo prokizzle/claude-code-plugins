@@ -43,10 +43,17 @@ public class MyIosHealthkitModule: Module {
     Name("MyIosHealthkit")
     AsyncFunction("requestAuthorization") { (types: [String], promise: Promise) in
       var hkTypes = Set<HKObjectType>()
+      var invalidTypes: [String] = []
       for type in types {
         if let identifier = HKQuantityTypeIdentifier(rawValue: type) {
           hkTypes.insert(HKQuantityType(identifier))
+        } else {
+          invalidTypes.append(type)
         }
+      }
+      if hkTypes.isEmpty {
+        promise.reject("INVALID_TYPES", "No valid HealthKit types found. Invalid: \(invalidTypes.joined(separator: ", "))")
+        return
       }
       healthStore.requestAuthorization(toShare: nil, read: hkTypes) { success, error in
         if let error = error { promise.reject("HEALTHKIT_ERR", error.localizedDescription) }
