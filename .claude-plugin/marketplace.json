@@ -303,7 +303,7 @@
     },
     {
       "name": "premium-mobile",
-      "path": "plugins/premium-mobile"
+      "source": "./plugins/premium-mobile"
     }
   ]
 }
