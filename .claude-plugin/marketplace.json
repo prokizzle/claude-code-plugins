@@ -303,7 +303,8 @@
     },
     {
       "name": "premium-mobile",
-      "source": "./plugins/premium-mobile"
+      "source": "./plugins/premium-mobile",
+      "version": "1.0.1"
     }
   ]
 }
