@@ -304,6 +304,7 @@
     {
       "name": "premium-mobile",
       "source": "./plugins/premium-mobile",
+      "description": "Premium mobile app skills for iOS + Android via Expo: Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui (Liquid Glass + Material 3), Unistyles, Zustand, Expo Modules API. Greenfield + brownfield orchestrator.",
       "version": "1.0.1"
     }
   ]
