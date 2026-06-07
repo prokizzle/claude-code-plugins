@@ -22,8 +22,9 @@ Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks w
 ```
 ┌──────────────────────────────────────────────────────────┐
 │  1. RECALL — What do we already know?                     │
-│     Check thinking-graph + knowledge vault                │
+│     Check thinking-graph + knowledge vault + mem0         │
 │     for prior knowledge on this topic.                    │
+│     Three layers: session, durable, cloud.                │
 ├──────────────────────────────────────────────────────────┤
 │  2. SEARCH CODEBASE — What does the project tell us?      │
 │     Semantic search the current codebase for relevant     │
@@ -75,6 +76,23 @@ kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 `kg_search()` reads a separate index that **does not auto-refresh** when `learn()` writes new notes. Recall is therefore eventually-consistent: it sees everything indexed before the previous session ended. Step 6 guarantees that. Do not run `kg_index()` here — the cost-optimal place to refresh is once at the end of this session, not on every Recall.
 
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
+
+Also search **mem0 cloud memory** for session history, auto-captured patterns, and recent decisions:
+
+```
+search_memories({
+  query: "<topic>",
+  filters: {
+    AND: [
+      { user_id: "<mem0 user_id>" },
+      { app_id: "<mem0 app_id>" }
+    ]
+  },
+  top_k: 5
+})
+```
+
+Run these three recall sources in parallel: `recall()`, `kg_search()`, `search_memories()`. Merge results — mem0 contributes session context and recent decisions; recall contributes reasoning chain; kg_search contributes durable vault knowledge. Full integration details in `references/shared/mem0-integration.md`.
 
 ### Step 2: Search the Codebase
 
