@@ -20,31 +20,37 @@ Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks w
 ## The Flow
 
 ```
-┌─────────────────────────────────────────────────────┐
-│  1. RECALL — What do we already know?               │
-│     Check the graph for prior knowledge on this      │
-│     topic before reasoning from scratch.             │
-├─────────────────────────────────────────────────────┤
-│  2. FRAME — What are we trying to figure out?       │
-│     Record the problem as a typed thought.           │
-├─────────────────────────────────────────────────────┤
-│  3. REASON — Build the argument step by step.       │
-│     Each step is a typed node. Connect them.         │
-├─────────────────────────────────────────────────────┤
-│  4. RESEARCH — Fill gaps with external sources.     │
-│     Use the research tool when you hit unknowns.     │
-│  4b. FIND SKILLS — Leverage installed tools.        │
+┌──────────────────────────────────────────────────────────┐
+│  1. RECALL — What do we already know?                     │
+│     Check thinking-graph + knowledge vault                │
+│     for prior knowledge on this topic.                    │
+├──────────────────────────────────────────────────────────┤
+│  2. SEARCH CODEBASE — What does the project tell us?      │
+│     Semantic search the current codebase for relevant     │
+│     files, patterns, and conventions. See                 │
+│     references/shared/codebase-search.md.                 │
+│     Record findings as code_fact nodes.                   │
+├──────────────────────────────────────────────────────────┤
+│  3. FRAME — What are we trying to figure out?             │
+│     Record the problem as a typed thought.                │
+├──────────────────────────────────────────────────────────┤
+│  4. REASON — Build the argument step by step.             │
+│     Each step is a typed node. Connect them.              │
+├──────────────────────────────────────────────────────────┤
+│  5. RESEARCH — Fill gaps with external sources.           │
+│     Use the research tool when you hit unknowns.          │
+│  5b. FIND SKILLS — Leverage installed tools.              │
 │      Use recommend-skills when you need a workflow.       │
-├─────────────────────────────────────────────────────┤
-│  5. DECIDE — Record the conclusion.                 │
-│     Relate it to what it depends on.                 │
-├─────────────────────────────────────────────────────┤
-│  6. LEARN — Persist what's worth remembering.       │
-│     Insights and patterns carry to future sessions.  │
-├─────────────────────────────────────────────────────┤
-│  6.5. INDEX — kg_index() once at end of session.    │
-│       Mandatory if any vault writes occurred.        │
-└─────────────────────────────────────────────────────┘
+├──────────────────────────────────────────────────────────┤
+│  6. DECIDE — Record the conclusion.                       │
+│     Relate it to what it depends on.                      │
+├──────────────────────────────────────────────────────────┤
+│  7. LEARN — Persist what's worth remembering.             │
+│     Insights and patterns carry to future sessions.       │
+├──────────────────────────────────────────────────────────┤
+│  7.5. INDEX — kg_index() once at end of session.          │
+│       Mandatory if any vault writes occurred.              │
+└──────────────────────────────────────────────────────────┘
 ```
 
 ## Step-by-Step Protocol
@@ -70,7 +76,34 @@ kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
 
-### Step 2: Frame the Problem
+### Step 2: Search the Codebase
+
+Before framing the problem, search the current project for relevant context. Use Auggie `codebase-retrieval` as the primary tool, with Lumen `semantic_search` as fallback. Full integration details in `references/shared/codebase-search.md`.
+
+```
+codebase-retrieval({
+  information_request: "How does [problem domain] work in this codebase? What files, patterns, and conventions are relevant?",
+  directory_path: "<project root>"
+})
+```
+
+If Auggie is unavailable, fall back to Lumen:
+
+```
+semantic_search({
+  query: "[problem domain] architecture patterns implementation",
+  cwd: "<project root>",
+  limit: 5
+})
+```
+
+Record codebase observations as `code_fact` nodes before framing the problem. These ground the reasoning in the actual project rather than assumptions.
+
+If neither tool is available: "No codebase search available — proceeding without project-level context. Install Auggie or Lumen for semantic codebase search."
+
+This step replaces the per-sub-command Auggie queries previously only done in `decide` and `diagnose`. It now runs for ALL reasoning tasks.
+
+### Step 3: Frame the Problem
 
 Record what you're trying to figure out. Use the right node type:
 
@@ -98,7 +131,7 @@ think({
 | `pattern` | A recurring approach that works |
 | `research` | Use the `research` tool instead |
 
-### Step 3: Reason — Build Connected Arguments
+### Step 4: Reason — Build Connected Arguments
 
 Each reasoning step is a `think` call. **After each step, connect it:**
 
@@ -148,7 +181,7 @@ relate({
 })
 ```
 
-### Step 4: Research — Fill Knowledge Gaps
+### Step 5: Research — Fill Knowledge Gaps
 
 When you hit something you're unsure about, use the `research` tool:
 
@@ -183,7 +216,7 @@ research({
 
 If Fireplexity is unavailable, fall back to Perplexity for the same intents.
 
-### Step 4b: Find Skills — Leverage installed tools
+### Step 5b: Find Skills — Leverage installed tools
 
 When you detect a gap, problem, or area that needs specialized work, check if an installed skill can help:
 
@@ -212,7 +245,7 @@ learn({
 
 Note: When you create `detection` or `tech_debt` nodes, `think` will automatically suggest matching skills from the registry. You can also search proactively with `recommend-skills`.
 
-### Step 5: Decide
+### Step 6: Decide
 
 Record the conclusion as a `decision` node, related to what informed it:
 
@@ -230,7 +263,7 @@ think({
 })
 ```
 
-### Step 6: Learn
+### Step 7: Learn
 
 After reaching a conclusion, persist what's worth remembering:
 
@@ -251,7 +284,7 @@ learn({
 
 `learn()` already writes durable knowledge into the project-scoped vault and returns the `vaultPath` it wrote. Use `kg_create_node()` only when you want to create an extra curated vault note outside the normal `learn()` flow.
 
-### Step 6.5: Index (mandatory if any vault writes occurred this session)
+### Step 7.5: Index (mandatory if any vault writes occurred this session)
 
 After the **final** `learn()` or `kg_create_node()` of this reasoning task, run `kg_index()` exactly once:
 
@@ -269,12 +302,12 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 
 | Scenario | Minimum steps |
 |----------|--------------|
-| Quick debug | recall → think(2-3 steps) → decide |
-| Architecture decision | recall → frame → reason(3-5) → research → decide → learn |
-| Bug investigation | recall → frame → think(code_facts) → reason → decide |
-| Strategy/trade-off | recall → frame → research → reason(compare) → decide → learn |
-| Learning new codebase | recall → think(code_facts) → relate → learn |
-| Audit / specialized task | recall → frame → recommend-skills → invoke skill → learn(skill_result) |
+| Quick debug | recall → search codebase → think(2-3 steps) → decide |
+| Architecture decision | recall → search codebase → frame → reason(3-5) → research → decide → learn |
+| Bug investigation | recall → search codebase → frame → think(code_facts) → reason → decide |
+| Strategy/trade-off | recall → search codebase → frame → research → reason(compare) → decide → learn |
+| Learning new codebase | recall → search codebase → think(code_facts) → relate → learn |
+| Audit / specialized task | recall → search codebase → frame → recommend-skills → invoke skill → learn(skill_result) |
 
 ## Anti-Patterns
 
@@ -284,3 +317,4 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 - **Orphan research:** Calling Fireplexity/Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
 - **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
 - **Skipping the final `kg_index()`:** Writing notes via `learn()` and never indexing. The vault accumulates knowledge but `kg_search()` keeps returning stale results. Always run `kg_index()` once at end-of-session if any vault writes occurred.
+- **Skipping codebase search:** Framing a problem without checking the project first. The codebase has context that recall and research don't. Always search it.
