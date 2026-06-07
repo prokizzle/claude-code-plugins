@@ -52,7 +52,11 @@ command -v auggie >/dev/null 2>&1
 
 If neither is available, log: "Auggie not available — skipping codebase intelligence queries. Install: npm install -g @augmentcode/auggie"
 
-## Use in Reasoning Sub-Commands
+## Use in Reasoning
+
+Auggie is now used in **all reasoning modes** via the universal Step 2 (Search Codebase). See `references/shared/codebase-search.md` for the integration pattern.
+
+The sub-command-specific queries below are additional deep-dive queries beyond the baseline codebase search.
 
 ### In `makeover` (Step 3: Detect)
 
