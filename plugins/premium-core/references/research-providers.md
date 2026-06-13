@@ -6,7 +6,7 @@
 |----------|-----------|----------|-------|-------------------|
 | **Firecrawl Agent** | `firecrawl_agent`, or `${CLAUDE_PLUGIN_ROOT}/scripts/firecrawl-agent.sh` | Deep site analysis, design teardowns, multi-page extraction | Slow (30-120s) | Yes (JSON schema) |
 | **Fireplexity** | `fireplexity_search`, `fireplexity_ask`, `fireplexity_research`, `fireplexity_reason` | Facts, pricing, market data, recent news, reasoning (Firecrawl-powered, structured output) | Medium (5-60s) | Citations + JSON schema |
-| **Perplexity** *(fallback)* | `perplexity_search`, `perplexity_ask`, `perplexity_research`, `perplexity_reason` | Same as Fireplexity — use when Fireplexity unavailable | Fast-Medium (2-30s) | Citations, not schema |
+| **Perplexity** *(optional fallback, not bundled in premium-core)* | `perplexity_search`, `perplexity_ask`, `perplexity_research`, `perplexity_reason` | Same as Fireplexity — add MCP manually or install `fireplexity` plugin | Fast-Medium (2-30s) | Citations, not schema |
 | **Tavily** | Tavily MCP tools | Broad web search, competitor discovery, market scans | Medium (5-15s) | Search results |
 
 ## Provider Selection Matrix
@@ -31,7 +31,7 @@ Check which providers are available before routing:
 ```
 1. Try: list MCP tools matching "firecrawl" → Firecrawl available
 2. Try: list MCP tools matching "fireplexity" → Fireplexity available (preferred over raw Perplexity)
-3. Try: list MCP tools matching "perplexity" → Perplexity available (fallback if no Fireplexity)
+3. Try: list MCP tools matching "perplexity" → Perplexity available (optional; not bundled in premium-core — add MCP or install `fireplexity` plugin)
 4. Try: list MCP tools matching "tavily" → Tavily available
 5. Check: $FIRECRAWL_API_KEY set → firecrawl-agent.sh available
 6. None available → fall back to static references

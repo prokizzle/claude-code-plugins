@@ -17,8 +17,8 @@ If `.premium/research/` already exists with recent results, ask: "Previous resea
 Check which research tools are accessible:
 
 1. **Firecrawl** — look for `firecrawl_agent` MCP tool, or check `$FIRECRAWL_API_KEY` for script fallback
-2. **Fireplexity** — look for `fireplexity_search`, `fireplexity_research`, `fireplexity_reason`, `fireplexity_ask` MCP tools (preferred)
-3. **Perplexity** *(fallback)* — look for `perplexity_search`, `perplexity_research`, `perplexity_reason`, `perplexity_ask` MCP tools
+2. **Fireplexity** — look for `fireplexity_search`, `fireplexity_research`, `fireplexity_reason`, `fireplexity_ask` MCP tools (install the `fireplexity` plugin if missing)
+3. **Perplexity** *(optional fallback, not bundled in premium-core)* — look for `perplexity_search`, `perplexity_research`, `perplexity_reason`, `perplexity_ask` MCP tools (add `@perplexity-ai/mcp-server` manually, or use the `fireplexity` plugin)
 4. **Tavily** — look for tavily MCP tools
 
 If none available: "No research providers available. Using static reference docs — recommendations will be generic, not personalized to your market." Then skip to Step 5.
@@ -69,7 +69,7 @@ Use the appropriate Fireplexity tool based on query complexity:
 - `fireplexity_research` — deep multi-source investigation (use for market scans)
 - `fireplexity_reason` — complex analysis requiring logic (pricing strategy, architecture decisions)
 
-If Fireplexity is unavailable, fall back to the equivalent `perplexity_*` tools.
+If Fireplexity is unavailable, fall back to the equivalent `perplexity_*` tools if the user has added Perplexity MCP (or install the `fireplexity` plugin).
 
 ### Using Tavily MCP
 
