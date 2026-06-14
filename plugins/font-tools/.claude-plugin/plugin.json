@@ -1,6 +1,6 @@
 {
   "name": "font-tools",
-  "description": "Download and manage Google Fonts for iOS and web projects, with an AI font advisor MCP server",
+  "description": "Download and manage Google Fonts for iOS and web projects. Optional font-mcp advisor in the font-mcp submodule (not bundled — add MCP manually if wanted).",
   "version": "1.1.0",
   "author": {
     "name": "feeling-mindful",
@@ -18,14 +18,5 @@
     "self-hosting",
     "font-mcp"
   ],
-  "license": "MIT",
-  "mcpServers": {
-    "font-mcp": {
-      "command": "node",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/font-mcp/dist/index.js"
-      ],
-      "env": {}
-    }
-  }
+  "license": "MIT"
 }
