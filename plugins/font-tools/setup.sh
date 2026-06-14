@@ -15,11 +15,13 @@ pip install fonttools brotli 2>/dev/null || pip3 install fonttools brotli 2>/dev
 
 if [ -d "$SCRIPT_DIR/font-mcp" ]; then
   echo "Optional: building font-mcp (not loaded by plugin unless you add the MCP manually)..."
-  (
+  if ! (
     cd "$SCRIPT_DIR/font-mcp"
     npm install --silent
     npm run build
-  ) || echo "Warning: Could not build optional font-mcp. The font-tools plugin can still be used without it."
+  ); then
+    echo "Warning: Could not build optional font-mcp. The font-tools plugin can still be used without it."
+  fi
 fi
 
 echo "font-tools setup complete!"
