@@ -1,7 +1,7 @@
 {
   "name": "premium-mobile",
   "description": "Premium mobile app skills for iOS + Android via Expo: research, init, configure, create, refactor, audit, paywall orchestrator, full orchestrator, brownfield extraction, and native module authoring. Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui (Liquid Glass + Material 3), Unistyles, Zustand, Expo Modules API, Bedrock Image assets. Requires premium-core plugin.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
@@ -9,11 +9,32 @@
   "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
   "keywords": [
-    "ios", "android", "ios26", "mobile", "cross-platform", "premium",
-    "expo", "expo-router", "eas", "react-native", "revenuecat",
-    "design-system", "liquid-glass", "expo-ui", "unistyles", "zustand",
-    "bedrock", "bedrock-image", "expo-modules", "brownfield", "greenfield",
-    "research", "refactor", "audit", "paywall", "subscriptions",
+    "ios",
+    "android",
+    "ios26",
+    "mobile",
+    "cross-platform",
+    "premium",
+    "expo",
+    "expo-router",
+    "eas",
+    "react-native",
+    "revenuecat",
+    "design-system",
+    "liquid-glass",
+    "expo-ui",
+    "unistyles",
+    "zustand",
+    "bedrock",
+    "bedrock-image",
+    "expo-modules",
+    "brownfield",
+    "greenfield",
+    "research",
+    "refactor",
+    "audit",
+    "paywall",
+    "subscriptions",
     "app-store-connect"
   ],
   "license": "MIT",
@@ -24,7 +45,9 @@
   "mcpServers": {
     "bedrock-image": {
       "command": "uvx",
-      "args": ["bedrock-image-mcp-server@latest"],
+      "args": [
+        "bedrock-image-mcp-server@latest"
+      ],
       "env": {
         "AWS_PROFILE": "premium-ios",
         "AWS_REGION": "us-east-1",

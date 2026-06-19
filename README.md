@@ -67,7 +67,7 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **linear-superpowers** | 1.2.0 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
+| **linear-superpowers** | 2.0.1 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
 
 ## MCP Servers
 
