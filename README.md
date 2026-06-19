@@ -68,7 +68,6 @@ git submodule update --init --recursive
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
 | **linear-superpowers** | 1.2.0 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
-| **trello-superpowers** | 1.1.0 | 3 | Trello-driven dev loops, autonomous board processing, scrum ceremonies |
 
 ## MCP Servers
 
