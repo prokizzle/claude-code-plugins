@@ -61,7 +61,7 @@ digraph process {
     "Read plan, extract all tasks with full text, note context, create TodoWrite" [shape=box];
     "More tasks remain?" [shape=diamond];
     "Dispatch final code reviewer subagent for entire implementation" [shape=box];
-    "Use /linear-superpowers finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    "Use npx skills use Finesssee/linear-cli@finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
 
     "Read plan, extract all tasks with full text, note context, create TodoWrite" -> "Dispatch implementer subagent (./implementer-prompt.md)";
     "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer subagent asks questions?";
@@ -80,7 +80,7 @@ digraph process {
     "Mark task complete in TodoWrite" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Dispatch final code reviewer subagent for entire implementation" [label="no"];
-    "Dispatch final code reviewer subagent for entire implementation" -> "Use /linear-superpowers finishing-a-development-branch";
+    "Dispatch final code reviewer subagent for entire implementation" -> "Use npx skills use Finesssee/linear-cli@finishing-a-development-branch";
 }
 ```
 
@@ -265,13 +265,13 @@ Done!
 ## Integration
 
 **Required workflow skills:**
-- **`/linear-superpowers using-git-worktrees`** - REQUIRED: Ensures isolated workspace (creates one or verifies existing)
-- **`/linear-superpowers writing-plans`** - Creates the plan this skill executes
-- **`/linear-superpowers requesting-code-review`** - Code review template for reviewer subagents
-- **`/linear-superpowers finishing-a-development-branch`** - Complete development after all tasks
+- **`npx skills use Finesssee/linear-cli@using-git-worktrees`** - REQUIRED: Ensures isolated workspace (creates one or verifies existing)
+- **`npx skills use Finesssee/linear-cli@writing-plans`** - Creates the plan this skill executes
+- **`npx skills use Finesssee/linear-cli@requesting-code-review`** - Code review template for reviewer subagents
+- **`npx skills use Finesssee/linear-cli@finishing-a-development-branch`** - Complete development after all tasks
 
 **Subagents should use:**
-- **`/linear-superpowers test-driven-development`** - Subagents follow TDD for each task
+- **`npx skills use Finesssee/linear-cli@test-driven-development`** - Subagents follow TDD for each task
 
 **Alternative workflow:**
-- **`/linear-superpowers executing-plans`** - Use for parallel session instead of same-session execution
+- **`npx skills use Finesssee/linear-cli@executing-plans`** - Use for parallel session instead of same-session execution

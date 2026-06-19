@@ -25,7 +25,7 @@ Verify MCP connections: `thinking-graph`, `context7`, `better-icons`.
 - Choose one primary backend owner behind Astro: Firebase, Supabase/Postgres, custom services, or AWS
 - Prefer Firebase before AWS when both solve the product and Firebase is materially simpler
 - Prefer Supabase/Postgres-first stacks when relational modeling or dashboard-heavy data shapes dominate
-- If the team explicitly wants a TanStack-first platform, run `/premium-web tanstack full` before committing Astro as the only app architecture
+- If the team explicitly wants a TanStack-first platform, run `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before committing Astro as the only app architecture
 
 ## Phase 0: App Context
 
@@ -39,14 +39,14 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-web astro research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (research mode) with app context. This:
 - Runs competitor analysis (Lighthouse scores, tech stacks, content strategy)
 - Researches design patterns for the category
 - Gathers pricing benchmarks
 - Saves results to `.premium/research/`
 
-Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `/linear-superpowers brainstorming` for product vision exploration.
+Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
+Invoke `npx skills use Finesssee/linear-cli@brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero, OG images).
@@ -89,13 +89,13 @@ Proceed? [yes / adjust plan]
 
 ## Phase 2: Init
 
-Run `/premium-web astro init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `npm run build` succeeds before continuing.
 
 ## Phase 3: Configure
 
-Run `/premium-web astro configure` for any `⚠ needs-work` configuration items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mode) for any `⚠ needs-work` configuration items.
 
 Key decisions at this phase:
 - Output mode (static / server / hybrid) — use thinking-graph
@@ -106,7 +106,7 @@ Key decisions at this phase:
 
 ## Phase 4: Refactor
 
-Run `/premium-web astro refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) for all `⚠ needs-work` code items.
 
 Priority refactors:
 - Islands hydration audit (fix over-hydration)
@@ -119,7 +119,7 @@ Priority refactors:
 
 ## Phase 5: Create
 
-Run `/premium-web astro create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (create mode) for all `✗ missing` creative elements.
 
 This is the longest phase — design system, component split, typography, icons, paywall.
 
@@ -130,7 +130,7 @@ Order:
 4. Typography (Google Fonts)
 5. Icons + brand assets (Nova + better-icons)
 6. Paywall (if monetized)
-7. Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+7. Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 **Gate:** User reviews recorded design decisions and visual output.
 
@@ -138,23 +138,23 @@ Order:
 
 Run the relevant marketing skills directly for CRO sequence.
 
-Default to `/premium-core growth` once the content/app split and product direction are stable.
+Default to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) once the content/app split and product direction are stable.
 
 For Astro products, make sure the growth pass considers the full relevant `marketing-skills` surface:
-- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
-- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
-- **Measurement:** `analytics-tracking`, `ab-test-setup`
-- **Retention + loops:** `churn-prevention`, `referral-program`
-- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
-- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`, `launch-strategy`
+- **Foundation + copy:** `npx skills use coreyhaines31/marketingskills@product-marketing-context`, `npx skills use coreyhaines31/marketingskills@copywriting`, `npx skills use coreyhaines31/marketingskills@copy-editing`, `npx skills use blader/humanizer@humanizer`, `npx skills use coreyhaines31/marketingskills@marketing-psychology`
+- **Conversion core:** `npx skills use coreyhaines31/marketingskills@page-cro`, `npx skills use coreyhaines31/marketingskills@form-cro`, `npx skills use coreyhaines31/marketingskills@signup-flow-cro`, `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, `npx skills use coreyhaines31/marketingskills@popup-cro`, `npx skills use coreyhaines31/marketingskills@pricing-strategy`
+- **Measurement:** `npx skills use coreyhaines31/marketingskills@analytics-tracking`, `npx skills use coreyhaines31/marketingskills@ab-test-setup`
+- **Retention + loops:** `npx skills use coreyhaines31/marketingskills@churn-prevention`, `npx skills use coreyhaines31/marketingskills@referral-program`
+- **SEO + discovery:** `npx skills use coreyhaines31/marketingskills@content-strategy`, `npx skills use coreyhaines31/marketingskills@seo-audit`, `npx skills use coreyhaines31/marketingskills@ai-seo`, `npx skills use coreyhaines31/marketingskills@site-architecture`, `npx skills use coreyhaines31/marketingskills@schema-markup`, `npx skills use coreyhaines31/marketingskills@programmatic-seo`, `npx skills use coreyhaines31/marketingskills@competitor-alternatives`
+- **Distribution + revenue ops:** `npx skills use coreyhaines31/marketingskills@email-sequence`, `npx skills use coreyhaines31/marketingskills@lead-magnets`, `npx skills use coreyhaines31/marketingskills@paid-ads`, `npx skills use coreyhaines31/marketingskills@ad-creative`, `npx skills use coreyhaines31/marketingskills@social-content`, `npx skills use coreyhaines31/marketingskills@cold-email`, `npx skills use coreyhaines31/marketingskills@free-tool-strategy`, `npx skills use coreyhaines31/marketingskills@marketing-ideas`, `npx skills use coreyhaines31/marketingskills@sales-enablement`, `npx skills use coreyhaines31/marketingskills@revops`, `npx skills use coreyhaines31/marketingskills@launch-strategy`
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available. All visuals Nova-generated.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available. All visuals Nova-generated.
 
 Email marketing: Resend + React Email for transactional and drip campaigns.
 
 ## Phase 6: Audit + Launch Readiness
 
-Run `/premium-web astro audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode) for final verification.
 
 Additional launch checks:
 - **Zero-JS:** every content page ships zero JavaScript
@@ -167,7 +167,7 @@ Additional launch checks:
 - **Accessibility:** WCAG 2.1 AA
 - **CI/CD:** preview deployments per PR, staging environment
 - **CMS:** preview/draft mode verified (if applicable)
-- **Launch:** invoke the `launch-strategy` skill for phased rollout plan
+- **Launch:** invoke the `npx skills use coreyhaines31/marketingskills@launch-strategy` for phased rollout plan
 
 Present final report with:
 - What was done in this session

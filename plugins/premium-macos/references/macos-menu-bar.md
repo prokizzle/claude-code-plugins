@@ -146,7 +146,7 @@ let item = CSSearchableItem(
 CSSearchableIndex.default().indexSearchableItems([item])
 ```
 
-Axiom skill: `axiom-swiftui-26-ref` for latest Spotlight and App Intents integration.
+Axiom skill: `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` for latest Spotlight and App Intents integration.
 
 ## Services Menu
 
@@ -167,5 +167,5 @@ NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.prefere
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-26-ref` — MenuBarExtra, .commands, keyboard shortcut APIs
-- `axiom-liquid-glass` — Menu bar transparency and glass effects in Tahoe
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — MenuBarExtra, .commands, keyboard shortcut APIs
+- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Menu bar transparency and glass effects in Tahoe

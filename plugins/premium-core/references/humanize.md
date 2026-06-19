@@ -1,6 +1,6 @@
 # Humanize Copy
 
-Scans all user-facing text for AI writing patterns, invokes the `humanizer` skill to rewrite flagged content, and verifies the results.
+Scans all user-facing text for AI writing patterns, invokes the `npx skills use blader/humanizer@humanizer` skill to rewrite flagged content, and verifies the results.
 
 ## Step 1: Detect Platform + Scan Targets
 
@@ -33,7 +33,7 @@ Detect project type and identify where user-facing copy lives:
 
 ## Step 2: AI-ism Scan
 
-Scan collected text for common AI writing patterns. The `humanizer` skill defines 24 categories. Key patterns to flag:
+Scan collected text for common AI writing patterns. The `npx skills use blader/humanizer@humanizer` skill defines 24 categories. Key patterns to flag:
 
 - **Filler openings:** "Welcome to...", "Discover the power of...", "Unlock..."
 - **Superlatives:** "Seamless", "Revolutionary", "Cutting-edge", "State-of-the-art"
@@ -61,11 +61,11 @@ If no AI-isms found: "Copy looks clean — no AI-isms detected." and exit.
 
 ## Step 4: Invoke Humanizer
 
-Invoke the `humanizer` skill from the `marketing-skills` plugin with the flagged content. The humanizer:
+Invoke the `npx skills use blader/humanizer@humanizer` skill from the `marketing-skills` plugin with the flagged content. The humanizer:
 - Analyzes each string against 24 AI-ism categories
 - Rewrites to sound natural and human
 - Preserves meaning and intent
-- Matches the app's brand voice (from `product-marketing-context` if available)
+- Matches the app's brand voice (from `npx skills use coreyhaines31/marketingskills@product-marketing-context` if available)
 
 ## Step 5: Verify
 

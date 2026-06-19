@@ -29,7 +29,7 @@ Run BM25 design search with the product description to find relevant design insp
 
 ### 2.2 Theme Selection
 
-Use `/brainstorming` + thinking-graph to choose direction:
+Use `npx skills use obra/superpowers@brainstorming` + thinking-graph to choose direction:
 - Color palette (light + dark mode)
 - Brand personality → color/typography mood
 - Content density (spacious blog vs compact dashboard)
@@ -206,7 +206,7 @@ import PricingCards from '../components/react/PricingCards';
 
 ## Step 7: Humanize All Copy
 
-Invoke `humanizer` on all AI-generated copy — onboarding, empty states, error messages, CTAs, marketing pages. Run AFTER writing copy, BEFORE finalizing design.
+Invoke `npx skills use blader/humanizer@humanizer` on all AI-generated copy — onboarding, empty states, error messages, CTAs, marketing pages. Run AFTER writing copy, BEFORE finalizing design.
 
 ## Step 8: Verify
 

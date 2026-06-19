@@ -121,8 +121,8 @@ For each area, run the glob/grep patterns. Classify as:
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-26-ref` — Detect SwiftUI 26 API adoption gaps
-- `axiom-liquid-glass` — Audit Liquid Glass adoption completeness
-- `axiom-uikit-bridging` — Evaluate AppKit/SwiftUI bridging quality
-- `axiom-app-store-submission` — Distribution readiness checks
-- `axiom-shipping` — Release pipeline and signing validation
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — Detect SwiftUI 26 API adoption gaps
+- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Audit Liquid Glass adoption completeness
+- `npx skills use CharlesWiltgen/Axiom@axiom-uikit-bridging` — Evaluate AppKit/SwiftUI bridging quality
+- `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission` — Distribution readiness checks
+- `npx skills use CharlesWiltgen/Axiom@axiom-shipping` — Release pipeline and signing validation

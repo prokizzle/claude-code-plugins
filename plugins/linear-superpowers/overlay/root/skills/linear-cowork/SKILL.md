@@ -12,8 +12,8 @@ Use the operating model in `references/approval-bounded-operator.md`: preview fi
 **CLI reference:** See `references/linear-cli-reference.md` for verified subcommand syntax, filter patterns, agent flags, lifecycle states, and anti-patterns.
 
 **Related skills:**
-- **`/linear-superpowers linear-cycle`** — Loop through issues and execute them
-- **`/linear-superpowers linear-triage`** — Process the triage queue via brainstorming
+- **`npx skills use Finesssee/linear-cli@linear-cycle`** — Loop through issues and execute them
+- **`npx skills use Finesssee/linear-cli@linear-triage`** — Process the triage queue via brainstorming
 
 ## MCP Setup
 
@@ -43,8 +43,8 @@ digraph when_to_use {
     "Process triage queue" [shape=box];
 
     "What do you need?" -> "Create issues from a plan" [label="have a plan"];
-    "What do you need?" -> "Work through issues" [label="/linear-superpowers linear-cycle"];
-    "What do you need?" -> "Process triage queue" [label="/linear-superpowers linear-triage"];
+    "What do you need?" -> "Work through issues" [label="npx skills use Finesssee/linear-cli@linear-cycle"];
+    "What do you need?" -> "Process triage queue" [label="npx skills use Finesssee/linear-cli@linear-triage"];
 }
 ```
 
@@ -101,7 +101,7 @@ digraph process {
 3. Create a TodoWrite with all tasks
 4. Note the plan's Goal, Architecture, and Tech Stack for project context
 
-If the plan does not include explicit verification or approval-boundary information, stop and repair the plan with `/linear-superpowers writing-plans` before creating issues.
+If the plan does not include explicit verification or approval-boundary information, stop and repair the plan with `npx skills use Finesssee/linear-cli@writing-plans` before creating issues.
 
 ### Step 2: Check Linear Context
 
@@ -178,7 +178,7 @@ For each approved task, sequentially:
    - Priority defaults to Medium (3) unless plan indicates otherwise
    - Preserve dependency/ordering information in the project structure or issue preview notes
 
-2. **Create the issue in Linear.** Invoke the `/linear-create` skill, falling back silently to MCP:
+2. **Create the issue in Linear.** Invoke the `npx skills use Finesssee/linear-cli@linear-create` skill, falling back silently to MCP:
 
    ```bash
    cat > /tmp/linear-issue-desc.md <<'EOF'

@@ -16,7 +16,7 @@ Before starting, verify:
 
 ## Step 1: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`. This gathers:
 1. **App name** — what's the product called?
 2. **Category** — what space is it in?
 3. **Description** — one sentence: what does it do?
@@ -32,7 +32,7 @@ The context file feeds every subsequent phase — research, create, refactor, gr
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-ios research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (research mode) with app context. This:
 - Runs competitor analysis
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -81,13 +81,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `/premium-ios init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Configure
 
-Run `/premium-ios configure` for any `⚠ needs-work` configuration items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
@@ -95,7 +95,7 @@ Run `/premium-ios configure` for any `⚠ needs-work` configuration items.
 
 If the app needs push or local notifications (detected in Step 3 or requested by user):
 
-Run `/premium-ios notifications` to brainstorm provider, local notification patterns, and rich push architecture, then implement the notification system.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (notifications mode) to brainstorm provider, local notification patterns, and rich push architecture, then implement the notification system.
 
 Skip if:
 - App has no notification requirements
@@ -105,13 +105,13 @@ Skip if:
 
 ## Step 6: Refactor
 
-Run `/premium-ios refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Run `/premium-ios create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode) for all `✗ missing` creative elements.
 
 This is the longest step — design system, animations, typography, icons, paywall. The create workflow should reuse the recorded visual strategy and per-screen native/custom chrome decisions instead of re-deciding taste screen by screen.
 
@@ -119,17 +119,17 @@ This is the longest step — design system, animations, typography, icons, paywa
 
 ## Step 8: Growth
 
-Invoke `/premium-core growth` for CRO sequence.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
 ## Step 9: Humanize
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@humanize` if makeover is not available.
 
 ## Step 10: Screenshots
 
-Invoke `/premium-core screenshots` to capture and upload App Store screenshots.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload App Store screenshots.
 
 This uses `references/screenshots-capture.md` for the full fastlane snapshot workflow:
 - Configure Snapfile with devices and languages
@@ -142,7 +142,7 @@ This uses `references/screenshots-capture.md` for the full fastlane snapshot wor
 
 ## Step 11: Audit
 
-Run `/premium-ios audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

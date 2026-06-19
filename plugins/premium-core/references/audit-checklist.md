@@ -80,8 +80,8 @@ Shared audit criteria applicable to all platforms. Platform-specific audits exte
 
 | Check | How to Verify | Pass Criteria |
 |-------|--------------|---------------|
-| AI-ism count | Run `/premium-core humanize` detection | Zero AI-isms in user-facing text |
-| Tone consistency | Review copy against brand voice doc | Matches `product-marketing-context` voice |
+| AI-ism count | Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) detection | Zero AI-isms in user-facing text |
+| Tone consistency | Review copy against brand voice doc | Matches `npx skills use coreyhaines31/marketingskills@product-marketing-context` voice |
 | Error messages | Review all error/empty states | Helpful, specific, suggest next action |
 | Microcopy | Review button labels, tooltips, placeholders | Clear, concise, action-oriented |
 

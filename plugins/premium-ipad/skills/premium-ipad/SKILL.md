@@ -73,7 +73,7 @@ Present to the user:
 ### Axiom Skills
 
 For deeper SwiftUI and HIG guidance, invoke these axiom skills:
-- `axiom-swiftui-layout` — adaptive layout, size classes, geometry
-- `axiom-swiftui-26-ref` — SwiftUI 26 API reference
-- `axiom-swiftui-nav` — NavigationSplitView, NavigationStack patterns
-- `axiom-hig` — Human Interface Guidelines for iPad
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` — adaptive layout, size classes, geometry
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — SwiftUI 26 API reference
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-nav` — NavigationSplitView, NavigationStack patterns
+- `npx skills use CharlesWiltgen/Axiom@axiom-hig` — Human Interface Guidelines for iPad

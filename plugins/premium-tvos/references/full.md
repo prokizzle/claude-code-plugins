@@ -13,7 +13,7 @@ Before starting, verify:
 
 ## Step 1: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`. This gathers:
 1. **App name** and category
 2. **Content type** — streaming, games, fitness, education, utility
 3. **Target audience + personas**
@@ -84,7 +84,7 @@ Run `/premium-tvos refactor` for all `⚠ needs-work` code items.
 
 ## Step 7: Growth
 
-Invoke `/premium-core growth` for CRO sequence.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 **Skip if:** The tvOS app is a companion to an iOS app that handles all monetization. tvOS apps that are pure content players or remote displays typically don't need their own growth flows.
 
@@ -95,7 +95,7 @@ Run growth only if:
 
 ## Step 8: Humanize
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 tvOS-specific humanize rules:
 - Copy must be readable at 10-foot distance — short, punchy, no walls of text

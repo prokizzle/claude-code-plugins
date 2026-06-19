@@ -40,7 +40,7 @@ struct PanGesture: NSGestureRecognizerRepresentable {
 
 Use for: custom drag, pan, rotation, or pressure gestures not available in SwiftUI natively.
 
-Axiom skill: `axiom-uikit-bridging` for comprehensive bridging patterns.
+Axiom skill: `npx skills use CharlesWiltgen/Axiom@axiom-uikit-bridging` for comprehensive bridging patterns.
 
 ## NSSplitViewController
 
@@ -112,7 +112,7 @@ MyView()
     .glassEffect()
 ```
 
-Axiom skills: `axiom-liquid-glass` for full Liquid Glass API reference, `axiom-swiftui-26-ref` for SwiftUI 26 features.
+Axiom skills: `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` for full Liquid Glass API reference, `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` for SwiftUI 26 features.
 
 ### Removing Old Materials
 
@@ -154,6 +154,6 @@ window.contentView?.prefersCompactControlSizeMetrics = true
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-26-ref` — Full SwiftUI 26 API surface (Liquid Glass, new modifiers, window APIs)
-- `axiom-liquid-glass` — Liquid Glass design system (materials, tinting, layering rules)
-- `axiom-uikit-bridging` — NSViewRepresentable, NSHostingView, gesture bridging patterns
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — Full SwiftUI 26 API surface (Liquid Glass, new modifiers, window APIs)
+- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Liquid Glass design system (materials, tinting, layering rules)
+- `npx skills use CharlesWiltgen/Axiom@axiom-uikit-bridging` — NSViewRepresentable, NSHostingView, gesture bridging patterns

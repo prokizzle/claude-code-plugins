@@ -1,10 +1,10 @@
 # iOS Research
 
-Platform-specific research that wraps `premium-research` with iOS context and Axiom-powered Apple documentation research.
+Platform-specific research that wraps `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research` with iOS context and Axiom-powered Apple documentation research.
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it **first**. Research depends on having clear:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it **first**. Research depends on having clear:
 - Target audience and personas (who to research competitors for)
 - Competitive landscape (which competitors to analyze)
 - Product differentiation (what makes this app different)
@@ -31,7 +31,7 @@ Invoke Axiom skills to gather authoritative Apple platform knowledge:
 
 ### 2.1 HIG Research
 
-Invoke `axiom-hig` skill for category-appropriate design guidance:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-hig` for category-appropriate design guidance:
 - Which HIG patterns apply to this app category?
 - Recommended navigation paradigm (tabs, sidebar, modal)
 - Color and typography conventions for this category
@@ -39,31 +39,31 @@ Invoke `axiom-hig` skill for category-appropriate design guidance:
 
 ### 2.2 API Capabilities Research
 
-Invoke `axiom-apple-docs` skill for framework capabilities relevant to the app:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-apple-docs` for framework capabilities relevant to the app:
 - Which Apple frameworks should this app use? (HealthKit, MapKit, AVFoundation, etc.)
 - What iOS version features should be adopted? (Swift Concurrency, SwiftData, etc.)
 - Are there new WWDC features that apply?
 
-Use `axiom-apple-docs-research` skill for deeper investigation:
+Use `npx skills use CharlesWiltgen/Axiom@axiom-apple-docs-research` for deeper investigation:
 - WWDC session transcripts for relevant technologies
 - Sample code from Apple developer documentation
 - Best practices from platform engineering guides
 
 ### 2.3 Modern iOS Features
 
-Invoke `axiom-swiftui-26-ref` skill to check for latest platform features:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` to check for latest platform features:
 - Liquid Glass design system applicability
 - New SwiftUI APIs available at deployment target
 - Foundation Models (on-device AI) opportunities
 
-Invoke `axiom-app-intents-ref` skill for system integration:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-app-intents-ref` for system integration:
 - App Intents for Siri and Shortcuts
 - Spotlight indexing opportunities
 - Control Center widgets
 
 ### 2.4 StoreKit Research
 
-If app will have monetization, invoke `axiom-storekit-ref` skill:
+If app will have monetization, invoke `npx skills use CharlesWiltgen/Axiom@axiom-storekit-ref`:
 - Subscription vs consumable vs non-consumable decision
 - StoreKit Views availability at deployment target
 - Family Sharing and offer code capabilities
@@ -71,7 +71,7 @@ If app will have monetization, invoke `axiom-storekit-ref` skill:
 
 ## Step 3: Augment Research Queries
 
-Add iOS-specific context to research prompts before delegating to `premium-research`:
+Add iOS-specific context to research prompts before delegating to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research`:
 
 | Query Type | iOS Augmentation |
 |-----------|-----------------|
@@ -83,7 +83,7 @@ Add iOS-specific context to research prompts before delegating to `premium-resea
 
 ## Step 4: Delegate to Core
 
-Invoke `premium-research` with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research` with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
 ## Step 5: iOS-Specific Post-Processing
 
@@ -98,15 +98,15 @@ After core research completes, extract and highlight:
 
 Cross-reference research findings with Axiom knowledge:
 
-Invoke `axiom-ios-accessibility` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility`:
 - "Competitors lack VoiceOver support — opportunity to differentiate"
 - Accessibility compliance level of top competitors
 
-Invoke `axiom-ios-performance` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance`:
 - Performance benchmarks for the app category
 - Expected launch time, memory budget, battery impact
 
-Invoke `axiom-extensions-widgets` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-extensions-widgets`:
 - Widget opportunities competitors are using or missing
 - Live Activity patterns in this category
 
@@ -123,30 +123,30 @@ Using product-marketing-context, run targeted CRO research:
 
 ### Pricing Research
 
-Invoke `/pricing-strategy` skill in research mode:
+Invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` in research mode:
 - Map competitor pricing tiers, trial lengths, intro offers
 - Identify value metric (per-user, per-usage, flat fee) for this category
 - Benchmark against product-marketing-context competitive landscape
 
 ### Onboarding Research
 
-Invoke `/onboarding-cro` skill in research mode:
+Invoke `npx skills use coreyhaines31/marketingskills@onboarding-cro` in research mode:
 - How do top competitors structure their first-run experience?
 - What permissions do they request and when?
 - Time-to-value benchmarks for this category
 
 ### Paywall Research
 
-Invoke `/paywall-upgrade-cro` skill in research mode:
+Invoke `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` in research mode:
 - Where in the user journey do competitors trigger paywalls?
 - What paywall patterns are used (hard gate, soft gate, metered)?
 - What social proof and objection handling patterns appear?
 
 ### Launch Research (if pre-launch)
 
-Invoke `/launch-strategy` skill:
+Invoke `npx skills use coreyhaines31/marketingskills@launch-strategy`:
 - App Store launch patterns for this category
-- ASO keyword research (via `/app-store-optimization` skill)
+- ASO keyword research (via `npx skills use coreyhaines31/marketingskills@app-store-optimization`)
 - Pre-launch audience building channels
 
 ## Step 7: Save Research Artifacts

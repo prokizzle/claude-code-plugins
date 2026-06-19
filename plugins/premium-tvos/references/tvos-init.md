@@ -2,11 +2,11 @@
 
 Scaffold missing infrastructure for a tvOS project. Detection-first: only creates what doesn't exist.
 
-> **Axiom skill:** `axiom-tvos` — invoke for Tuist tvOS target configuration and Apple TV best practices.
+> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for Tuist tvOS target configuration and Apple TV best practices.
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. Init decisions depend on:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. Init decisions depend on:
 - **App category** — media apps need playback infra; utilities need different patterns
 - **Content strategy** — determines Top Shelf content style (inset vs sectioned)
 - **Target audience** — accessibility requirements affect initial scaffolding
@@ -130,7 +130,7 @@ Build Top Shelf extension target. Confirm it compiles without errors.
 
 ## Step 4: Sentry Setup
 
-Invoke `/sentry-cocoa-sdk` skill to integrate the Sentry SDK for crash reporting and performance tracing.
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk` to integrate the Sentry SDK for crash reporting and performance tracing.
 
 ### 4.1 SDK Initialization
 

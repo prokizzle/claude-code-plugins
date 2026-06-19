@@ -12,7 +12,7 @@ Before starting, verify:
 
 ## Step 1: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`. This gathers:
 1. **App name** and category
 2. **Target audience + personas**
 3. **Distribution strategy** — App Store, direct, or both
@@ -81,7 +81,7 @@ Run `/premium-macos refactor` for all `⚠ needs-work` code items.
 
 ## Step 7: Growth
 
-Invoke `/premium-core growth` for CRO sequence.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
@@ -89,11 +89,11 @@ Skips any marketing-skills steps already completed. Uses research data for perso
 
 ## Step 8: Humanize
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 ## Step 9: Screenshots
 
-Invoke `/premium-core screenshots` to capture and upload App Store screenshots.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload App Store screenshots.
 
 macOS-specific considerations:
 - Window chrome must be visible in screenshots

@@ -2,7 +2,7 @@
 
 This sub-command delegates to premium-core research with Astro/web-specific context.
 
-Tell the user: run `/premium-core research` to perform competitor and market research.
+Tell the user: run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) to perform competitor and market research.
 
 ---
 

@@ -45,7 +45,7 @@ If `design-tokens` or theme is missing:
 
 ### 2.1 Theme Selection
 
-Use `/brainstorming` + thinking-graph to choose direction:
+Use `npx skills use obra/superpowers@brainstorming` + thinking-graph to choose direction:
 - Which palette direction fits? (serene / bold / vivid / custom)
 - Light + dark mode color schemes
 - Brand personality → color/typography mood

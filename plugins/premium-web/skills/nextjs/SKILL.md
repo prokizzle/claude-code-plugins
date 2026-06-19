@@ -48,6 +48,6 @@ Present to the user:
 3. The design stack is: DaisyUI 5 + Tailwind UI (headless) + Framer Motion + Tailwind v4 + Next.js App Router
 4. Default to Vercel for the frontend/runtime and choose one primary backend owner behind it.
 5. Prefer Firebase before AWS when a managed secondary backend is needed quickly; prefer Supabase/Postgres-first stacks when relational modeling and SQL workflows dominate.
-6. If the team explicitly wants a TanStack-first platform rather than Next.js-first ergonomics, route through `/premium-web tanstack full` before locking the plan.
+6. If the team explicitly wants a TanStack-first platform rather than Next.js-first ergonomics, route through `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before locking the plan.
 7. Before provider-specific mutation (Vercel, AWS, Firebase/gcloud, Supabase, Neon, Sentry, Bedrock), read `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md` and authenticate/discover context first.
-8. For research, delegate to `/premium-core research`
+8. For research, delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode)

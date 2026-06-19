@@ -106,11 +106,11 @@ TanStack Adoption Packet for {Product}
 - Backend owner: {Firebase / Supabase / AWS / custom}
 - State ownership: {TanStack Query / router state / local state / Zustand for workflow state only}
 - Risks to watch: {surface area, team familiarity, over-complexity, lock-in}
-- Next command: {`/premium-web nextjs full` | `/premium-web react-router full` | `/premium-web full`}
+- Next command: {`npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (full mode) | `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (full mode) | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (full mode)}
 
 ## Handoff rules
 
-- If Next.js remains the right framework, continue with `/premium-web nextjs full`
-- If React Router remains the right framework, continue with `/premium-web react-router full`
+- If Next.js remains the right framework, continue with `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (full mode)
+- If React Router remains the right framework, continue with `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (full mode)
 - If the product is hybrid and Astro still makes sense for public content, keep Astro for content and route the app work to the chosen app framework separately
 - If the user is only asking for a decision, stop after the adoption packet and approval gate

@@ -453,7 +453,7 @@ If all checks now pass and all review threads are resolved, the PR is ready — 
 
 ### 2.1 Root-Cause Each Issue via Reasoning
 
-For CRITICAL and HIGH issues, use **`/superpowers systematic-debugging`** methodology combined with **`/premium-core:reasoning diagnose`** for structured root-cause analysis:
+For CRITICAL and HIGH issues, use **`npx skills use obra/superpowers@systematic-debugging`** methodology combined with **`npx skills use feeling-mindful/feeling-mindful-plugins@reasoning`** (diagnose mode) for structured root-cause analysis:
 
 The reasoning flow will:
 1. **Recall** — check thinking-graph for prior knowledge about these files/patterns
@@ -506,7 +506,7 @@ Task N: Fix "[issue title]" in [file:line]
 
 ### 2.4 Dispatch Fixes via Subagent-Driven-Development
 
-Use **`/superpowers dispatching-parallel-agents`** pattern when fixes are independent (different files, different subsystems). Use `/subagent-driven-development` workflow for the actual dispatch:
+Use **`npx skills use obra/superpowers@dispatching-parallel-agents`** pattern when fixes are independent (different files, different subsystems). Use `npx skills use obra/superpowers@subagent-driven-development` workflow for the actual dispatch:
 
 For each task (in severity order, CRITICAL first):
 
@@ -538,7 +538,7 @@ Trigger an escalation when any of these are true:
 Escalation procedure:
 
 1. **Frame the refactor as a plan node** in the thinking-graph (`type: "decision"`) with `addresses` edges to the detections it resolves.
-2. **Dispatch `/superpowers subagent-driven-development`** with: the root cause, the target shape after the refactor, the files in scope, and the behavior-preservation contract (which tests must keep passing).
+2. **Dispatch `npx skills use obra/superpowers@subagent-driven-development`** with: the root cause, the target shape after the refactor, the files in scope, and the behavior-preservation contract (which tests must keep passing).
 3. **Require behavior-preservation tests.** Either the existing test suite already covers the refactored behavior (verify by running it), or new characterization tests are written before the refactor lands.
 4. **Update the PR title/description** if scope materially changed. Add a "Scope expanded" note: what was originally asked, what was actually done, why.
 5. **Commit the refactor separately** from the targeted fixes when it's substantial: `refactor: <what>` followed by `fix: <original issue>`. Reviewers can read the refactor and the symptom-level fix as independent units.
@@ -565,7 +565,7 @@ After all fixes applied:
 # Go: go test ./...
 ```
 
-If tests fail, apply `/premium-core:reasoning diagnose` to the failure before continuing.
+If tests fail, apply `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (diagnose mode) to the failure before continuing.
 
 ### 2.7 Execute Coverage Plan (if coverage gate is failing)
 
@@ -835,8 +835,8 @@ learn({
 | Write coverage tests | Subagent per file with uncovered line ranges (§ 2.7) | — |
 | Fetch failed checks | `gh pr checks` + `gh run view --log-failed` | — |
 | Fetch deploy failures | `gh api` + Vercel MCP (if available) | — |
-| Root-cause diagnosis | `/premium-core:reasoning diagnose` | Lightweight manual diagnosis |
+| Root-cause diagnosis | `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (diagnose mode) | Lightweight manual diagnosis |
 | Find specialized skills | `recommend-skills` (thinking-graph) | — |
-| Fix implementation | `/subagent-driven-development` | Sequential editing |
+| Fix implementation | `npx skills use obra/superpowers@subagent-driven-development` | Sequential editing |
 | Create Linear issues | `linear-cli issues create` | Linear MCP `save_issue` |
 | Record learnings | `learn` (thinking-graph) | — |

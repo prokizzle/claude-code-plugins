@@ -4,7 +4,7 @@ Platform-specific quality audit for Expo/RN projects.
 
 ## Step 0: Product Marketing Context
 
-Check .agents/product-marketing-context.md. If missing, invoke /product-marketing-context.
+Check .agents/product-marketing-context.md. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`.
 
 ## Step 1: Parse Target Area
 
@@ -18,14 +18,14 @@ Use references/detection-rules.md. Classify each as missing, needs-work, or good
 
 | Area | Axiom Agent |
 |------|------------|
-| architecture | axiom:axiom-swiftui-architecture |
-| design-tokens | axiom:axiom-design |
-| components | axiom:axiom-accessibility |
-| monetization | axiom:axiom-payments |
-| security | axiom:axiom-security |
-| observability | axiom:axiom-build |
-| notifications | axiom:axiom-integration |
-| ios26-modernization | axiom:axiom-swiftui |
+| architecture | npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture |
+| design-tokens | npx skills use CharlesWiltgen/Axiom@axiom-design |
+| components | npx skills use CharlesWiltgen/Axiom@axiom-accessibility |
+| monetization | npx skills use CharlesWiltgen/Axiom@axiom-payments |
+| security | npx skills use CharlesWiltgen/Axiom@axiom-security |
+| observability | npx skills use CharlesWiltgen/Axiom@axiom-build |
+| notifications | npx skills use CharlesWiltgen/Axiom@axiom-integration |
+| ios26-modernization | npx skills use CharlesWiltgen/Axiom@axiom-swiftui |
 
 ## Step 4: Expo-Specific Checks
 

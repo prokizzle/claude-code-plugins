@@ -4,7 +4,7 @@ Scaffold missing infrastructure for a macOS Tahoe app. Detection-first: only cre
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. The init uses this context to:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. The init uses this context to:
 - **Choose distribution strategy** — target audience informs App Store vs direct vs both
 - **Set sandbox scope** — features determine required entitlements
 - **Select dependencies** — app category drives framework needs
@@ -115,7 +115,7 @@ Follow principle of least privilege. Only add entitlements the app requires. Ref
 
 ## Step 6: Sentry Setup
 
-Invoke `/sentry-cocoa-sdk` skill to integrate crash reporting and performance tracing.
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk` to integrate crash reporting and performance tracing.
 
 ### 6.1 SDK Installation
 
@@ -189,7 +189,7 @@ Report what was created (target, distribution strategy, signing, entitlements, S
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-26-ref` — SwiftUI 26 macOS APIs for scaffold templates
-- `axiom-liquid-glass` — Liquid Glass defaults for new macOS windows
-- `axiom-app-store-submission` — App Store requirements for initial config
-- `axiom-shipping` — CI/CD and signing automation patterns
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — SwiftUI 26 macOS APIs for scaffold templates
+- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Liquid Glass defaults for new macOS windows
+- `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission` — App Store requirements for initial config
+- `npx skills use CharlesWiltgen/Axiom@axiom-shipping` — CI/CD and signing automation patterns

@@ -108,7 +108,7 @@ If `animations` is ⚠:
 
 If `copy` is ⚠:
 
-Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass. Falls back to `/premium-core humanize` if reasoning makeover unavailable. Do not duplicate humanizer logic here.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if reasoning makeover unavailable. Do not duplicate humanizer logic here.
 
 ## Step 7: Verify
 

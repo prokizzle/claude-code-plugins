@@ -182,4 +182,4 @@ Present all generated sections to the user in a single block, then ask:
 - Re-run this skill any time the framework major version changes
 - The docs index is intentionally compressed — it tells agents where to look, not what the docs say
 - For monorepos with multiple frameworks, run once per framework and merge the output
-- This skill pairs well with `/premium-core:claude-md-improver` for full CLAUDE.md optimization
+- This skill pairs well with `npx skills use anthropics/claude-plugins-official@claude-md-improver` for full CLAUDE.md optimization

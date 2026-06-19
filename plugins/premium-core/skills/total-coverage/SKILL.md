@@ -577,7 +577,7 @@ Every module should show 100/100/100/100 (statements/branches/functions/lines). 
 ## Integration with other skills
 
 - Use with `tdd-workflow` for the RED-GREEN-REFACTOR cycle
-- Use with `test-driven-development` for the discipline layer
+- Use with `npx skills use obra/superpowers@test-driven-development` for the discipline layer
 - Use with `coverage` for initial gap analysis before applying this skill
 - Use with `vitest-testing-patterns` for property-based test generation (fast-check integration)
 - Pair mutation testing (Stryker) with CI enforcement to gate on test quality, not just line count

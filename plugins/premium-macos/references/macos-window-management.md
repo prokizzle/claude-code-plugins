@@ -172,5 +172,5 @@ struct MyApp: App {
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-26-ref` — WindowGroup APIs, window modifiers, MenuBarExtra
-- `axiom-liquid-glass` — Sidebar/inspector glass behavior, toolbar glass
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — WindowGroup APIs, window modifiers, MenuBarExtra
+- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Sidebar/inspector glass behavior, toolbar glass

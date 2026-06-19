@@ -14,7 +14,7 @@ Ask the user:
 
 ### 0.2 Brainstorm
 
-Invoke `/linear-superpowers brainstorming` with the idea context. Explore:
+Invoke `npx skills use Finesssee/linear-cli@brainstorming` with the idea context. Explore:
 - Value proposition clarity
 - Competitive positioning
 - Feature prioritization (MVP scope)
@@ -24,7 +24,7 @@ Use thinking-graph MCP to map the idea space and surface non-obvious connections
 
 ### 0.3 Product Marketing Foundation
 
-Invoke `product-marketing-context` to establish:
+Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish:
 - Positioning statement
 - Audience segments
 - Brand voice and personality
@@ -36,7 +36,7 @@ Save to `.premium/research/product-context.json`.
 
 ### 1.1 Market Research
 
-Invoke `/premium-core research` with the product context. This produces:
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the product context. This produces:
 - Competitor analysis (tech stacks, Lighthouse scores, design patterns)
 - Pricing benchmarks for the category
 - Design inspiration from top performers
@@ -134,13 +134,13 @@ Rules:
 - Default to Vercel for the frontend unless compliance/network constraints force AWS hosting.
 - Prefer the simplest efficient backend pairing with Vercel; don't force a Vercel-only solution if Firebase, Supabase, or AWS is cleaner.
 - Prefer Firebase before AWS when both solve the problem and there is no strong relational/compliance reason to choose otherwise.
-- If the user explicitly wants a TanStack-centered platform or asks about TanStack Start, invoke `/premium-web tanstack full` before the implementation phases so the framework choice stays deliberate.
+- If the user explicitly wants a TanStack-centered platform or asks about TanStack Start, invoke `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before the implementation phases so the framework choice stays deliberate.
 
 ## Phase 2: Design Direction
 
 ### 2.1 Visual Identity
 
-Use `/premium-web design` (reads `references/web/design.md`) to establish:
+Use `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (design mode) (reads `references/web/design.md`) to establish:
 - Color palette (light + dark mode) via BM25 design search
 - Typography selection (Google Fonts via `google-font-downloader`)
 - Border radius philosophy
@@ -201,9 +201,9 @@ Establish icon direction with better-icons MCP — pick ONE collection.
 ### 3.1 Infrastructure
 
 Delegate to the chosen framework's init:
-- **Next.js:** invoke `/premium-web nextjs init`
-- **React Router:** invoke `/premium-web react-router init`
-- **Astro:** invoke `/premium-web astro init`
+- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (init mode)
+- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (init mode)
+- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (init mode)
 - **Both:** invoke the app framework init first (Next.js or React Router), then astro init as a separate package if needed
 
 **Gate:** Verify build succeeds.
@@ -211,18 +211,18 @@ Delegate to the chosen framework's init:
 ### 3.2 Configure
 
 Delegate to the chosen framework's configure:
-- **Next.js:** invoke `/premium-web nextjs configure`
-- **React Router:** invoke `/premium-web react-router configure`
-- **Astro:** invoke `/premium-web astro configure`
+- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (configure mode)
+- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (configure mode)
+- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mode)
 
 **Gate:** Verify build still succeeds.
 
 ### 3.3 Create (Design System + Components)
 
 Delegate to the chosen framework's create:
-- **Next.js:** invoke `/premium-web nextjs create`
-- **React Router:** invoke `/premium-web react-router create`
-- **Astro:** invoke `/premium-web astro create`
+- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (create mode)
+- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (create mode)
+- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (create mode)
 
 The create workflow now uses Tailwind UI references (integrated in last update). It will:
 1. Read the selected reference components, from the user's own Tailwind UI license if they have one
@@ -236,9 +236,9 @@ The create workflow now uses Tailwind UI references (integrated in last update).
 ### 3.4 Refactor
 
 If upgrading an existing project:
-- **Next.js:** invoke `/premium-web nextjs refactor`
-- **React Router:** invoke `/premium-web react-router refactor`
-- **Astro:** invoke `/premium-web astro refactor`
+- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (refactor mode)
+- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (refactor mode)
+- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode)
 
 **Gate:** Verify build succeeds. User reviews refactored code.
 
@@ -246,8 +246,8 @@ If upgrading an existing project:
 
 If the product needs backend services:
 - First confirm the primary backend path: **Firebase / Supabase / AWS / custom**.
-- Invoke `/premium-web api full` for brainstorm + chain
-- Or invoke specific services: `/premium-web api notifications`, `/premium-web api auth`, etc.
+- Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@api` (full mode) for brainstorm + chain
+- Or invoke specific services: `npx skills use feeling-mindful/feeling-mindful-plugins@api` (notifications mode), `npx skills use feeling-mindful/feeling-mindful-plugins@api` (auth mode), etc.
 
 ## Phase 4: Marketing + Growth
 
@@ -260,19 +260,19 @@ Write all marketing copy using product-marketing-context as foundation:
 - CTA copy
 - Error messages and empty states
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 ### 4.2 CRO Sequence
 
-Default to `/premium-core growth` after product direction is stable so the full `marketing-skills` surface is considered.
+Default to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) after product direction is stable so the full `marketing-skills` surface is considered.
 
 At minimum, ensure the growth pass considers the relevant categories for the product:
-- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
-- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
-- **Measurement:** `analytics-tracking`, `ab-test-setup`
-- **Retention + loops:** `churn-prevention`, `referral-program`
-- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
-- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`
+- **Foundation + copy:** `npx skills use coreyhaines31/marketingskills@product-marketing-context`, `npx skills use coreyhaines31/marketingskills@copywriting`, `npx skills use coreyhaines31/marketingskills@copy-editing`, `npx skills use blader/humanizer@humanizer`, `npx skills use coreyhaines31/marketingskills@marketing-psychology`
+- **Conversion core:** `npx skills use coreyhaines31/marketingskills@page-cro`, `npx skills use coreyhaines31/marketingskills@form-cro`, `npx skills use coreyhaines31/marketingskills@signup-flow-cro`, `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, `npx skills use coreyhaines31/marketingskills@popup-cro`, `npx skills use coreyhaines31/marketingskills@pricing-strategy`
+- **Measurement:** `npx skills use coreyhaines31/marketingskills@analytics-tracking`, `npx skills use coreyhaines31/marketingskills@ab-test-setup`
+- **Retention + loops:** `npx skills use coreyhaines31/marketingskills@churn-prevention`, `npx skills use coreyhaines31/marketingskills@referral-program`
+- **SEO + discovery:** `npx skills use coreyhaines31/marketingskills@content-strategy`, `npx skills use coreyhaines31/marketingskills@seo-audit`, `npx skills use coreyhaines31/marketingskills@ai-seo`, `npx skills use coreyhaines31/marketingskills@site-architecture`, `npx skills use coreyhaines31/marketingskills@schema-markup`, `npx skills use coreyhaines31/marketingskills@programmatic-seo`, `npx skills use coreyhaines31/marketingskills@competitor-alternatives`
+- **Distribution + revenue ops:** `npx skills use coreyhaines31/marketingskills@email-sequence`, `npx skills use coreyhaines31/marketingskills@lead-magnets`, `npx skills use coreyhaines31/marketingskills@paid-ads`, `npx skills use coreyhaines31/marketingskills@ad-creative`, `npx skills use coreyhaines31/marketingskills@social-content`, `npx skills use coreyhaines31/marketingskills@cold-email`, `npx skills use coreyhaines31/marketingskills@free-tool-strategy`, `npx skills use coreyhaines31/marketingskills@marketing-ideas`, `npx skills use coreyhaines31/marketingskills@sales-enablement`, `npx skills use coreyhaines31/marketingskills@revops`
 
 ### 4.3 Email Marketing
 
@@ -284,7 +284,7 @@ Set up Resend + React Email for:
 
 ### 4.4 Launch Strategy
 
-Invoke the `launch-strategy` skill for phased rollout plan:
+Invoke the `npx skills use coreyhaines31/marketingskills@launch-strategy` for phased rollout plan:
 - Pre-launch (waitlist, beta)
 - Launch day (Product Hunt, social, email blast)
 - Post-launch (iteration, growth loops)
@@ -302,9 +302,9 @@ Set up monitoring:
 ### 5.2 Final Audit
 
 Invoke the chosen framework's audit:
-- **Next.js:** invoke `/premium-web nextjs audit`
-- **React Router:** invoke `/premium-web react-router audit`
-- **Astro:** invoke `/premium-web astro audit`
+- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode)
+- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (audit mode)
+- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode)
 
 ### 5.3 Launch Checklist
 

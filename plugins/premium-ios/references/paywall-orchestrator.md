@@ -69,7 +69,7 @@ asc_api() {
 
 ### 1.1 Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill first. This file provides:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` first. This file provides:
 - Target audience and personas
 - Competitive landscape and pricing benchmarks
 - Value propositions and differentiation
@@ -77,7 +77,7 @@ Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-m
 
 ### 1.2 Pricing Strategy
 
-Invoke `/pricing-strategy` skill with the product marketing context. Capture decisions for:
+Invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` with the product marketing context. Capture decisions for:
 
 | Decision | Example |
 |----------|---------|
@@ -90,7 +90,7 @@ Invoke `/pricing-strategy` skill with the product marketing context. Capture dec
 
 ### 1.3 Paywall CRO
 
-Invoke `/paywall-upgrade-cro` skill to define:
+Invoke `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` to define:
 - Trigger points (feature gate, usage limit, trial expiration)
 - Paywall screen layout and copy
 - Social proof elements
@@ -339,7 +339,7 @@ Build `StoreManager` following `${CLAUDE_PLUGIN_ROOT}/references/storekit-config
 
 Register in Factory container as `.singleton`.
 
-Invoke `axiom-in-app-purchases` skill for StoreKit 2 best practices.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-in-app-purchases` for StoreKit 2 best practices.
 
 ### 3.3 Paywall View
 
@@ -361,14 +361,14 @@ Reference `${CLAUDE_PLUGIN_ROOT}/references/storekit-config.md` for the PaywallV
 
 ### 3.4 Accessibility
 
-Invoke `axiom-ios-accessibility` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility`:
 - VoiceOver reads pricing clearly
 - Plan comparison table is navigable
 - Purchase button states (loading, disabled, error) announced
 
 ### 3.5 Churn Prevention
 
-Invoke `/churn-prevention` skill to build cancel flow alongside paywall:
+Invoke `npx skills use coreyhaines31/marketingskills@churn-prevention` to build cancel flow alongside paywall:
 - Cancellation survey
 - Save offers (discount, pause, downgrade)
 - Win-back timing

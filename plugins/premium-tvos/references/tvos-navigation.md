@@ -2,11 +2,11 @@
 
 Navigation architecture for Apple TV apps. The dominant pattern is horizontal shelves within a tab-based container.
 
-> **Axiom skill:** `axiom-tvos` — invoke for WWDC navigation examples and Apple TV HIG deep dives.
+> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for WWDC navigation examples and Apple TV HIG deep dives.
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. Navigation decisions depend on:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. Navigation decisions depend on:
 - **Content catalog size** — small catalogs use simple grids; large catalogs need shelves + sections
 - **User workflows** — persona journeys determine tab structure and navigation depth
 - **Competitive patterns** — how competitor tvOS apps organize content

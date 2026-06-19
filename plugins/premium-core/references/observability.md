@@ -66,9 +66,9 @@ For each ✗ or ⚠ item, provide a specific remediation action. Delegate to the
 
 | Platform | Fix |
 |----------|-----|
-| iOS missing/partial | Invoke `sentry-cocoa-sdk` skill. Add `sentry-cocoa` via SPM; call `SentrySDK.start { $0.dsn = "..." }` in `App.init` or `AppDelegate.application(_:didFinishLaunchingWithOptions:)`. |
-| Android missing/partial | Invoke `sentry-sdk-setup` skill with Android context. Add `io.sentry:sentry-android` to `libs.versions.toml`; add `<meta-data android:name="io.sentry.dsn" android:value="..."/>` to `AndroidManifest.xml`. |
-| Web missing/partial | Invoke `sentry-sdk-setup` skill with framework context (Next.js / RR7 / Astro). Run `npx @sentry/wizard@latest -i nextjs` (or equivalent) and confirm `sentry.client.config.ts` is generated. |
+| iOS missing/partial | Invoke `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk`. Add `sentry-cocoa` via SPM; call `SentrySDK.start { $0.dsn = "..." }` in `App.init` or `AppDelegate.application(_:didFinishLaunchingWithOptions:)`. |
+| Android missing/partial | Invoke `npx skills use getsentry/sentry-for-ai@sentry-sdk-setup` with Android context. Add `io.sentry:sentry-android` to `libs.versions.toml`; add `<meta-data android:name="io.sentry.dsn" android:value="..."/>` to `AndroidManifest.xml`. |
+| Web missing/partial | Invoke `npx skills use getsentry/sentry-for-ai@sentry-sdk-setup` with framework context (Next.js / RR7 / Astro). Run `npx @sentry/wizard@latest -i nextjs` (or equivalent) and confirm `sentry.client.config.ts` is generated. |
 
 ### Analytics
 
@@ -90,7 +90,7 @@ For each ✗ or ⚠ item, provide a specific remediation action. Delegate to the
 
 | Platform | Fix |
 |----------|-----|
-| iOS missing/partial | Invoke `axiom-ios-performance` skill. Set `tracesSampleRate = 0.2` in `SentrySDK.start`; add `MetricKit` subscriber for hang and CPU diagnostics. |
+| iOS missing/partial | Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance`. Set `tracesSampleRate = 0.2` in `SentrySDK.start`; add `MetricKit` subscriber for hang and CPU diagnostics. |
 | Android missing | Add `firebase-perf` to Gradle and ensure `google-services.json` is present, or set `tracesSampleRate` in Sentry Android options. |
 | Web missing | Install `@vercel/speed-insights` and add `<SpeedInsights />` to the root layout; add `web-vitals` reporter calling `sendToAnalytics` on each metric. |
 
@@ -161,10 +161,10 @@ For each ⚠ or ✗ finding, the specific fix command or skill invocation:
 
 | Finding | Fix With |
 |---------|----------|
-| iOS error tracking missing | `sentry-cocoa-sdk` skill |
-| iOS performance missing | `axiom-ios-performance` skill |
-| Android error tracking missing/partial | `sentry-sdk-setup` skill (Android context) |
-| Web error tracking missing | `sentry-sdk-setup` skill (framework context) |
+| iOS error tracking missing | `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk` |
+| iOS performance missing | `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance` |
+| Android error tracking missing/partial | `npx skills use getsentry/sentry-for-ai@sentry-sdk-setup` (Android context) |
+| Web error tracking missing | `npx skills use getsentry/sentry-for-ai@sentry-sdk-setup` (framework context) |
 | Analytics missing (any platform) | `posthog:instrument-integration` or `posthog:instrument-product-analytics` |
 | No cross-platform Sentry org | Create org at sentry.io; add per-platform projects |
 | No shared PostHog project | Create project at posthog.com; add `platform` property to all events |

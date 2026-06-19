@@ -1,6 +1,6 @@
 # Next.js Research
 
-Platform-specific research that wraps `/premium-core research` with Next.js/web context.
+Platform-specific research that wraps `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with Next.js/web context.
 
 ## Step 1: Gather Web Context
 
@@ -31,7 +31,7 @@ Generate a **version manifest** pinning all dependencies with verified versions.
 
 ## Step 3: Augment Research Queries
 
-Add Next.js-specific context to research prompts before delegating to `/premium-core research`:
+Add Next.js-specific context to research prompts before delegating to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode):
 
 | Query Type | Web Augmentation |
 |-----------|-----------------|
@@ -43,7 +43,7 @@ Add Next.js-specific context to research prompts before delegating to `/premium-
 
 ## Step 4: Delegate to Core
 
-Invoke run `/premium-core research` with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
+Invoke run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
 ## Step 5: Web-Specific Post-Processing
 

@@ -24,7 +24,7 @@ Read `references/web/stack-selection-matrix.md` before proceeding.
 
 ## Phase 1: Research
 
-If recent research is not already present, run `/premium-web react-router research`.
+If recent research is not already present, run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (research mode).
 
 This should produce:
 - competitor patterns
@@ -50,29 +50,29 @@ Present a plan using only the necessary verbs:
 
 ## Phase 3: Init
 
-Run `/premium-web react-router init` for missing foundation.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (init mode) for missing foundation.
 
 Gate: verify the app builds before moving on.
 
 ## Phase 4: Configure + Refactor
 
-Run `/premium-web react-router configure` for environment, auth, data, hosting, integrations, and observability.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (configure mode) for environment, auth, data, hosting, integrations, and observability.
 
-Run `/premium-web react-router refactor` for route modules, loader/action design, Query usage, and Zustand cleanup.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (refactor mode) for route modules, loader/action design, Query usage, and Zustand cleanup.
 
 Gate: user reviews major architecture changes.
 
 ## Phase 5: Create
 
-Run `/premium-web react-router create` for the premium design system, app shell polish, dense table/form UX, motion, and icons.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (create mode) for the premium design system, app shell polish, dense table/form UX, motion, and icons.
 
 If growth surfaces are needed, invoke the relevant marketing skills directly after product direction is stable.
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 ## Phase 6: Audit
 
-Run `/premium-web react-router audit`.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (audit mode).
 
 Check:
 - routing correctness

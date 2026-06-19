@@ -14,7 +14,7 @@ Before starting, verify:
 
 ## Step 1: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`. This gathers:
 1. **App name** — what's the product called?
 2. **Category** — what space is it in? (fitness, health, productivity, etc.)
 3. **Description** — one sentence: what does it do?
@@ -103,7 +103,7 @@ This includes: design tokens, complication templates, glance layouts, haptic map
 
 ## Step 8: Growth
 
-Invoke `/premium-core growth` for CRO sequence.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 **Skip if:** The companion iOS app already handles all monetization and growth. Watch apps that are pure utility extensions of the iOS app typically don't need their own growth flows.
 
@@ -114,7 +114,7 @@ Run growth only if:
 
 ## Step 9: Reasoning Makeover
 
-Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass.
 
 Watch-specific humanize rules:
 - Max 20 characters per label

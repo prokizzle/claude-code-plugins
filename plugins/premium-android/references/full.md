@@ -111,17 +111,17 @@ This is the longest step — design system, animations, typography, icons, paywa
 
 ## Step 8: Growth
 
-Invoke `/premium-core growth` for CRO sequence.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
 ## Step 9: Reasoning Makeover
 
-Invoke `/premium-core reasoning makeover` for comprehensive anti-AI quality pass across all categories. Falls back to `/premium-core humanize` if reasoning makeover unavailable.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass across all categories. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if reasoning makeover unavailable.
 
 ## Step 10: Screenshots
 
-Invoke `/premium-core screenshots` to capture and upload Play Store screenshots.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload Play Store screenshots.
 
 Reference `${CLAUDE_PLUGIN_ROOT}/references/screenshots-capture.md` for the full workflow:
 - Add Compose screenshot tests for key screens

@@ -131,7 +131,7 @@ Recommendations:
 
 ## Step 7: Makeover Mode (when invoked via reasoning makeover)
 
-If this audit was invoked through `/premium-core reasoning makeover`:
+If this audit was invoked through `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode):
 1. Auto-fix all findings per the shared detection rules' auto-fix behavior
 2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
 3. Record all findings and fixes in thinking-graph

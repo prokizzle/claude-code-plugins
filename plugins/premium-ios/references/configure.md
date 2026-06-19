@@ -40,7 +40,7 @@ If capabilities need work:
 - Create/update `.entitlements` file
 - Register in Tuist config
 
-For full notification architecture (provider selection, local notifications, rich push, notification service extensions), run `/premium-ios notifications`.
+For full notification architecture (provider selection, local notifications, rich push, notification service extensions), run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (notifications mode).
 
 ### Notification Service Extension Target
 

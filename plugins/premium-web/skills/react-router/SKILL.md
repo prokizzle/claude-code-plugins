@@ -47,4 +47,4 @@ Present to the user:
 4. Prefer TanStack Query for server state; add Table/Form/Virtual only if the product is data-dense enough to justify them
 5. Use Zustand only for shared client workflow/UI state, never as the primary server-data store
 6. Before provider-specific mutation (Vercel, AWS, Firebase/gcloud, Supabase, Neon, Sentry), read `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md` and authenticate/discover context first.
-7. For research, delegate to `/premium-core research`
+7. For research, delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode)

@@ -167,8 +167,8 @@ Add notification architecture rules to the project CLAUDE.md:
 
 After implementation:
 
-- If entitlements were not already configured, tell the user: "Run `/premium-ios configure` to verify all entitlements and capabilities are properly set up."
-- The `/premium-ios full` orchestrator will invoke this skill as part of the full premium transformation flow.
+- If entitlements were not already configured, tell the user: "Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (configure mode) to verify all entitlements and capabilities are properly set up."
+- The `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (full mode) orchestrator will invoke this skill as part of the full premium transformation flow.
 - Verify the notification system works:
   - Local notification fires on simulator
   - Permission prompt appears correctly

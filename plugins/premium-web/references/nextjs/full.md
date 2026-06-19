@@ -21,7 +21,7 @@ Verify MCP connections: `thinking-graph`, `context7`, `next-devtools`, `better-i
 - Prefer Firebase before AWS when both solve the product and Firebase is materially simpler
 - Prefer Supabase/Postgres-first stacks when relational modeling and SQL workflows are central
 - Prefer the simplest efficient architecture over a Vercel-only design
-- If the team explicitly wants a TanStack-first platform, run `/premium-web tanstack full` before Phase 2 so the framework choice stays deliberate
+- If the team explicitly wants a TanStack-first platform, run `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before Phase 2 so the framework choice stays deliberate
 
 ## Phase 0: App Context + Discovery
 
@@ -45,8 +45,8 @@ Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.
 
 ## Phase 0.5: Product Vision + Nova Assets
 
-Invoke `product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `/linear-superpowers brainstorming` for product vision exploration.
+Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
+Invoke `npx skills use Finesssee/linear-cli@brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero image, OG images) — see `references/nextjs/nova-assets.md`.
@@ -56,7 +56,7 @@ Establish iconography direction: better-icons MCP for standard UI icons, Nova fo
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-web nextjs research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (research mode) with app context. This:
 - Runs competitor analysis with web-specific augmentation
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -103,41 +103,41 @@ Proceed? [yes / adjust plan]
 
 ## Phase 2: Init
 
-Run `/premium-web nextjs init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `turbo build` succeeds before continuing.
 
 ## Phase 3: Configure + Refactor
 
-Run `/premium-web nextjs configure` for any `⚠ needs-work` configuration items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
-Run `/premium-web nextjs refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Phase 4: Create + Growth
 
-Run `/premium-web nextjs create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (create mode) for all `✗ missing` creative elements.
 
 This is the longest phase — design system, animations, typography, icons, pricing page.
 
 **Gate:** User reviews recorded design decisions and visual output.
 
-Default to `/premium-core growth` once the product direction, pricing posture, and design system are stable.
+Default to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) once the product direction, pricing posture, and design system are stable.
 
 For Next.js products, make sure the growth pass considers the full relevant `marketing-skills` surface:
-- **Foundation + copy:** `product-marketing-context`, `copywriting`, `copy-editing`, `humanizer`, `marketing-psychology`
-- **Conversion core:** `page-cro`, `form-cro`, `signup-flow-cro`, `onboarding-cro`, `paywall-upgrade-cro`, `popup-cro`, `pricing-strategy`
-- **Measurement:** `analytics-tracking`, `ab-test-setup`
-- **Retention + loops:** `churn-prevention`, `referral-program`
-- **SEO + discovery:** `content-strategy`, `seo-audit`, `ai-seo`, `site-architecture`, `schema-markup`, `programmatic-seo`, `competitor-alternatives`
-- **Distribution + revenue ops:** `email-sequence`, `lead-magnets`, `paid-ads`, `ad-creative`, `social-content`, `cold-email`, `free-tool-strategy`, `marketing-ideas`, `sales-enablement`, `revops`, `launch-strategy`
+- **Foundation + copy:** `npx skills use coreyhaines31/marketingskills@product-marketing-context`, `npx skills use coreyhaines31/marketingskills@copywriting`, `npx skills use coreyhaines31/marketingskills@copy-editing`, `npx skills use blader/humanizer@humanizer`, `npx skills use coreyhaines31/marketingskills@marketing-psychology`
+- **Conversion core:** `npx skills use coreyhaines31/marketingskills@page-cro`, `npx skills use coreyhaines31/marketingskills@form-cro`, `npx skills use coreyhaines31/marketingskills@signup-flow-cro`, `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, `npx skills use coreyhaines31/marketingskills@popup-cro`, `npx skills use coreyhaines31/marketingskills@pricing-strategy`
+- **Measurement:** `npx skills use coreyhaines31/marketingskills@analytics-tracking`, `npx skills use coreyhaines31/marketingskills@ab-test-setup`
+- **Retention + loops:** `npx skills use coreyhaines31/marketingskills@churn-prevention`, `npx skills use coreyhaines31/marketingskills@referral-program`
+- **SEO + discovery:** `npx skills use coreyhaines31/marketingskills@content-strategy`, `npx skills use coreyhaines31/marketingskills@seo-audit`, `npx skills use coreyhaines31/marketingskills@ai-seo`, `npx skills use coreyhaines31/marketingskills@site-architecture`, `npx skills use coreyhaines31/marketingskills@schema-markup`, `npx skills use coreyhaines31/marketingskills@programmatic-seo`, `npx skills use coreyhaines31/marketingskills@competitor-alternatives`
+- **Distribution + revenue ops:** `npx skills use coreyhaines31/marketingskills@email-sequence`, `npx skills use coreyhaines31/marketingskills@lead-magnets`, `npx skills use coreyhaines31/marketingskills@paid-ads`, `npx skills use coreyhaines31/marketingskills@ad-creative`, `npx skills use coreyhaines31/marketingskills@social-content`, `npx skills use coreyhaines31/marketingskills@cold-email`, `npx skills use coreyhaines31/marketingskills@free-tool-strategy`, `npx skills use coreyhaines31/marketingskills@marketing-ideas`, `npx skills use coreyhaines31/marketingskills@sales-enablement`, `npx skills use coreyhaines31/marketingskills@revops`, `npx skills use coreyhaines31/marketingskills@launch-strategy`
 
 Skips any already-completed marketing steps. Uses research data for personalization.
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `/premium-core humanize` if makeover is not available. All visuals Nova-generated.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available. All visuals Nova-generated.
 
 Email marketing setup: Resend + React Email for transactional and drip campaigns. See `references/nextjs/email-marketing.md`.
 
@@ -164,9 +164,9 @@ Final checklist before shipping:
 - **CI/CD:** preview deployments per PR, staging environment configured
 - **CMS:** Content Link + draft mode verified
 - **Realtime:** cache invalidation and live updates verified (if applicable)
-- **Launch:** invoke the `launch-strategy` skill for phased rollout plan
+- **Launch:** invoke the `npx skills use coreyhaines31/marketingskills@launch-strategy` for phased rollout plan
 
-Run `/premium-web nextjs audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

@@ -130,7 +130,7 @@ linear-cli triage claim <ID> --quiet --no-pager
 
 ### Step 3: Brainstorm into a Spec
 
-For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **`/linear-superpowers brainstorming`** — not a full design process, but enough to produce:
+For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **`npx skills use Finesssee/linear-cli@brainstorming`** — not a full design process, but enough to produce:
 
 1. **Title** with proper `[Type]` prefix
 2. **Background** — why this issue exists, what problem it solves
@@ -201,7 +201,7 @@ linear-cli issues comment <ISSUE_ID> --body "Execution notes: <notes>"
 ### Step 5: Size Check
 
 If the brainstormed spec reveals the issue is too large for a single branch/PR:
-1. Use **`/linear-superpowers linear-cowork`** to decompose into sub-issues
+1. Use **`npx skills use Finesssee/linear-cli@linear-cowork`** to decompose into sub-issues
 2. Set parent relationships: `linear-relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
 3. Set the parent to an appropriate status
 

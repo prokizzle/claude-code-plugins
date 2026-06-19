@@ -52,4 +52,4 @@ Present to the user:
 
 1. Read the matched path above (`references/` for most commands, `skills/pr-fix-all/SKILL.md` for `pr-fix-all`)
 2. Follow its instructions exactly
-3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `/premium-web:api notifications`")
+3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `npx skills use feeling-mindful/feeling-mindful-plugins@api` (notifications mode)")

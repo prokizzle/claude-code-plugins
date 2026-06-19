@@ -17,7 +17,7 @@ Missing infrastructure:
 
 Already exists:
   output-mode:        ✓ hybrid mode configured
-  islands-hydration:  ⚠ (run `/premium-web astro configure` to fix)
+  islands-hydration:  ⚠ (run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```
@@ -126,7 +126,7 @@ Create a sample content file in `src/content/blog/` to verify the pipeline.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — placeholder tokens. Actual design choices are made by running `/premium-web astro create`.
+Create the **scaffold only** — placeholder tokens. Actual design choices are made by running `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (create mode).
 
 In `src/styles/app.css`:
 ```css

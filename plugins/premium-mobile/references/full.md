@@ -17,7 +17,7 @@ Brownfield -> run /premium-mobile brownfield first, then return here
 
 ## Step 1: Product Marketing Context
 
-Check .agents/product-marketing-context.md. If missing, invoke /product-marketing-context.
+Check .agents/product-marketing-context.md. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`.
 
 ## Step 2: Research
 

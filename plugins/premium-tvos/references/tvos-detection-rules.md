@@ -2,7 +2,7 @@
 
 Detection signals for each area. Used by all verb skills (init, create, refactor, audit) to classify project state.
 
-> **Axiom skill:** `axiom-tvos` — invoke for deeper analysis when detection signals are ambiguous.
+> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for deeper analysis when detection signals are ambiguous.
 
 ## How to Use
 

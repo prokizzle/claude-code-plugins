@@ -53,9 +53,9 @@ For each ✗ or ⚠ gap, delegate to the appropriate skill. Present the plan to 
 
 | Gap | Skill to Invoke | Action |
 |-----|----------------|--------|
-| Missing unit test framework | `axiom-ios-testing` or `axiom-swift-testing` | Add Swift Testing targets and example tests |
-| Missing UI tests | `axiom-xctest-automation` | Add XCUITest target and baseline flow test |
-| Coverage not enabled | `axiom-ios-testing` | Enable code coverage in scheme, set threshold |
+| Missing unit test framework | `npx skills use CharlesWiltgen/Axiom@axiom-ios-testing` or `npx skills use CharlesWiltgen/Axiom@axiom-swift-testing` | Add Swift Testing targets and example tests |
+| Missing UI tests | `npx skills use CharlesWiltgen/Axiom@axiom-xctest-automation` | Add XCUITest target and baseline flow test |
+| Coverage not enabled | `npx skills use CharlesWiltgen/Axiom@axiom-ios-testing` | Enable code coverage in scheme, set threshold |
 | CI not configured | (inline below) | Add GitHub Actions workflow step |
 
 ### Android Gaps

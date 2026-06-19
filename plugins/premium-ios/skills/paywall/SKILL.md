@@ -11,7 +11,7 @@ All reference docs live in this plugin's directory. Use `${CLAUDE_PLUGIN_ROOT}` 
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/paywall-orchestrator.md` and follow its 4-phase workflow exactly:
 
-1. **Phase 1: Pricing Strategy** — invoke `/pricing-strategy` + `/paywall-upgrade-cro`, record decisions
+1. **Phase 1: Pricing Strategy** — invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` + `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, record decisions
 2. **Phase 2: ASC Setup** — create subscription group, subscriptions, localizations, offers via ASC API
 3. **Phase 3: StoreKit & Code** — `.storekit` config, StoreManager, PaywallView with MVI
 4. **Phase 4: Screenshots** — capture paywall screenshots with fastlane, upload to ASC
@@ -24,7 +24,7 @@ Requires `APP_STORE_CONNECT_API_KEY_*` env vars configured. See the reference do
 
 ## Cross-Plugin Dependencies
 
-- **marketing-skills**: `/pricing-strategy`, `/paywall-upgrade-cro`, `/churn-prevention`
+- **marketing-skills**: `npx skills use coreyhaines31/marketingskills@pricing-strategy`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, `npx skills use coreyhaines31/marketingskills@churn-prevention`
 - **premium-core**: Context7 for ASC API docs
 - **premium-ios**: `references/storekit-config.md`, `references/screenshots-capture.md`
-- **Axiom**: `axiom-in-app-purchases`, `axiom-ios-accessibility`
+- **Axiom**: `npx skills use CharlesWiltgen/Axiom@axiom-in-app-purchases`, `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility`

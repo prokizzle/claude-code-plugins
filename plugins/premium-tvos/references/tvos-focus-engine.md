@@ -2,11 +2,11 @@
 
 Comprehensive reference for focus-based interaction on Apple TV. tvOS has NO touch — everything is driven by the focus engine and Siri Remote.
 
-> **Axiom skill:** `axiom-tvos` — invoke for deeper focus engine questions and WWDC session references.
+> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for deeper focus engine questions and WWDC session references.
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. Focus engine decisions depend on:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. Focus engine decisions depend on:
 - **Content type** — media, games, commerce, utilities drive different focus patterns
 - **Navigation depth** — persona workflows determine how many focus layers are needed
 - **Competitive landscape** — how do competitor tvOS apps handle focus?

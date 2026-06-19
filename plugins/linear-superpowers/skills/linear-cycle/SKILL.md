@@ -60,7 +60,7 @@ digraph cycle {
     "0. Sprint Status" [shape=box];
     "1. Clear Triage" [shape=box];
     "Triage empty?" [shape=diamond];
-    "Invoke /linear-triage" [shape=box];
+    "Invoke npx skills use Finesssee/linear-cli@linear-triage" [shape=box];
     "2. PR Health Check" [shape=box];
     "PRs need fix?" [shape=diamond];
     "Run pr-fix-all + rebase stale PRs" [shape=box];
@@ -83,8 +83,8 @@ digraph cycle {
     "0. Sprint Status" -> "1. Clear Triage";
     "1. Clear Triage" -> "Triage empty?";
     "Triage empty?" -> "2. PR Health Check" [label="yes"];
-    "Triage empty?" -> "Invoke /linear-triage" [label="no"];
-    "Invoke /linear-triage" -> "2. PR Health Check";
+    "Triage empty?" -> "Invoke npx skills use Finesssee/linear-cli@linear-triage" [label="no"];
+    "Invoke npx skills use Finesssee/linear-cli@linear-triage" -> "2. PR Health Check";
     "2. PR Health Check" -> "PRs need fix?";
     "PRs need fix?" -> "Run pr-fix-all + rebase stale PRs" [label="yes"];
     "PRs need fix?" -> "3. Advance In-Progress" [label="no"];
@@ -171,7 +171,7 @@ linear-cli triage list --team <TEAM_KEY> --output json --compact --fields identi
 
 **MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
 
-If items exist, invoke **`/linear-superpowers linear-triage`** before continuing. The cycle does not proceed past triage until the queue is empty.
+If items exist, invoke **`npx skills use Finesssee/linear-cli@linear-triage`** before continuing. The cycle does not proceed past triage until the queue is empty.
 
 ---
 
@@ -197,7 +197,7 @@ If `gt sync` surfaces conflicts, resolve them, then `gt continue`. Re-submit the
 
 **2c. Run pr-fix-all to heal CI failures and review feedback:**
 
-Invoke **`/premium-core:pr-fix-all`** — this resolves lint failures, test failures, and review comments across all open PRs.
+Invoke **`npx skills use feeling-mindful/feeling-mindful-plugins@pr-fix-all`** — this resolves lint failures, test failures, and review comments across all open PRs.
 
 **2d. Rebase stale PRs:**
 
@@ -251,7 +251,7 @@ linear-relations list <ID> --output json --compact --no-pager
 |-----------|--------|
 | PR merged and tests pass | `linear-cli done` (if on branch) or `linear-cli issues update <ID> --state done --quiet`; add sync comment |
 | PR open, CI passing, approved | Merge the PR; move to **Done** |
-| PR open, has review feedback (changes requested) | Invoke **`/linear-superpowers receiving-code-review`** to process the feedback, apply fixes, then re-check |
+| PR open, has review feedback (changes requested) | Invoke **`npx skills use Finesssee/linear-cli@receiving-code-review`** to process the feedback, apply fixes, then re-check |
 | PR open, CI failing | Already handled in Step 2 via pr-fix-all |
 | PR open, awaiting review | Leave In Progress; note it; continue |
 | No PR exists (expected to have one) | Flag with `needs-pr` label; add comment; leave In Progress |
@@ -264,7 +264,7 @@ After advancing all In Progress issues, summarize what moved to Done and what re
 
 ### Step 4: Groom Backlog
 
-Use **`/premium-core:reasoning`** combined with **auggie MCP** to groom the backlog before pulling new work. This ensures the queue reflects current context.
+Use **`npx skills use feeling-mindful/feeling-mindful-plugins@reasoning`** combined with **auggie MCP** to groom the backlog before pulling new work. This ensures the queue reflects current context.
 
 **4a. Fetch backlog issues:**
 ```bash
@@ -277,7 +277,7 @@ Dispatch a Haiku subagent to use `mcp__auggie__codebase-retrieval` to pull relev
 
 **4c. Run reasoning over backlog:**
 
-Invoke **`/premium-core:reasoning`** with the following inputs:
+Invoke **`npx skills use feeling-mindful/feeling-mindful-plugins@reasoning`** with the following inputs:
 - Current backlog issues (title, priority, labels, description)
 - Codebase context from auggie
 - Active projects list
@@ -335,7 +335,7 @@ linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --out
 3. Within same priority + project: issues that unblock others first (check with `relations list`)
 4. Otherwise: oldest first
 
-**Graphite stack detection (auto-trigger):** If `gt` is available (`which gt`), invoke **`/linear-superpowers graphite-workflow`** detect-stack on the selected issue before moving it to In Progress. This checks `linear-relations list <ID>` for a blocking chain in Todo state and presents it as a stack proposal. If the user confirms, pull ALL chain issues to In Progress as a batch. If declined or gt unavailable, proceed with single-issue flow.
+**Graphite stack detection (auto-trigger):** If `gt` is available (`which gt`), invoke **`npx skills use Finesssee/linear-cli@graphite-workflow`** detect-stack on the selected issue before moving it to In Progress. This checks `linear-relations list <ID>` for a blocking chain in Todo state and presents it as a stack proposal. If the user confirms, pull ALL chain issues to In Progress as a batch. If declined or gt unavailable, proceed with single-issue flow.
 
 **Move to In Progress immediately upon selection:**
 ```bash
@@ -372,8 +372,8 @@ Before executing, verify the issue is fully spec'd:
 Assess whether the issue is right-sized (single branch, single PR, clear scope).
 
 **If too large:**
-1. Invoke **`/linear-superpowers brainstorming`** to design the decomposition
-2. Create sub-issues via **`/linear-superpowers linear-cowork`**
+1. Invoke **`npx skills use Finesssee/linear-cli@brainstorming`** to design the decomposition
+2. Create sub-issues via **`npx skills use Finesssee/linear-cli@linear-cowork`**
 3. Set parent relationship: `linear-relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
 4. Update parent issue to reference sub-issues; move parent to Backlog
 5. Return to Step 6 — sub-issues are now in the queue
@@ -382,7 +382,7 @@ Assess whether the issue is right-sized (single branch, single PR, clear scope).
 
 ### Step 9: Reasoning — Approval Gate
 
-Before handing off to execution, invoke **`/premium-core:reasoning`** with:
+Before handing off to execution, invoke **`npx skills use feeling-mindful/feeling-mindful-plugins@reasoning`** with:
 - The selected issue (full description + acceptance criteria)
 - Current codebase context from auggie (fetch if not already fresh from Step 4)
 - Active projects and any related in-progress work
@@ -423,7 +423,7 @@ Present this packet to the user. If the cycle is already approved for low-risk w
 If Graphite stack was confirmed in Step 6 (gt available + chain detected):
 ```
 # Use graphite-workflow for stack branch creation (one gt create per issue in order)
-# See /linear-superpowers graphite-workflow Step 2
+# See npx skills use Finesssee/linear-cli@graphite-workflow Step 2
 mcp__graphite__run_gt_cmd(args: ["create", "-m", "<title> (<ID>)", "<ID>/<slug>"], ...)
 ```
 
@@ -435,8 +435,8 @@ linear-git checkout <ID>
 This creates and checks out a branch named after the issue (e.g., `feat/scw-123-fix-login`). If a branch already exists, it checks it out.
 
 **10b. Hand off to execution skill:**
-- **`/linear-superpowers subagent-driven-development`** (preferred — parallel subagents)
-- **`/linear-superpowers executing-plans`** (fallback — sequential)
+- **`npx skills use Finesssee/linear-cli@subagent-driven-development`** (preferred — parallel subagents)
+- **`npx skills use Finesssee/linear-cli@executing-plans`** (fallback — sequential)
 
 One issue = one branch = one PR. Do not combine.
 
@@ -458,7 +458,7 @@ This creates a GitHub PR with the Linear issue linked in the description. Use `-
 
 ### Step 11: Verify, Sync to Linear, and Pull Next
 
-**11a. Verification gate** — invoke **`/linear-superpowers verification-before-completion`** before claiming the issue is done. This enforces the iron law: no completion claims without fresh verification evidence. Run the project's test suite, check the build, and confirm acceptance criteria are met with actual output.
+**11a. Verification gate** — invoke **`npx skills use Finesssee/linear-cli@verification-before-completion`** before claiming the issue is done. This enforces the iron law: no completion claims without fresh verification evidence. Run the project's test suite, check the build, and confirm acceptance criteria are met with actual output.
 
 If verification fails, do NOT mark done — return to Step 10 to fix the issue.
 
@@ -548,7 +548,7 @@ Present a final summary to the user.
 | Check notifications | `linear-notifications list` | — |
 | Check triage | `linear-cli triage list --team <KEY>` | Haiku subagent |
 | List open PRs | `gh pr list --author @me --state open` | — |
-| Run pr-fix-all | `/premium-core:pr-fix-all` | — |
+| Run pr-fix-all | `npx skills use feeling-mindful/feeling-mindful-plugins@pr-fix-all` | — |
 | Rebase stale PR | `git fetch && git rebase && git push --force-with-lease` | — |
 | Detect issue from branch | `linear-workflow context --output json` | — |
 | Mark branch issue done | `linear-cli done` | `linear-cli issues update <ID> --state done` |
@@ -557,13 +557,13 @@ Present a final summary to the user.
 | Check blockers | `linear-relations list <ID>` | — |
 | List backlog | `linear-cli issues list --state backlog --sort priority` | Haiku subagent |
 | Fetch codebase context | `mcp__auggie__codebase-retrieval` | — |
-| Run reasoning | `/premium-core:reasoning` | — |
+| Run reasoning | `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` | — |
 | List projects | `linear-cli projects list` | Haiku subagent |
 | Project metrics | `linear-metrics project <ID>` | — |
 | Pull next Todo | `linear-cli issues list --state unstarted --sort priority` | Haiku subagent |
 | Move to In Progress | `linear-cli issues update <ID> --state started` | Haiku subagent |
 | Sync gt stacks | `gt sync` (if gt available) | — |
-| Detect Linear stack | `/linear-superpowers graphite-workflow` Step 1 | — |
+| Detect Linear stack | `npx skills use Finesssee/linear-cli@graphite-workflow` Step 1 | — |
 | Create stack branch | `mcp__graphite__run_gt_cmd(["create", ...])` | `linear-git checkout <ID>` |
 | Submit stack PRs | `mcp__graphite__run_gt_cmd(["submit", "--stack", "--no-interactive", "--no-edit"])` | `linear-pr <ID> --draft` |
 | Create issue branch (no stack) | `linear-git checkout <ID>` | `git checkout -b` |
