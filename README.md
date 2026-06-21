@@ -79,12 +79,7 @@ Several plugins bundle MCP servers that are automatically configured when the pl
 | premium-core | `context7` | npx | — | Library documentation lookup |
 | premium-core | `better-icons` | npx | — | Icon search and recommendations |
 | premium-core | `vibe-check` | npx | `GEMINI_API_KEY` | Architecture drift / vibe checks |
-| premium-core | `firecrawl` | npx | `FIRECRAWL_API_KEY` | Web crawling / extraction |
-| premium-core | `perplexity` | npx | `PERPLEXITY_API_KEY` | Web-grounded search & research |
 | premium-core | `coderabbitai` | npx | `GITHUB_PAT` | CodeRabbit PR review integration |
-| premium-core | `notebooklm` | npx | — | Google NotebookLM session research |
-| fireplexity | `fireplexity` | npx | `FIRECRAWL_API_KEY` | Firecrawl-powered research with citations |
-| fireplexity | `perplexity` | npx | `PERPLEXITY_API_KEY` | Perplexity fallback for the research chain |
 | premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling (21 tools) |
 | premium-ios | `aws-iam` | uvx | (AWS creds) | AWS IAM management |
 | font-tools | `font-mcp` | node | — | AI font advisor (bundled, requires build) |
@@ -98,9 +93,16 @@ it automatically — there is no plugin-side wiring.
 ```bash
 # In ~/.zshrc, ~/.bashrc, or your shell rc of choice:
 export GEMINI_API_KEY="..."
-export FIRECRAWL_API_KEY="..."
-export PERPLEXITY_API_KEY="pplx-..."
 export GITHUB_PAT="ghp_..."
+```
+
+Research is powered by [`parallel-cli`](https://parallel.ai) (a standalone CLI, not an MCP server).
+Install it and authenticate once:
+
+```bash
+npm i -g parallel-cli          # or: pipx install parallel-cli
+parallel-cli login             # device OAuth — or set: export PARALLEL_API_KEY="..."
+parallel-cli auth              # verify
 ```
 
 Then restart Claude Code so the new env reaches the spawned MCP children.
@@ -296,7 +298,7 @@ Every platform plugin delegates research to the shared core:
 /premium-core research
 ```
 
-Multi-provider research using Perplexity + Firecrawl — market analysis, competitor scanning, and platform-specific investigation. Called automatically by all `premium-*` plugins during their research phase.
+Web research via `parallel-cli` (`search` / `research run` / `extract` / `findall`) — market analysis, competitor scanning, and platform-specific investigation. Called automatically by all `premium-*` plugins during their research phase.
 
 ### Growth & Conversion Optimization
 

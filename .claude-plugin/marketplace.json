@@ -44,15 +44,14 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.22.1",
+      "version": "2.22.2",
       "category": "premium",
       "keywords": [
         "anti-ai",
         "makeover",
         "reasoning",
         "research",
-        "firecrawl",
-        "perplexity",
+        "parallel-cli",
         "growth",
         "cro",
         "audit",
@@ -63,21 +62,6 @@
         "vibe-check",
         "factory-droids",
         "screenshots"
-      ]
-    },
-    {
-      "name": "fireplexity",
-      "source": "./plugins/fireplexity",
-      "description": "Firecrawl-powered web search, Q&A, reasoning, and deep research with citations (use premium-core's perplexity MCP as fallback)",
-      "version": "0.2.2",
-      "category": "research",
-      "keywords": [
-        "firecrawl",
-        "perplexity",
-        "research",
-        "search",
-        "citations",
-        "mcp"
       ]
     },
     {
@@ -164,7 +148,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.3",
+      "version": "2.4.4",
       "category": "web",
       "keywords": [
         "nextjs",
@@ -200,7 +184,7 @@
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "category": "watchos",
       "keywords": [
         "watchos",

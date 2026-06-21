@@ -36,7 +36,7 @@ export const researchSchema = z.object({
   findings: z.array(findingSchema).optional().describe('Results to store (phase 2)'),
   // Options
   projectId: z.string().optional(),
-  scrapeUrls: z.array(z.string()).optional().describe('Specific URLs to scrape with Firecrawl'),
+  scrapeUrls: z.array(z.string()).optional().describe('Specific URLs to extract with `parallel-cli extract`'),
   recencyFilter: z.enum(['hour', 'day', 'week', 'month', 'year']).optional().describe('How recent results should be'),
   domainFilter: z.array(z.string()).optional().describe('Restrict to these domains'),
   notebookId: z.string().optional().describe('Specific NotebookLM notebook ID to query. If omitted, action plan will list notebooks first so the caller can pick the best match.'),
@@ -49,6 +49,39 @@ interface ActionStep {
   tool: string;
   description: string;
   args: Record<string, unknown>;
+}
+
+// parallel-cli is a shell CLI (run via Bash), not an MCP. Every research/scrape
+// step shells out to `parallel-cli`. Recency filters map to `--after-date`.
+const RECENCY_TO_DAYS: Record<string, number> = {
+  hour: 1,
+  day: 1,
+  week: 7,
+  month: 30,
+  year: 365,
+};
+
+function afterDateFor(recency?: string): string | undefined {
+  if (!recency) return undefined;
+  const days = RECENCY_TO_DAYS[recency];
+  if (!days) return undefined;
+  const d = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10); // YYYY-MM-DD
+}
+
+// Shell-quote a single argument so queries with spaces/quotes stay intact.
+function shq(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+function searchFlags(input: ResearchInput, recencyDefault?: string): string {
+  const flags: string[] = [];
+  const afterDate = afterDateFor(input.recencyFilter ?? recencyDefault);
+  if (afterDate) flags.push(`--after-date ${afterDate}`);
+  if (input.domainFilter?.length) {
+    flags.push(`--include-domains ${input.domainFilter.map(shq).join(',')}`);
+  }
+  return flags.length ? ` ${flags.join(' ')}` : '';
 }
 
 function buildGroundedSteps(input: ResearchInput): ActionStep[] {
@@ -100,96 +133,80 @@ function buildActionPlan(input: ResearchInput): ActionStep[] {
     return steps;
   }
 
-  // Choose Perplexity tool based on intent
+  // Choose the parallel-cli command based on intent.
+  // search → facts/quick; research run → deep multi-source/reasoning.
   switch (input.intent) {
     case 'fact_check':
       steps.push({
-        tool: 'mcp__perplexity__perplexity_ask',
-        description: 'Quick fact check with citations',
+        tool: 'Bash',
+        description: 'Quick fact check with citations via parallel-cli search',
         args: {
-          messages: [{ role: 'user', content: query }],
-          search_context_size: 'medium',
-          ...(input.recencyFilter && { search_recency_filter: input.recencyFilter }),
-          ...(input.domainFilter && { search_domain_filter: input.domainFilter }),
+          command: `parallel-cli search ${shq(query)}${searchFlags(input)}`,
         },
       });
       break;
 
     case 'compare':
       steps.push({
-        tool: 'mcp__perplexity__perplexity_reason',
-        description: 'Step-by-step comparison with web grounding',
+        tool: 'Bash',
+        description: 'Step-by-step comparison with web grounding via parallel-cli research run',
         args: {
-          messages: [{ role: 'user', content: query }],
-          search_context_size: 'high',
-          ...(input.recencyFilter && { search_recency_filter: input.recencyFilter }),
-          ...(input.domainFilter && { search_domain_filter: input.domainFilter }),
+          command: `parallel-cli research run --text ${shq(query)} --text-description ${shq('step-by-step reasoning')} --processor pro -o .premium/research/research-compare`,
         },
       });
       break;
 
     case 'explore':
       steps.push({
-        tool: 'mcp__perplexity__perplexity_research',
-        description: 'Deep multi-source research (30s+)',
+        tool: 'Bash',
+        description: 'Deep multi-source research (30s+) via parallel-cli research run',
         args: {
-          messages: [{ role: 'user', content: query }],
-          reasoning_effort: 'medium',
+          command: `parallel-cli research run --text ${shq(query)} --processor pro -o .premium/research/research-explore`,
         },
       });
       break;
 
     case 'how_to':
       steps.push({
-        tool: 'mcp__perplexity__perplexity_ask',
-        description: 'Find implementation guidance',
+        tool: 'Bash',
+        description: 'Find implementation guidance via parallel-cli search',
         args: {
-          messages: [{ role: 'user', content: query }],
-          search_context_size: 'high',
-          ...(input.recencyFilter && { search_recency_filter: input.recencyFilter }),
-          ...(input.domainFilter && { search_domain_filter: input.domainFilter }),
+          command: `parallel-cli search ${shq(query)} --mode advanced${searchFlags(input)}`,
         },
       });
       break;
 
     case 'current_state':
       steps.push({
-        tool: 'mcp__perplexity__perplexity_ask',
-        description: 'Get current state with recency filter',
+        tool: 'Bash',
+        description: 'Get current state with recency filter via parallel-cli search',
         args: {
-          messages: [{ role: 'user', content: query }],
-          search_recency_filter: input.recencyFilter ?? 'week',
-          search_context_size: 'medium',
-          ...(input.domainFilter && { search_domain_filter: input.domainFilter }),
+          command: `parallel-cli search ${shq(query)}${searchFlags(input, 'week')}`,
         },
       });
       break;
   }
 
-  // If specific URLs provided, add Firecrawl scrape steps
+  // If specific URLs provided, add parallel-cli extract steps
   if (input.scrapeUrls?.length) {
     for (const url of input.scrapeUrls) {
       steps.push({
-        tool: 'mcp__firecrawl__firecrawl_scrape',
-        description: `Scrape ${url}`,
+        tool: 'Bash',
+        description: `Extract clean markdown from ${url} via parallel-cli extract`,
         args: {
-          url,
-          formats: ['markdown'],
-          onlyMainContent: true,
+          command: `parallel-cli extract ${shq(url)}`,
         },
       });
     }
   }
 
-  // For explore/compare, also suggest a Firecrawl search for additional sources
+  // For explore/compare, also suggest a parallel-cli search for additional sources
   if (input.intent === 'explore' || input.intent === 'compare') {
     steps.push({
-      tool: 'mcp__firecrawl__firecrawl_search',
-      description: 'Search for additional sources',
+      tool: 'Bash',
+      description: 'Search for additional sources via parallel-cli search',
       args: {
-        query,
-        limit: 5,
-        sources: [{ type: 'web' }],
+        command: `parallel-cli search ${shq(query)} --max-results 5`,
       },
     });
   }
@@ -333,6 +350,8 @@ export async function researchHandler(
         researchId: node.id,
         query: input.query,
         intent: input.intent,
+        prerequisite:
+          'parallel-cli must be installed and authenticated. Install: `npm i -g parallel-cli` (or `pipx install parallel-cli`). Auth: run `parallel-cli login` (device OAuth) or set PARALLEL_API_KEY. Verify with `parallel-cli auth`.',
         actionPlan,
         ingestStep: {
           tool: 'research',

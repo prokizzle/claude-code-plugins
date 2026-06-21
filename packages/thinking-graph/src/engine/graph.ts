@@ -311,7 +311,7 @@ export class ThinkingGraph {
       { name: 'relate', used: relateUsed, purpose: 'connect nodes with typed edges' },
       { name: 'recall', used: null, purpose: 'query prior knowledge (not trackable)' },
       { name: 'learn', used: learnUsed, purpose: 'persist insights cross-project' },
-      { name: 'research', used: researchUsed, purpose: 'web research via Perplexity/Firecrawl' },
+      { name: 'research', used: researchUsed, purpose: 'web research via parallel-cli' },
     ];
 
     lines.push('', '## Tool Utilization');

@@ -368,55 +368,66 @@ describe('tool handlers', () => {
       expect(node!.metadata).toMatchObject({ intent: 'compare', status: 'pending' });
     });
 
-    it('selects perplexity_reason for compare intent', async () => {
+    it('selects parallel-cli research run with reasoning for compare intent', async () => {
       const result = await researchHandler(graph, {
         query: 'React vs Vue in 2026',
         intent: 'compare',
       });
       const data = parseResponse(result);
-      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
-      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_reason');
+      const step = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('research run'),
+      );
+      expect(step.args.command).toContain('parallel-cli research run --text');
+      expect(step.args.command).toContain('step-by-step reasoning');
     });
 
-    it('selects perplexity_ask for fact_check intent', async () => {
+    it('selects parallel-cli search for fact_check intent', async () => {
       const result = await researchHandler(graph, {
         query: 'Does SwiftData support CloudKit sharing?',
         intent: 'fact_check',
       });
       const data = parseResponse(result);
-      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
-      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_ask');
+      const step = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('parallel-cli search'),
+      );
+      expect(step.args.command).toContain('parallel-cli search');
     });
 
-    it('selects perplexity_research for explore intent', async () => {
+    it('selects parallel-cli research run for explore intent', async () => {
       const result = await researchHandler(graph, {
         query: 'State of on-device ML frameworks',
         intent: 'explore',
       });
       const data = parseResponse(result);
-      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
-      expect(perplexityStep.tool).toBe('mcp__perplexity__perplexity_research');
+      const step = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('research run'),
+      );
+      expect(step.args.command).toContain('parallel-cli research run --text');
     });
 
-    it('includes firecrawl scrape steps for provided URLs', async () => {
+    it('includes parallel-cli extract steps for provided URLs', async () => {
       const result = await researchHandler(graph, {
         query: 'GRDB documentation',
         intent: 'how_to',
         scrapeUrls: ['https://swiftpackageindex.com/groue/GRDB.swift'],
       });
       const data = parseResponse(result);
-      const scrapeStep = data.actionPlan.find((s: any) => s.tool.includes('firecrawl_scrape'));
-      expect(scrapeStep).toBeDefined();
-      expect(scrapeStep.args.url).toBe('https://swiftpackageindex.com/groue/GRDB.swift');
+      const extractStep = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('parallel-cli extract'),
+      );
+      expect(extractStep).toBeDefined();
+      expect(extractStep.args.command).toContain('https://swiftpackageindex.com/groue/GRDB.swift');
     });
 
-    it('includes firecrawl search for explore/compare intents', async () => {
+    it('includes parallel-cli search for additional sources on explore/compare intents', async () => {
       const result = await researchHandler(graph, {
         query: 'Actor reentrancy patterns',
         intent: 'explore',
       });
       const data = parseResponse(result);
-      const searchStep = data.actionPlan.find((s: any) => s.tool.includes('firecrawl_search'));
+      const searchStep = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('--max-results 5'),
+      );
       expect(searchStep).toBeDefined();
     });
 
@@ -483,9 +494,11 @@ describe('tool handlers', () => {
       const data = parseResponse(result);
       expect(data.actionPlan[0].tool).toBe('mcp__notebooklm__search_notebooks');
       expect(data.actionPlan[1].tool).toBe('mcp__notebooklm__ask_question');
-      // Perplexity fallback should still come after
-      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
-      expect(perplexityStep).toBeDefined();
+      // parallel-cli web fallback should still come after
+      const webStep = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('parallel-cli'),
+      );
+      expect(webStep).toBeDefined();
     });
 
     it('auto-prepends NotebookLM for fact_check and current_state', async () => {
@@ -519,7 +532,7 @@ describe('tool handlers', () => {
       expect(data.actionPlan[1].tool).toBe('mcp__notebooklm__ask_question');
     });
 
-    it('grounded_qa intent is NotebookLM-only (no Perplexity fallback)', async () => {
+    it('grounded_qa intent is NotebookLM-only (no parallel-cli fallback)', async () => {
       const result = await researchHandler(graph, {
         query: 'What does the style guide say about buttons?',
         intent: 'grounded_qa',
@@ -539,7 +552,8 @@ describe('tool handlers', () => {
         s.tool.startsWith('mcp__notebooklm__'),
       );
       expect(hasNotebookLM).toBe(false);
-      expect(data.actionPlan[0].tool).toBe('mcp__perplexity__perplexity_ask');
+      expect(data.actionPlan[0].tool).toBe('Bash');
+      expect(data.actionPlan[0].args.command).toContain('parallel-cli search');
     });
 
     it('applies recency and domain filters to action plan', async () => {
@@ -550,9 +564,12 @@ describe('tool handlers', () => {
         domainFilter: ['developer.apple.com'],
       });
       const data = parseResponse(result);
-      const perplexityStep = data.actionPlan.find((s: any) => s.tool.includes('perplexity'));
-      expect(perplexityStep.args.search_recency_filter).toBe('month');
-      expect(perplexityStep.args.search_domain_filter).toEqual(['developer.apple.com']);
+      const searchStep = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && s.args.command.includes('parallel-cli search'),
+      );
+      expect(searchStep.args.command).toContain('--after-date');
+      expect(searchStep.args.command).toContain('--include-domains');
+      expect(searchStep.args.command).toContain('developer.apple.com');
     });
   });
 

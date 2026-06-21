@@ -224,15 +224,15 @@ research({
 
 **Intent guide:**
 
-| Intent | When | Tools selected |
+| Intent | When | parallel-cli command |
 |--------|------|---------------|
-| `fact_check` | Verify a specific claim | fireplexity_ask |
-| `compare` | Evaluate alternatives | fireplexity_reason |
-| `explore` | Open-ended investigation | fireplexity_research (slow, thorough) |
-| `how_to` | Find implementation guidance | fireplexity_ask (high context) |
-| `current_state` | Check what's current (versions, status) | fireplexity_ask (recency filter) |
+| `fact_check` | Verify a specific claim | `parallel-cli search "<claim>"` |
+| `compare` | Evaluate alternatives | `parallel-cli research run --text "<q>" --text-description "step-by-step reasoning"` |
+| `explore` | Open-ended investigation | `parallel-cli research run "<q>" -o <name>` (slow, thorough; `--processor ultra` for depth) |
+| `how_to` | Find implementation guidance | `parallel-cli search "<q>"` or `parallel-cli research run --text "<q>"` |
+| `current_state` | Check what's current (versions, status) | `parallel-cli search "<q>" --after-date YYYY-MM-DD` |
 
-If Fireplexity is unavailable, fall back to Perplexity for the same intents.
+parallel-cli is the single research provider — install + authenticate it (`parallel-cli login` or `PARALLEL_API_KEY`).
 
 ### Step 5b: Find Skills — Leverage installed tools
 
@@ -332,7 +332,7 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 - **Think-only mode:** Using `think` for everything without `relate` or `learn`. The graph becomes a linear notepad. After every 2-3 thinks, connect something.
 - **Skipping recall:** Starting from scratch when the graph already has relevant knowledge. Always recall first.
 - **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
-- **Orphan research:** Calling Fireplexity/Perplexity/Firecrawl directly without the `research` tool. Findings won't be stored in the graph.
+- **Orphan research:** Calling parallel-cli directly without the `research` tool. Findings won't be stored in the graph.
 - **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
 - **Skipping the final `kg_index()`:** Writing notes via `learn()` and never indexing. The vault accumulates knowledge but `kg_search()` keeps returning stale results. Always run `kg_index()` once at end-of-session if any vault writes occurred.
 - **Skipping codebase search:** Framing a problem without checking the project first. The codebase has context that recall and research don't. Always search it.

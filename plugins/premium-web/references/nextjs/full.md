@@ -38,7 +38,11 @@ Run `/find-skills` to discover available skills. Verify all MCP connections.
 - **Existing project:** audit first, then fix gaps
 
 ### Version Verification
-Use firecrawl + context7 MCPs to verify latest stable versions. Generate version manifest.
+Use parallel-cli (`parallel-cli extract <url>` / `parallel-cli search`) + context7 to verify latest stable versions. Generate version manifest.
+
+> **Prerequisite:** parallel-cli must be installed and authenticated.
+> Install: `npm i -g parallel-cli` (or `pipx install parallel-cli`). Auth: run `parallel-cli login`
+> (device OAuth) or set `PARALLEL_API_KEY`. Verify with `parallel-cli auth`.
 
 ### Existing Project Scan (upgrade mode only)
 Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.

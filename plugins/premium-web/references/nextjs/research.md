@@ -18,7 +18,11 @@ Also detect from project:
 
 ## Step 2: Version Verification
 
-Use firecrawl + context7 MCPs to verify latest stable versions:
+> **Prerequisite:** parallel-cli must be installed and authenticated.
+> Install: `npm i -g parallel-cli` (or `pipx install parallel-cli`). Auth: run `parallel-cli login`
+> (device OAuth) or set `PARALLEL_API_KEY`. Verify with `parallel-cli auth`.
+
+Use parallel-cli (`parallel-cli extract <url>` for a page, `parallel-cli search "<query>"` for facts) + context7 to verify latest stable versions:
 - Next.js (check `nextjs.org/blog` for latest release)
 - React (stable vs canary)
 - Tailwind CSS v4 (check `tailwindcss.com`)
