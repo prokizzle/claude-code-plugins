@@ -105,6 +105,6 @@ If research is unavailable (parallel-cli not installed/authenticated):
 
 > "Research unavailable. Proceeding with generic watchOS best practices for {category} apps. Recommendations will not be personalized to your competitive landscape.
 >
-> To get personalized research later, install and authenticate parallel-cli (`parallel-cli login`, verify with `parallel-cli auth`) and run `/premium-watch research` again."
+> To get personalized research later, install and authenticate parallel-cli (`parallel-cli login`, verify with `parallel-cli auth`) and run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (research mode) again."
 
 Use `references/design-patterns.md` category patterns as fallback guidance.

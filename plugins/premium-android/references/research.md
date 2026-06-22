@@ -1,6 +1,6 @@
 # Android Research
 
-Platform-specific research that wraps `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research` with Android context.
+Platform-specific research that wraps `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with Android context.
 
 ## Step 1: Gather Android Context
 
@@ -17,7 +17,7 @@ Also detect from project:
 
 ## Step 2: Augment Research Queries
 
-Add Android-specific context to research prompts before delegating to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research`:
+Add Android-specific context to research prompts before delegating to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode):
 
 | Query Type | Android Augmentation |
 |-----------|---------------------|
@@ -29,7 +29,7 @@ Add Android-specific context to research prompts before delegating to `npx skill
 
 ## Step 3: Delegate to Core
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-research` with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
 ## Step 4: Android-Specific Post-Processing
 

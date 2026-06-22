@@ -47,7 +47,7 @@ Add Next.js-specific context to research prompts before delegating to `npx skill
 
 ## Step 4: Delegate to Core
 
-Invoke run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
 ## Step 5: Web-Specific Post-Processing
 

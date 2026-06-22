@@ -388,7 +388,7 @@ Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-logging` to add brea
 
 If `copy` is ⚠:
 
-Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@humanize` for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
+Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
 
 ## Step 14: Update Project Configuration Files
 
