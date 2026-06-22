@@ -2,11 +2,11 @@
 
 10-foot UI design principles for Apple TV. Users sit 10 feet from a large screen and interact via the Siri Remote.
 
-> **Axiom skill:** `axiom-tvos` — invoke for Apple HIG deep dives and WWDC design session references.
+> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for Apple HIG deep dives and WWDC design session references.
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. Design decisions depend on:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. Design decisions depend on:
 - **Brand identity** — color palette, typography, and visual tone
 - **Target audience** — age and accessibility needs affect font sizes and contrast
 - **Content type** — media-heavy apps differ from utility apps in layout density

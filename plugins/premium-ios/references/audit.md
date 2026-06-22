@@ -4,7 +4,7 @@ Platform-specific quality audit for iOS projects. Combines detection-based asses
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. The audit uses this context to:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. The audit uses this context to:
 - **Validate paywall** against target personas and objections
 - **Score onboarding** against persona aha moments
 - **Audit copy** against brand voice and customer language
@@ -125,21 +125,21 @@ Using `.agents/product-marketing-context.md` as the reference:
 
 ### Paywall Audit
 
-Invoke `/paywall-upgrade-cro` skill in audit mode:
+Invoke `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` in audit mode:
 - Value-before-ask principle followed?
 - Trigger points match persona journey?
 - Top 3 objections from context file addressed in paywall copy?
 - Social proof present and credible?
 - Feature comparison aligns with differentiation points?
 
-Invoke `/pricing-strategy` skill to validate:
+Invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` to validate:
 - Tier structure follows Good-Better-Best?
 - Pricing anchored to competitor research?
 - Introductory offer configured?
 
 ### Onboarding Audit
 
-Invoke `/onboarding-cro` skill in audit mode:
+Invoke `npx skills use coreyhaines31/marketingskills@onboarding-cro` in audit mode:
 - First-run experience maps to persona aha moments?
 - Permission requests use benefit framing?
 - Time-to-value minimized?
@@ -148,14 +148,14 @@ Invoke `/onboarding-cro` skill in audit mode:
 
 ### Churn Prevention Audit
 
-Invoke `/churn-prevention` skill in audit mode:
+Invoke `npx skills use coreyhaines31/marketingskills@churn-prevention` in audit mode:
 - Cancel flow exists with survey + save offers?
 - Involuntary churn prevention (dunning, payment recovery)?
 - Win-back flow configured?
 
 ### Analytics Audit
 
-Invoke `/analytics-tracking` skill in audit mode:
+Invoke `npx skills use coreyhaines31/marketingskills@analytics-tracking` in audit mode:
 - Key conversion events tracked (signup → activation → purchase)?
 - Onboarding funnel events present?
 - Paywall view → purchase funnel tracked?
@@ -164,11 +164,11 @@ Invoke `/analytics-tracking` skill in audit mode:
 
 ### Copy Audit
 
-Invoke `/copy-editing` skill to sweep all user-facing copy:
+Invoke `npx skills use coreyhaines31/marketingskills@copy-editing` to sweep all user-facing copy:
 - Brand voice matches context file?
 - Customer language used (not internal jargon)?
 - Benefits over features in value propositions?
-- No AI-isms (delegate to `/premium-core humanize` for fixes)
+- No AI-isms (delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) for fixes)
 
 ## Step 5: Axiom Agent Audits
 
@@ -246,7 +246,7 @@ Check breadcrumbs are present at key points:
 
 ## Step 7: Cross-Platform Checks
 
-Delegate to `premium-audit` for shared checks (copy quality, general security, general accessibility).
+Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
 
 ## Step 8: Research Comparison
 
@@ -271,7 +271,7 @@ Animations:       ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no shake)
 Icons:            ✓ Custom set, SF Symbols for system only
 Copy:             ✗ 6 AI-isms detected
-  → Run /premium-core humanize
+  → Run npx skills use feeling-mindful/feeling-mindful-plugins@premium-core (humanize mode)
 Monetization:     ✓ StoreKit 2 complete
 Build:            ✓ tuist build succeeds (0 warnings)
 Security:         ✓ Keychain, ATS enabled, no hardcoded keys
@@ -291,7 +291,7 @@ Platform Integration:
 
 Error Handling & Sentry:
   Silent Failures: ⚠ 7 try? without logging, 2 empty catch blocks
-    → Run /premium-ios refactor (Step 12: Error Handling)
+    → Run npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (refactor mode, Step 12: Error Handling)
   SDK Setup:       ✓ SentrySDK initialized, tracing enabled
   Breadcrumbs:     ⚠ Missing on purchase flow and deep link handling
   Live Issues:     ⚠ 3 unresolved crashes (Seer analysis attached)
@@ -311,18 +311,18 @@ Axiom Deep Analysis:
 Overall: 8/14 passing, 5 warnings, 1 failing
 
 Recommendations:
-  /premium-ios refactor design-tokens        → fix 3 hardcoded colors
-  /premium-ios refactor components           → upgrade 4 stock buttons
-  /premium-ios refactor animations           → add 2 micro-interactions
-  /premium-ios refactor ios26-modernization  → migrate 6 deprecated patterns
-  /premium-ios create widgets                → add widget target
-  /premium-ios create app-intents            → add 3 missing intents
-  /premium-core humanize                          → fix 6 AI-isms
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (refactor mode: design-tokens)  → fix 3 hardcoded colors
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (refactor mode: components)     → upgrade 4 stock buttons
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (refactor mode: animations)     → add 2 micro-interactions
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (refactor mode: ios26-modernization)  → migrate 6 deprecated patterns
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (create mode: widgets)          → add widget target
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios (create mode: app-intents)      → add 3 missing intents
+  npx skills use feeling-mindful/feeling-mindful-plugins@premium-core (humanize mode)                          → fix 6 AI-isms
 ```
 
 ## Step 10: Makeover Mode (when invoked via reasoning makeover)
 
-If this audit was invoked through `/premium-core reasoning makeover`:
+If this audit was invoked through `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode):
 1. Auto-fix all findings per the shared detection rules' auto-fix behavior
 2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
 3. Record all findings and fixes in thinking-graph

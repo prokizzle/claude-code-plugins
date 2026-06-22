@@ -13,15 +13,15 @@ Before starting, verify:
 ## Relationship to premium-ios
 
 This plugin handles iPad-specific concerns only. It assumes the app already has:
-- Tuist project structure (from `/premium-ios init`)
-- MVI architecture (from `/premium-ios refactor`)
-- Design system and tokens (from `/premium-ios create`)
+- Tuist project structure (from `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (init mode))
+- MVI architecture (from `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (refactor mode))
+- Design system and tokens (from `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode))
 
-If the project hasn't been through premium-ios setup, suggest running `/premium-ios full` first.
+If the project hasn't been through premium-ios setup, suggest running `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (full mode) first.
 
 ## Step 1: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill. This gathers:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context`. This gathers:
 1. **App name** and category
 2. **iPad usage context** — productivity, creative, education, media consumption
 3. **Target audience** — do they use iPad as primary device or companion?
@@ -83,7 +83,7 @@ Fix issues where existing iOS views don't adapt properly to iPad:
 
 ## Step 5: Humanize
 
-Invoke `/premium-core reasoning makeover` for a full anti-AI quality pass. Falls back to `/premium-core humanize` if makeover is not available.
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 iPad-specific humanize rules:
 - Copy should leverage available screen space — no cramped phone-style layouts

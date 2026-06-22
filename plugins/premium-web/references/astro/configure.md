@@ -90,7 +90,7 @@ If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full s
 - Configure Visual Editing with `@sanity/astro` stega support
 - Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
 
-To import existing photos into Sanity, use `/premium-web astro sanity-import` (see `references/shared/sanity-media-import.md`).
+To import existing photos into Sanity, use `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (sanity-import mode) (see `references/shared/sanity-media-import.md`).
 
 ### Preview Mode
 Configure draft/preview for the chosen CMS:

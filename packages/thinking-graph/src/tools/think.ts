@@ -97,7 +97,7 @@ function buildSuggestions(
   if (type === 'research') {
     suggestions.push({
       tool: 'research',
-      when: 'Use the research tool instead — it generates an action plan with Perplexity/Firecrawl calls and handles ingestion',
+      when: 'Use the research tool instead — it generates an action plan with `parallel-cli` (search/research run/extract) calls and handles ingestion',
       example: { query: '<what to research>', intent: 'explore' },
     });
   }

@@ -110,7 +110,7 @@ curl -X POST https://cloud.lambda.ai/api/v1/omnilottie/generate \
 ```swift
 // Sources/Core/Animations/LottieManifest.swift
 // AUTO-GENERATED during `create` phase — do not edit manually.
-// Re-run `premium-ios create` to regenerate after adding new animations.
+// Re-run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode) to regenerate after adding new animations.
 
 import Foundation
 

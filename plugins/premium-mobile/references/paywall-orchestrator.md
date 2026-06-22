@@ -11,7 +11,7 @@ End-to-end: pricing strategy -> RevenueCat setup -> paywall UI -> screenshots ->
 
 ## Phase 1: Pricing Strategy
 
-Delegate to /pricing-strategy and /paywall-upgrade-cro from marketing-skills.
+Delegate to `npx skills use coreyhaines31/marketingskills@pricing-strategy` and `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` from marketing-skills.
 Record to .premium/monetization/pricing.md.
 
 ## Phase 2: RevenueCat Setup

@@ -11,7 +11,7 @@ The watchOS target requires an iOS companion app. Verify:
 3. **Shared App Group** — check for app group capability in iOS entitlements
 
 If no iOS project found:
-> "watchOS apps require an iOS companion. Run `/premium-ios init` first to set up the iOS project, then return here."
+> "watchOS apps require an iOS companion. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (init mode) first to set up the iOS project, then return here."
 
 Stop and do not proceed without a companion.
 

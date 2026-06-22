@@ -10,50 +10,50 @@ Shared by create (use modern APIs), refactor (migrate old patterns), and audit (
 
 | Deprecated | Replacement | Axiom Skill |
 |-----------|-------------|-------------|
-| `UIRequiresFullscreen` in Info.plist | Remove entirely — iPad apps must support resizable windows | `axiom-swiftui-layout` |
-| `presentationBackground` on sheets | Remove — Liquid Glass material is automatic | `axiom-liquid-glass` |
-| Hardcoded control heights | Remove — use automatic sizing or `.controlSize()` | `axiom-hig` |
-| Manual `animatableData` property | `@Animatable` macro + `@AnimatableIgnored` | `axiom-swiftui-animation-ref` |
-| Extra backgrounds behind toolbar areas | Remove — Liquid Glass handles this | `axiom-liquid-glass` |
-| Section header uppercase styling | Remove — no longer auto-uppercased, use title case | `axiom-hig` |
+| `UIRequiresFullscreen` in Info.plist | Remove entirely — iPad apps must support resizable windows | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` |
+| `presentationBackground` on sheets | Remove — Liquid Glass material is automatic | `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` |
+| Hardcoded control heights | Remove — use automatic sizing or `.controlSize()` | `npx skills use CharlesWiltgen/Axiom@axiom-hig` |
+| Manual `animatableData` property | `@Animatable` macro + `@AnimatableIgnored` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-animation-ref` |
+| Extra backgrounds behind toolbar areas | Remove — Liquid Glass handles this | `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` |
+| Section header uppercase styling | Remove — no longer auto-uppercased, use title case | `npx skills use CharlesWiltgen/Axiom@axiom-hig` |
 
 ### Must Migrate (Old Patterns → iOS 26 Patterns)
 
 | Old Pattern | iOS 26 Pattern | Axiom Skill |
 |------------|----------------|-------------|
-| `@StateObject` | `@State` (with `@Observable`) | `axiom-swiftui-architecture` |
-| `@ObservableObject` / `@Published` | `@Observable` macro | `axiom-swiftui-architecture` |
-| `ObservableObject` protocol | `@Observable` macro | `axiom-swiftui-architecture` |
-| `@EnvironmentObject` | `@Environment` (with `@Observable`) | `axiom-swiftui-architecture` |
-| WKWebView + UIViewRepresentable | SwiftUI `WebView` / `WebPage` | `axiom-ios-ui` |
-| UITextView + UIViewRepresentable | `TextEditor(text: $attributedString)` | `axiom-ios-ui` |
-| `.safeAreaInset()` for sticky bars | `.safeAreaBar(edge:)` + `.scrollEdgeEffectStyle()` | `axiom-swiftui-26-ref` |
-| `.animation(.default)` / `.easeInOut` | Custom spring curves, `@Animatable` | `axiom-swiftui-animation-ref` |
-| `.strings` / `.stringsdict` files | String Catalogs (`.xcstrings`) | `axiom-localization` |
-| Core Data | SwiftData (`@Model`, `@Query`) | `axiom-swiftdata` |
-| `NSPersistentContainer` | `ModelContainer` + `ModelContext` | `axiom-swiftdata` |
-| Manual toolbar layout | `ToolbarSpacer`, `ToolbarItemGroup`, toolbar morphing | `axiom-swiftui-26-ref` |
-| `DispatchQueue.main.async` | `@MainActor` isolation | `axiom-ios-concurrency` |
-| Manual `Sendable` workarounds | Swift 6 compile-time data race safety | `axiom-ios-concurrency` |
+| `@StateObject` | `@State` (with `@Observable`) | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture` |
+| `@ObservableObject` / `@Published` | `@Observable` macro | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture` |
+| `ObservableObject` protocol | `@Observable` macro | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture` |
+| `@EnvironmentObject` | `@Environment` (with `@Observable`) | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture` |
+| WKWebView + UIViewRepresentable | SwiftUI `WebView` / `WebPage` | `npx skills use CharlesWiltgen/Axiom@axiom-ios-ui` |
+| UITextView + UIViewRepresentable | `TextEditor(text: $attributedString)` | `npx skills use CharlesWiltgen/Axiom@axiom-ios-ui` |
+| `.safeAreaInset()` for sticky bars | `.safeAreaBar(edge:)` + `.scrollEdgeEffectStyle()` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| `.animation(.default)` / `.easeInOut` | Custom spring curves, `@Animatable` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-animation-ref` |
+| `.strings` / `.stringsdict` files | String Catalogs (`.xcstrings`) | `npx skills use CharlesWiltgen/Axiom@axiom-localization` |
+| Core Data | SwiftData (`@Model`, `@Query`) | `npx skills use CharlesWiltgen/Axiom@axiom-swiftdata` |
+| `NSPersistentContainer` | `ModelContainer` + `ModelContext` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftdata` |
+| Manual toolbar layout | `ToolbarSpacer`, `ToolbarItemGroup`, toolbar morphing | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| `DispatchQueue.main.async` | `@MainActor` isolation | `npx skills use CharlesWiltgen/Axiom@axiom-ios-concurrency` |
+| Manual `Sendable` workarounds | Swift 6 compile-time data race safety | `npx skills use CharlesWiltgen/Axiom@axiom-ios-concurrency` |
 
 ### Must Adopt (New iOS 26 APIs)
 
 | Feature | API | Axiom Skill |
 |---------|-----|-------------|
-| Liquid Glass | `.glassEffect()`, `GlassEffectContainer`, `glassEffectID` | `axiom-liquid-glass` |
-| Glass buttons | `GlassButtonStyle(.clear/.glass/.tint)` (iOS 26.1+) | `axiom-liquid-glass` |
-| System button roles | `Button(role: .close)`, `Button(role: .confirm)` | `axiom-swiftui-26-ref` |
-| Extra large controls | `.controlSize(.extraLarge)` | `axiom-swiftui-26-ref` |
-| Button sizing | `.buttonSizing(.fit/.stretch/.flexible)` | `axiom-swiftui-26-ref` |
-| Compact search | `.searchToolbarBehavior(.minimize)` | `axiom-swiftui-26-ref` |
-| Safe area bars | `.safeAreaBar(edge:)` + `.scrollEdgeEffectStyle(.soft/.hard)` | `axiom-swiftui-26-ref` |
-| In-app browser | `openURL(url, prefersInApp: true)` | `axiom-swiftui-26-ref` |
-| Toolbar morphing | Per-view `.toolbar {}` inside NavigationStack + `toolbar(id:)` | `axiom-swiftui-26-ref` |
-| `DefaultToolbarItem` | Reposition system items (search) in toolbar layout | `axiom-swiftui-26-ref` |
-| Slider ticks | `SliderTick`, `SliderTickContentForEach` | `axiom-swiftui-26-ref` |
-| Multi-item drag | `.dragContainer(for:selection:)` + `.draggable(containerItemID:)` | `axiom-swiftui-26-ref` |
-| iPad menu bar | `.commands { }` — swipe-down menu on iPad | `axiom-swiftui-26-ref` |
-| iPad resizable windows | Support fluid resizing (remove UIRequiresFullscreen) | `axiom-swiftui-layout` |
+| Liquid Glass | `.glassEffect()`, `GlassEffectContainer`, `glassEffectID` | `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` |
+| Glass buttons | `GlassButtonStyle(.clear/.glass/.tint)` (iOS 26.1+) | `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` |
+| System button roles | `Button(role: .close)`, `Button(role: .confirm)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Extra large controls | `.controlSize(.extraLarge)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Button sizing | `.buttonSizing(.fit/.stretch/.flexible)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Compact search | `.searchToolbarBehavior(.minimize)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Safe area bars | `.safeAreaBar(edge:)` + `.scrollEdgeEffectStyle(.soft/.hard)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| In-app browser | `openURL(url, prefersInApp: true)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Toolbar morphing | Per-view `.toolbar {}` inside NavigationStack + `toolbar(id:)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| `DefaultToolbarItem` | Reposition system items (search) in toolbar layout | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Slider ticks | `SliderTick`, `SliderTickContentForEach` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| Multi-item drag | `.dragContainer(for:selection:)` + `.draggable(containerItemID:)` | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| iPad menu bar | `.commands { }` — swipe-down menu on iPad | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` |
+| iPad resizable windows | Support fluid resizing (remove UIRequiresFullscreen) | `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` |
 
 ## Detection Patterns
 

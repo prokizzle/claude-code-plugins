@@ -43,8 +43,8 @@ Present to the user:
 
 1. Read the matched reference doc(s) from `references/`
 2. Follow instructions exactly — every verb starts with Step 0: Product Marketing Context
-3. For research, delegate to `/premium-core research` with tvOS context
-4. For Axiom deep analysis, invoke `axiom-tvos` skill
+3. For research, delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with tvOS context
+4. For Axiom deep analysis, invoke `npx skills use CharlesWiltgen/Axiom@axiom-tvos`
 
 ### Key References
 

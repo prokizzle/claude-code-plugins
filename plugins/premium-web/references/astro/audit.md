@@ -115,7 +115,7 @@ Run Lighthouse audit (if available) or check build output:
 
 ## Step 4: Cross-Platform Checks
 
-Delegate to `/premium-core audit` for shared checks:
+Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (audit mode) for shared checks:
 - Copy quality (AI-isms)
 - General security patterns
 - Accessibility (WCAG 2.1 AA)
@@ -156,8 +156,8 @@ Build:              ✓ astro build succeeds (0 warnings)
 Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
-  run `/premium-web astro refactor` islands     → convert 2 unnecessary islands
-  run `/premium-web astro refactor` islands     → fix client:load on ContactForm
-  run `/premium-web astro audit` seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → convert 2 unnecessary islands
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → fix client:load on ContactForm
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode) seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
   /premium-core humanize                       → fix 4 AI-isms
 ```

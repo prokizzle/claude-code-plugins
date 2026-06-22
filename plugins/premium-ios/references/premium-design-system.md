@@ -111,7 +111,7 @@ Choose a small motion vocabulary and repeat it. Do not stack every available eff
 
 ## Typography with Custom Fonts
 
-1. Download via `google-font-downloader` skill
+1. Download via `npx skills use feeling-mindful/feeling-mindful-plugins@google-font-downloader`
 2. Convert woff2 to ttf with `fonttools`
 3. Register in `Info.plist` `UIAppFonts` (via Tuist config)
 4. Set font family in `WhiteLabelConfig(fontFamily: "CustomFont")`

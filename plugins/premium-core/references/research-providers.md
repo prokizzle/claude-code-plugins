@@ -1,79 +1,92 @@
-# Research Providers Reference
+# parallel-cli Research Reference
 
-## Provider Capabilities
+parallel-cli is the single research/scrape provider for premium orchestrator skills.
+It is a CLI tool (run via shell), not an MCP server.
 
-| Provider | MCP Tools | Best For | Speed | Structured Output |
-|----------|-----------|----------|-------|-------------------|
-| **Firecrawl Agent** | `firecrawl_agent`, or `${CLAUDE_PLUGIN_ROOT}/scripts/firecrawl-agent.sh` | Deep site analysis, design teardowns, multi-page extraction | Slow (30-120s) | Yes (JSON schema) |
-| **Fireplexity** | `fireplexity_search`, `fireplexity_ask`, `fireplexity_research`, `fireplexity_reason` | Facts, pricing, market data, recent news, reasoning (Firecrawl-powered, structured output) | Medium (5-60s) | Citations + JSON schema |
-| **Perplexity** *(optional fallback, not bundled in premium-core)* | `perplexity_search`, `perplexity_ask`, `perplexity_research`, `perplexity_reason` | Same as Fireplexity — add MCP manually or install `fireplexity` plugin | Fast-Medium (2-30s) | Citations, not schema |
-| **Tavily** | Tavily MCP tools | Broad web search, competitor discovery, market scans | Medium (5-15s) | Search results |
+> **Prerequisite:** parallel-cli must be installed and authenticated.
+> Install: `npm i -g parallel-cli` (or `pipx install parallel-cli`). Auth: run `parallel-cli login`
+> (device OAuth) or set `PARALLEL_API_KEY`. Verify with `parallel-cli auth`.
 
-## Provider Selection Matrix
+## Command Selection
 
-| Query Type | Preferred | Fallback 1 | Fallback 2 |
-|-----------|-----------|------------|------------|
-| Library / framework documentation Q&A | context7 MCP | Fireplexity `ask` | — |
-| Internal / proprietary docs (design systems, API reference) | Firecrawl `scrape` | Static references | — |
-| Deep framework research during coding | Fireplexity `research` | Tavily | — |
-| Broad market scan / top competitors | Fireplexity `research` | Tavily | Static references |
-| Specific site design teardown | Firecrawl `agent` | — | Manual review |
-| Pricing data / market benchmarks | Fireplexity `reason` | Tavily | Static references |
-| Latest framework versions | Fireplexity `ask` | context7 MCP | Web search |
-| Architecture best practices | Fireplexity `research` | Tavily | — |
-| Competitor onboarding flow analysis | Firecrawl `agent` | Fireplexity `research` | — |
-| App Store / Play Store data | Fireplexity `search` | Tavily | — |
+One provider, four core commands. Route by what you need, not by which vendor:
 
-## Provider Detection
+| Need | Command |
+|------|---------|
+| Facts / quick lookups / recent news / find URLs | `parallel-cli search "<objective>"` |
+| Deep, multi-source, cited investigation | `parallel-cli research run "<question>" -o <name>` |
+| Clean markdown of a known page | `parallel-cli extract <url>` (or `parallel-cli fetch <url>`) |
+| Discover a set of entities / pages | `parallel-cli findall "<entities to discover>"` |
 
-Check which providers are available before routing:
+Supporting commands: `monitor` (change monitoring), `enrich` (list/CSV enrichment).
+
+### search flags
+
+`--mode advanced`, `--include-domains`, `--exclude-domains`, `--after-date YYYY-MM-DD`, `--max-results N`.
+
+### research run flags
+
+- `-o <name>` — output name (structured JSON; default save path is `./parallel-research/<run_id>`).
+- `--text` — emit a markdown report with citations (writes `<name>.md` alongside `<name>.json`).
+- `--text-description "<shape>"` — describe the desired text output (e.g. `"step-by-step reasoning"`).
+- `--processor pro` — deeper than the default `pro-fast`; `--processor ultra` for maximum depth.
+
+## Query → Command Map
+
+| Query Type | Command |
+|-----------|---------|
+| Library / framework documentation Q&A | context7 MCP (preferred), else `search` |
+| Internal / proprietary docs (design systems, API reference) | `extract <url>` / `fetch <url>` |
+| Deep framework research during coding | `research run "<q>" -o <name>` |
+| Broad market scan / top competitors | `research run "<q>" -o <name>` (or `findall` to discover competitors) |
+| Specific site design teardown | `research run "<teardown prompt incl. desired output fields>" -o <name>` |
+| Pricing data / market benchmarks | `research run --text "<q>" -o <name>` |
+| Latest framework versions | `search "<q>"` (with `--after-date`) |
+| Architecture best practices | `research run "<q>" -o <name>` |
+| Competitor onboarding flow analysis | `extract <url>` for known pages, else `research run` |
+| App Store / Play Store data | `search "<q>"` |
+
+## Availability
+
+Check parallel-cli is ready before routing:
 
 ```
-1. Try: list MCP tools matching "firecrawl" → Firecrawl available
-2. Try: list MCP tools matching "fireplexity" → Fireplexity available (preferred over raw Perplexity)
-3. Try: list MCP tools matching "perplexity" → Perplexity available (optional; not bundled in premium-core — add MCP or install `fireplexity` plugin)
-4. Try: list MCP tools matching "tavily" → Tavily available
-5. Check: $FIRECRAWL_API_KEY set → firecrawl-agent.sh available
-6. None available → fall back to static references
+1. command -v parallel-cli   → installed
+2. parallel-cli auth          → authenticated (via login or PARALLEL_API_KEY)
+3. Not available → fall back to static references/ in platform plugins
 ```
 
-## Graceful Degradation
+When falling back to static references, state explicitly: "parallel-cli not available.
+Using static reference docs — recommendations will be generic, not personalized to your market."
 
-```
-All providers → Route by query type (use matrix above)
-Fireplexity only → Use for everything (structured output with citations)
-Perplexity only → Use for everything (fast but unstructured)
-Firecrawl only → Use for everything (slower but structured)
-Tavily only → Use for everything (broad search)
-None → Fall back to static references/ in platform plugins
-```
+## parallel-research.sh Wrapper
 
-When falling back to static references, state explicitly: "No research providers available. Using static reference docs — recommendations will be generic, not personalized to your market."
+A thin wrapper that injects a schema file as an output-shape hint and forwards to
+`parallel-cli research run`.
 
-## Firecrawl Agent Script
-
-Location: `${CLAUDE_PLUGIN_ROOT}/scripts/firecrawl-agent.sh`
+Location: `${CLAUDE_PLUGIN_ROOT}/scripts/parallel-research.sh`
 
 ```bash
-# With schema (structured output)
-./scripts/firecrawl-agent.sh \
+# With schema (output-shape hint)
+./scripts/parallel-research.sh \
   --prompt "Analyze headspace.com design system" \
   --schema scripts/schemas/design-system-research.json \
-  --output /tmp/design-research.json \
-  --max-credits 200
+  --output .premium/research/design-inspiration \
+  --processor pro
 
 # Without schema (freeform)
-./scripts/firecrawl-agent.sh \
+./scripts/parallel-research.sh \
   --prompt "Find top 5 meditation app competitors" \
-  --output /tmp/competitors.json
-
-# Check running job
-./scripts/firecrawl-agent.sh --status <agent-id>
+  --output .premium/research/competitors
 ```
 
-Requires: `FIRECRAWL_API_KEY` env var, `jq` installed.
+Requires: `parallel-cli` installed + authenticated, `jq` installed.
 
-## Available Schemas
+## Output-Shape Schemas
+
+These JSON files describe the desired result shape. The wrapper injects them into the
+research prompt as "Return data matching this JSON shape: ..." — they are hints, not a
+strict validation contract.
 
 | Schema | File | Use Case |
 |--------|------|----------|
@@ -83,7 +96,9 @@ Requires: `FIRECRAWL_API_KEY` env var, `jq` installed.
 
 ## Research Persistence
 
-Save all results to `.premium/research/` in the target project:
+parallel-cli saves to `./parallel-research/<run_id>` by default. To keep the project
+convention, pass `-o .premium/research/<name>` (writes `<name>.json`, plus `<name>.md`
+with `--text`):
 
 ```
 .premium/research/

@@ -7,7 +7,7 @@ Create new design system elements, assets, and premium UI components. Detection-
 Check the `rendering-complexity` detection area result:
 
 - If **✓ graphics-rich** or user explicitly requests custom graphics:
-  → Run `/premium-ios graphics` first to establish rendering layer choices and asset pipeline
+  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (graphics mode) first to establish rendering layer choices and asset pipeline
   → Then continue with the standard create flow below for remaining stock components
 
 - If **⚠ mixed**: Ask the user whether they want the graphics-rich workflow for custom portions
@@ -15,7 +15,7 @@ Check the `rendering-complexity` detection area result:
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. This file provides target audience, personas, competitive landscape, brand voice, and proof points used throughout creation.
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. This file provides target audience, personas, competitive landscape, brand voice, and proof points used throughout creation.
 
 The context file informs:
 - **Theme selection** → brand personality, competitive differentiation
@@ -81,12 +81,12 @@ If `design-tokens` or theme is missing:
 
 ### 2.1 Theme Selection
 
-Use `/brainstorming` + thinking-graph to choose direction:
+Use `npx skills use obra/superpowers@brainstorming` + thinking-graph to choose direction:
 - Which preset fits? (ocean / forest / sunset / lavender / custom)
 - Light + dark mode palette
 - Brand personality → color/typography mood
 
-Invoke `axiom-hig` skill for Apple HIG guidance on:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-hig` for Apple HIG guidance on:
 - Semantic color usage (label, secondaryLabel, systemBackground)
 - Material and vibrancy choices
 - Dark mode contrast requirements
@@ -115,12 +115,12 @@ From `references/native-components.md`:
 
 Prefer native `Button`, `Toggle`, `Picker`, `TabView`, `.searchable`, `.sheet`, and grouped settings layouts unless a custom surface meaningfully improves the experience.
 
-Invoke `axiom-swiftui-layout` skill to ensure components are adaptive:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` to ensure components are adaptive:
 - Support all device sizes (iPhone SE through Pro Max)
 - Dynamic Type scaling built in from the start
 - Safe area and Dynamic Island accommodation
 
-Invoke `axiom-ios-accessibility` skill to build accessible components:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` to build accessible components:
 - VoiceOver labels and traits on all interactive elements
 - Minimum 44pt touch targets
 - `accessibilityAddTraits` for semantic meaning
@@ -132,7 +132,7 @@ If `animations` is missing:
 
 Use thinking-graph to plan integration points per `references/native-animations.md`.
 
-Invoke `axiom-swiftui-animation-ref` skill for animation API patterns — spring parameters, phase animators, keyframe animators, custom timing curves.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-animation-ref` for animation API patterns — spring parameters, phase animators, keyframe animators, custom timing curves.
 
 ### Complex animations:
 - **Onboarding:** subtle emphasis, paced transitions, optional ambient animation only when it supports the story
@@ -149,7 +149,7 @@ Invoke `axiom-swiftui-animation-ref` skill for animation API patterns — spring
 
 ### Haptic pairing:
 
-Invoke `axiom-haptics` skill for Core Haptics patterns:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-haptics` for Core Haptics patterns:
 - Button press → `.impact(.light)` or `.impact(.medium)`
 - Success → `.notification(.success)`
 - Error → `.notification(.error)`
@@ -161,7 +161,7 @@ Invoke `axiom-haptics` skill for Core Haptics patterns:
 - Page: `.slideFromRight`, `.slideFromBottom`, `.scaleUp`
 - Dismiss: `.swipeToDismiss()`
 
-Invoke `axiom-swiftui-gestures` skill for gesture-driven animations — drag-to-dismiss, swipe actions, long-press menus with haptic feedback.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-gestures` for gesture-driven animations — drag-to-dismiss, swipe actions, long-press menus with haptic feedback.
 
 ### Reduced-motion alternatives:
 All animations must check `accessibilityReduceMotion` and provide a subtle fallback (fade or instant transition).
@@ -182,14 +182,14 @@ For on-demand runtime animations, implement `LottieService` actor from `referenc
 
 If `typography` is missing:
 
-1. Use `google-font-downloader` skill to download fonts
+1. Use `npx skills use feeling-mindful/feeling-mindful-plugins@google-font-downloader` to download fonts
 2. Convert woff2 → ttf if needed (`fonttools` from setup.sh)
 3. Add font files to project resources
 4. Register in `UIAppFonts` (Tuist Info.plist)
 5. Map to typography tokens via `WhiteLabelConfig.fontFamily`
 6. Update `TypographyTokens.swift` with custom font family
 
-Invoke `axiom-ios-accessibility` skill for Dynamic Type compliance:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` for Dynamic Type compliance:
 - All text styles must support Dynamic Type scaling
 - Use `@ScaledMetric` for spacing that scales with text
 - Test at all accessibility sizes (xSmall through AX5)
@@ -212,7 +212,7 @@ Use Bedrock Image MCP to generate complete set. See `references/bedrock-assets.m
 
 ### 5.2 SF Symbol Configuration
 
-Invoke `axiom-sf-symbols` skill for remaining SF Symbols:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-sf-symbols` for remaining SF Symbols:
 - Choose rendering mode per symbol (monochrome, hierarchical, palette, multicolor)
 - Apply symbol effects where appropriate (`.symbolEffect(.bounce)`, `.symbolEffect(.pulse)`)
 - Set variable value for progress indicators
@@ -235,24 +235,24 @@ Cache with Nuke, display with `LazyImage`.
 
 If paywall view is missing (but StoreKit is configured by `init`):
 
-Invoke `axiom-in-app-purchases` skill for StoreKit 2 implementation patterns:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-in-app-purchases` for StoreKit 2 implementation patterns:
 - Testing-first workflow with `.storekit` configuration
 - `StoreManager` with proper `Transaction.updates` listener
 - `Product.products(for:)` loading with error handling
 - `Transaction.currentEntitlements` for entitlement checking
 - `AppStore.sync()` for restore purchases
 
-Reference `axiom-storekit-ref` skill for complete API coverage.
+Reference `npx skills use CharlesWiltgen/Axiom@axiom-storekit-ref` for complete API coverage.
 
 ### Paywall CRO
 
-Invoke `/paywall-upgrade-cro` skill for conversion-optimized paywall design:
+Invoke `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` for conversion-optimized paywall design:
 - Value-before-ask principle — show benefits before price
 - Trigger point strategy (feature gates, usage limits, trial expiration)
 - Objection handling from product-marketing-context (address top 3 objections inline)
 - Social proof from proof points (review count, "X people upgraded this week")
 
-Invoke `/pricing-strategy` skill for tier structure:
+Invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` for tier structure:
 - Good-Better-Best framework with 3 tiers
 - Anchor pricing to competitor research data
 - Highlight recommended tier with visual emphasis
@@ -266,21 +266,21 @@ Build paywall UI using:
 - Feature comparison list from product-marketing-context differentiation points
 - CTA copy using customer language from context file
 
-Invoke `axiom-ios-accessibility` skill for paywall accessibility:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` for paywall accessibility:
 - VoiceOver must read pricing clearly
 - Plan comparison table must be navigable
 - Purchase button states (loading, disabled, error) announced
 
 ### Churn Prevention
 
-Invoke `/churn-prevention` skill to build cancel flow alongside paywall:
+Invoke `npx skills use coreyhaines31/marketingskills@churn-prevention` to build cancel flow alongside paywall:
 - Cancellation survey (why are you leaving?)
 - Save offers (discount, pause, downgrade)
 - Win-back timing strategy
 
 ### Onboarding Flow
 
-Invoke `/onboarding-cro` skill for first-run experience:
+Invoke `npx skills use coreyhaines31/marketingskills@onboarding-cro` for first-run experience:
 - Map aha moments from product-marketing-context personas
 - Progressive disclosure — don't ask for everything upfront
 - Permission priming screens (notifications, tracking) with benefit framing
@@ -313,7 +313,7 @@ For screens that use custom navigation, apply `ChromelessNavContainer` from `ref
 Thinking-graph decides: standard tab bar, floating pill, page swipe, or drawer.
 Criteria from `references/visual-strategies.md`: number of sections, content type, competitive needs, theme compatibility.
 
-Invoke `axiom-swiftui-nav` skill for navigation architecture:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-nav` for navigation architecture:
 - `NavigationStack` vs `NavigationSplitView` decision
 - Deep link handling via `NavigationPath`
 - Tab bar configuration with custom icons from Step 6
@@ -322,7 +322,7 @@ Reference `references/native-chrome-theming.md` for toolbar and tab bar theming 
 
 ### iOS 26 Liquid Glass Chrome
 
-Invoke `axiom-liquid-glass` skill for Liquid Glass adoption:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` for Liquid Glass adoption:
 - Toolbar morphing: per-view `.toolbar {}` inside NavigationStack with matched `toolbar(id:)` for stable items
 - `ToolbarSpacer(.flexible)` to push items apart
 - `ToolbarItemGroup` for visually grouped items sharing glass background
@@ -343,8 +343,8 @@ Invoke `axiom-liquid-glass` skill for Liquid Glass adoption:
 
 If `platform-integration` is ✗ missing:
 
-Invoke `axiom-app-intents-ref` skill for App Intents implementation.
-Invoke `axiom-app-discoverability` skill for the 6-step discoverability strategy.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-app-intents-ref` for App Intents implementation.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-app-discoverability` for the 6-step discoverability strategy.
 
 ### 8.1 App Intents
 
@@ -362,7 +362,7 @@ Create `AppShortcutsProvider`:
 
 ### 8.3 Spotlight Integration
 
-Invoke `axiom-core-spotlight-ref` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-core-spotlight-ref`:
 - Index key content with `CSSearchableItem`
 - `NSUserActivity` for recents and handoff
 - `attributeSet` with title, description, thumbnail
@@ -371,7 +371,7 @@ Invoke `axiom-core-spotlight-ref` skill:
 
 If app would benefit from glanceable information:
 
-Invoke `axiom-extensions-widgets` skill for widget architecture.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-extensions-widgets` for widget architecture.
 
 ### 9.1 Widget Target
 
@@ -392,7 +392,7 @@ All new code should be instrumented with Sentry from the start. Don't add observ
 
 ### 10.1 Performance Tracing
 
-Invoke `/sentry-setup-tracing` skill. Add spans to:
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-tracing`. Add spans to:
 - **Paywall flow:** measure time from paywall view → purchase complete
 - **Onboarding flow:** measure time from first screen → activation
 - **StoreKit operations:** wrap `Product.products(for:)` and purchase calls
@@ -400,7 +400,7 @@ Invoke `/sentry-setup-tracing` skill. Add spans to:
 
 ### 10.2 Structured Logging
 
-Invoke `/sentry-setup-logging` skill. Add breadcrumbs to:
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-logging`. Add breadcrumbs to:
 - Navigation events (screen transitions)
 - User actions (button taps, purchases, settings changes)
 - Entitlement checks (granted/denied)
@@ -408,7 +408,7 @@ Invoke `/sentry-setup-logging` skill. Add breadcrumbs to:
 
 ### 10.3 Custom Metrics
 
-Invoke `/sentry-setup-metrics` skill. Track:
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-metrics`. Track:
 - `paywall.view_count` — counter
 - `paywall.conversion_rate` — gauge
 - `onboarding.completion_step` — distribution

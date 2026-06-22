@@ -1,6 +1,6 @@
 # watchOS Research
 
-Delegates to `/premium-core research` with watchOS-specific prompts. Gathers competitive intelligence for the watch app category.
+Delegates to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with watchOS-specific prompts. Gathers competitive intelligence for the watch app category.
 
 ## Step 1: Load Context
 
@@ -11,11 +11,11 @@ Read `.agents/product-marketing-context.md` for:
 - Differentiation
 
 If no context file exists:
-> "Run `/product-marketing-context` first to establish app identity, then return here."
+> "Run `npx skills use coreyhaines31/marketingskills@product-marketing-context` first to establish app identity, then return here."
 
 ## Step 2: Delegate to Premium Core Research
 
-Invoke `/premium-core research` with the following watchOS-specific research prompts:
+Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the following watchOS-specific research prompts:
 
 ### 2.1 Competitor Watch Apps
 
@@ -101,10 +101,10 @@ Proceed to `/premium-watch full` to implement? Or adjust strategy?
 
 ## Fallback
 
-If research providers (Exa, Fireplexity, web search) are unavailable:
+If research is unavailable (parallel-cli not installed/authenticated):
 
-> "Research providers unavailable. Proceeding with generic watchOS best practices for {category} apps. Recommendations will not be personalized to your competitive landscape.
+> "Research unavailable. Proceeding with generic watchOS best practices for {category} apps. Recommendations will not be personalized to your competitive landscape.
 >
-> To get personalized research later, ensure Exa or Fireplexity MCP is configured and run `/premium-watch research` again."
+> To get personalized research later, install and authenticate parallel-cli (`parallel-cli login`, verify with `parallel-cli auth`) and run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (research mode) again."
 
 Use `references/design-patterns.md` category patterns as fallback guidance.

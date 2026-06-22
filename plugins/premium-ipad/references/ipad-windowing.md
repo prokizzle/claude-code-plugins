@@ -166,7 +166,7 @@ struct MyItem: Transferable {
 
 ## Axiom Skills Reference
 
-- `axiom-swiftui-layout` — ViewThatFits, GeometryReader, adaptive grids, size classes
-- `axiom-swiftui-26-ref` — SwiftUI 26 APIs including `.commands`, window management
-- `axiom-swiftui-nav` — NavigationSplitView, column management, programmatic navigation
-- `axiom-hig` — iPad HIG: pointing device, multitasking, keyboard shortcuts, layout margins
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` — ViewThatFits, GeometryReader, adaptive grids, size classes
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — SwiftUI 26 APIs including `.commands`, window management
+- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-nav` — NavigationSplitView, column management, programmatic navigation
+- `npx skills use CharlesWiltgen/Axiom@axiom-hig` — iPad HIG: pointing device, multitasking, keyboard shortcuts, layout margins

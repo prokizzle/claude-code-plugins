@@ -145,7 +145,7 @@ When running an audit, load the shared base FIRST, then apply these overlays.
 - `glob **/*.strings **/*.stringsdict` — localization files
 
 **Quality signals:**
-- Run AI-ism scan (see `/premium-core humanize` detection patterns)
+- Run AI-ism scan (see `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) detection patterns)
 - Count flagged strings
 
 **Status:**

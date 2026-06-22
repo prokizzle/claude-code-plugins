@@ -42,8 +42,8 @@ Run once per project, or when screenshot strategy needs refresh.
    - Use `codebase-retrieval` MCP if available, `auggie --print` CLI as fallback
 
 3. Consult marketing-skills for screenshot strategy:
-   - Invoke `app-store-optimization` skill for keyword research
-   - Invoke `copywriting` skill for headline strategy
+   - Invoke `npx skills use coreyhaines31/marketingskills@app-store-optimization` for keyword research
+   - Invoke `npx skills use coreyhaines31/marketingskills@copywriting` for headline strategy
    - Determine: screenshot count, screen selection, order, layout style
 
 4. Extract design tokens:
@@ -133,7 +133,7 @@ For each entry in `config.yaml screenshots.order`:
 1. Load the assigned template (hero or standard) from `.screenshots/templates/`
 2. Find the matching raw screenshot in `.screenshots/raw/`
 3. Generate headline text:
-   - Invoke `marketing-skills copywriting` for benefit-focused headlines
+   - Invoke `npx skills use coreyhaines31/marketingskills@copywriting` for benefit-focused headlines
    - Pass: app name, screen name, app category, target keywords from ASO
 4. Run the compositing pipeline (see `references/screenshots-compositing.md`):
    - Resize → device frame → text overlay → background → export
@@ -145,7 +145,7 @@ Validates all composed screenshots and auto-fixes failures.
 
 1. **Humanize text:**
    - Extract all headline text from composed screenshots
-   - Run through `premium-core humanize` detection
+   - Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) detection
    - If AI-isms found: regenerate headlines, recompose affected screenshots
 
 2. **Dimension validation:**
@@ -165,19 +165,19 @@ Validates all composed screenshots and auto-fixes failures.
 
 ## Step 5: Metadata Sync
 
-Generates store listing text in fastlane format. Every user-facing text field passes through `premium-core humanize` before writing to disk.
+Generates store listing text in fastlane format. Every user-facing text field passes through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) before writing to disk.
 
 ### 5a. App Store Description
 
-1. Invoke `marketing-skills copywriting` with: app name, category, top 3 keywords, key features from Auggie
+1. Invoke `npx skills use coreyhaines31/marketingskills@copywriting` with: app name, category, top 3 keywords, key features from Auggie
 2. Structure as: hook sentence → benefit list → social proof / credibility → CTA
-3. **Run through `premium-core humanize`** — detect and fix AI-isms across all 11 categories
+3. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — detect and fix AI-isms across all 11 categories
 4. Write to `.screenshots/metadata/en-US/description.txt`
 5. Humanize pass must resolve all HIGH/CRITICAL findings before saving. Re-run if issues remain.
 
 ### 5b. Keywords
 
-1. Pull from `app-store-optimization` skill output (already generated in Step 1)
+1. Pull from `npx skills use coreyhaines31/marketingskills@app-store-optimization` output (already generated in Step 1)
 2. Format: comma-separated, max 100 characters total (iOS), max 80 chars per tag (Android)
 3. No humanize needed — keywords are indexing tokens, not prose
 4. Write to `.screenshots/metadata/en-US/keywords.txt`
@@ -187,15 +187,15 @@ Generates store listing text in fastlane format. Every user-facing text field pa
 1. Run `git log --oneline [last-tag]...HEAD` to extract commits since last release
 2. Filter to user-facing changes: `feat`, `fix`, `perf` — exclude `chore`, `refactor`, `ci`, `docs`
 3. Summarize each commit as a plain benefit statement ("Fixed a crash when...", "Added support for...")
-4. **Run through `premium-core humanize`** — strip changelog tone, bullet-list robotic phrasing, passive voice
+4. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — strip changelog tone, bullet-list robotic phrasing, passive voice
 5. Tone target: conversational, direct, written like a developer updating their users personally
 6. Write to `.screenshots/metadata/en-US/release_notes.txt`
 
 ### 5d. Promotional Text (iOS only)
 
-1. Invoke `marketing-skills copywriting` for a single-line benefit tagline (max 170 chars)
+1. Invoke `npx skills use coreyhaines31/marketingskills@copywriting` for a single-line benefit tagline (max 170 chars)
 2. Must not repeat the app name; must focus on the core value proposition
-3. **Run through `premium-core humanize`** — promotional text fails hardest on buzzwords and vague superlatives
+3. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — promotional text fails hardest on buzzwords and vague superlatives
 4. Key humanize checks: no "seamless", "effortless", "powerful", "revolutionize", "game-changing"
 5. Write to `.screenshots/metadata/en-US/promotional_text.txt`
 
@@ -204,7 +204,7 @@ Generates store listing text in fastlane format. Every user-facing text field pa
 1. Extract the same `feat` and `fix` commits used for What's New
 2. Add any known edge cases, new flows, or areas of regression risk from commit messages / PR bodies
 3. Frame as: "In this build: [what changed]. Please test: [specific flows to exercise]."
-4. **Run through `premium-core humanize`** — strip bullet-list AI structure, make it sound like a dev wrote it in Slack
+4. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — strip bullet-list AI structure, make it sound like a dev wrote it in Slack
 5. Tone target: brief, direct, developer-to-tester. Not formal. Not a spec.
 6. Write to `.screenshots/metadata/en-US/review_information.txt` (used by `fastlane deliver` as test notes)
 

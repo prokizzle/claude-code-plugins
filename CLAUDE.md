@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 17 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
+A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 18 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
 
 ## Architecture
 

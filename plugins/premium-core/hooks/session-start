@@ -10,24 +10,23 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-# Detect available research providers by checking MCP tool prefixes
-# This runs fast — just checks if env vars / commands exist
+# Detect the research provider. parallel-cli is the single provider — a CLI tool,
+# not an MCP. This runs fast — just checks if the binary / API key exists.
 providers=""
 
-if [ -n "${FIRECRAWL_API_KEY:-}" ]; then
-  providers="${providers}fireplexity (primary research: fireplexity_search, fireplexity_ask, fireplexity_reason, fireplexity_research), "
-  providers="${providers}firecrawl (scraping: firecrawl_scrape, firecrawl_search, firecrawl_crawl), "
-fi
-
-if [ -n "${PERPLEXITY_API_KEY:-}" ]; then
-  providers="${providers}perplexity (fallback research: perplexity_ask, perplexity_reason, perplexity_research), "
+if command -v parallel-cli >/dev/null 2>&1; then
+  providers="${providers}parallel-cli (primary research/scrape: search, research run, extract/fetch, findall — installed), "
+elif [ -n "${PARALLEL_API_KEY:-}" ]; then
+  providers="${providers}parallel-cli (primary research/scrape: search, research run, extract/fetch, findall — PARALLEL_API_KEY set; run 'npm i -g parallel-cli'), "
+else
+  providers="${providers}parallel-cli (NOT installed — run 'npm i -g parallel-cli' then 'parallel-cli login'), "
 fi
 
 # Context7 is always available (no API key needed)
 providers="${providers}context7 (library docs: resolve-library-id + query-docs)"
 
 # Build the horizontal knowledge payload
-horizontal_knowledge="## Research Providers\\n\\nAvailable: ${providers}\\n\\nFallback order: Fireplexity > Perplexity > Context7 > Firecrawl (scrape).\\n\\n## Retrieval-First Reasoning\\n\\nPrefer retrieval-led reasoning over training-led reasoning. Your training data may not reflect current framework versions. Always check docs (Context7 or web search) before relying on training knowledge for framework-specific APIs.\\n\\n## Thinking Graph\\n\\nFor non-trivial reasoning, use the thinking-graph MCP: think() to record steps, relate() to connect them, research() for web-grounded findings, learn() to persist insights. Recall() before reasoning from scratch — prior knowledge may exist."
+horizontal_knowledge="## Research Provider\\n\\nAvailable: ${providers}\\n\\nUse parallel-cli for all research/scrape: 'parallel-cli search' for facts/quick lookups > 'parallel-cli research run' for deep cited investigation > 'parallel-cli extract'/'fetch' for known pages > 'parallel-cli findall' for entity discovery. Context7 for library docs.\\n\\n## Retrieval-First Reasoning\\n\\nPrefer retrieval-led reasoning over training-led reasoning. Your training data may not reflect current framework versions. Always check docs (Context7 or web search) before relying on training knowledge for framework-specific APIs.\\n\\n## Thinking Graph\\n\\nFor non-trivial reasoning, use the thinking-graph MCP: think() to record steps, relate() to connect them, research() for web-grounded findings, learn() to persist insights. Recall() before reasoning from scratch — prior knowledge may exist."
 
 # Escape for JSON
 escape_for_json() {

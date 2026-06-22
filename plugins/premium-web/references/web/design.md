@@ -25,7 +25,7 @@ Run BM25 design search with the product description. Collect:
 
 ### 2.2 Palette Selection
 
-Use `/brainstorming` + thinking-graph to choose:
+Use `npx skills use obra/superpowers@brainstorming` + thinking-graph to choose:
 - **Primary** — main brand color (buttons, links, focus rings)
 - **Secondary** — complementary accent
 - **Destructive** — error/danger states

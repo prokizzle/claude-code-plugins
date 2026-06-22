@@ -23,13 +23,13 @@ Missing infrastructure:
 
 Already exists:
   architecture:  ✓ MVI pattern detected
-  typography:    ⚠ (run `/premium-ios configure` to fix)
+  typography:    ⚠ (run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```
 
 If notifications are missing and the app would benefit from them, recommend:
-"Run `/premium-ios notifications` to set up push and local notification architecture."
+"Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (notifications mode) to set up push and local notification architecture."
 
 ## Step 2: Infrastructure Init
 
@@ -41,7 +41,7 @@ Check for Tuist skills. If not installed:
 ```
 /find-skills tuist
 ```
-Install: `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`
+Install: `using-tuist-generated-projects`, `npx skills use tuist/tuist@migrating-to-tuist-generated-projects`
 
 ### 2.2 Create Tuist Project
 
@@ -70,7 +70,7 @@ Must exit 0 before proceeding.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `/premium-ios create`.
+Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode).
 
 From `references/native-theme-engine.md`:
 - `ThemeProvider.swift` — wrapper view
@@ -115,7 +115,7 @@ Scaffold `StoreManager` from `references/storekit-config.md`:
 
 ## Step 5: Sentry Setup
 
-Invoke `/sentry-cocoa-sdk` skill to integrate the Sentry SDK for crash reporting, performance tracing, and error tracking.
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk` to integrate the Sentry SDK for crash reporting, performance tracing, and error tracking.
 
 ### 5.1 SDK Installation
 

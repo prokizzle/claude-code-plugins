@@ -157,7 +157,7 @@ tvOS listings support:
 - **No promotional text** (iOS-only field)
 - **No subtitle** (iOS-only field)
 
-Generate tvOS-specific keywords using `app-store-optimization` with tvOS context — TV app discovery patterns differ from mobile (users browse by genre/category more than search keywords).
+Generate tvOS-specific keywords using `npx skills use coreyhaines31/marketingskills@app-store-optimization` with tvOS context — TV app discovery patterns differ from mobile (users browse by genre/category more than search keywords).
 
 ### Metadata Directory Layout for tvOS
 

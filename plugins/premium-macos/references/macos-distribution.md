@@ -43,7 +43,7 @@ Required for App Store. Configure in `.entitlements` file:
 - Encryption export compliance (`ITSAppUsesNonExemptEncryption`)
 - Screenshots: at least 1280x800 or 1440x900 recommended
 
-Axiom skill: `axiom-app-store-submission` for App Review guidelines and common rejection reasons.
+Axiom skill: `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission` for App Review guidelines and common rejection reasons.
 
 ## Direct Distribution
 
@@ -108,7 +108,7 @@ Setup:
 3. Add `SUFeedURL` to Info.plist pointing to appcast
 4. Integrate `SPUStandardUpdaterController` in AppDelegate or SwiftUI App
 
-Axiom skill: `axiom-shipping` for release workflows and CI/CD patterns.
+Axiom skill: `npx skills use CharlesWiltgen/Axiom@axiom-shipping` for release workflows and CI/CD patterns.
 
 ## Installer Packaging
 
@@ -147,5 +147,5 @@ Verify: `lipo -info MyApp.app/Contents/MacOS/MyApp` should show `arm64 x86_64`.
 
 ## Axiom Skills Reference
 
-- `axiom-app-store-submission` — App Review guidelines, rejection reasons, metadata requirements
-- `axiom-shipping` — Release workflows, CI/CD, versioning, changelog generation
+- `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission` — App Review guidelines, rejection reasons, metadata requirements
+- `npx skills use CharlesWiltgen/Axiom@axiom-shipping` — Release workflows, CI/CD, versioning, changelog generation

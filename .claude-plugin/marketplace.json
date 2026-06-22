@@ -10,25 +10,10 @@
   },
   "plugins": [
     {
-      "name": "trello-superpowers",
-      "source": "./plugins/trello-superpowers",
-      "description": "Trello-driven development workflows: card-based dev loops, autonomous board processing, scrum ceremonies, and MCP servers",
-      "version": "1.1.0",
-      "category": "workflow",
-      "keywords": [
-        "trello",
-        "kanban",
-        "scrum",
-        "mcp",
-        "project-management",
-        "automation"
-      ]
-    },
-    {
       "name": "linear-superpowers",
       "source": "./plugins/linear-superpowers",
       "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "1.7.3",
+      "version": "2.0.1",
       "category": "workflow",
       "keywords": [
         "linear",
@@ -59,15 +44,14 @@
       "name": "premium-core",
       "source": "./plugins/premium-core",
       "description": "Premium core — anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.22.0",
+      "version": "2.22.2",
       "category": "premium",
       "keywords": [
         "anti-ai",
         "makeover",
         "reasoning",
         "research",
-        "firecrawl",
-        "perplexity",
+        "parallel-cli",
         "growth",
         "cro",
         "audit",
@@ -81,25 +65,10 @@
       ]
     },
     {
-      "name": "fireplexity",
-      "source": "./plugins/fireplexity",
-      "description": "Firecrawl-powered web search, Q&A, reasoning, and deep research with citations (use premium-core's perplexity MCP as fallback)",
-      "version": "0.2.2",
-      "category": "research",
-      "keywords": [
-        "firecrawl",
-        "perplexity",
-        "research",
-        "search",
-        "citations",
-        "mcp"
-      ]
-    },
-    {
       "name": "premium-ios",
       "source": "./plugins/premium-ios",
       "description": "Premium iOS 26+ app skills — research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock Image + IAM MCP servers",
-      "version": "4.7.1",
+      "version": "4.7.3",
       "category": "ios",
       "keywords": [
         "ios",
@@ -125,7 +94,7 @@
       "name": "premium-android",
       "source": "./plugins/premium-android",
       "description": "Premium Android app skills — research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Google Play Console API, Bedrock assets",
-      "version": "3.0.1",
+      "version": "3.0.3",
       "category": "android",
       "keywords": [
         "android",
@@ -146,7 +115,7 @@
       "name": "marketing-skills",
       "source": "./plugins/marketing-skills",
       "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "category": "marketing",
       "keywords": [
         "marketing",
@@ -163,7 +132,7 @@
       "name": "ios-to-android-port",
       "source": "./plugins/ios-to-android-port",
       "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates Linear issues",
-      "version": "1.5.1",
+      "version": "1.5.3",
       "category": "planning",
       "keywords": [
         "ios",
@@ -179,7 +148,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator — explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.2",
+      "version": "2.4.5",
       "category": "web",
       "keywords": [
         "nextjs",
@@ -197,7 +166,7 @@
       "name": "premium-ipad",
       "source": "./plugins/premium-ipad",
       "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction. Full orchestrator with create, refactor, humanize, audit.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "ipad",
       "keywords": [
         "ipad",
@@ -215,7 +184,7 @@
       "name": "premium-watch",
       "source": "./plugins/premium-watch",
       "description": "watchOS design patterns and best practices across 8 app categories — glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "2.1.1",
+      "version": "2.1.4",
       "category": "watchos",
       "keywords": [
         "watchos",
@@ -237,7 +206,7 @@
       "name": "premium-tvos",
       "source": "./plugins/premium-tvos",
       "description": "Premium tvOS 26 app skills — focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass. Full orchestrator with growth, humanize, screenshots, audit.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "tvos",
       "keywords": [
         "tvos",
@@ -254,7 +223,7 @@
       "name": "premium-macos",
       "source": "./plugins/premium-macos",
       "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct). Full orchestrator with growth, humanize, screenshots, audit.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "macos",
       "keywords": [
         "macos",
@@ -305,7 +274,7 @@
       "name": "premium-mobile",
       "source": "./plugins/premium-mobile",
       "description": "Premium mobile app skills for iOS + Android via Expo: Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui (Liquid Glass + Material 3), Unistyles, Zustand, Expo Modules API. Greenfield + brownfield orchestrator.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "premium",
       "keywords": [
         "expo",

@@ -98,7 +98,7 @@ If GitHub Actions configured:
 
 ## Step 5: Cross-Platform Checks
 
-Delegate to `/premium-core audit` for shared checks (copy quality, general security, general accessibility).
+Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
 
 ## Step 6: Research Comparison
 
@@ -135,8 +135,8 @@ Accessibility:   ⚠ 2 forms missing labels
 Overall: 6/11 passing, 4 warnings, 1 failing
 
 Recommendations:
-  run `/premium-web nextjs refactor` design-tokens  → fix 5 hardcoded colors
-  run `/premium-web nextjs create` animations       → add 3 page transitions
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (refactor mode) design-tokens  → fix 5 hardcoded colors
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (create mode) animations       → add 3 page transitions
   /premium-core humanize                           → fix 8 AI-isms
-  run `/premium-web nextjs audit` seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
+  run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode) seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
 ```

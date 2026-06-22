@@ -4,7 +4,7 @@ Detect and fix code-level issues. Detection-first: only refactors what needs wor
 
 ## Step 0: Product Marketing Context
 
-Check for `.agents/product-marketing-context.md`. If missing, invoke `/product-marketing-context` skill to create it. This file informs refactoring decisions:
+Check for `.agents/product-marketing-context.md`. If missing, invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to create it. This file informs refactoring decisions:
 - **Architecture priorities** → which features matter most to personas
 - **Paywall refactoring** → objection handling, value prop alignment
 - **Copy refactoring** → customer language, brand voice
@@ -56,7 +56,7 @@ Refactor all? Or pick areas: [architecture, design-tokens, typography, animation
 
 If project uses raw `.xcodeproj` or SPM-only (no Tuist):
 
-Invoke `migrating-to-tuist-generated-projects` skill for migration workflow:
+Invoke `npx skills use tuist/tuist@migrating-to-tuist-generated-projects` for migration workflow:
 1. Scan existing project structure (targets, schemes, dependencies, build settings)
 2. Create `Project.swift` and `Tuist/Package.swift` from existing configuration
 3. Map external dependencies (SPM packages → Tuist Package.swift)
@@ -72,10 +72,10 @@ Scan the codebase to identify domains, then install relevant skills using `find-
 
 1. **Detect codebase domains:**
    - Check for Swift/SwiftUI (→ `swift-best-practices`, `ios-development`)
-   - Check for Tuist (→ `using-tuist-generated-projects`, `migrating-to-tuist-generated-projects`)
-   - Check for Sentry (→ `sentry-cocoa-sdk`, `sentry-cli`)
-   - Check for StoreKit (→ `axiom-in-app-purchases`)
-   - Check for tests (→ `axiom-ios-testing`, `axiom-swift-testing`)
+   - Check for Tuist (→ `using-tuist-generated-projects`, `npx skills use tuist/tuist@migrating-to-tuist-generated-projects`)
+   - Check for Sentry (→ `npx skills use getsentry/sentry-for-ai@sentry-cocoa-sdk`, `npx skills use getsentry/sentry-for-ai@sentry-cli`)
+   - Check for StoreKit (→ `npx skills use CharlesWiltgen/Axiom@axiom-in-app-purchases`)
+   - Check for tests (→ `npx skills use CharlesWiltgen/Axiom@axiom-ios-testing`, `npx skills use CharlesWiltgen/Axiom@axiom-swift-testing`)
 
 2. **Install CLAUDE.md skills:**
    ```bash
@@ -112,7 +112,7 @@ If `architecture` is ⚠:
 
 ### 2.1 Evaluate Current State
 
-Invoke `axiom-swiftui-architecture` skill for architecture pattern guidance. Use thinking-graph MCP to plan the migration:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-architecture` for architecture pattern guidance. Use thinking-graph MCP to plan the migration:
 - How many screens/features need migration?
 - What's the current DI approach? (if not Factory, migrate to Factory)
 - Are there shared services that need extraction?
@@ -146,7 +146,7 @@ Migration per screen:
 
 ### 2.4 Concurrency Modernization
 
-Invoke `axiom-ios-concurrency` skill to fix Swift 6 concurrency issues during migration:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-concurrency` to fix Swift 6 concurrency issues during migration:
 - Add `@MainActor` to Models that drive UI
 - Ensure `Sendable` conformance for types crossing isolation boundaries
 - Replace `DispatchQueue.main.async` with `@MainActor` isolation
@@ -168,7 +168,7 @@ If `design-tokens` is ⚠:
 5. Map to semantic tokens
 6. Verify: `ThemeProvider` wraps app root
 
-Invoke `axiom-hig` skill to verify color choices align with Apple Human Interface Guidelines — semantic color usage, dark mode contrast, accessibility.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-hig` to verify color choices align with Apple Human Interface Guidelines — semantic color usage, dark mode contrast, accessibility.
 
 ## Step 4: Typography Refactor
 
@@ -181,7 +181,7 @@ If `typography` is ⚠:
 5. Map to type scale (heading, subheading, body, caption, footnote)
 6. Verify: no raw `Font.system` or `Font.custom` in views — all go through tokens
 
-Invoke `axiom-ios-accessibility` skill to verify Dynamic Type support:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` to verify Dynamic Type support:
 - All text uses `@ScaledMetric` or `DynamicTypeSize`
 - No truncation at accessibility sizes
 - Minimum text size meets WCAG AA (11pt)
@@ -193,14 +193,14 @@ If `animations` is ⚠:
 1. Find stock animations: `grep -r ".animation(.default)\|.animation(.easeInOut)" --include="*.swift"`
 2. Replace with premium spring curves from `references/native-animations.md`
 3. Add micro-interactions to interactive elements (buttons, cards, toggles)
-4. **Complex animations** (onboarding, empty states) — queue for `/premium-ios create`
+4. **Complex animations** (onboarding, empty states) — queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
 
-Invoke `axiom-swiftui-animation-ref` skill for animation API patterns:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-animation-ref` for animation API patterns:
 - Spring parameters, custom timing curves
 - `matchedGeometryEffect` for hero transitions
 - Reduced-motion alternatives via `accessibilityReduceMotion`
 
-Invoke `axiom-haptics` skill to pair animations with haptic feedback:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-haptics` to pair animations with haptic feedback:
 - Button taps → `.impact(.light)`
 - Success states → `.notification(.success)`
 - Destructive actions → `.notification(.warning)`
@@ -217,9 +217,9 @@ If `components` is ⚠:
    - `Button` → `PremiumButton` (primary, secondary, destructive variants)
    - `TextField` → `PremiumTextField` (floating label, validation states)
    - Manual card styling → `PremiumCard` (elevated, outlined)
-3. If design-system components don't exist yet, queue for `/premium-ios create`
+3. If design-system components don't exist yet, queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
 
-Invoke `axiom-swiftui-layout` skill for adaptive layout patterns:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` for adaptive layout patterns:
 - Ensure components adapt across device sizes
 - Verify safe area usage and Dynamic Island accommodation
 
@@ -229,10 +229,10 @@ If `icons` is ⚠:
 
 1. Identify SF Symbols used for non-system-action purposes
 2. List what needs custom replacement (tab bar, feature headers, settings)
-3. **Do not generate icons here** — queue them for `/premium-ios create`
-4. Report: "Found {N} icons needing custom replacement. Run `/premium-ios create` to generate via Bedrock Image MCP."
+3. **Do not generate icons here** — queue them for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
+4. Report: "Found {N} icons needing custom replacement. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode) to generate via Bedrock Image MCP."
 
-Invoke `axiom-sf-symbols` skill — for SF Symbols that remain (system actions), ensure:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-sf-symbols` — for SF Symbols that remain (system actions), ensure:
 - Correct rendering mode (monochrome, hierarchical, palette, multicolor)
 - Symbol effects applied where appropriate (`.symbolEffect(.bounce)`)
 - Accessibility labels set
@@ -241,7 +241,7 @@ Invoke `axiom-sf-symbols` skill — for SF Symbols that remain (system actions),
 
 If `monetization` is ⚠:
 
-Invoke `axiom-in-app-purchases` skill for StoreKit 2 patterns, then fix:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-in-app-purchases` for StoreKit 2 patterns, then fix:
 
 1. **Missing restore:** Add `AppStore.sync()` call accessible from settings
 2. **Missing error handling:** Add `StoreKitError` and `VerificationResult` handling to `StoreManager`
@@ -253,27 +253,27 @@ Reference `references/storekit-config.md` for product configuration patterns.
 
 ### Paywall CRO Refactor
 
-Invoke `/paywall-upgrade-cro` skill to optimize existing paywall:
+Invoke `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` to optimize existing paywall:
 - Audit trigger points against product-marketing-context personas
 - Verify value-before-ask principle (benefits shown before price)
 - Check objection handling matches top 3 objections from context file
 - Validate social proof elements are present and credible
 
-Invoke `/pricing-strategy` skill to validate tier structure:
+Invoke `npx skills use coreyhaines31/marketingskills@pricing-strategy` to validate tier structure:
 - Compare current pricing to market research data
 - Verify Good-Better-Best framework applied
 - Check introductory offer / trial configuration
 
 ### Churn Prevention Refactor
 
-Invoke `/churn-prevention` skill to audit/create cancel flow:
+Invoke `npx skills use coreyhaines31/marketingskills@churn-prevention` to audit/create cancel flow:
 - Cancellation survey present?
 - Save offers configured (discount, pause, downgrade)?
 - Involuntary churn prevention (expired payment handling, dunning)?
 
 ### Onboarding Refactor
 
-Invoke `/onboarding-cro` skill to optimize first-run experience:
+Invoke `npx skills use coreyhaines31/marketingskills@onboarding-cro` to optimize first-run experience:
 - Map current onboarding against persona aha moments from context file
 - Audit permission request screens for benefit framing
 - Check empty states guide users to first value
@@ -281,7 +281,7 @@ Invoke `/onboarding-cro` skill to optimize first-run experience:
 
 ### Analytics Refactor
 
-Invoke `/analytics-tracking` skill to verify event tracking:
+Invoke `npx skills use coreyhaines31/marketingskills@analytics-tracking` to verify event tracking:
 - Key conversion events tracked (signup, activation, purchase, churn)
 - Funnel events for onboarding completion
 - Paywall view → purchase conversion tracking
@@ -299,7 +299,7 @@ If `security` is ⚠:
 4. **Logging sensitive data:** Find `print("\|os_log.*token\|Logger.*password" --include="*.swift"`
    - Remove or redact sensitive values from logs
 
-Invoke `axiom-privacy-ux` skill for privacy manifest requirements:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-privacy-ux` for privacy manifest requirements:
 - Required reason APIs declared
 - Privacy nutrition labels complete
 - Tracking transparency implemented if applicable
@@ -308,17 +308,17 @@ Invoke `axiom-privacy-ux` skill for privacy manifest requirements:
 
 Run iOS 26 migration using `references/ios26-modernization.md` as the checklist:
 
-Invoke `axiom-swiftui-26-ref` skill for iOS 26 SwiftUI API patterns.
-Invoke `axiom-liquid-glass` skill for Liquid Glass adoption.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` for iOS 26 SwiftUI API patterns.
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` for Liquid Glass adoption.
 
 1. **Observation migration:** `@StateObject` → `@State`, `ObservableObject` → `@Observable`, `@EnvironmentObject` → `@Environment`
 2. **UIKit bridge removal:** WKWebView wrappers → SwiftUI `WebView`/`WebPage`, UITextView bridges → `TextEditor` with `AttributedString`
 3. **Animation modernization:** Manual `animatableData` → `@Animatable` macro, stock curves → custom springs
 4. **Liquid Glass adoption:** Remove `presentationBackground`, remove extra toolbar backgrounds, adopt `.glassEffect()` on custom floating views
 5. **Toolbar modernization:** Move `.toolbar {}` to per-view (enable morphing), add `ToolbarSpacer`, use `DefaultToolbarItem` for search
-6. **Localization migration:** `.strings`/`.stringsdict` → String Catalogs (`.xcstrings`) via `axiom-localization` skill
+6. **Localization migration:** `.strings`/`.stringsdict` → String Catalogs (`.xcstrings`) via `npx skills use CharlesWiltgen/Axiom@axiom-localization`
 7. **Concurrency migration:** `DispatchQueue.main.async` → `@MainActor`, enable Swift 6 strict concurrency
-8. **Data persistence:** Core Data → SwiftData (`@Model`, `@Query`) via `axiom-swiftdata` skill (if applicable)
+8. **Data persistence:** Core Data → SwiftData (`@Model`, `@Query`) via `npx skills use CharlesWiltgen/Axiom@axiom-swiftdata` (if applicable)
 9. **Plist cleanup:** Remove `UIRequiresFullscreen`, verify iPad resizable window support
 
 ## Step 11: Platform Integration Refactor
@@ -327,24 +327,24 @@ If `platform-integration` is ⚠:
 
 ### App Intents
 
-Invoke `axiom-app-intents-ref` skill for App Intents patterns:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-app-intents-ref` for App Intents patterns:
 1. Identify features that should be Siri/Shortcuts accessible
 2. Create `AppIntent` for each (with `@Parameter` and `perform()`)
 3. Add `AppShortcutsProvider` with suggested phrases
-4. Queue any missing intents for `/premium-ios create`
+4. Queue any missing intents for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
 
 ### Deep Links
 
-Invoke `axiom-swiftui-nav` skill for deep link handling:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-nav` for deep link handling:
 1. Verify `.onOpenURL` handler in app entry point
 2. Map URL schemes/paths to NavigationPath destinations
 3. Test deep links cover main screens
 
 ### Widgets (if applicable)
 
-Invoke `axiom-extensions-widgets` skill:
+Invoke `npx skills use CharlesWiltgen/Axiom@axiom-extensions-widgets`:
 1. If widget target exists but is incomplete, fix timeline provider
-2. If no widget target, queue for `/premium-ios create`
+2. If no widget target, queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
 
 ## Step 12: Error Handling & Sentry Refactor
 
@@ -370,7 +370,7 @@ For each silent failure found, refactor to:
 
 ### 12.3 Add Performance Tracing
 
-Invoke `/sentry-setup-tracing` skill to add spans to:
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-tracing` to add spans to:
 - StoreKit purchase flow
 - Network requests (if not auto-instrumented)
 - Database queries (SwiftData fetch operations)
@@ -378,7 +378,7 @@ Invoke `/sentry-setup-tracing` skill to add spans to:
 
 ### 12.4 Add Structured Logging
 
-Invoke `/sentry-setup-logging` skill to add breadcrumbs to:
+Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-logging` to add breadcrumbs to:
 - Navigation events
 - User actions (key button taps)
 - Entitlement checks
@@ -388,7 +388,7 @@ Invoke `/sentry-setup-logging` skill to add breadcrumbs to:
 
 If `copy` is ⚠:
 
-Delegate to `/premium-core humanize` for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `/premium-core reasoning makeover`. See `premium-core/references/makeover.md`.
+Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
 
 ## Step 14: Update Project Configuration Files
 
@@ -396,7 +396,7 @@ After refactoring, update all AI assistant configuration files to reflect the ne
 
 ### 14.1 CLAUDE.md
 
-Invoke `/claude-md-improver` skill (or `samhvw8/dot-claude@claude-md-architect` if installed) to update CLAUDE.md with:
+Invoke `npx skills use anthropics/claude-plugins-official@claude-md-improver` (or `samhvw8/dot-claude@claude-md-architect` if installed) to update CLAUDE.md with:
 
 **Build Commands:**
 ```markdown

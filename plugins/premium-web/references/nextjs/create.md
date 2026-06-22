@@ -32,7 +32,7 @@ Run BM25 design search with the product description to find relevant design insp
 
 ### 2.2 Theme Selection
 
-Use `/brainstorming` + thinking-graph to choose direction:
+Use `npx skills use obra/superpowers@brainstorming` + thinking-graph to choose direction:
 - Brand personality → color/typography mood
 - Light + dark mode palette
 - Border radius philosophy (sharp, rounded, pill)

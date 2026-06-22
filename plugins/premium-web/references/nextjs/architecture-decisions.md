@@ -9,7 +9,7 @@ using a Vercel-primary frontend with a flexible backend owner.
 - Choose one primary backend owner: Firebase, Supabase/Postgres, custom Postgres/services, or AWS.
 - Prefer Firebase before AWS when both solve the product and Firebase is materially simpler.
 - Prefer Supabase/Postgres-first stacks when relational modeling and SQL workflows dominate.
-- If the team explicitly wants TanStack-first routing/data architecture, resolve that via `/premium-web tanstack full` before finalizing the framework plan.
+- If the team explicitly wants TanStack-first routing/data architecture, resolve that via `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before finalizing the framework plan.
 
 ---
 

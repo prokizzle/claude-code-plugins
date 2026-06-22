@@ -135,16 +135,16 @@ For areas scoring ⚠ or failing quality checks, suggest Axiom deep analysis:
 
 | Issue | Axiom Skill |
 |-------|-------------|
-| Architecture concerns | `/axiom-ios-ui` (SwiftUI patterns) |
-| Performance / battery | `/axiom-ios-performance` (profiling, battery) |
-| Concurrency issues | `/axiom-ios-concurrency` (actors, Sendable) |
-| Data flow problems | `/axiom-ios-data` (SwiftData, Codable) |
-| Network optimization | `/axiom-ios-networking` (URLSession) |
-| Build failures | `/axiom-ios-build` (Xcode, SPM) |
-| Accessibility gaps | `/axiom-ios-accessibility` (VoiceOver, Dynamic Type) |
+| Architecture concerns | `npx skills use CharlesWiltgen/Axiom@axiom-ios-ui` (SwiftUI patterns) |
+| Performance / battery | `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance` (profiling, battery) |
+| Concurrency issues | `npx skills use CharlesWiltgen/Axiom@axiom-ios-concurrency` (actors, Sendable) |
+| Data flow problems | `npx skills use CharlesWiltgen/Axiom@axiom-ios-data` (SwiftData, Codable) |
+| Network optimization | `npx skills use CharlesWiltgen/Axiom@axiom-ios-networking` (URLSession) |
+| Build failures | `npx skills use CharlesWiltgen/Axiom@axiom-ios-build` (Xcode, SPM) |
+| Accessibility gaps | `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` (VoiceOver, Dynamic Type) |
 
 Present:
-> "{Area} scored ⚠. Run `/axiom-ios-performance` for deep battery impact analysis?"
+> "{Area} scored ⚠. Run `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance` for deep battery impact analysis?"
 
 ## Step 5: Final Report
 
@@ -189,8 +189,8 @@ Present the complete audit:
   3. Add AOD redaction for balance screen
 
   Recommendations:
-  - Run `/axiom-ios-performance` for battery profiling
-  - Run `/axiom-ios-accessibility` for VoiceOver audit
+  - Run `npx skills use CharlesWiltgen/Axiom@axiom-ios-performance` for battery profiling
+  - Run `npx skills use CharlesWiltgen/Axiom@axiom-ios-accessibility` for VoiceOver audit
 ═══════════════════════════════════════════
 ```
 
