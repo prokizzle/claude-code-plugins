@@ -84,6 +84,18 @@ function searchFlags(input: ResearchInput, recencyDefault?: string): string {
   return flags.length ? ` ${flags.join(' ')}` : '';
 }
 
+// `parallel-cli research run` has no recency/domain flags (unlike `search`), so
+// fold those constraints into the prompt text to avoid silently dropping them.
+function withResearchConstraints(query: string, input: ResearchInput): string {
+  const parts: string[] = [];
+  const afterDate = afterDateFor(input.recencyFilter);
+  if (afterDate) parts.push(`Only use sources published on or after ${afterDate}.`);
+  if (input.domainFilter?.length) {
+    parts.push(`Restrict sources to these domains: ${input.domainFilter.join(', ')}.`);
+  }
+  return parts.length ? `${query} ${parts.join(' ')}` : query;
+}
+
 function buildGroundedSteps(input: ResearchInput): ActionStep[] {
   const steps: ActionStep[] = [];
   const query = input.query;
@@ -128,8 +140,17 @@ function buildActionPlan(input: ResearchInput): ActionStep[] {
     steps.push(...buildGroundedSteps(input));
   }
 
-  // grounded_qa is NotebookLM-only — no web fallback steps.
+  // grounded_qa prefers NotebookLM, but must still work when NotebookLM isn't
+  // installed or has no matching notebook — append a web-grounded fallback.
   if (input.intent === 'grounded_qa') {
+    steps.push({
+      tool: 'Bash',
+      description:
+        'Fallback (use only if NotebookLM is unavailable or returned no matching notebook): cited answer via parallel-cli research run',
+      args: {
+        command: `parallel-cli research run --text ${shq(withResearchConstraints(query, input))} --processor pro -o .premium/research/research-grounded`,
+      },
+    });
     return steps;
   }
 
@@ -151,7 +172,7 @@ function buildActionPlan(input: ResearchInput): ActionStep[] {
         tool: 'Bash',
         description: 'Step-by-step comparison with web grounding via parallel-cli research run',
         args: {
-          command: `parallel-cli research run --text ${shq(query)} --text-description ${shq('step-by-step reasoning')} --processor pro -o .premium/research/research-compare`,
+          command: `parallel-cli research run --text ${shq(withResearchConstraints(query, input))} --text-description ${shq('step-by-step reasoning')} --processor pro -o .premium/research/research-compare`,
         },
       });
       break;
@@ -161,7 +182,7 @@ function buildActionPlan(input: ResearchInput): ActionStep[] {
         tool: 'Bash',
         description: 'Deep multi-source research (30s+) via parallel-cli research run',
         args: {
-          command: `parallel-cli research run --text ${shq(query)} --processor pro -o .premium/research/research-explore`,
+          command: `parallel-cli research run --text ${shq(withResearchConstraints(query, input))} --processor pro -o .premium/research/research-explore`,
         },
       });
       break;

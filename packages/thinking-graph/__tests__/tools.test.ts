@@ -532,13 +532,35 @@ describe('tool handlers', () => {
       expect(data.actionPlan[1].tool).toBe('mcp__notebooklm__ask_question');
     });
 
-    it('grounded_qa intent is NotebookLM-only (no parallel-cli fallback)', async () => {
+    it('grounded_qa prefers NotebookLM but appends a parallel-cli fallback', async () => {
       const result = await researchHandler(graph, {
         query: 'What does the style guide say about buttons?',
         intent: 'grounded_qa',
       });
       const data = parseResponse(result);
-      expect(data.actionPlan.every((s: any) => s.tool.startsWith('mcp__notebooklm__'))).toBe(true);
+      // NotebookLM steps come first (preferred grounded source)...
+      expect(data.actionPlan[0].tool).toBe('mcp__notebooklm__search_notebooks');
+      // ...and a parallel-cli research-run fallback closes the plan so it still
+      // works when NotebookLM is absent or has no matching notebook.
+      const last = data.actionPlan[data.actionPlan.length - 1];
+      expect(last.tool).toBe('Bash');
+      expect(last.args.command).toContain('parallel-cli research run');
+    });
+
+    it('explore folds recency/domain constraints into the research-run prompt', async () => {
+      const result = await researchHandler(graph, {
+        query: 'best state management for React',
+        intent: 'explore',
+        recencyFilter: 'month',
+        domainFilter: ['react.dev', 'tanstack.com'],
+      });
+      const data = parseResponse(result);
+      const runStep = data.actionPlan.find(
+        (s: any) => s.tool === 'Bash' && String(s.args.command).includes('research run'),
+      );
+      expect(runStep).toBeTruthy();
+      expect(runStep.args.command).toContain('on or after');
+      expect(runStep.args.command).toContain('react.dev, tanstack.com');
     });
 
     it('skipGrounded flag disables NotebookLM prepend even on preferred intents', async () => {
