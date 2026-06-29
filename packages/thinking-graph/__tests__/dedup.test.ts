@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tokenize, similarity } from '../src/engine/dedup';
+import { tokenize, similarity, normalizeForExactMatch } from '../src/engine/dedup';
 
 describe('dedup', () => {
   describe('tokenize', () => {
@@ -45,6 +45,27 @@ describe('dedup', () => {
       const a = 'AuthService uses Keychain for secure token storage';
       const b = 'AuthService uses Keychain for secure token management';
       expect(similarity(a, b)).toBeGreaterThan(0.7);
+    });
+  });
+
+  describe('normalizeForExactMatch', () => {
+    it('casefolds and collapses whitespace runs', () => {
+      expect(normalizeForExactMatch('Auth   Service\n uses')).toBe('auth service uses');
+    });
+
+    it('unifies unicode dashes so they compare equal', () => {
+      expect(normalizeForExactMatch('auth—service')).toBe(normalizeForExactMatch('auth-service'));
+      expect(normalizeForExactMatch('auth–service')).toBe('auth-service');
+    });
+
+    it('trims surrounding whitespace', () => {
+      expect(normalizeForExactMatch('  hello world  ')).toBe('hello world');
+    });
+
+    it('makes trivially different renderings of the same fact equal', () => {
+      const a = 'AuthService — uses  Keychain';
+      const b = 'authservice - uses keychain';
+      expect(normalizeForExactMatch(a)).toBe(normalizeForExactMatch(b));
     });
   });
 });

@@ -1,6 +1,9 @@
 import { v4 as uuid } from 'uuid';
 import type { StorageAdapter, HybridSearchOpts } from '../storage/adapter.js';
-import { similarity } from './dedup.js';
+import {
+  similarity, normalizeForExactMatch, tokenize,
+  DUP_COSINE_HIGH, DUP_COSINE_BORDERLINE, DUP_JACCARD_HIGH, DUP_JACCARD_BORDERLINE,
+} from './dedup.js';
 import { seedAll } from './seed.js';
 import type {
   Node, Edge, Session, NodeType, EdgeType,
@@ -8,6 +11,26 @@ import type {
   ExportOpts, GraphExport, GraphStats, HealthReport,
   SkillRegistryEntry,
 } from './types.js';
+
+export type DuplicateBand = 'exact' | 'high' | 'borderline';
+
+const MAX_MERGED_VARIANTS = 5;
+// Candidate cap for the L1 normalized-exact scan and the Jaccard fallback. The
+// cosine path (findNearest) scans the full in-filter set; only these two scans
+// are capped, so an exact/lexical duplicate of an older node can be missed once
+// a single type accumulates more than this many nodes.
+const DUP_CANDIDATE_LIMIT = 1000;
+
+/** Map a similarity score to a duplicate band, or null if below borderline. */
+function bandFor(
+  score: number,
+  high: number,
+  borderline: number,
+): Exclude<DuplicateBand, 'exact'> | null {
+  if (score >= high) return 'high';
+  if (score >= borderline) return 'borderline';
+  return null;
+}
 
 export class ThinkingGraph {
   public storage: StorageAdapter;
@@ -103,6 +126,85 @@ export class ThinkingGraph {
       }
     }
     return null;
+  }
+
+  /**
+   * Banded duplicate detection for learn-time dedup:
+   *   L1 — normalized exact match (casefold/dash/whitespace) → band 'exact'
+   *   L2 — semantic cosine via the embedding index (Jaccard fallback offline):
+   *        >= HIGH → 'high' (auto-merge), >= BORDERLINE → 'borderline' (near-dup)
+   * Returns the best match and its band, or null when nothing is similar enough.
+   */
+  async findDuplicate(
+    content: string,
+    type: NodeType,
+    projectId?: string,
+  ): Promise<{ node: Node; band: DuplicateBand; score: number } | null> {
+    // Degenerate content (empty / whitespace / punctuation-only) has no signal
+    // to dedup on — never match it. (Without this, two token-empty strings score
+    // similarity 1.0 and would auto-merge into an unrelated node.)
+    const norm = normalizeForExactMatch(content);
+    if (norm === '' || tokenize(content).length === 0) return null;
+
+    const candidates = (await this.storage.queryNodes({ type, projectId, limit: DUP_CANDIDATE_LIMIT })).items;
+    if (candidates.length === 0) return null;
+
+    // L1: normalized exact match
+    for (const c of candidates) {
+      if (normalizeForExactMatch(c.content) === norm) {
+        return { node: c, band: 'exact', score: 1 };
+      }
+    }
+
+    // L2a: semantic cosine when the embedding index can place this content.
+    if (this.storage.findNearest) {
+      const near = await this.storage.findNearest(content, { type, projectId });
+      if (near) {
+        const band = bandFor(near.score, DUP_COSINE_HIGH, DUP_COSINE_BORDERLINE);
+        if (band) {
+          const node = await this.storage.getNode(near.id);
+          if (node) return { node, band, score: near.score };
+        }
+        // cosine below borderline → fall through; Jaccard may still catch a
+        // lexical duplicate the embedder under-scored.
+      }
+    }
+
+    // L2b: Jaccard fallback — runs whenever cosine did not yield a confident
+    // band (embeddings disabled, candidate not embedded, or cosine too low).
+    let best: { node: Node; score: number } | null = null;
+    for (const c of candidates) {
+      const s = similarity(content, c.content);
+      if (!best || s > best.score) best = { node: c, score: s };
+    }
+    if (!best) return null;
+    const band = bandFor(best.score, DUP_JACCARD_HIGH, DUP_JACCARD_BORDERLINE);
+    return band ? { node: best.node, band, score: best.score } : null;
+  }
+
+  /**
+   * Reinforce a node after a duplicate observation (non-silent merge): bump
+   * mergeCount/lastMergedAt and preserve a distinct merged variant (capped), so
+   * the merge is recorded and reversible rather than dropping the new content.
+   */
+  async reinforceNode(id: string, variant?: string): Promise<void> {
+    const node = await this.storage.getNode(id);
+    if (!node) return;
+
+    const meta = { ...(node.metadata as Record<string, unknown>) };
+    meta.mergeCount = (typeof meta.mergeCount === 'number' ? meta.mergeCount : 0) + 1;
+    meta.lastMergedAt = new Date().toISOString();
+
+    if (variant && normalizeForExactMatch(variant) !== normalizeForExactMatch(node.content)) {
+      const variants = Array.isArray(meta.mergedVariants) ? (meta.mergedVariants as string[]) : [];
+      const seen = normalizeForExactMatch(variant);
+      const known = variants.some(v => normalizeForExactMatch(v) === seen);
+      if (!known && variants.length < MAX_MERGED_VARIANTS) {
+        meta.mergedVariants = [...variants, variant];
+      }
+    }
+
+    await this.storage.updateNode(id, { metadata: meta, updatedAt: new Date().toISOString() });
   }
 
   // ─── Edge operations ─────────────────────────────────

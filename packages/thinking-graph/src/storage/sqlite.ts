@@ -85,6 +85,35 @@ export class SQLiteAdapter implements StorageAdapter {
     ]);
   }
 
+  // Supports only mutable content fields: content, metadata, updatedAt.
+  // (reinforceNode, the only runtime caller, updates just metadata + updatedAt;
+  // content is included for a general updateNode.) Other Node fields are
+  // intentionally not mutable here — this adapter is migration-only, and node
+  // identity/lineage fields (sessionId, projectId, thought*) are set once at
+  // insert. Extend the mapping if a real updateNode caller needs more.
+  async updateNode(id: string, fields: Partial<Node>): Promise<void> {
+    const sets: string[] = [];
+    const params: unknown[] = [];
+
+    if (fields.content !== undefined) {
+      sets.push('content = ?');
+      params.push(fields.content);
+    }
+    if (fields.metadata !== undefined) {
+      sets.push('metadata = ?');
+      params.push(JSON.stringify(fields.metadata));
+    }
+    if (fields.updatedAt !== undefined) {
+      sets.push('updated_at = ?');
+      params.push(fields.updatedAt);
+    }
+
+    if (sets.length > 0) {
+      params.push(id);
+      this.run(`UPDATE nodes SET ${sets.join(', ')} WHERE id = ?`, params);
+    }
+  }
+
   async getNode(id: string): Promise<Node | null> {
     const row = this.get('SELECT * FROM nodes WHERE id = ?', [id]);
     return row ? this.rowToNode(row) : null;

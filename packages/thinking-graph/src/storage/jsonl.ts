@@ -1,6 +1,6 @@
-import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'fs';
+import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import type { Node, Edge, Session, SkillRegistryEntry, ScoredNode } from '../engine/types.js';
+import type { Node, Edge, Session, SkillRegistryEntry, ScoredNode, NodeType } from '../engine/types.js';
 import { InMemoryAdapter } from './memory.js';
 import type { HybridSearchOpts } from './adapter.js';
 import { embedText } from './embedding.js';
@@ -19,6 +19,13 @@ const DENSE_TOP_K = 50;
 const DENSE_MIN_COSINE = 0.25;
 const DENSE_WEIGHT = 0.6;
 const LEXICAL_WEIGHT = 0.4;
+
+// updateNode (used by node reinforcement on every duplicate learn) appends a new
+// line per write, so a hot-duplicate node accumulates dead lines. On reload, if
+// nodes.jsonl has grown well beyond the live node count, rewrite it from the
+// in-memory survivors to bound both disk size and replay cost.
+const COMPACTION_MIN_LINES = 200;
+const COMPACTION_FACTOR = 3;
 
 export interface JSONLAdapterOpts {
   dir: string;
@@ -46,9 +53,12 @@ export class JSONLAdapter extends InMemoryAdapter {
 
     await this.maybeRunSqliteMigration();
 
+    let rawNodeLines = 0;
     for (const line of readLines(this.nodesPath)) {
       await super.insertNode(JSON.parse(line) as Node);
+      rawNodeLines++;
     }
+    await this.compactNodesIfBloated(rawNodeLines);
 
     for (const line of readLines(this.edgesPath)) {
       await super.insertEdge(JSON.parse(line) as Edge);
@@ -78,6 +88,20 @@ export class JSONLAdapter extends InMemoryAdapter {
   }
 
   async close(): Promise<void> {}
+
+  /**
+   * Rewrite nodes.jsonl from the in-memory survivors when append churn (from
+   * updateNode/reinforcement) has bloated it well past the live node count.
+   * Last-line-wins reload makes the dropped lines redundant; this just reclaims
+   * the space and keeps startup replay bounded.
+   */
+  private async compactNodesIfBloated(rawLineCount: number): Promise<void> {
+    if (rawLineCount <= COMPACTION_MIN_LINES) return;
+    const nodes = (await this.queryNodes({ limit: Number.MAX_SAFE_INTEGER })).items;
+    if (rawLineCount <= COMPACTION_FACTOR * Math.max(1, nodes.length)) return;
+    const body = nodes.map(n => JSON.stringify(n)).join('\n');
+    writeFileSync(this.nodesPath, body ? body + '\n' : '', 'utf-8');
+  }
 
   private async maybeRunSqliteMigration(): Promise<void> {
     const dbPath = process.env.THINKING_GRAPH_PROJECT_DB;
@@ -109,6 +133,34 @@ export class JSONLAdapter extends InMemoryAdapter {
     appendLine(this.nodesPath, node);
     const vec = await embedText(node.content);
     if (vec) this.vectorIndex.append(this.embeddingsPath, node.id, vec);
+  }
+
+  async updateNode(id: string, fields: Partial<Node>): Promise<void> {
+    await super.updateNode(id, fields);
+    // Persist the new version; on reload the last line for an id wins.
+    const updated = await super.getNode(id);
+    if (!updated) return;
+    appendLine(this.nodesPath, updated);
+    // Re-embed when content changed so the vector index does not go stale for
+    // findNearest / hybrid recall. (Reinforcement updates metadata only, so this
+    // is skipped on the hot duplicate-learn path.)
+    if (fields.content !== undefined) {
+      const vec = await embedText(updated.content);
+      if (vec) this.vectorIndex.append(this.embeddingsPath, id, vec);
+    }
+  }
+
+  async findNearest(
+    content: string,
+    opts: { type: NodeType; projectId?: string },
+  ): Promise<{ id: string; score: number } | null> {
+    const vec = await embedText(content);
+    if (!vec) return null;
+    const candidates = this.filterNodes({ type: opts.type, projectId: opts.projectId });
+    if (candidates.length === 0) return null;
+    const allow = new Set(candidates.map(n => n.id));
+    const [top] = this.vectorIndex.search(vec, 1, allow);
+    return top ? { id: top.id, score: top.score } : null;
   }
 
   override async searchContent(query: string): Promise<Node[]> {

@@ -28,6 +28,13 @@ export class InMemoryAdapter implements StorageAdapter {
     this.nodes.set(node.id, { ...node });
   }
 
+  async updateNode(id: string, fields: Partial<Node>): Promise<void> {
+    const node = this.nodes.get(id);
+    if (node) {
+      this.nodes.set(id, { ...node, ...fields, id: node.id });
+    }
+  }
+
   async getNode(id: string): Promise<Node | null> {
     return this.nodes.get(id) ?? null;
   }

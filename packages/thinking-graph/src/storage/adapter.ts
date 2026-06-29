@@ -21,9 +21,17 @@ export interface StorageAdapter {
 
   // Nodes
   insertNode(node: Node): Promise<void>;
+  updateNode(id: string, fields: Partial<Node>): Promise<void>;
   getNode(id: string): Promise<Node | null>;
   queryNodes(query: NodeQuery): Promise<PaginatedResult<Node>>;
   searchContent(text: string, limit?: number): Promise<Node[]>;
+  /**
+   * Highest-cosine same-type (and same-project, when given) node for `content`.
+   * Optional: adapters without an embedding index omit it (callers fall back to
+   * Jaccard similarity). Returns null when no embedding is available or no node
+   * matches the filter.
+   */
+  findNearest?(content: string, opts: { type: NodeType; projectId?: string }): Promise<{ id: string; score: number } | null>;
   /**
    * Ranked hybrid recall fusing semantic (dense vector) and lexical channels
    * with a recency reward. Optional: adapters without an embedding index may

@@ -30,17 +30,22 @@ export async function learnHandler(
   vault?: VaultBridge,
   projectSlug?: string,
 ) {
-  // Check for duplicate
-  const existing = await graph.findSimilar(input.content, input.type, input.projectId);
-  if (existing) {
+  // Banded duplicate detection (normalized-exact → semantic cosine → Jaccard).
+  const dup = await graph.findDuplicate(input.content, input.type, input.projectId);
+  if (dup && (dup.band === 'exact' || dup.band === 'high')) {
+    // High-confidence duplicate: reinforce the existing node (records the merge,
+    // preserves the new phrasing) instead of silently dropping the new content.
+    await graph.reinforceNode(dup.node.id, input.content);
     return {
       content: [{
         type: 'text' as const,
         text: JSON.stringify({
-          nodeId: existing.id,
-          type: existing.type,
+          nodeId: dup.node.id,
+          type: dup.node.type,
           relatedCount: 0,
-          duplicateOf: existing.id,
+          duplicateOf: dup.node.id,
+          merged: true,
+          band: dup.band,
         }),
       }],
     };
@@ -66,8 +71,20 @@ export async function learnHandler(
     metadata,
   });
 
-  // Create relationships
-  let relatedCount = 0;
+  // Borderline near-duplicate: keep the new node but link it to the near-dup so
+  // the relationship is captured rather than creating a silent parallel copy.
+  if (dup && dup.band === 'borderline') {
+    await graph.addEdge({
+      sourceId: node.id,
+      targetId: dup.node.id,
+      type: 'similar_to',
+      reasoning: `Near-duplicate (score ${dup.score.toFixed(2)})`,
+    });
+  }
+
+  // Create relationships. The auto-created similar_to edge (borderline path
+  // above) counts as a relationship produced by this call.
+  let relatedCount = dup?.band === 'borderline' ? 1 : 0;
   if (input.relates) {
     for (const rel of input.relates) {
       await graph.addEdge({
@@ -124,6 +141,7 @@ export async function learnHandler(
         type: node.type,
         relatedCount,
         duplicateOf: null,
+        ...(dup?.band === 'borderline' && { nearDuplicateOf: dup.node.id, band: 'borderline' }),
         ...(vaultPath && { vaultPath }),
       }),
     }],
