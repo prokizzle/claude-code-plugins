@@ -175,17 +175,19 @@ export class VaultBridge {
   }
 
   /**
-   * Drop a sentinel at the vault root so the knowledge-graph indexer knows
-   * there are pending writes to flush on the next search. Best-effort: a
-   * failure here must not break the write path, since the consequence is
-   * just a stale `kg_search()` until the next manual `kg_index()`.
+   * Drop a sentinel at the vault root so the knowledge-graph indexer flushes
+   * these pending writes on the next `kg_search()` — it auto-indexes
+   * (incrementally) when the sentinel is present, so search is never stale.
+   * Best-effort: a failure here must not break the write path; it only delays
+   * freshness until a later write re-drops the sentinel or `kg_index()` runs.
    */
   private markPendingIndex(): void {
     try {
       const sentinel = join(this.vaultRoot, '.kg-pending-index');
       writeFileSync(sentinel, new Date().toISOString(), 'utf-8');
     } catch {
-      // Non-fatal — manual `kg_index()` still works as a backstop.
+      // Non-fatal — a later write re-drops the sentinel; `kg_index()` is a
+      // manual backstop.
     }
   }
 

@@ -47,7 +47,7 @@ Adopt an explicit hybrid model:
 3. `recommend-skills()` returns candidate workflows with current invocation commands.
 4. A plugin skill is invoked.
 5. The resulting findings are recorded via `learn()` as `skill_result`, `decision`, `tech_debt`, etc.
-6. `knowledge-graph` sees those notes after `kg_index()` refreshes the vault index.
+6. `knowledge-graph` sees those notes automatically — `kg_search()` flushes pending vault writes (incrementally) before each search.
 
 ## Consequences
 
@@ -59,7 +59,7 @@ Adopt an explicit hybrid model:
 
 ### Tradeoffs
 
-- `knowledge-graph` is eventually consistent with fresh `learn()` writes until `kg_index()` runs
+- `kg_search()` auto-flushes pending `learn()` writes before searching, so search is fresh; `kg_index()` is an optional backstop for reads that bypass `kg_search()`
 - recommendation quality still depends on registry metadata quality
 - this is not yet a full autonomous execution DAG
 
@@ -88,7 +88,7 @@ Recommended shape:
 ## Follow-up work
 
 1. Keep the skill registry synchronized with live router syntax.
-2. Decide whether `kg_index()` should stay manual or be triggered by selected `learn()` flows.
+2. ~~Decide whether `kg_index()` should stay manual or be triggered by selected `learn()` flows.~~ Resolved: `kg_search()` auto-flushes pending writes before searching, so manual `kg_index()` is an optional backstop.
 3. Add routing evals for representative premium tasks:
    - mobile audit
    - web + API launch

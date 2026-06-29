@@ -49,8 +49,8 @@ Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks w
 │  7. LEARN — Persist what's worth remembering.             │
 │     Insights and patterns carry to future sessions.       │
 ├──────────────────────────────────────────────────────────┤
-│  7.5. INDEX — kg_index() once at end of session.          │
-│       Mandatory if any vault writes occurred.              │
+│  7.5. INDEX — optional. kg_search() auto-flushes; run     │
+│       kg_index() at session end only as a backstop.       │
 └──────────────────────────────────────────────────────────┘
 ```
 
@@ -73,7 +73,7 @@ kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 
 `recall()` runs a ranked **hybrid** search over the thinking-graph store — fusing semantic (dense vector) similarity, lexical token coverage, and a recency reward — so a `query` surfaces semantically-related nodes even when they share no exact terms. Returned nodes carry a `score`. It can also include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault. (Set `THINKING_GRAPH_HYBRID_RECALL=false` to force the legacy substring path; pure attribute-filter recalls with no `query` are unaffected.)
 
-`kg_search()` reads a separate index that **does not auto-refresh** when `learn()` writes new notes. Recall is therefore eventually-consistent: it sees everything indexed before the previous session ended. Step 6 guarantees that. Do not run `kg_index()` here — the cost-optimal place to refresh is once at the end of this session, not on every Recall.
+`kg_search()` **auto-refreshes** before serving results: if a `learn()` / vault write left a pending-index sentinel, `kg_search()` flushes it (incremental — only changed files are re-embedded) before searching, so it is never stale relative to your writes, in or across sessions. You do **not** need to run `kg_index()` before a Recall.
 
 If prior knowledge exists, reference it. Don't re-derive what's already been established.
 
@@ -302,17 +302,17 @@ learn({
 
 `learn()` already writes durable knowledge into the project-scoped vault and returns the `vaultPath` it wrote. Use `kg_create_node()` only when you want to create an extra curated vault note outside the normal `learn()` flow.
 
-### Step 7.5: Index (mandatory if any vault writes occurred this session)
+### Step 7.5: Index — optional backstop (`kg_search()` auto-flushes)
 
-After the **final** `learn()` or `kg_create_node()` of this reasoning task, run `kg_index()` exactly once:
+`kg_search()` already flushes pending vault writes (incrementally — only changed files are re-embedded) before every search, so the durable index is **never stale relative to your `learn()` writes**. You do **not** need a manual index for search freshness.
+
+Run `kg_index()` once at end-of-session only as a cheap backstop — when you want the index refreshed for reads that don't go through `kg_search()` (e.g. graph analytics over freshly-written notes). It re-embeds only changed files, so it's near-free.
 
 ```
 kg_index()
 ```
 
-**This is unconditional, not "if you need it".** The cost is incremental — `kg_index()` only re-embeds files that changed, so it's near-free when nothing was written and bounded when something was. The cost of skipping it is permanent: the next session's `kg_search()` and the eventual `recall()` semantic match will not see what you just learned.
-
-Skip this step only when **zero vault writes happened in this session** (no `learn()`, no `kg_create_node()`, no `kg_annotate_node()`).
+Skip it entirely if **zero vault writes happened this session** (no `learn()`, no `kg_create_node()`, no `kg_annotate_node()`).
 
 ## Minimum Viable Reasoning
 
@@ -334,5 +334,5 @@ Not every task needs all 6 steps. Here's the minimum for each scenario:
 - **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
 - **Orphan research:** Calling parallel-cli directly without the `research` tool. Findings won't be stored in the graph.
 - **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
-- **Skipping the final `kg_index()`:** Writing notes via `learn()` and never indexing. The vault accumulates knowledge but `kg_search()` keeps returning stale results. Always run `kg_index()` once at end-of-session if any vault writes occurred.
+- **Manually indexing for search freshness:** `kg_search()` already auto-flushes pending vault writes before searching, so a manual `kg_index()` is not needed to keep search fresh. Run it at session end only as a backstop for non-search reads.
 - **Skipping codebase search:** Framing a problem without checking the project first. The codebase has context that recall and research don't. Always search it.
