@@ -1,9 +1,17 @@
 import type {
   Node, Edge, Session, SkillRegistryEntry,
-  NodeQuery, PaginatedResult, EdgeType,
+  NodeQuery, PaginatedResult, EdgeType, ScoredNode,
   ExportOpts, GraphExport, GraphStats,
 } from '../engine/types.js';
-import type { StorageAdapter } from './adapter.js';
+import type { StorageAdapter, HybridSearchOpts } from './adapter.js';
+import { lexicalScoreTokens, fuseHybrid } from '../engine/fusion.js';
+import { tokenize } from '../engine/dedup.js';
+
+// Score for a raw-substring-only match (no exact token overlap). Keeps the
+// hybrid lexical channel a strict superset of the legacy substring filter, so a
+// subword query like "auth" still surfaces "authentication" nodes. Ranked below
+// any genuine token-coverage match.
+const SUBSTRING_FLOOR = 0.5;
 
 export class InMemoryAdapter implements StorageAdapter {
   private nodes = new Map<string, Node>();
@@ -24,7 +32,8 @@ export class InMemoryAdapter implements StorageAdapter {
     return this.nodes.get(id) ?? null;
   }
 
-  async queryNodes(query: NodeQuery): Promise<PaginatedResult<Node>> {
+  /** Apply attribute + substring filters without sorting or paginating. */
+  protected filterNodes(query: NodeQuery): Node[] {
     let results = [...this.nodes.values()];
 
     if (query.type) {
@@ -45,6 +54,12 @@ export class InMemoryAdapter implements StorageAdapter {
       results = results.filter(n => n.content.toLowerCase().includes(q));
     }
 
+    return results;
+  }
+
+  async queryNodes(query: NodeQuery): Promise<PaginatedResult<Node>> {
+    const results = this.filterNodes(query);
+
     // Sort by createdAt desc
     results.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -61,6 +76,44 @@ export class InMemoryAdapter implements StorageAdapter {
     return [...this.nodes.values()]
       .filter(n => n.content.toLowerCase().includes(q))
       .slice(0, limit);
+  }
+
+  /**
+   * Gather attribute-filtered candidates plus a lexical (token-coverage) score
+   * per node. Shared by the in-memory lexical-only hybrid and the JSONL
+   * dense+lexical hybrid (which extends this class and adds a vector channel).
+   */
+  protected async lexicalCandidates(
+    opts: HybridSearchOpts,
+  ): Promise<{ nodes: Map<string, Node>; lexical: Map<string, number> }> {
+    // Attribute filter only (no substring) and unsorted — fuseHybrid re-ranks.
+    const candidates = this.filterNodes({
+      type: opts.type,
+      sessionId: opts.sessionId,
+      projectId: opts.projectId,
+      crossProject: opts.crossProject,
+      since: opts.since,
+    });
+    const queryTokens = new Set(tokenize(opts.query));
+    const rawQuery = opts.query.toLowerCase().trim();
+    const nodes = new Map<string, Node>();
+    const lexical = new Map<string, number>();
+    for (const n of candidates) {
+      nodes.set(n.id, n);
+      let s = lexicalScoreTokens(queryTokens, n.content);
+      // Fall back to legacy substring matching so subword/partial-token queries
+      // are never a regression from the old substring-only recall.
+      if (s === 0 && rawQuery && n.content.toLowerCase().includes(rawQuery)) {
+        s = SUBSTRING_FLOOR;
+      }
+      if (s > 0) lexical.set(n.id, s);
+    }
+    return { nodes, lexical };
+  }
+
+  async searchHybrid(opts: HybridSearchOpts): Promise<ScoredNode[]> {
+    const { nodes, lexical } = await this.lexicalCandidates(opts);
+    return fuseHybrid({ nodes, channels: [{ scores: lexical, weight: 1 }] });
   }
 
   // ─── Edges ─────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import type { StorageAdapter } from '../storage/adapter.js';
+import type { StorageAdapter, HybridSearchOpts } from '../storage/adapter.js';
 import { similarity } from './dedup.js';
 import { seedAll } from './seed.js';
 import type {
@@ -56,6 +56,37 @@ export class ThinkingGraph {
 
   async searchNodes(text: string, limit = 20): Promise<Node[]> {
     return this.storage.searchContent(text, limit);
+  }
+
+  /**
+   * Ranked hybrid recall: fuses semantic (dense vector) + lexical channels with
+   * a recency reward. Falls back to substring queryNodes when the storage
+   * adapter has no hybrid index. Items are ScoredNode (carry a `score`).
+   */
+  async recallHybrid(
+    opts: HybridSearchOpts & { limit?: number; offset?: number },
+  ): Promise<PaginatedResult<Node>> {
+    if (!this.storage.searchHybrid) {
+      return this.findNodes({
+        query: opts.query,
+        type: opts.type,
+        sessionId: opts.sessionId,
+        projectId: opts.projectId,
+        crossProject: opts.crossProject,
+        since: opts.since,
+        limit: opts.limit,
+        offset: opts.offset,
+      });
+    }
+
+    const scored = await this.storage.searchHybrid(opts);
+    const offset = opts.offset ?? 0;
+    const limit = opts.limit ?? 20;
+    return {
+      items: scored.slice(offset, offset + limit),
+      totalCount: scored.length,
+      hasMore: offset + limit < scored.length,
+    };
   }
 
   async findSimilar(content: string, type: NodeType, projectId?: string, threshold = 0.9): Promise<Node | null> {

@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
+import type { ScoredNode } from '../engine/types.js';
 import type { VaultBridge, VaultSearchResult } from '../vault/bridge.js';
+
+// Hybrid (semantic + lexical + recency) recall is on by default; set
+// THINKING_GRAPH_HYBRID_RECALL=false to force the legacy substring path.
+const HYBRID_RECALL_ENABLED = process.env.THINKING_GRAPH_HYBRID_RECALL !== 'false';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
@@ -56,21 +61,41 @@ export async function recallHandler(
     };
   }
 
-  // Standard query — search SQLite graph
-  const result = await graph.findNodes({
-    query: input.query,
-    type: input.type,
-    sessionId: input.sessionId,
-    projectId: input.projectId,
-    crossProject: input.crossProject,
-    since: input.since,
-    metadata: input.metadata,
-    limit: input.limit,
-    offset: input.offset,
-  });
+  // Standard query. Use ranked hybrid recall (semantic + lexical + recency)
+  // when there's a text query and no metadata filter (hybrid does not filter on
+  // metadata — fall back to the substring path to preserve that semantics).
+  const useHybrid = HYBRID_RECALL_ENABLED && !!input.query && !input.metadata;
+  const result = useHybrid
+    ? await graph.recallHybrid({
+        query: input.query!,
+        type: input.type,
+        sessionId: input.sessionId,
+        projectId: input.projectId,
+        crossProject: input.crossProject,
+        since: input.since,
+        limit: input.limit,
+        offset: input.offset,
+      })
+    : await graph.findNodes({
+        query: input.query,
+        type: input.type,
+        sessionId: input.sessionId,
+        projectId: input.projectId,
+        crossProject: input.crossProject,
+        since: input.since,
+        metadata: input.metadata,
+        limit: input.limit,
+        offset: input.offset,
+      });
 
+  // Enrich with edges; carry the fused score through when present (hybrid path).
   const enriched = await Promise.all(
-    result.items.map(n => graph.getNodeWithEdges(n.id)),
+    result.items.map(async n => {
+      const withEdges = await graph.getNodeWithEdges(n.id);
+      if (!withEdges) return null;
+      const score = (n as Partial<ScoredNode>).score;
+      return score === undefined ? withEdges : { ...withEdges, score };
+    }),
   );
 
   // Also search Obsidian vault if query text is provided

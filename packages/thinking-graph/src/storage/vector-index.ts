@@ -22,9 +22,17 @@ export class VectorIndex {
     appendFileSync(path, JSON.stringify({ id, vec: Array.from(vec) }) + '\n', 'utf-8');
   }
 
-  search(queryVec: Float32Array, topK: number): VectorMatch[] {
+  /**
+   * Top-K by cosine (vectors are L2-normalized so dot == cosine). When `allow`
+   * is given, only those ids are scored — this filters BEFORE ranking, so a
+   * scoped recall sees the top-K of the in-filter survivors rather than the
+   * global top-K intersected with the filter (which would silently drop
+   * in-filter matches ranked beyond K globally).
+   */
+  search(queryVec: Float32Array, topK: number, allow?: Set<string>): VectorMatch[] {
     const results: VectorMatch[] = [];
     for (const [id, vec] of this.vectors) {
+      if (allow && !allow.has(id)) continue;
       results.push({ id, score: dot(queryVec, vec) });
     }
     results.sort((a, b) => b.score - a.score);

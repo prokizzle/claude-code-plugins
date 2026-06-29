@@ -1,10 +1,24 @@
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import type { Node, Edge, Session, SkillRegistryEntry } from '../engine/types.js';
+import type { Node, Edge, Session, SkillRegistryEntry, ScoredNode } from '../engine/types.js';
 import { InMemoryAdapter } from './memory.js';
+import type { HybridSearchOpts } from './adapter.js';
 import { embedText } from './embedding.js';
+import { fuseHybrid } from '../engine/fusion.js';
+import { tokenize } from '../engine/dedup.js';
 import { VectorIndex } from './vector-index.js';
 import { migrateSqliteToJsonl } from './migrate-sqlite.js';
+
+// Hybrid recall tuning. Dense (semantic) is weighted above lexical so that
+// semantically-related nodes with no shared tokens still surface; lexical keeps
+// exact-term matches competitive. DENSE_TOP_K caps the number of dense
+// candidates kept (the cosine scan itself is O(N) over the filtered set).
+// DENSE_MIN_COSINE drops near-orthogonal candidates so unrelated nodes are not
+// pulled into results by the vector channel (calibrated for bge-small).
+const DENSE_TOP_K = 50;
+const DENSE_MIN_COSINE = 0.25;
+const DENSE_WEIGHT = 0.6;
+const LEXICAL_WEIGHT = 0.4;
 
 export interface JSONLAdapterOpts {
   dir: string;
@@ -110,6 +124,40 @@ export class JSONLAdapter extends InMemoryAdapter {
       if (node) nodes.push(node);
     }
     return nodes;
+  }
+
+  override async searchHybrid(opts: HybridSearchOpts): Promise<ScoredNode[]> {
+    const { nodes, lexical } = await this.lexicalCandidates(opts);
+    if (nodes.size === 0) return [];
+
+    const lexicalOnly = (): Promise<ScoredNode[]> =>
+      Promise.resolve(fuseHybrid({ nodes, channels: [{ scores: lexical, weight: 1 }] }));
+
+    // A query that tokenizes to nothing (punctuation/whitespace only) has no
+    // lexical or semantic intent — skip the embed call and the dense channel.
+    if (tokenize(opts.query).length === 0) return lexicalOnly();
+
+    const qVec = await embedText(opts.query);
+    if (!qVec) {
+      // Embeddings disabled or model failed to load: degrade to lexical-only.
+      // (A cold-but-loadable model blocks until ready, then returns a vector.)
+      return lexicalOnly();
+    }
+
+    // Filter BEFORE ranking (allow-set) so a scoped recall sees the top-K of
+    // in-filter survivors, not the global top-K intersected with the filter.
+    const dense = new Map<string, number>();
+    for (const m of this.vectorIndex.search(qVec, DENSE_TOP_K, new Set(nodes.keys()))) {
+      if (m.score >= DENSE_MIN_COSINE) dense.set(m.id, m.score);
+    }
+
+    return fuseHybrid({
+      nodes,
+      channels: [
+        { scores: dense, weight: DENSE_WEIGHT },
+        { scores: lexical, weight: LEXICAL_WEIGHT },
+      ],
+    });
   }
 
   // ─── Edges ─────────────────────────────────────────────

@@ -92,6 +92,11 @@ export interface PaginatedResult<T> {
   hasMore: boolean;
 }
 
+export interface ScoredNode extends Node {
+  /** Fused relevance score from hybrid recall (higher is more relevant). */
+  score: number;
+}
+
 export interface NodeWithEdges extends Node {
   edges: {
     type: EdgeType;

@@ -71,7 +71,7 @@ Also search the **knowledge vault** for semantically related knowledge from past
 kg_search({ query: "<topic>", type: "semantic", limit: 5 })
 ```
 
-`recall()` searches the thinking-graph SQLite store and can include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault.
+`recall()` runs a ranked **hybrid** search over the thinking-graph store — fusing semantic (dense vector) similarity, lexical token coverage, and a recency reward — so a `query` surfaces semantically-related nodes even when they share no exact terms. Returned nodes carry a `score`. It can also include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault. (Set `THINKING_GRAPH_HYBRID_RECALL=false` to force the legacy substring path; pure attribute-filter recalls with no `query` are unaffected.)
 
 `kg_search()` reads a separate index that **does not auto-refresh** when `learn()` writes new notes. Recall is therefore eventually-consistent: it sees everything indexed before the previous session ended. Step 6 guarantees that. Do not run `kg_index()` here — the cost-optimal place to refresh is once at the end of this session, not on every Recall.
 

@@ -1,8 +1,18 @@
 import type {
   Node, Edge, Session, SkillRegistryEntry,
-  NodeQuery, PaginatedResult, EdgeType,
+  NodeQuery, PaginatedResult, EdgeType, NodeType, ScoredNode,
   ExportOpts, GraphExport, GraphStats,
 } from '../engine/types.js';
+
+/** Attribute filters for a hybrid (semantic + lexical) recall. */
+export interface HybridSearchOpts {
+  query: string;
+  type?: NodeType | NodeType[];
+  sessionId?: string;
+  projectId?: string;
+  crossProject?: boolean;
+  since?: string;
+}
 
 export interface StorageAdapter {
   // Lifecycle
@@ -14,6 +24,12 @@ export interface StorageAdapter {
   getNode(id: string): Promise<Node | null>;
   queryNodes(query: NodeQuery): Promise<PaginatedResult<Node>>;
   searchContent(text: string, limit?: number): Promise<Node[]>;
+  /**
+   * Ranked hybrid recall fusing semantic (dense vector) and lexical channels
+   * with a recency reward. Optional: adapters without an embedding index may
+   * omit it (callers fall back to queryNodes substring search).
+   */
+  searchHybrid?(opts: HybridSearchOpts): Promise<ScoredNode[]>;
 
   // Edges
   insertEdge(edge: Edge): Promise<boolean>; // false if duplicate
