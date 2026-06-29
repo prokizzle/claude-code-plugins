@@ -3,10 +3,16 @@ import type { ThinkingGraph } from '../engine/graph.js';
 import { NODE_TYPES, EDGE_TYPES } from '../engine/types.js';
 import type { ScoredNode } from '../engine/types.js';
 import type { VaultBridge, VaultSearchResult } from '../vault/bridge.js';
+import { classifyIntent } from '../engine/intent.js';
+import { config } from '../config.js';
 
 // Hybrid (semantic + lexical + recency) recall is on by default; set
 // THINKING_GRAPH_HYBRID_RECALL=false to force the legacy substring path.
 const HYBRID_RECALL_ENABLED = process.env.THINKING_GRAPH_HYBRID_RECALL !== 'false';
+
+// Graph expansion (multi-hop recall) is on by default; set
+// THINKING_GRAPH_GRAPH_EXPAND=false to disable the 1-hop typed-edge walk.
+const GRAPH_EXPAND_ENABLED = process.env.THINKING_GRAPH_GRAPH_EXPAND !== 'false';
 
 const coerceBool = z.preprocess(
   (v) => (v === 'true' ? true : v === 'false' ? false : v),
@@ -56,6 +62,7 @@ export async function recallHandler(
           nodes: enriched.filter(Boolean),
           totalCount: nodes.length,
           hasMore: nodes.length > (input.limit ?? 20),
+          intent: classifyIntent(input.query ?? ''),
         }),
       }],
     };
@@ -97,6 +104,23 @@ export async function recallHandler(
       return score === undefined ? withEdges : { ...withEdges, score };
     }),
   );
+  const enrichedNodes = enriched.filter((n): n is NonNullable<typeof n> => n !== null);
+
+  // Graph expansion (gated). For relationship/causation queries, pull in 1-hop
+  // typed-edge neighbours of the top content hits as structural context. Plain
+  // single-entity lookups skip this so they stay clean and cheap.
+  const intent = classifyIntent(input.query ?? '');
+  const related: unknown[] = [];
+  if (useHybrid && GRAPH_EXPAND_ENABLED && intent.multiHop && enrichedNodes.length > 0) {
+    const present = new Set(enrichedNodes.map(n => n.id));
+    const seedIds = enrichedNodes.slice(0, config.graphSeedCount).map(n => n.id);
+    const neighbors = await graph.expandNeighbors(seedIds, config.graphExpandLimit);
+    for (const nb of neighbors) {
+      if (present.has(nb.id)) continue;
+      const withEdges = await graph.getNodeWithEdges(nb.id);
+      if (withEdges) related.push({ ...withEdges, graphExpanded: true });
+    }
+  }
 
   // Also search Obsidian vault if query text is provided
   let vaultResults: VaultSearchResult[] = [];
@@ -114,9 +138,14 @@ export async function recallHandler(
     content: [{
       type: 'text' as const,
       text: JSON.stringify({
-        nodes: enriched.filter(Boolean),
+        nodes: enrichedNodes,
         totalCount: result.totalCount,
         hasMore: result.hasMore,
+        intent,
+        ...(related.length > 0 && {
+          related,
+          relatedCount: related.length,
+        }),
         ...(vaultResults.length > 0 && {
           vault: vaultResults,
           vaultCount: vaultResults.length,

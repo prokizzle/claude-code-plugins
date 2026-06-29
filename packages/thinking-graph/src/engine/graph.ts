@@ -239,6 +239,37 @@ export class ThinkingGraph {
     return this.storage.traverseEdges(startId, edgeType, depth);
   }
 
+  /**
+   * 1-hop typed-edge neighbours of the seed nodes, across all edge types and
+   * both directions, excluding the seeds themselves and deduped. Used to pull
+   * structurally-related context into multi-hop recall.
+   */
+  async expandNeighbors(seedIds: string[], limit = 10): Promise<Node[]> {
+    const seen = new Set(seedIds);
+    const out: Node[] = [];
+
+    const collect = async (edges: Edge[], id: string): Promise<void> => {
+      for (const e of edges) {
+        const neighborId = e.sourceId === id ? e.targetId : e.sourceId;
+        if (seen.has(neighborId)) continue;
+        seen.add(neighborId);
+        const node = await this.storage.getNode(neighborId);
+        if (node) out.push(node);
+        if (out.length >= limit) return;
+      }
+    };
+
+    // Fetch outgoing first, then incoming, checking the cap between each — so a
+    // high-degree node's incoming edges aren't fetched once the limit is met.
+    for (const id of seedIds) {
+      if (out.length >= limit) break;
+      await collect(await this.storage.getEdgesFrom(id), id);
+      if (out.length >= limit) break;
+      await collect(await this.storage.getEdgesTo(id), id);
+    }
+    return out;
+  }
+
   async findContradictions(sessionId?: string): Promise<{ a: Node; b: Node; reasoning?: string }[]> {
     const query: NodeQuery = sessionId ? { sessionId } : {};
     const allNodes = await this.storage.queryNodes({ ...query, limit: 1000 });

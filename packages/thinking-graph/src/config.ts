@@ -24,6 +24,10 @@ const schema = z.object({
   // where m is the node's mergeCount (how often a duplicate reinforced it).
   THINKING_GRAPH_IMPORTANCE_WEIGHT: nonneg(0.3),
   THINKING_GRAPH_IMPORTANCE_HALF_MERGES: positive(3),
+  // Graph expansion (multi-hop recall): how many top content hits to seed the
+  // 1-hop typed-edge walk from, and how many neighbours to pull in.
+  THINKING_GRAPH_GRAPH_SEED_COUNT: positive(3),
+  THINKING_GRAPH_GRAPH_EXPAND_LIMIT: positive(10),
 });
 
 const env = schema.parse(process.env);
@@ -35,6 +39,8 @@ export const config = {
   recencyReward: env.THINKING_GRAPH_RECENCY_REWARD,
   importanceWeight: env.THINKING_GRAPH_IMPORTANCE_WEIGHT,
   importanceHalfMerges: env.THINKING_GRAPH_IMPORTANCE_HALF_MERGES,
+  graphSeedCount: env.THINKING_GRAPH_GRAPH_SEED_COUNT,
+  graphExpandLimit: env.THINKING_GRAPH_GRAPH_EXPAND_LIMIT,
 } as const;
 
 export type ScoringConfig = typeof config;
