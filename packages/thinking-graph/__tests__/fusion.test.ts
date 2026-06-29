@@ -5,6 +5,7 @@ import {
   rrfFuse,
   recencyWeight,
   lexicalScore,
+  importanceFactor,
   fuseHybrid,
 } from '../src/engine/fusion';
 import type { Node } from '../src/engine/types';
@@ -110,6 +111,11 @@ describe('fusion', () => {
       expect(future).toBeLessThanOrEqual(1);
       expect(future).toBeGreaterThan(0);
     });
+
+    it('treats a non-positive half-life as no decay (weight 1)', () => {
+      expect(recencyWeight('2026-06-01T00:00:00.000Z', 0, now)).toBe(1);
+      expect(recencyWeight('2026-06-01T00:00:00.000Z', -14, now)).toBe(1);
+    });
   });
 
   describe('lexicalScore', () => {
@@ -130,8 +136,56 @@ describe('fusion', () => {
     });
   });
 
+  describe('importanceFactor', () => {
+    it('is 1 for an un-reinforced node', () => {
+      expect(importanceFactor(0, 0.3, 3)).toBe(1);
+    });
+
+    it('is 1 + weight/2 at the half-merges point', () => {
+      expect(importanceFactor(3, 0.3, 3)).toBeCloseTo(1.15, 6);
+    });
+
+    it('approaches 1 + weight with saturation and never exceeds it', () => {
+      expect(importanceFactor(100000, 0.3, 3)).toBeGreaterThan(1.29);
+      expect(importanceFactor(100000, 0.3, 3)).toBeLessThan(1.3);
+    });
+
+    it('is 1 when the weight is 0', () => {
+      expect(importanceFactor(50, 0, 3)).toBe(1);
+    });
+
+    it('returns 1 (no boost) for non-positive halfMerges instead of dividing by zero', () => {
+      expect(importanceFactor(3, 0.3, 0)).toBe(1);
+      expect(importanceFactor(3, 0.3, -3)).toBe(1); // would be -inf/NaN without the guard
+    });
+
+    it('returns 1 for non-finite inputs', () => {
+      expect(importanceFactor(NaN, 0.3, 3)).toBe(1);
+      expect(importanceFactor(Infinity, 0.3, 3)).toBe(1);
+      expect(importanceFactor(3, NaN, 3)).toBe(1);
+      expect(importanceFactor(3, 0.3, Infinity)).toBe(1);
+    });
+  });
+
   describe('fuseHybrid', () => {
     const now = new Date('2026-06-29T00:00:00.000Z');
+
+    it('ranks a reinforced node (higher mergeCount) above an equal-base peer', () => {
+      const ts = '2026-06-29T00:00:00.000Z';
+      const nodes = new Map<string, Node>([
+        ['hot', makeNode({ id: 'hot', content: 'x', createdAt: ts, metadata: { mergeCount: 10 } })],
+        ['cold', makeNode({ id: 'cold', content: 'x', createdAt: ts, metadata: {} })],
+      ]);
+      const lexical = new Map([['hot', 0.5], ['cold', 0.5]]);
+      const ranked = fuseHybrid({
+        nodes,
+        channels: [{ scores: lexical, weight: 1 }],
+        importanceWeight: 0.3,
+        importanceHalfMerges: 3,
+        now,
+      });
+      expect(ranked.map(n => n.id)).toEqual(['hot', 'cold']);
+    });
 
     it('surfaces a semantic-only (dense) match above a lexical-only match', () => {
       const nodes = new Map<string, Node>([

@@ -6,19 +6,20 @@ import type { HybridSearchOpts } from './adapter.js';
 import { embedText } from './embedding.js';
 import { fuseHybrid } from '../engine/fusion.js';
 import { tokenize } from '../engine/dedup.js';
+import { config } from '../config.js';
 import { VectorIndex } from './vector-index.js';
 import { migrateSqliteToJsonl } from './migrate-sqlite.js';
 
 // Hybrid recall tuning. Dense (semantic) is weighted above lexical so that
 // semantically-related nodes with no shared tokens still surface; lexical keeps
-// exact-term matches competitive. DENSE_TOP_K caps the number of dense
-// candidates kept (the cosine scan itself is O(N) over the filtered set).
-// DENSE_MIN_COSINE drops near-orthogonal candidates so unrelated nodes are not
-// pulled into results by the vector channel (calibrated for bge-small).
+// exact-term matches competitive. Channel weights are env-overridable via
+// config. DENSE_TOP_K caps the number of dense candidates kept (the cosine scan
+// itself is O(N) over the filtered set). DENSE_MIN_COSINE drops near-orthogonal
+// candidates so unrelated nodes are not pulled in (calibrated for bge-small).
 const DENSE_TOP_K = 50;
 const DENSE_MIN_COSINE = 0.25;
-const DENSE_WEIGHT = 0.6;
-const LEXICAL_WEIGHT = 0.4;
+const DENSE_WEIGHT = config.denseWeight;
+const LEXICAL_WEIGHT = config.lexicalWeight;
 
 // updateNode (used by node reinforcement on every duplicate learn) appends a new
 // line per write, so a hot-duplicate node accumulates dead lines. On reload, if

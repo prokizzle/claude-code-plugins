@@ -10,10 +10,10 @@
 
 import type { Node, ScoredNode } from './types.js';
 import { tokenize } from './dedup.js';
+import { config } from '../config.js';
 
 const MS_PER_DAY = 86_400_000;
 const DEFAULT_HALF_LIFE_DAYS = 14;
-const DEFAULT_RECENCY_REWARD = 0.2;
 
 export interface FusionChannel {
   scores: Map<string, number>;
@@ -29,8 +29,26 @@ export interface FuseHybridArgs {
   recencyReward?: number;
   /** Recency half-life in days. */
   halfLifeDays?: number;
+  /** Importance reward coefficient (reinforcement boost from mergeCount). */
+  importanceWeight?: number;
+  /** mergeCount at which the importance reward reaches half its maximum. */
+  importanceHalfMerges?: number;
   /** Injectable clock for deterministic tests. */
   now?: Date;
+}
+
+/**
+ * Reinforcement importance multiplier in [1, 1+weight). A node merged into more
+ * often (higher mergeCount) ranks higher, with saturating returns:
+ * m=0 → 1, m=halfMerges → 1 + weight/2, m→∞ → 1 + weight.
+ */
+export function importanceFactor(mergeCount: number, weight: number, halfMerges: number): number {
+  // Guard against non-finite / non-positive inputs (bad config or corrupted
+  // metadata): no boost rather than NaN or a divide-by-zero.
+  if (!Number.isFinite(mergeCount) || mergeCount <= 0) return 1;
+  if (!Number.isFinite(weight) || weight <= 0) return 1;
+  if (!Number.isFinite(halfMerges) || halfMerges <= 0) return 1;
+  return 1 + weight * (mergeCount / (mergeCount + halfMerges));
 }
 
 /**
@@ -91,6 +109,9 @@ export function recencyWeight(
   halfLifeDays = DEFAULT_HALF_LIFE_DAYS,
   now: Date = new Date(),
 ): number {
+  // A non-positive / non-finite half-life would invert or blow up the decay;
+  // treat it as "no decay" so the weight stays in (0,1].
+  if (!Number.isFinite(halfLifeDays) || halfLifeDays <= 0) return 1;
   const ageDays = (now.getTime() - new Date(createdAt).getTime()) / MS_PER_DAY;
   if (!Number.isFinite(ageDays) || ageDays <= 0) return 1;
   return Math.exp((-ageDays * Math.LN2) / halfLifeDays);
@@ -132,15 +153,19 @@ export function fuseHybrid(args: FuseHybridArgs): ScoredNode[] {
   }));
   const fused = weightedFuse(normalized);
 
-  const reward = args.recencyReward ?? DEFAULT_RECENCY_REWARD;
-  const halfLife = args.halfLifeDays ?? DEFAULT_HALF_LIFE_DAYS;
+  const reward = args.recencyReward ?? config.recencyReward;
+  const halfLife = args.halfLifeDays ?? config.recencyHalfLifeDays;
+  const importanceW = args.importanceWeight ?? config.importanceWeight;
+  const halfMerges = args.importanceHalfMerges ?? config.importanceHalfMerges;
 
   const out: ScoredNode[] = [];
   for (const [id, base] of fused) {
     const node = args.nodes.get(id);
     if (!node) continue;
     const recency = recencyWeight(node.createdAt, halfLife, args.now);
-    out.push({ ...node, score: base * (1 + reward * recency) });
+    const mergeCount = typeof node.metadata?.mergeCount === 'number' ? node.metadata.mergeCount : 0;
+    const importance = importanceFactor(mergeCount, importanceW, halfMerges);
+    out.push({ ...node, score: base * (1 + reward * recency) * importance });
   }
   out.sort((a, b) => b.score - a.score);
   return out;
