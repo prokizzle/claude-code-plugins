@@ -28,6 +28,17 @@ const LEXICAL_WEIGHT = config.lexicalWeight;
 const COMPACTION_MIN_LINES = 200;
 const COMPACTION_FACTOR = 3;
 
+// Async embedding (opt-in). When THINKING_GRAPH_ASYNC_EMBED=true, insertNode
+// returns right after the durable JSONL append and embeds in the background, so
+// a burst of writes is not blocked on model inference. Any vector missing after
+// a crash is re-embedded on the next initialize() (self-healing). Default off
+// preserves synchronous embed-on-write (and keeps read-your-writes semantics).
+const ASYNC_EMBED = process.env.THINKING_GRAPH_ASYNC_EMBED === 'true';
+
+// When embeddings are disabled, embedText always returns null, so there is
+// nothing to defer or self-heal.
+const EMBEDDINGS_ENABLED = process.env.THINKING_GRAPH_EMBEDDINGS !== 'false';
+
 export interface JSONLAdapterOpts {
   dir: string;
 }
@@ -39,6 +50,12 @@ export class JSONLAdapter extends InMemoryAdapter {
   private readonly skillsPath: string;
   private readonly embeddingsPath: string;
   private readonly vectorIndex = new VectorIndex();
+  private embedQueue: Array<{ id: string; content: string; gen: number }> = [];
+  private draining = false;
+  private drainPromise: Promise<void> | null = null;
+  // Per-id embed generation, claimed at write time. The latest write for an id
+  // wins, so a stale deferred embed can't clobber a newer inline updateNode.
+  private readonly embedGen = new Map<string, number>();
 
   constructor(opts: JSONLAdapterOpts) {
     super();
@@ -86,9 +103,87 @@ export class JSONLAdapter extends InMemoryAdapter {
     }
 
     this.vectorIndex.load(this.embeddingsPath);
+
+    // Self-heal: re-embed any node whose vector never landed (e.g. a crash
+    // before the async queue drained). No-op in sync mode / fully-embedded
+    // stores, and skipped entirely when embeddings are disabled (nothing to do).
+    if (ASYNC_EMBED && EMBEDDINGS_ENABLED) {
+      const all = (await this.queryNodes({ limit: Number.MAX_SAFE_INTEGER })).items;
+      for (const n of all) {
+        if (!this.vectorIndex.has(n.id)) this.enqueueEmbed(n.id, n.content);
+      }
+    }
   }
 
-  async close(): Promise<void> {}
+  async close(): Promise<void> {
+    await this.flushEmbeds();
+  }
+
+  // ─── Embedding (sync inline, or async background queue) ────────────────
+
+  /** Claim the next embed generation for an id (call at write time). */
+  private claimGen(id: string): number {
+    const gen = (this.embedGen.get(id) ?? 0) + 1;
+    this.embedGen.set(id, gen);
+    return gen;
+  }
+
+  private async embedAndStore(id: string, content: string, gen: number): Promise<void> {
+    const vec = await embedText(content);
+    // Only write if this is still the latest write for the id — a stale deferred
+    // embed must not clobber a newer inline updateNode re-embed.
+    if (vec && this.embedGen.get(id) === gen) {
+      this.vectorIndex.append(this.embeddingsPath, id, vec);
+    }
+  }
+
+  private enqueueEmbed(id: string, content: string): void {
+    // Claim the generation now (write order), not when the drain later runs.
+    this.embedQueue.push({ id, content, gen: this.claimGen(id) });
+    this.startDrain();
+  }
+
+  private startDrain(): void {
+    if (this.draining) return;
+    this.draining = true;
+    this.drainPromise = this.drainEmbedQueue().finally(() => {
+      this.draining = false;
+      // Restart if anything was enqueued during the drain or in the tiny window
+      // before this handler ran — otherwise the item would sit undrained and
+      // flushEmbeds() could spin. The finally body is synchronous, so this
+      // check and the enqueue cannot interleave.
+      if (this.embedQueue.length > 0) this.startDrain();
+    });
+  }
+
+  private async drainEmbedQueue(): Promise<void> {
+    // Take the current batch by swapping the array (O(1)) instead of shift()
+    // (O(n) each). Items enqueued during the batch land in the fresh array and
+    // are picked up by the next loop iteration.
+    while (this.embedQueue.length > 0) {
+      const batch = this.embedQueue;
+      this.embedQueue = [];
+      for (const { id, content, gen } of batch) {
+        // Skip if a newer write already superseded this one (generation moved on).
+        if (this.embedGen.get(id) !== gen) continue;
+        // Never let a single failed embed reject the un-awaited drain promise
+        // (would surface as an unhandledRejection) or abort the rest of the batch.
+        try {
+          await this.embedAndStore(id, content, gen);
+        } catch (err) {
+          console.error('[thinking-graph] background embed failed:', err);
+        }
+      }
+    }
+  }
+
+  /** Await all pending background embeddings (tests + graceful shutdown). */
+  async flushEmbeds(): Promise<void> {
+    while (this.draining || this.embedQueue.length > 0) {
+      if (this.drainPromise) await this.drainPromise;
+      else await Promise.resolve();
+    }
+  }
 
   /**
    * Rewrite nodes.jsonl from the in-memory survivors when append churn (from
@@ -132,8 +227,12 @@ export class JSONLAdapter extends InMemoryAdapter {
   async insertNode(node: Node): Promise<void> {
     await super.insertNode(node);
     appendLine(this.nodesPath, node);
-    const vec = await embedText(node.content);
-    if (vec) this.vectorIndex.append(this.embeddingsPath, node.id, vec);
+    // Durable write is done; embed inline (default) or defer to the background
+    // queue so the write returns without waiting on model inference. Nothing to
+    // do when embeddings are disabled.
+    if (!EMBEDDINGS_ENABLED) return;
+    if (ASYNC_EMBED) this.enqueueEmbed(node.id, node.content);
+    else await this.embedAndStore(node.id, node.content, this.claimGen(node.id));
   }
 
   async updateNode(id: string, fields: Partial<Node>): Promise<void> {
@@ -144,10 +243,10 @@ export class JSONLAdapter extends InMemoryAdapter {
     appendLine(this.nodesPath, updated);
     // Re-embed when content changed so the vector index does not go stale for
     // findNearest / hybrid recall. (Reinforcement updates metadata only, so this
-    // is skipped on the hot duplicate-learn path.)
-    if (fields.content !== undefined) {
-      const vec = await embedText(updated.content);
-      if (vec) this.vectorIndex.append(this.embeddingsPath, id, vec);
+    // is skipped on the hot duplicate-learn path.) Kept inline even in async mode
+    // — content updates are rare, and an inline write wins the drain's has() skip.
+    if (fields.content !== undefined && EMBEDDINGS_ENABLED) {
+      await this.embedAndStore(id, updated.content, this.claimGen(id));
     }
   }
 
