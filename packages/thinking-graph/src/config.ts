@@ -28,6 +28,13 @@ const schema = z.object({
   // 1-hop typed-edge walk from, and how many neighbours to pull in.
   THINKING_GRAPH_GRAPH_SEED_COUNT: positive(3),
   THINKING_GRAPH_GRAPH_EXPAND_LIMIT: positive(10),
+  // Recall cache. In-process writes (and landed background embeds) invalidate
+  // immediately; the TTL is a backstop for anything else. Note the JSONL store
+  // never observes other processes' writes even uncached, so the TTL adds no
+  // cross-process guarantee. Zero/invalid values fall back to the defaults —
+  // disable caching with THINKING_GRAPH_RECALL_CACHE=false, not TTL=0.
+  THINKING_GRAPH_RECALL_CACHE_TTL_MS: positive(30_000),
+  THINKING_GRAPH_RECALL_CACHE_MAX: positive(100),
 });
 
 const env = schema.parse(process.env);
@@ -41,6 +48,8 @@ export const config = {
   importanceHalfMerges: env.THINKING_GRAPH_IMPORTANCE_HALF_MERGES,
   graphSeedCount: env.THINKING_GRAPH_GRAPH_SEED_COUNT,
   graphExpandLimit: env.THINKING_GRAPH_GRAPH_EXPAND_LIMIT,
+  recallCacheTtlMs: env.THINKING_GRAPH_RECALL_CACHE_TTL_MS,
+  recallCacheMax: env.THINKING_GRAPH_RECALL_CACHE_MAX,
 } as const;
 
 export type ScoringConfig = typeof config;

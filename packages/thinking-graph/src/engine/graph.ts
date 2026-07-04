@@ -5,6 +5,8 @@ import {
   DUP_COSINE_HIGH, DUP_COSINE_BORDERLINE, DUP_JACCARD_HIGH, DUP_JACCARD_BORDERLINE,
 } from './dedup.js';
 import { seedAll } from './seed.js';
+import { RecallCache, stableKey } from './recall-cache.js';
+import { config } from '../config.js';
 import type {
   Node, Edge, Session, NodeType, EdgeType,
   NodeQuery, PaginatedResult, NodeWithEdges,
@@ -13,6 +15,10 @@ import type {
 } from './types.js';
 
 export type DuplicateBand = 'exact' | 'high' | 'borderline';
+
+// Recall caching (TTL + write invalidation + singleflight) is on by default;
+// set THINKING_GRAPH_RECALL_CACHE=false to hit storage on every recall.
+const RECALL_CACHE_ENABLED = process.env.THINKING_GRAPH_RECALL_CACHE !== 'false';
 
 const MAX_MERGED_VARIANTS = 5;
 // Candidate cap for the L1 normalized-exact scan and the Jaccard fallback. The
@@ -35,9 +41,16 @@ function bandFor(
 export class ThinkingGraph {
   public storage: StorageAdapter;
   private currentSessionId: string | null = null;
+  private recallCache = new RecallCache<PaginatedResult<Node>>(
+    config.recallCacheTtlMs,
+    config.recallCacheMax,
+  );
 
   constructor(storage: StorageAdapter) {
     this.storage = storage;
+    // Background (async) embeds land outside any graph write; without this the
+    // cache would serve pre-embedding rankings until the TTL.
+    storage.onIndexMutation?.(() => this.recallCache.invalidate());
   }
 
   // ─── Node operations ─────────────────────────────────
@@ -66,6 +79,7 @@ export class ThinkingGraph {
     }
 
     await this.storage.insertNode(node);
+    this.recallCache.invalidate();
     return node;
   }
 
@@ -87,6 +101,31 @@ export class ThinkingGraph {
    * adapter has no hybrid index. Items are ScoredNode (carry a `score`).
    */
   async recallHybrid(
+    opts: HybridSearchOpts & { limit?: number; offset?: number },
+  ): Promise<PaginatedResult<Node>> {
+    if (!RECALL_CACHE_ENABLED) {
+      return this.recallHybridUncached(opts);
+    }
+    // Key normalization for semantically equivalent inputs: adapters treat
+    // crossProject:false as absent and a scalar type as a one-element array,
+    // so those forms must share a cache entry. The original opts still go to
+    // storage untouched.
+    const keyOpts = {
+      ...opts,
+      type: opts.type === undefined || Array.isArray(opts.type) ? opts.type : [opts.type],
+      crossProject: opts.crossProject === false ? undefined : opts.crossProject,
+    };
+    const cached = await this.recallCache.getOrCompute(
+      stableKey(keyOpts),
+      () => this.recallHybridUncached(opts),
+    );
+    // Defensive copy: recall callers decorate/filter items and may reach into
+    // node metadata; any shared reference would let one caller corrupt every
+    // later cache hit. Nodes are plain JSON, so a structured clone is safe.
+    return structuredClone(cached);
+  }
+
+  private async recallHybridUncached(
     opts: HybridSearchOpts & { limit?: number; offset?: number },
   ): Promise<PaginatedResult<Node>> {
     if (!this.storage.searchHybrid) {
@@ -205,6 +244,7 @@ export class ThinkingGraph {
     }
 
     await this.storage.updateNode(id, { metadata: meta, updatedAt: new Date().toISOString() });
+    this.recallCache.invalidate();
   }
 
   // ─── Edge operations ─────────────────────────────────
@@ -221,6 +261,7 @@ export class ThinkingGraph {
     };
 
     const created = await this.storage.insertEdge(edge);
+    this.recallCache.invalidate();
     return { ...edge, created };
   }
 

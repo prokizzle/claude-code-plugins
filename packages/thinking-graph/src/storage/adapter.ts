@@ -38,6 +38,14 @@ export interface StorageAdapter {
    * omit it (callers fall back to queryNodes substring search).
    */
   searchHybrid?(opts: HybridSearchOpts): Promise<ScoredNode[]>;
+  /**
+   * Register a listener fired when the adapter mutates ranking inputs outside
+   * a caller-visible write — e.g. a background (async) embed landing in the
+   * vector index. Lets read-side caches invalidate instead of serving
+   * pre-embedding rankings until their TTL. Optional: adapters whose mutations
+   * all happen inside insert/update calls omit it.
+   */
+  onIndexMutation?(listener: () => void): void;
 
   // Edges
   insertEdge(edge: Edge): Promise<boolean>; // false if duplicate

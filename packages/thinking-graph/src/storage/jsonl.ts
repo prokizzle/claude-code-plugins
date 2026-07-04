@@ -56,6 +56,13 @@ export class JSONLAdapter extends InMemoryAdapter {
   // Per-id embed generation, claimed at write time. The latest write for an id
   // wins, so a stale deferred embed can't clobber a newer inline updateNode.
   private readonly embedGen = new Map<string, number>();
+  // Read-side cache listeners, fired when a background embed lands (the one
+  // ranking mutation that happens outside a caller-visible write).
+  private indexMutationListeners: Array<() => void> = [];
+
+  onIndexMutation(listener: () => void): void {
+    this.indexMutationListeners = [...this.indexMutationListeners, listener];
+  }
 
   constructor(opts: JSONLAdapterOpts) {
     super();
@@ -134,6 +141,15 @@ export class JSONLAdapter extends InMemoryAdapter {
     // embed must not clobber a newer inline updateNode re-embed.
     if (vec && this.embedGen.get(id) === gen) {
       this.vectorIndex.append(this.embeddingsPath, id, vec);
+      // A throwing listener must not fail the write path (sync mode) or
+      // mislabel a landed embed as failed (async mode).
+      for (const listener of this.indexMutationListeners) {
+        try {
+          listener();
+        } catch (err) {
+          console.error('[thinking-graph] index-mutation listener failed:', err);
+        }
+      }
     }
   }
 
