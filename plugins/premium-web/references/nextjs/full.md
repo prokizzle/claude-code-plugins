@@ -50,10 +50,10 @@ Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.
 ## Phase 0.5: Product Vision + Nova Assets
 
 Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `npx skills use Finesssee/linear-cli@brainstorming` for product vision exploration.
+Invoke `linear-superpowers:brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
-Generate Nova assets early (logo, hero image, OG images) — see `references/nextjs/nova-assets.md`.
+Generate Nova assets early (logo, hero image, OG images) — see `references/shared/nova-assets.md`.
 Establish iconography direction: better-icons MCP for standard UI icons, Nova for custom brand artwork.
 
 ## Phase 1: Research
@@ -143,7 +143,7 @@ Skips any already-completed marketing steps. Uses research data for personalizat
 
 Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available. All visuals Nova-generated.
 
-Email marketing setup: Resend + React Email for transactional and drip campaigns. See `references/nextjs/email-marketing.md`.
+Email marketing setup: Resend + React Email for transactional and drip campaigns. See `references/shared/email-marketing.md`.
 
 ## Phase 5: Observability
 

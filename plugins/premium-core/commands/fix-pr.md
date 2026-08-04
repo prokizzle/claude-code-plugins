@@ -1,11 +1,13 @@
 ---
-description: Fix all issues on a PR — comments, conflicts, CI failures, SonarQube quality gate, and coverage gaps. Pass a PR number, or "open" for all open PRs.
+description: Fix every issue on the current branch's PR — review comments, merge conflicts, CI failures, and coverage gaps. Fixes at the root cause, including refactors, without asking.
 ---
 
 # Fix PR
 
 Invoke the **pr-fix-all** skill with these arguments: $ARGUMENTS
 
-The skill will triage every failing check, fix what it can autonomously (typos, lint, type errors, simple CI failures, SonarQube blockers/criticals), present a coverage plan for any coverage gate gaps, and leave a structured summary comment on the PR when done.
+The skill resolves the PR from the current branch, triages every unresolved review comment and failing check, diagnoses root causes, and fixes them — expanding into a refactor when the root cause requires one rather than deferring it. Coverage gaps are closed by auto-writing tests. It leaves a structured summary comment on the PR when done.
 
-If no argument is given, ask the user which PR number to fix.
+Scope note: this operates on **one** PR — the open PR for the current branch. To sweep every open PR in the repo, use `/premium-core:babysit` instead.
+
+If the current branch has no open PR, the skill will say so; create one first.

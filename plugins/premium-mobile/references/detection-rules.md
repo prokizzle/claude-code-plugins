@@ -112,3 +112,102 @@ For each area, run the glob/grep patterns. Classify as:
 - ✗ No tests
 - ⚠ Some tests but coverage < 80%
 - ✓ Tests exist, coverage >= 80%
+
+---
+
+# Visual Quality Areas
+
+Everything above detects *plumbing* — does the stack exist and is it wired correctly. A codebase can
+score ✓ on every area above and still look machine-generated, because none of them look at the
+surface the user actually sees.
+
+The areas below are the anti-AI-slop detectors. Thresholds come from
+`premium-core/references/design/principles.md`; the Expo expression of each concept is in
+`premium-core/references/design/adapters/expo.md`. Read the principle before grading — the grade is
+a judgement against a stated threshold, not a grep count on its own.
+
+## Area: animations
+
+**Primary:** grep "react-native-reanimated" **/package.json, grep "useAnimatedStyle\|withSpring\|withTiming\|useSharedValue" **/*.tsx, grep "expo-haptics" **/package.json
+**Quality:** custom spring configs (damping/stiffness) rather than bare defaults; `Layout`/entering/exiting transitions on list and screen changes; haptics bound to real state changes, not to every tap
+- ✗ No Reanimated, or only core `Animated` with default easing — every transition is a fade
+- ⚠ Reanimated present but stock curves only; no shared-element or layout transitions; haptics absent or fired indiscriminately
+- ✓ Custom springs, layout/entering transitions on the screens that matter, haptics on meaningful state change only
+
+Motion that decorates instead of clarifying is a tell — see `principles.md` (motion section) and
+`design/depth-and-motion.md` for durations, easing, and reduced-motion behaviour. Verify
+`useReducedMotion()` is honoured; unconditional animation is an accessibility failure and a slop signal.
+
+## Area: icons
+
+**Primary:** grep "@expo/vector-icons" **/*.tsx, grep "expo-symbols" **/*.tsx, grep "react-native-svg" **/package.json, glob **/assets/icons/**
+**Quality:** ratio of custom SVG icons to default-set icons; what the tab bar and primary nav use
+- ✗ `@expo/vector-icons` (or `expo-symbols`) for everything, including the tab bar
+- ⚠ Mixed custom and default set, but tab bar / primary nav still on the default set
+- ✓ One custom collection for nav and features; default set only for universal system actions (back, share, close)
+
+`@expo/vector-icons` is the React Native equivalent of leaning on SF Symbols: instantly recognisable,
+and it makes the app look like every other Expo app. `principles.md` §4 is a hard rule — zero emoji in
+UI strings, one icon collection, never mixed.
+
+## Area: copy
+
+**Primary:** grep "<Text[ >]" **/*.tsx (inline string literal count), glob **/locales/**, grep "i18n\|expo-localization" **/package.json
+**Quality:** run the AI-ism scan from `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
+- ✗ No app copy written yet, or every string inline with no i18n path
+- ⚠ Copy exists but AI-isms detected (em-dash overuse, "seamless/effortless/elevate", signposting, hedging)
+- ✓ Humanizer has run, zero AI-isms, strings centralised
+
+Copy is the fastest tell to spot and the cheapest to fix. Grade it on every audit.
+
+## Area: rendering-complexity
+
+Detects whether the app draws anything itself or only composes stock React Native primitives.
+Mirrors the same area in premium-ios; the grade is not a quality score on its own, it tells the
+refactor and create paths how much visual ambition the codebase currently carries.
+
+### ✗ stock
+- Only core RN primitives — `View`, `Text`, `ScrollView`, `FlatList`, `Pressable`
+- No Skia, no Rive, no Lottie, no custom `react-native-svg` drawing
+- Few or no designer assets beyond the app icon and splash
+
+### ⚠ mixed
+- Some `react-native-svg` for custom shapes or illustrations
+- A handful of designer assets; occasional Lottie file
+- Standard navigation with occasional custom drawing
+
+### ✓ graphics-rich
+- `@shopify/react-native-skia` for core UI surfaces, shaders, or custom charts
+- `rive-react-native` `.riv` files, or a substantial `lottie-react-native` set bound to real state
+- Custom `react-native-svg` component library rather than one-off inline paths
+- Meaningful designer illustration set in `assets/`
+- `@expo/ui` used for genuinely native surfaces rather than as a shortcut
+
+## Area: ai-ui-patterns
+
+The direct anti-slop detector. Full detail and the numeric thresholds are in
+`premium-core/references/design/principles.md`; check each pattern against it rather than eyeballing.
+
+**What to check:**
+- **Card-ification** — every content block is a `View` with `borderRadius` + shadow. Count distinct
+  visual treatments; if there is only one, the screen has texture instead of hierarchy
+- **Blur/glass overuse** — `expo-blur` `BlurView` or `expo-glass-effect` on more than ~30% of surfaces
+- **Dashboard tiles** — `FlatList`/`FlashList` with `numColumns` rendering metric cards in an app that
+  is not a dashboard
+- **Hero headers** — large title + subtitle + image at the top of list, detail, settings and form
+  screens. `principles.md` §3: hero blocks on at most 1 in 5 screens
+- **Decorative empty states** — illustration-heavy empty state with no clear next action
+- **Celebration effects with nothing to celebrate** — confetti, particles or glow not bound to a user achievement
+- **Uniform spacing / radius / elevation** — `principles.md` §2: at most 3 distinct radii, at most 3
+  elevation levels on any one screen, spacing on the 8pt grid with related items one step apart and
+  unrelated groups at least two
+- **System-font monotony** — no `expo-font` custom family; the whole app is the platform default at
+  varying weights
+- **Settings card gallery** — settings screen where every row is its own card instead of a grouped list
+- **Missing interaction states** — `Pressable` with no pressed style, no focus treatment, no disabled
+  treatment. `principles.md` treats absent states as a top-tier tell
+
+### Status grades
+- ✗ AI UI patterns detected: [count] findings — run the makeover path
+- ⚠ Some patterns present but deliberate and justified for this product
+- ✓ Surface reads as intentional; passes the `principles.md` audit checklist

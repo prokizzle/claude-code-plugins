@@ -1,6 +1,6 @@
 ---
 name: premium-watch
-description: Use when designing or building watchOS apps, implementing WatchKit/SwiftUI watch interfaces, choosing watch interaction patterns, designing complications, or optimizing for wrist-worn glanceability. Accepts sub-commands: full, init, configure, create, refactor, audit, research, design-patterns, screenshots. Run without args for guided selection.
+description: "Use when designing or building watchOS apps, implementing WatchKit/SwiftUI watch interfaces, choosing watch interaction patterns, designing complications, or optimizing for wrist-worn glanceability. Accepts sub-commands: full, init, configure, create, refactor, audit, research, design-patterns, screenshots. Run without args for guided selection."
 ---
 
 ## Plugin Root

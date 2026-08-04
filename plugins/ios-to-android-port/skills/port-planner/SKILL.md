@@ -16,7 +16,7 @@ Plans an Android port of an existing iOS app. Does NOT write Android code — it
 ## Prerequisites
 
 - iOS project source code accessible in the working directory (or a sibling directory)
-- Linear CLI configured (`npx skills use Finesssee/linear-cli@linear-config`)
+- Linear CLI configured (`npx skills use nesszer/linear-cli@linear-config`)
 - `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` enabled (referenced in generated issues)
 - `marketing-skills` plugin enabled (referenced for CRO issues)
 
@@ -191,7 +191,7 @@ List assets that can be reused without modification:
 
 ## Phase 5 — Create Linear Issues
 
-Use the `npx skills use Finesssee/linear-cli@linear-cowork` skill to create a Linear project with issues.
+Use the `linear-superpowers:linear-cowork` skill to create a Linear project with issues.
 
 ### Project Setup
 
@@ -258,5 +258,5 @@ Set blocking relationships:
 | Android setup | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (referenced in issues) |
 | CRO optimization | `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` (referenced in issues) |
 | Copy cleanup | `npx skills use blader/humanizer@humanizer` (referenced in issues) |
-| Create Linear issues | `npx skills use Finesssee/linear-cli@linear-cowork` |
-| Create Linear project | `npx skills use Finesssee/linear-cli@linear-projects` |
+| Create Linear issues | `linear-superpowers:linear-cowork` |
+| Create Linear project | `npx skills use nesszer/linear-cli@linear-projects` |

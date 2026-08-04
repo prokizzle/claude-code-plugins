@@ -13,8 +13,8 @@ If a marketing-skills skill covers the change (onboarding step count, paywall la
 ## Invocation
 
 ```
-/premium-core reasoning makeover           # full makeover — detect + auto-fix
-/premium-core reasoning makeover dry-run   # detect + report only, no fixes
+npx skills use feeling-mindful/feeling-mindful-plugins@reasoning   # then: makeover      — full makeover, detect + auto-fix
+npx skills use feeling-mindful/feeling-mindful-plugins@reasoning   # then: makeover dry-run — detect + report only, no fixes
 ```
 
 Or invoked automatically as part of `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (audit mode), `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (audit mode), `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (audit mode) when running the `full` orchestrator.

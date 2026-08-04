@@ -152,7 +152,7 @@ tvOS Detection Report
 Overall: 2/7 passing, 3 warnings, 2 failing
 
 Recommended actions:
-  /premium-tvos refactor  → fix remote-input, typography
-  /premium-tvos init      → add Top Shelf extension
-  /premium-tvos create    → add horizontal shelves
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (refactor mode)  → fix remote-input, typography
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (init mode)      → add Top Shelf extension
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (create mode)    → add horizontal shelves
 ```

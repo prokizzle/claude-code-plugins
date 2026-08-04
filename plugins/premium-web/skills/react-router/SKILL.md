@@ -1,6 +1,6 @@
 ---
 name: react-router
-description: Use when building or improving a React Router v7 web app with a premium stack. Supports Framework Mode, Vite/Vercel deployments, optional TanStack Query/Table/Form/Virtual, Supabase/Firebase/AWS backends, Zustand for client workflow state, and observability baselines. Accepts sub-commands: full, init, configure, create, refactor, audit, research.
+description: "Use when building or improving a React Router v7 web app with a premium stack. Supports Framework Mode, Vite/Vercel deployments, optional TanStack Query/Table/Form/Virtual, Supabase/Firebase/AWS backends, Zustand for client workflow state, and observability baselines. Accepts sub-commands: full, init, configure, create, refactor, audit, research."
 ---
 
 ## Plugin Root

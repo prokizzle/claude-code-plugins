@@ -24,7 +24,7 @@
 ```bash
 linear-cli issues list --output json --compact --no-pager \
   --fields identifier,title,state.name,state.type,assignee.name \
-  --filter state.type=started --team ENG
+  --state "In Progress" --team ENG
 ```
 
 ---
@@ -50,7 +50,7 @@ Linear has **7 fixed state type categories**. Team-defined status names vary; th
 linear-cli statuses list --team ENG --output json --no-pager
 
 # Filter issues by type (portable across all teams)
-linear-cli issues list --team ENG --filter state.type=started --output json --compact --no-pager
+linear-cli issues list --team ENG --state "In Progress" --output json --compact --no-pager
 ```
 
 ---
@@ -323,7 +323,7 @@ history <ID>    # issue change history
 
 ```
 export --team ENG --format csv|json|markdown --output ./out.csv
-export --filter state.type=completed --since -30d
+export --state Done --since -30d
 ```
 
 ---
@@ -355,11 +355,11 @@ Use `api` when no subcommand covers the needed GraphQL operation.
 **Common filter patterns:**
 ```bash
 # My in-progress issues on a team
---filter state.type=started --filter assignee.name~=Nick --team ENG
+--state "In Progress" --filter assignee.name~=Nick --team ENG
 
 # High+ priority unstarted
---filter state.type=unstarted --filter priority=1   # 1=urgent
---filter state.type=unstarted --filter priority=2   # 2=high
+--state Todo --filter priority=1   # 1=urgent
+--state Todo --filter priority=2   # 2=high
 
 # Issues in a specific project
 --filter project.name~=Onboarding
@@ -463,11 +463,27 @@ linear-cli whoami --output json --compact --no-pager
 
 ---
 
+### `--filter state.type=` does not work
+
+`--filter` matches against the returned JSON, and an issue's `state` object contains only
+`{"name": ...}` — there is no `type` key. `--filter state.type=<anything>` therefore matches
+nothing, exits 0, and prints `[]` with no warning.
+
+Verified against linear-cli 0.3.27 on a live team: `--state backlog` returned 15 issues,
+`--filter state.name=Backlog` returned 15, `--filter state.type=backlog` returned 0.
+
+Use `--state <name>` (matched case-insensitively) or `--filter state.name=<Name>`. For teams that
+renamed their states, resolve the real name first:
+
+```bash
+linear-cli statuses list --team <KEY> --output json --compact --no-pager
+```
+
 ## Anti-Patterns (Never Do These)
 
 | Anti-pattern | Why bad | Correct pattern |
 |---|---|---|
-| `--state "In Progress"` hardcoded | Breaks on teams with different names | `--filter state.type=started` or query `statuses list` first |
+| `--state "In Progress"` hardcoded | Breaks on teams that renamed the state | Query `statuses list --team <KEY>` first, then pass the real name. **Not** `--filter state.type=` — see below |
 | `issues close <ID>` blindly | Maps to alphabetically-first completed state | `issues update <ID> --state Done` |
 | Polling `issues list` for changes | Hits rate limits, stale data | Use webhooks or Linear MCP tools |
 | Moving issue triage → started directly | Bypasses backlog/intake workflow | triage → backlog → unstarted → started |

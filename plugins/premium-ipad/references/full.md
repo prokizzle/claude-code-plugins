@@ -57,7 +57,7 @@ Proceed? [yes / adjust plan]
 
 ## Step 3: Create
 
-Run `/premium-ipad create` for all `*` missing items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ipad` (create mode) for all `*` missing items.
 
 Build iPad-specific features:
 - Window lifecycle and resize support
@@ -71,7 +71,7 @@ Build iPad-specific features:
 
 ## Step 4: Refactor
 
-Run `/premium-ipad refactor` for all `!` needs-work items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ipad` (refactor mode) for all `!` needs-work items.
 
 Fix issues where existing iOS views don't adapt properly to iPad:
 - Hard-coded widths that break in Split View
@@ -93,7 +93,7 @@ iPad-specific humanize rules:
 
 ## Step 6: Audit
 
-Run `/premium-ipad audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ipad` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

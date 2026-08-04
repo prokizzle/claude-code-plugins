@@ -1,5 +1,11 @@
 # Astro Create
 
+> **Design system:** the anti-AI-slop rulebook, token taxonomy and visual-strategy system are
+> platform-neutral and live in `premium-core/references/design/` — read `principles.md` before writing UI, `tokens.md` for the
+> token contract, `strategies.md` to pick a visual direction, and `premium-core/references/design/adapters/web.md` for how each
+> maps to this platform.
+
+
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
 ## Step 1: Detection
@@ -167,7 +173,7 @@ If icons/assets are missing:
 Use better-icons MCP — choose ONE icon collection for consistency across the site.
 
 ### 5.2 Brand Assets
-Use Bedrock Image MCP for custom brand artwork. See `references/astro/nova-assets.md` (if exists) or generate:
+Use Bedrock Image MCP for custom brand artwork. See `references/shared/nova-assets.md` or generate:
 - Logo / wordmark
 - Hero illustrations
 - OG images for social sharing

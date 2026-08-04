@@ -1,6 +1,6 @@
 ---
 name: rooks-state
-description: Use when managing complex React state: arrays, maps, queues, counters, localStorage/sessionStorage, selection lists, undo history, toggle state, or previous value tracking. Covers 18 hooks from rooks.
+description: "Use when managing complex React state: arrays, maps, queues, counters, localStorage/sessionStorage, selection lists, undo history, toggle state, or previous value tracking. Covers 18 hooks from rooks."
 ---
 
 # Rooks — State Management

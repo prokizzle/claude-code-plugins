@@ -92,34 +92,79 @@ search_memories({
 })
 ```
 
-Run these three recall sources in parallel: `recall()`, `kg_search()`, `search_memories()`. Merge results — mem0 contributes session context and recent decisions; recall contributes reasoning chain; kg_search contributes durable vault knowledge. Full integration details in `references/shared/mem0-integration.md`.
-
-### Step 2: Search the Codebase
-
-Before framing the problem, search the current project for relevant context. Use Auggie `codebase-retrieval` as the primary tool, with Lumen `semantic_search` as fallback. Full integration details in `references/shared/codebase-search.md`.
+Also search **episodic memory** if the harness exposes it (`…__episodic-memory__search`) — it
+indexes past Claude Code and Codex conversations, which is often where a decision was actually
+made even when it never reached the graph:
 
 ```
-codebase-retrieval({
-  information_request: "How does [problem domain] work in this codebase? What files, patterns, and conventions are relevant?",
-  directory_path: "<project root>"
-})
+search({ query: "<topic>", project: "<repo name>", limit: 5 })
 ```
 
-If Auggie is unavailable, fall back to Lumen:
+Run every recall source the harness actually exposes **in parallel**, and skip the ones it does
+not — none of them is required, and a missing provider is not a reason to stall. Sources:
+`recall()` (reasoning chain), `kg_search()` (durable vault knowledge), episodic memory (what was
+actually said and decided in past sessions), `search_memories()` (mem0 session context). Merge results — mem0 contributes session context and recent decisions; recall contributes reasoning chain; kg_search contributes durable vault knowledge. Full integration details in `references/shared/mem0-integration.md`.
+
+### Step 2: Ground in the Codebase
+
+Before framing the problem, find out how this codebase already handles the area in question. The
+output of this step is not trivia — it is the set of **constraints** the decision has to answer to.
+
+Use whichever semantic-search provider the harness exposes; do not require a specific one. Preference
+order, detection, and parameters are in `references/shared/codebase-search.md`. In short: an
+in-harness MCP tool (Lumen, Socraticode) first, `auggie` only if nothing in-harness is connected,
+Grep/Glob for exact literals you already know.
+
+Ask two distinct questions, not one:
+
+**2a. How does this area work today?**
 
 ```
 semantic_search({
-  query: "[problem domain] architecture patterns implementation",
+  query: "how does <problem domain> work — entry points, main flow, key types",
   cwd: "<project root>",
-  limit: 5
+  limit: 8
 })
 ```
 
-Record codebase observations as `code_fact` nodes before framing the problem. These ground the reasoning in the actual project rather than assumptions.
+**2b. What convention does this project already follow for this kind of thing?**
 
-If neither tool is available: "No codebase search available — proceeding without project-level context. Install Auggie or Lumen for semantic codebase search."
+```
+semantic_search({
+  query: "existing <pattern kind> — error handling / state / persistence / naming in this codebase",
+  cwd: "<project root>",
+  limit: 8
+})
+```
 
-This step replaces the per-sub-command Auggie queries previously only done in `decide` and `diagnose`. It now runs for ALL reasoning tasks.
+2b is the one that is usually skipped and the one that matters most. A decision that ignores an
+established convention produces code that is individually reasonable and collectively incoherent —
+which is precisely how a codebase starts reading as machine-assembled.
+
+Record each finding as a `code_fact` node before framing anything:
+
+```
+think({
+  thought: "<what the codebase actually does, with the file that proves it>",
+  type: "code_fact",
+  thoughtNumber: 2,
+  totalThoughts: <estimate>,
+  nextThoughtNeeded: true,
+  relates: [{ type: "located_in", targetId: "<problem frame nodeId>" }]
+})
+```
+
+Every `code_fact` must cite the file (and ideally the symbol) it came from. A `code_fact` with no
+citation is an assumption wearing the wrong label — record it as `assumption` instead.
+
+**Carry forward an explicit constraint list.** Before moving on, state:
+
+> Existing conventions this decision must conform to, or explicitly justify departing from:
+> 1. <convention> — `<file:symbol>`
+> 2. ...
+
+Step 6 checks the decision against this list. If Step 2 produced no constraints, say so — that is a
+real finding (greenfield area), not an empty formality.
 
 ### Step 3: Frame the Problem
 
@@ -265,7 +310,27 @@ Note: When you create `detection` or `tech_debt` nodes, `think` will automatical
 
 ### Step 6: Decide
 
-Record the conclusion as a `decision` node, related to what informed it:
+**First, run the consistency gate.** A decision is not finished until it has been checked against
+what Step 1 recalled and what Step 2 grounded. Skipping this is how the graph accumulates decisions
+that quietly contradict each other.
+
+Check the conclusion against two lists:
+
+1. **Prior decisions** surfaced by Step 1 (`recall({ type: "decision", ... })`, `kg_search`,
+   episodic memory).
+2. **Codebase conventions** captured as constraints at the end of Step 2.
+
+Then classify — and the classification changes what you record:
+
+| Situation | What to do |
+|---|---|
+| Conclusion **agrees** with prior decisions and conforms to existing conventions | Record normally. Add `supports` edges to the prior decisions it builds on. |
+| Conclusion **conflicts with a prior decision**, and is better | Record it, and add an explicit `supersedes` edge to the superseded decision. Say in the thought text *what changed* since that decision — new constraint, new information, or the old rationale no longer holding. A supersede with no stated reason is indistinguishable from having forgotten. |
+| Conclusion **conflicts with a prior decision**, and the prior one still holds | Do not record a contradicting decision. Adopt the prior one, and note why the alternative was reconsidered and rejected. Re-deriving a settled question is the waste Step 1 exists to prevent. |
+| Conclusion **departs from an existing codebase convention** | Allowed, but never silently. Add a `violates` edge to the `code_fact` capturing that convention and state the justification in the thought text. If you cannot articulate one, conform instead. |
+| Conflict is **genuinely unresolved** — both defensible, evidence insufficient | Do not force it. Record an `assumption` node naming what evidence would settle it, and surface the open question to the user rather than picking arbitrarily. |
+
+Then record the conclusion as a `decision` node, related to everything that informed it:
 
 ```
 think({
@@ -276,10 +341,21 @@ think({
   nextThoughtNeeded: false,
   relates: [
     { type: "depends_on", targetId: "<research finding nodeId>" },
-    { type: "addresses", targetId: "<original problem nodeId>" }
+    { type: "addresses",  targetId: "<original problem nodeId>" },
+    { type: "supports",   targetId: "<prior decision this builds on>" },
+    { type: "supersedes", targetId: "<prior decision this replaces, if any>" },
+    { type: "violates",   targetId: "<convention code_fact departed from, if any>" }
   ]
 })
 ```
+
+Include only the edges that apply. The edges are what make the next Step 1 recall useful: a decision
+with no relations is a leaf that future reasoning cannot build on, and the whole point of recording
+it is that the next run inherits it.
+
+**Report the gate outcome to the user** in one line alongside the decision — which prior decisions it
+builds on, which it supersedes, and any convention it departs from. That line is the audit trail; it
+is what makes an autonomous decision reviewable without re-reading the graph.
 
 ### Step 7: Learn
 

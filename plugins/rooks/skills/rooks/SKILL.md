@@ -1,6 +1,6 @@
 ---
 name: rooks
-description: Use when about to write a custom React hook, using useEffect for side effects, managing localStorage/sessionStorage, debouncing/throttling, tracking window size or scroll, handling keyboard events, managing complex state (arrays, maps, queues), or any common React utility pattern. Check Rooks before writing custom solutions.
+description: "Use when about to write a custom React hook, or when you do not yet know which Rooks hook fits — this is the router: it identifies the right category and hands off. If you already know the category, invoke that skill directly instead: rooks-state, rooks-browser, rooks-effects, rooks-events, rooks-keyboard, rooks-dom, rooks-refs, rooks-performance, rooks-animation. Check Rooks before writing custom solutions."
 ---
 
 # Rooks Orchestrator

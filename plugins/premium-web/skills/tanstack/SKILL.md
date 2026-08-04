@@ -1,6 +1,6 @@
 ---
 name: tanstack
-description: Use when deciding whether a web product should stay Query-only, adopt TanStack Table/Form/Virtual, or move to TanStack Router / TanStack Start as a first-class architecture. Produces a TanStack adoption packet, then routes to `/premium-web nextjs` or `/premium-web react-router` once the posture is clear. Accepts sub-commands: full. Run without args for guided selection.
+description: "Use when deciding whether a web product should stay Query-only, adopt TanStack Table/Form/Virtual, or move to TanStack Router / TanStack Start as a first-class architecture. Produces a TanStack adoption packet, then routes to the `nextjs` or `react-router` skill once the posture is clear. Accepts sub-commands: full. Run without args for guided selection."
 ---
 
 ## Plugin Root

@@ -1,5 +1,11 @@
 # Premium Web — Design Direction
 
+> **Design system:** the anti-AI-slop rulebook, token taxonomy and visual-strategy system are
+> platform-neutral and live in `premium-core/references/design/` — read `principles.md` before writing UI, `tokens.md` for the
+> token contract, `strategies.md` to pick a visual direction, and `premium-core/references/design/adapters/web.md` for how each
+> maps to this platform.
+
+
 Establish visual identity and component selections using DaisyUI 5 primitives + Tailwind UI reference patterns. Framework-agnostic — produces design decisions that feed into either Next.js or Astro create workflows.
 
 ## Step 1: Brand Context

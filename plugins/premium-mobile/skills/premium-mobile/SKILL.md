@@ -1,6 +1,6 @@
 ---
 name: premium-mobile
-description: Use when building or improving an iOS 26+ and/or Android app with the premium Expo stack (Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui Liquid Glass + Material 3, Unistyles, Zustand, Expo Modules API, Bedrock, Axiom). Targets both platforms from single codebase. Accepts sub-commands: full, init, configure, create, refactor, audit, brownfield, native-module, research, paywall. Run without args for guided selection.
+description: "Use when building or improving an iOS 26+ and/or Android app with the premium Expo stack (Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui Liquid Glass + Material 3, Unistyles, Zustand, Expo Modules API, Bedrock, Axiom). Targets both platforms from single codebase. Accepts sub-commands: full, init, configure, create, refactor, audit, brownfield, native-module, research, paywall. Run without args for guided selection."
 ---
 
 ## Plugin Root

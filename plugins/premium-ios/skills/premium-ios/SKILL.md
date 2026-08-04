@@ -1,6 +1,6 @@
 ---
 name: premium-ios
-description: Use when building or improving an iOS 26+ app with the premium stack (Tuist, MVI, Liquid Glass, SwiftData, StoreKit 2, App Intents, Axiom). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, ui-kit, chrome, research, paywall, graphics. Run without args for guided selection.
+description: "Use when building or improving an iOS 26+ app with the premium stack (Tuist, MVI, Liquid Glass, SwiftData, StoreKit 2, App Intents, Axiom). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, ui-kit, chrome, research, paywall, graphics. Run without args for guided selection."
 ---
 
 ## Plugin Root

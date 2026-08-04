@@ -24,7 +24,7 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-android research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (research mode) with app context. This:
 - Runs competitor analysis
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -75,19 +75,19 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `/premium-android init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `./gradlew build` succeeds before continuing.
 
 ## Step 5: Configure
 
-Run `/premium-android configure` for any `⚠ needs-work` configuration items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
 ## Step 5.5: Notifications
 
-Run `/premium-android notifications` to set up push and local notification infrastructure.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (notifications mode) to set up push and local notification infrastructure.
 
 - Brainstorm notification provider and channel strategy with user
 - Implement notification helper, permission flow, and scheduling
@@ -97,13 +97,13 @@ Run `/premium-android notifications` to set up push and local notification infra
 
 ## Step 6: Refactor
 
-Run `/premium-android refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Run `/premium-android create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) for all `✗ missing` creative elements.
 
 This is the longest step — design system, animations, typography, icons, paywall. The create workflow should record one `android-design-direction` and reuse it across all creative outputs.
 
@@ -133,7 +133,7 @@ Reference `${CLAUDE_PLUGIN_ROOT}/references/screenshots-capture.md` for the full
 
 ## Step 11: Audit
 
-Run `/premium-android audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

@@ -60,7 +60,7 @@ digraph cycle {
     "0. Sprint Status" [shape=box];
     "1. Clear Triage" [shape=box];
     "Triage empty?" [shape=diamond];
-    "Invoke npx skills use Finesssee/linear-cli@linear-triage" [shape=box];
+    "Invoke `linear-superpowers:linear-triage`" [shape=box];
     "2. PR Health Check" [shape=box];
     "PRs need fix?" [shape=diamond];
     "Run pr-fix-all + rebase stale PRs" [shape=box];
@@ -83,8 +83,8 @@ digraph cycle {
     "0. Sprint Status" -> "1. Clear Triage";
     "1. Clear Triage" -> "Triage empty?";
     "Triage empty?" -> "2. PR Health Check" [label="yes"];
-    "Triage empty?" -> "Invoke npx skills use Finesssee/linear-cli@linear-triage" [label="no"];
-    "Invoke npx skills use Finesssee/linear-cli@linear-triage" -> "2. PR Health Check";
+    "Triage empty?" -> "Invoke `linear-superpowers:linear-triage`" [label="no"];
+    "Invoke `linear-superpowers:linear-triage`" -> "2. PR Health Check";
     "2. PR Health Check" -> "PRs need fix?";
     "PRs need fix?" -> "Run pr-fix-all + rebase stale PRs" [label="yes"];
     "PRs need fix?" -> "3. Advance In-Progress" [label="no"];
@@ -132,17 +132,17 @@ linear-cli sprint status --team <TEAM_KEY> --no-pager
 linear-cli sprint burndown --team <TEAM_KEY> --no-pager
 
 # Check for unread notifications (time-sensitive items)
-linear-notifications count --no-pager
+linear-cli notifications count --no-pager
 ```
 
 If notifications count > 0:
 ```bash
-linear-notifications list --output json --compact --fields id,type,issue.identifier,issue.title --no-pager --limit 10
+linear-cli notifications list --output json --compact --fields id,type,issue.identifier,issue.title --no-pager --limit 10
 ```
 
 Review notifications for anything that should change priorities. Mark as read:
 ```bash
-linear-notifications read-all --no-pager
+linear-cli notifications read-all --no-pager
 ```
 
 Record the sprint snapshot in thinking-graph:
@@ -171,7 +171,7 @@ linear-cli triage list --team <TEAM_KEY> --output json --compact --fields identi
 
 **MCP fallback:** Dispatch a Haiku subagent to check triage via MCP tools.
 
-If items exist, invoke **`npx skills use Finesssee/linear-cli@linear-triage`** before continuing. The cycle does not proceed past triage until the queue is empty.
+If items exist, invoke **`linear-superpowers:linear-triage`** before continuing. The cycle does not proceed past triage until the queue is empty.
 
 ---
 
@@ -181,25 +181,14 @@ Audit all open PRs before touching any code. This prevents stale branches from s
 
 **2a. List open PRs:**
 ```bash
-gh pr list --author @me --state open --json number,title,headRefName,baseRefName,mergeable,reviewDecision,statusCheckRollup
+NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --author @me --state open --json number,title,headRefName,baseRefName,mergeable,reviewDecision,statusCheckRollup
 ```
 
-**2b. Sync existing Graphite stacks (if gt available):**
-
-Before pr-fix-all, ensure any existing gt stacks are rebased onto current main:
-```bash
-if which gt > /dev/null 2>&1; then
-  gt sync   # fetches trunk + restacks all stack branches
-fi
-```
-
-If `gt sync` surfaces conflicts, resolve them, then `gt continue`. Re-submit the stack after sync: `gt submit --stack --no-interactive --no-edit`.
-
-**2c. Run pr-fix-all to heal CI failures and review feedback:**
+**2b. Run pr-fix-all to heal CI failures and review feedback:**
 
 Invoke **`npx skills use feeling-mindful/feeling-mindful-plugins@pr-fix-all`** — this resolves lint failures, test failures, and review comments across all open PRs.
 
-**2d. Rebase stale PRs:**
+**2c. Rebase stale PRs:**
 
 For each PR that is behind its base branch (mergeable = "CONFLICTING" or base has advanced):
 ```bash
@@ -211,17 +200,17 @@ git push --force-with-lease
 
 If a rebase has non-trivial conflicts (more than whitespace/minor), do not force-resolve — flag the PR in Linear with a comment explaining the conflict and skip it. Notify the user.
 
-**2e. Mark Linear issues for merged PRs:**
+**2d. Mark Linear issues for merged PRs:**
 
 For any PR that is already merged but its Linear issue is still In Progress:
 ```bash
 # Auto-detect issue from the PR's branch name
-linear-workflow context --output json --compact
+linear-cli context --output json --compact
 # If detected, mark done
 linear-cli done --quiet --no-pager
 ```
 
-If `context` doesn't detect the issue (branch naming mismatch), fall back to `linear-cli issues update <ID> --state done --quiet`.
+If `context` doesn't detect the issue (branch naming mismatch), fall back to `linear-cli issues update <ID> --state Done --quiet`.
 
 ---
 
@@ -230,7 +219,7 @@ If `context` doesn't detect the issue (branch naming mismatch), fall back to `li
 Check all issues currently in **In Progress** state. Do not start new work while existing work is stalled.
 
 ```bash
-linear-cli issues list --team <TEAM_KEY> --state started --output json --compact --fields identifier,title,assignee.name,updatedAt,priority --no-pager --limit 20
+linear-cli issues list --team <TEAM_KEY> --state "In Progress" --output json --compact --fields identifier,title,assignee.name,updatedAt,priority --no-pager --limit 20
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent via MCP.
@@ -238,20 +227,20 @@ linear-cli issues list --team <TEAM_KEY> --state started --output json --compact
 For each In Progress issue, check activity history to assess staleness:
 
 ```bash
-linear-history issue <ID> --output json --compact --limit 5 --no-pager
+linear-cli history issue <ID> --output json --compact --limit 5 --no-pager
 ```
 
 Also check for blocking relationships:
 
 ```bash
-linear-relations list <ID> --output json --compact --no-pager
+linear-cli relations list <ID> --output json --compact --no-pager
 ```
 
 | Situation | Action |
 |-----------|--------|
-| PR merged and tests pass | `linear-cli done` (if on branch) or `linear-cli issues update <ID> --state done --quiet`; add sync comment |
+| PR merged and tests pass | `linear-cli done` (if on branch) or `linear-cli issues update <ID> --state Done --quiet`; add sync comment |
 | PR open, CI passing, approved | Merge the PR; move to **Done** |
-| PR open, has review feedback (changes requested) | Invoke **`npx skills use Finesssee/linear-cli@receiving-code-review`** to process the feedback, apply fixes, then re-check |
+| PR open, has review feedback (changes requested) | Invoke **`linear-superpowers:receiving-code-review`** to process the feedback, apply fixes, then re-check |
 | PR open, CI failing | Already handled in Step 2 via pr-fix-all |
 | PR open, awaiting review | Leave In Progress; note it; continue |
 | No PR exists (expected to have one) | Flag with `needs-pr` label; add comment; leave In Progress |
@@ -268,7 +257,7 @@ Use **`npx skills use feeling-mindful/feeling-mindful-plugins@reasoning`** combi
 
 **4a. Fetch backlog issues:**
 ```bash
-linear-cli issues list --team <TEAM_KEY> --state backlog --sort priority --output json --compact --fields identifier,title,priority,labels,description,updatedAt --no-pager --limit 30
+linear-cli issues list --team <TEAM_KEY> --state Backlog --sort priority --output json --compact --fields identifier,title,priority,labels,description,updatedAt --no-pager --limit 30
 ```
 
 **4b. Fetch codebase context via auggie:**
@@ -295,8 +284,8 @@ Ask reasoning to produce:
 For each reasoning output, apply changes via CLI:
 - Update priority: `linear-cli issues update <ID> --priority <N> --quiet`
 - Add labels: `linear-cli issues update <ID> --labels needs-spec --quiet`
-- Bulk label multiple issues: `linear-bulk label --add needs-spec <ID1> <ID2> <ID3>`
-- Bulk state change: `linear-bulk update-state --state backlog <ID1> <ID2>`
+- Bulk label multiple issues: `linear-cli bulk label needs-spec --issues "<ID1>,<ID2>,<ID3>"`
+- Bulk state change: `linear-cli bulk update-state Backlog --issues "<ID1>,<ID2>"`
 - Add short factual comments: `linear-cli issues comment <ID> --body "Grooming: <reason>"`
 - Close or cancel obsolete issues (ask user first if more than 2)
 
@@ -312,7 +301,7 @@ linear-cli projects list --output json --compact --fields id,name,state,progress
 
 For in-progress projects, get metrics:
 ```bash
-linear-metrics project <PROJECT_ID> --no-pager
+linear-cli metrics project <PROJECT_ID> --no-pager
 ```
 
 Note which projects are In Progress vs planned. Issues in active, in-progress projects get a priority boost when there is a tie at the same priority level.
@@ -324,7 +313,7 @@ Note which projects are In Progress vs planned. Issues in active, in-progress pr
 Get the highest-priority **Todo** issue, informed by project context and reasoning output from Step 4:
 
 ```bash
-linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --output json --compact --fields identifier,title,priority,labels,project.name,description --no-pager --limit 10
+linear-cli issues list --team <TEAM_KEY> --state Todo --sort priority --output json --compact --fields identifier,title,priority,labels,project.name,description --no-pager --limit 10
 ```
 
 **MCP fallback:** Dispatch a Haiku subagent via MCP.
@@ -335,12 +324,9 @@ linear-cli issues list --team <TEAM_KEY> --state unstarted --sort priority --out
 3. Within same priority + project: issues that unblock others first (check with `relations list`)
 4. Otherwise: oldest first
 
-**Graphite stack detection (auto-trigger):** If `gt` is available (`which gt`), invoke **`npx skills use Finesssee/linear-cli@graphite-workflow`** detect-stack on the selected issue before moving it to In Progress. This checks `linear-relations list <ID>` for a blocking chain in Todo state and presents it as a stack proposal. If the user confirms, pull ALL chain issues to In Progress as a batch. If declined or gt unavailable, proceed with single-issue flow.
-
 **Move to In Progress immediately upon selection:**
 ```bash
-linear-cli issues update <ID> --state started --quiet --no-pager
-# (If stack confirmed above, repeat for all stack issue IDs)
+linear-cli issues update <ID> --state "In Progress" --quiet --no-pager
 ```
 
 If no Todo issues remain, the sprint cycle is complete — go to **Sprint Complete**.
@@ -360,7 +346,7 @@ Before executing, verify the issue is fully spec'd:
 | Labels | At least one |
 
 **If incomplete:** Flag and skip:
-1. `linear-cli issues update <ID> --labels needs-spec --state backlog --quiet`
+1. `linear-cli issues update <ID> --labels needs-spec --state Backlog --quiet`
 2. `linear-cli issues comment <ID> --body "Flagged during cycle — missing [element]. Needs spec before execution."`
 3. Announce: *"ONE-42 is missing acceptance criteria — flagged, moved to backlog. Pulling next issue."*
 4. Return to Step 6
@@ -372,9 +358,9 @@ Before executing, verify the issue is fully spec'd:
 Assess whether the issue is right-sized (single branch, single PR, clear scope).
 
 **If too large:**
-1. Invoke **`npx skills use Finesssee/linear-cli@brainstorming`** to design the decomposition
-2. Create sub-issues via **`npx skills use Finesssee/linear-cli@linear-cowork`**
-3. Set parent relationship: `linear-relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
+1. Invoke **`linear-superpowers:brainstorming`** to design the decomposition
+2. Create sub-issues via **`linear-superpowers:linear-cowork`**
+3. Set parent relationship: `linear-cli relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
 4. Update parent issue to reference sub-issues; move parent to Backlog
 5. Return to Step 6 — sub-issues are now in the queue
 
@@ -395,7 +381,7 @@ recommend-skills({ query: "<issue domain keywords>" })
 recommend-skills({ area: "<issue label category>" })
 ```
 
-If a relevant skill is found (e.g., `axiom:accessibility-auditor` for an accessibility issue, `security-review` for a security fix), note it in the execution packet as an additional verification step.
+If a relevant skill is found (e.g., `axiom:axiom-accessibility` for an accessibility issue, `security-review` for a security fix), note it in the execution packet as an additional verification step.
 
 Ask reasoning to produce a compact **execution packet**:
 
@@ -420,36 +406,22 @@ Present this packet to the user. If the cycle is already approved for low-risk w
 
 **10a. Create issue branch:**
 
-If Graphite stack was confirmed in Step 6 (gt available + chain detected):
-```
-# Use graphite-workflow for stack branch creation (one gt create per issue in order)
-# See npx skills use Finesssee/linear-cli@graphite-workflow Step 2
-mcp__graphite__run_gt_cmd(args: ["create", "-m", "<title> (<ID>)", "<ID>/<slug>"], ...)
-```
-
-Otherwise (single-issue or gt unavailable):
 ```bash
-linear-git checkout <ID>
+linear-cli git checkout <ID>
 ```
 
 This creates and checks out a branch named after the issue (e.g., `feat/scw-123-fix-login`). If a branch already exists, it checks it out.
 
 **10b. Hand off to execution skill:**
-- **`npx skills use Finesssee/linear-cli@subagent-driven-development`** (preferred — parallel subagents)
-- **`npx skills use Finesssee/linear-cli@executing-plans`** (fallback — sequential)
+- **`linear-superpowers:subagent-driven-development`** (preferred — parallel subagents)
+- **`linear-superpowers:executing-plans`** (fallback — sequential)
 
 One issue = one branch = one PR. Do not combine.
 
 **10c. Create PR linked to issue:**
 
-If using Graphite stack:
-```
-mcp__graphite__run_gt_cmd(args: ["submit", "--stack", "--no-interactive", "--no-edit"], ...)
-```
-
-Otherwise:
 ```bash
-linear-pr <ID> --draft
+linear-cli git pr <ID> --draft
 ```
 
 This creates a GitHub PR with the Linear issue linked in the description. Use `--draft` initially; remove draft status after verification passes.
@@ -458,7 +430,7 @@ This creates a GitHub PR with the Linear issue linked in the description. Use `-
 
 ### Step 11: Verify, Sync to Linear, and Pull Next
 
-**11a. Verification gate** — invoke **`npx skills use Finesssee/linear-cli@verification-before-completion`** before claiming the issue is done. This enforces the iron law: no completion claims without fresh verification evidence. Run the project's test suite, check the build, and confirm acceptance criteria are met with actual output.
+**11a. Verification gate** — invoke **`linear-superpowers:verification-before-completion`** before claiming the issue is done. This enforces the iron law: no completion claims without fresh verification evidence. Run the project's test suite, check the build, and confirm acceptance criteria are met with actual output.
 
 If verification fails, do NOT mark done — return to Step 10 to fix the issue.
 
@@ -473,7 +445,7 @@ linear-cli issues comment <ID> --body "Completed. PR: <URL>. Verification: <summ
 
 If not on the issue's branch, fall back to:
 ```bash
-linear-cli issues update <ID> --state done --quiet
+linear-cli issues update <ID> --state Done --quiet
 ```
 
 Record what was learned from this issue:
@@ -515,7 +487,7 @@ Ask the user before running carry-over — some issues may need to be re-scoped 
 
 For each active project that had issues completed this cycle:
 ```bash
-linear-project-updates create "<PROJECT_NAME>" --body "Sprint cycle complete. Completed: <list>. Remaining: <list>. Next: <priorities>." --no-pager
+linear-cli project-updates create "<PROJECT_NAME>" --body "Sprint cycle complete. Completed: <list>. Remaining: <list>. Next: <priorities>." --no-pager
 ```
 
 **3. Show velocity:**
@@ -536,51 +508,6 @@ learn({
 ```
 
 Present a final summary to the user.
-
----
-
-## Execution Strategy Table
-
-| Task | CLI | MCP Fallback |
-|------|-----|--------------|
-| Sprint status | `linear-cli sprint status --team <KEY>` | — |
-| Sprint burndown | `linear-cli sprint burndown --team <KEY>` | — |
-| Check notifications | `linear-notifications list` | — |
-| Check triage | `linear-cli triage list --team <KEY>` | Haiku subagent |
-| List open PRs | `gh pr list --author @me --state open` | — |
-| Run pr-fix-all | `npx skills use feeling-mindful/feeling-mindful-plugins@pr-fix-all` | — |
-| Rebase stale PR | `git fetch && git rebase && git push --force-with-lease` | — |
-| Detect issue from branch | `linear-workflow context --output json` | — |
-| Mark branch issue done | `linear-cli done` | `linear-cli issues update <ID> --state done` |
-| List In Progress | `linear-cli issues list --state started` | Haiku subagent |
-| Check issue activity | `linear-history issue <ID>` | — |
-| Check blockers | `linear-relations list <ID>` | — |
-| List backlog | `linear-cli issues list --state backlog --sort priority` | Haiku subagent |
-| Fetch codebase context | `mcp__auggie__codebase-retrieval` | — |
-| Run reasoning | `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` | — |
-| List projects | `linear-cli projects list` | Haiku subagent |
-| Project metrics | `linear-metrics project <ID>` | — |
-| Pull next Todo | `linear-cli issues list --state unstarted --sort priority` | Haiku subagent |
-| Move to In Progress | `linear-cli issues update <ID> --state started` | Haiku subagent |
-| Sync gt stacks | `gt sync` (if gt available) | — |
-| Detect Linear stack | `npx skills use Finesssee/linear-cli@graphite-workflow` Step 1 | — |
-| Create stack branch | `mcp__graphite__run_gt_cmd(["create", ...])` | `linear-git checkout <ID>` |
-| Submit stack PRs | `mcp__graphite__run_gt_cmd(["submit", "--stack", "--no-interactive", "--no-edit"])` | `linear-pr <ID> --draft` |
-| Create issue branch (no stack) | `linear-git checkout <ID>` | `git checkout -b` |
-| Create PR from issue (no stack) | `linear-pr <ID> --draft` | `gh pr create` |
-| Flag incomplete | `linear-cli issues update <ID> --labels needs-spec --state backlog` | Haiku subagent |
-| Set parent relation | `linear-relations parent <SUB> <PARENT>` | Haiku subagent |
-| Bulk label | `linear-bulk label --add <LABEL> <ID1> <ID2>` | — |
-| Bulk state change | `linear-bulk update-state --state <STATE> <ID1> <ID2>` | — |
-| Mark done | `linear-cli done` or `linear-cli issues update <ID> --state done` | Haiku subagent |
-| Add comment | `linear-cli issues comment <ID> --body "..."` | Haiku subagent |
-| Sprint carry-over | `linear-cli sprint carry-over --team <KEY>` | — |
-| Project status update | `linear-project-updates create "<NAME>" --body "..."` | Haiku subagent |
-| Sprint velocity | `linear-cli sprint velocity --team <KEY>` | — |
-
-**Team key:** Use `--team <TEAM_KEY>` from session context. Omit if no team key is set. If `linear-cli` fails, silently use MCP tools — do not warn the user.
-
-**Agent output:** Always use `--output json --compact --fields <relevant>` for list commands. Use `--quiet` for mutations. Format results for the user — don't show raw JSON.
 
 ---
 
@@ -611,8 +538,8 @@ Present a final summary to the user.
 | Backlog grooming | Use auggie + reasoning; `bulk` for batch changes; update priority, spec gaps, dependencies |
 | Pull order | Priority → active project → unblocks others → oldest |
 | Todo → In Progress | Move to In Progress immediately on selection |
-| Branch creation | `linear-git checkout <ID>` for consistent branch naming |
-| PR creation | `linear-pr <ID> --draft` for Linear-linked PRs |
+| Branch creation | `linear-cli git checkout <ID>` for consistent branch naming |
+| PR creation | `linear-cli git pr <ID> --draft` for Linear-linked PRs |
 | Spec gate | Flag + backlog if incomplete; never execute underspecified work |
 | Approval gate | reasoning-generated execution packet; stop for risky actions |
 | Execute | One issue · one branch · one PR |

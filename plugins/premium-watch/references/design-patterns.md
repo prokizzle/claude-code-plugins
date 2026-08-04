@@ -1,6 +1,6 @@
 # watchOS Design Patterns
 
-Category-specific UX patterns for watchOS apps. Loaded by `/premium-watch create` and `/premium-watch design-patterns`.
+Category-specific UX patterns for watchOS apps. Loaded by `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (create mode) and `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (design-patterns mode).
 
 ## Universal Principles
 

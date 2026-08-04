@@ -1,5 +1,11 @@
 # iOS Create
 
+> **Design system:** the anti-AI-slop rulebook, token taxonomy and visual-strategy system are
+> platform-neutral and live in `premium-core/references/design/` — read `principles.md` before writing UI, `tokens.md` for the
+> token contract, `strategies.md` to pick a visual direction, and `premium-core/references/design/adapters/native.md` for how each
+> maps to this platform.
+
+
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
 ## Step 0: Detect Visual Complexity

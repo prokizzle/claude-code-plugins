@@ -1,6 +1,6 @@
 # feeling-mindful-plugins
 
-A Claude Code plugin marketplace with **15 plugins** and **77 skills** for premium app development, marketing, legal docs, project management, and more.
+A Claude Code plugin marketplace with **18 plugins** and **98 skills** for premium app development, marketing, legal docs, project management, and more.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
 }
 ```
 
-Then restart Claude Code. All 15 plugins will appear in your plugin list.
+Then restart Claude Code. All 18 plugins will appear in your plugin list.
 
 ### Clone for Development
 
@@ -36,38 +36,46 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **premium-ios** | 4.0.1 | 1 | iOS 26+ orchestrator — Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry |
-| **premium-android** | 2.6.1 | 1 | Android orchestrator — Gradle, Orbit MVI + Hilt, Material 3, Lottie Compose, Play Billing 7+ |
-| **premium-web** | 2.0.1 | 6 | Web orchestrator — Next.js, Astro, React Router, API services, Tailwind UI + DaisyUI 5 |
-| **premium-ipad** | 1.0.1 | 1 | iPadOS 26 — windowing, multitasking, menu bar, external display, pointer interaction |
-| **premium-macos** | 1.0.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
-| **premium-watch** | 1.0.0 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
-| **premium-tvos** | 1.0.1 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
-| **premium-core** | 1.11.0 | 3 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all |
+| **premium-ios** | 4.7.3 | 2 | iOS 26+ orchestrator — Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry |
+| **premium-android** | 3.0.3 | 1 | Android orchestrator — Gradle, Orbit MVI + Hilt, Material 3, Lottie Compose, Play Billing 7+ |
+| **premium-mobile** | 1.0.3 | 1 | iOS + Android via Expo — research, init, configure, create, refactor, audit, paywall orchestration |
+| **premium-web** | 2.4.5 | 6 | Web orchestrator — Next.js, Astro, React Router, TanStack, API services, Tailwind UI + DaisyUI 5 |
+| **premium-ipad** | 1.1.1 | 1 | iPadOS 26 — windowing, multitasking, menu bar, external display, pointer interaction |
+| **premium-macos** | 1.1.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
+| **premium-watch** | 2.1.4 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
+| **premium-tvos** | 1.2.1 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
+| **premium-core** | 2.23.0 | 8 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs |
 
 ### Cross-Platform
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **ios-to-android-port** | 1.5.1 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates Linear issues |
+| **ios-to-android-port** | 1.5.3 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates Linear issues |
 
 ### Marketing & Growth
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **marketing-skills** | 1.1.0 | 34 | Onboarding CRO, paywall design, pricing strategy, churn prevention, referral, A/B testing, humanizer |
+| **marketing-skills** | 1.4.2 | 34 | Onboarding CRO, paywall design, pricing, churn prevention, referral, A/B testing, humanizer |
 
-### Design
+### Design & Frontend
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
 | **font-tools** | 1.1.0 | 1 | Download Google Fonts for iOS/web, AI font advisor MCP server |
+| **rooks** | 1.0.0 | 10 | Rooks React hooks library — orchestrator checks Rooks before writing custom hooks |
 
-### Project Management
+### Workflow & Project Management
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
 | **linear-superpowers** | 2.0.1 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
+| **jj-workflow** | 1.0.0 | 1 | jj (Jujutsu VCS) workflow — co-located with git, replaces staging/stash/rebase with simpler primitives |
+
+### Personal
+
+| Plugin | Version | Skills | Description |
+|--------|---------|--------|-------------|
 
 ## MCP Servers
 
@@ -76,13 +84,14 @@ Several plugins bundle MCP servers that are automatically configured when the pl
 | Plugin | Server | Runtime | Required env var | Purpose |
 |--------|--------|---------|------------------|---------|
 | premium-core | `thinking-graph` | npx | — | Session reasoning graph for structured thinking |
+| premium-core | `knowledge-graph` | npx | — | Obsidian vault knowledge graph — search, links, centrality |
 | premium-core | `context7` | npx | — | Library documentation lookup |
 | premium-core | `better-icons` | npx | — | Icon search and recommendations |
 | premium-core | `vibe-check` | npx | `GEMINI_API_KEY` | Architecture drift / vibe checks |
-| premium-core | `coderabbitai` | npx | `GITHUB_PAT` | CodeRabbit PR review integration |
-| premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling (21 tools) |
-| premium-ios | `aws-iam` | uvx | (AWS creds) | AWS IAM management |
-| font-tools | `font-mcp` | node | — | AI font advisor (bundled, requires build) |
+| premium-core | `auggie` | binary | — | Augment CLI bridge (requires `auggie` on PATH) |
+| premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
+| premium-mobile | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
+| font-tools | `font-mcp` | node | — | AI font advisor (bundled submodule, requires build) |
 
 ### API keys for MCP servers
 
@@ -152,7 +161,7 @@ The orchestrator plugins reference skills from other plugins in this marketplace
 | `plugins/font-tools/font-mcp` | `Microck/font-mcp` | MCP server; run `npm install && npm run build` |
 | `plugins/marketing-skills/upstream` | `coreyhaines31/marketingskills` | Skills symlinked from here |
 | `plugins/marketing-skills/skills/humanizer/upstream` | `blader/humanizer` | Humanizer skill content |
-| `packages/knowledge-graph` | — | Knowledge graph package |
+| `packages/knowledge-graph` | `feeling-mindful/knowledge-graph` | First-party; bumped by moving the submodule pointer |
 
 ## Contributing
 
@@ -329,7 +338,7 @@ Orchestrates the full `marketing-skills` surface for any platform:
 Gathers unresolved issues from all sources, fixes them in priority order:
 
 ```
-Phase 1: Gather (CodeRabbit + Copilot + CodeQL + humans + CI failures)
+Phase 1: Gather (Sentry Seer + Copilot + any review bot + CodeQL + humans + CI failures)
 Phase 2: Diagnose + fix (CRITICAL first, parallel subagents)
 Phase 3: Commit → push → resolve threads → create Linear issues for deferred items
 ```
@@ -381,7 +390,6 @@ Some plugins include a `setup.sh` for installing dependencies:
 plugins/font-tools/setup.sh
 
 # Premium plugins (various CLI tools)
-plugins/premium-core/setup.sh
 plugins/premium-ios/setup.sh
 plugins/premium-android/setup.sh
 plugins/premium-web/setup.sh

@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
+description: "Use when executing a written implementation plan in a separate session where each batch must be summarised for syncing back to Linear and hand off to finishing-a-development-branch at the end. For plan execution not tracked in Linear, use the plain superpowers executing-plans skill."
 ---
 
 # Executing Plans
@@ -11,7 +11,7 @@ Load plan, identify approval boundaries, execute only the approved batch, verify
 
 **Announce at start:** "I'm using the executing-plans skill to implement this plan."
 
-**Note:** Tell your human partner that Superpowers works much better with access to subagents. The quality of its work will be significantly higher if run on a platform with subagent support (such as Claude Code or Codex). If subagents are available, use `npx skills use Finesssee/linear-cli@subagent-driven-development` instead of this skill.
+**Note:** Tell your human partner that Superpowers works much better with access to subagents. The quality of its work will be significantly higher if run on a platform with subagent support (such as Claude Code or Codex). If subagents are available, use `linear-superpowers:subagent-driven-development` instead of this skill.
 
 **Operator model:** See `references/approval-bounded-operator.md`. This skill is for bounded autonomy, not blind batch execution.
 
@@ -55,7 +55,7 @@ After each batch, present a factual summary suitable for syncing back to Linear:
 
 After all tasks complete and verified:
 - Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use `npx skills use Finesssee/linear-cli@finishing-a-development-branch`
+- **REQUIRED SUB-SKILL:** Use `linear-superpowers:finishing-a-development-branch`
 - Follow that skill to verify tests, present options, execute choice
 
 ## When to Stop and Ask for Help
@@ -90,6 +90,6 @@ After all tasks complete and verified:
 ## Integration
 
 **Required workflow skills:**
-- **`npx skills use Finesssee/linear-cli@using-git-worktrees`** - REQUIRED: Ensures isolated workspace (creates one or verifies existing)
-- **`npx skills use Finesssee/linear-cli@writing-plans`** - Creates the plan this skill executes
-- **`npx skills use Finesssee/linear-cli@finishing-a-development-branch`** - Complete development after all tasks
+- **`linear-superpowers:using-git-worktrees`** - REQUIRED: Ensures isolated workspace (creates one or verifies existing)
+- **`linear-superpowers:writing-plans`** - Creates the plan this skill executes
+- **`linear-superpowers:finishing-a-development-branch`** - Complete development after all tasks

@@ -35,10 +35,11 @@ plugins/<name>/
 
 ### Submodules
 
-Three git submodules bring in external code:
+Four git submodules bring in external code:
 - `plugins/font-tools/font-mcp` → `Microck/font-mcp` (MCP server, needs `npm install && npm run build`)
 - `plugins/marketing-skills/upstream` → `coreyhaines31/marketingskills` (skills symlinked from here)
 - `plugins/marketing-skills/skills/humanizer/upstream` → `blader/humanizer`
+- `packages/knowledge-graph` → `feeling-mindful/knowledge-graph` (first-party; bumped by moving the submodule pointer, never edited in place here)
 
 After cloning, run `git submodule update --init --recursive`.
 
@@ -75,7 +76,7 @@ Two MCP servers live in `packages/` and publish to the `@feelingmindful/` npm sc
 Both packages follow these conventions:
 
 - **SQLite:** `better-sqlite3` with WAL mode, foreign keys, busy timeout (5000ms)
-- **Migrations:** `migrations/*.sql`, applied in lexicographic order, idempotent (`IF NOT EXISTS`)
+- **Migrations:** thinking-graph only — `migrations/*.sql`, applied in lexicographic order, idempotent (`IF NOT EXISTS`). knowledge-graph has no `migrations/` directory; it creates its schema in code (`src/lib/store.ts`) and ships only `dist`.
 - **Path resolution:** All path env vars are expanded via `expandHome()` at startup (`~` → `homedir()`)
 - **npm bin:** Entry point is the MCP server (`dist/index.js` or `dist/mcp/index.js`)
 - **plugin.json:** Launched via `npx -y @feelingmindful/<name>@latest`

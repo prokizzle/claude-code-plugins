@@ -4,9 +4,14 @@ Visual strategy, Unistyles design system, Expo Router screens, components, paywa
 
 ## Step 1: Visual Strategy
 
-Read `references/visual-strategies.md`. Present 3-4 style directions. Record choice to `.premium/design/visual-strategy.md`.
+Read `premium-core/references/design/strategies.md` for the strategy system (Editorial / Spatial / Cinematic — what each is, when to pick it, and what it changes about tokens, depth, motion and chrome). Present the candidates that fit this product, get a choice, and record it to `.premium/design/visual-strategy.md`.
+
+Then read `premium-core/references/design/principles.md` before writing any UI — it is the anti-AI-slop rulebook this whole pipeline exists to satisfy. Commit to ONE strategy for the app; mixing them is itself a tell.
 
 ## Step 2: Design System (Unistyles)
+
+Token taxonomy and the required completeness of each category: `premium-core/references/design/tokens.md`.
+Expo/RN expression of every category — where each lives, which library owns it, what needs a native module: `premium-core/references/design/adapters/expo.md`.
 
 Update `lib/theme/tokens.ts` with chosen palette:
 
@@ -173,18 +178,39 @@ export function GlassView({ intensity = 0.8, children }: GlassViewProps) {
 
 ## Step 4: Tab Bar Icons
 
-Use `@expo/vector-icons` (bundled):
+**Use a custom icon set for the tab bar, not `@expo/vector-icons`.** The default set is React
+Native's equivalent of leaning on SF Symbols — instantly recognisable, and it makes the app look
+like every other Expo app. `premium-core/references/design/principles.md` §4 makes this a hard
+rule, and the `icons` area in `references/detection-rules.md` grades the tab bar specifically: the
+default set in primary navigation is a ✗.
 
-import { Ionicons } from '@expo/vector-icons';
+Ship SVGs through `react-native-svg` (+ `react-native-svg-transformer` so they import as
+components):
 
-// In app/(tabs)/_layout.tsx:
+```tsx
+// components/icons/HomeIcon.tsx — one component per icon, sized and coloured by props
+import HomeSvg from '@/assets/icons/home.svg';
+
+export function HomeIcon({ color, size }: { color: string; size: number }) {
+  return <HomeSvg width={size} height={size} color={color} />;
+}
+
+// app/(tabs)/_layout.tsx
 <Tabs.Screen
   name="index"
   options={{
     title: 'Home',
-    tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
+    tabBarIcon: ({ color, size }) => <HomeIcon color={color} size={size} />,
   }}
 />
+```
+
+`@expo/vector-icons` remains acceptable for **universal system actions only** — back, close, share,
+search — where a familiar glyph is the right call and a custom one would just be friction. Never for
+tab bars, feature icons, or anything that carries the product's identity.
+
+If no custom icon set exists yet, say so and treat it as a real task rather than defaulting to the
+bundled set: the icon pass is part of what separates a premium build from a scaffold.
 
 ## Step 5: Liquid Glass Chrome on iOS 26
 

@@ -45,7 +45,9 @@ main ─┬─ PR #1: refactor: extract auth module
       └─ PR #3: fix: rate limiter edge case
 ```
 
-**Default to independent PRs** off the default branch. Stack PRs only when the dependency is real (PR #2 imports something PR #1 creates).
+**Every PR branches off the default branch and is independently mergeable.** Do not stack PRs — no branching one PR off another, no dependent chains.
+
+If a candidate split would force a dependency (PR #2 imports something PR #1 creates), the boundary is wrong — re-cut it. Put the shared code in the *same* PR as its first consumer, or widen one PR to swallow the seam. Do not "land one first and branch the next off it": section 3 cuts every branch from the default branch in a single pass, so nothing has merged yet at branch-creation time and a PR cut that way would not compile.
 
 Ask for approval before executing.
 
@@ -93,11 +95,7 @@ git push -u origin <branch-name>
 gh pr create --title "type: description" --body "..."
 ```
 
-For **stacked PRs**, create the dependent branch from the first, not from main:
-```bash
-# PR #2 depends on PR #1
-jj new <pr1-change>    # or: git checkout -b feat/oauth refactor/auth
-```
+Cut every branch from the default branch, never from another PR's branch — that is what keeps each PR independently mergeable and reviewable in any order.
 
 ## 4. Report Back
 
@@ -106,7 +104,7 @@ Keep it short:
 ```
 Split complete:
   PR #1: refactor: extract auth module → https://github.com/.../pull/101
-  PR #2: feat: add OAuth provider → https://github.com/.../pull/102 (stacked on #101)
+  PR #2: feat: add OAuth provider → https://github.com/.../pull/102
   PR #3: fix: rate limiter edge case → https://github.com/.../pull/103
 
 Backup ref: refs/backup/pre-split-1745563200

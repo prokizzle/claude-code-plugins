@@ -101,20 +101,21 @@ For each triage item, present it to the user and ask for a decision:
 
 **Reject** — The item won't be done. Cancel with explanation:
 ```bash
-linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues update <ID> --state Canceled --quiet --no-pager
 linear-cli issues comment <ID> --body "Won't fix — <reason>"
 ```
 
 **Duplicate** — Already covered by another issue. Search for the original first:
 ```bash
-linear-search "<keywords from triage item>" --team <TEAM_KEY> --output json --compact --fields identifier,title,state.name --no-pager --limit 5
+linear-cli search issues "<keywords from triage item>" --output json --compact --fields identifier,title,state.name --no-pager --limit 20 \
+  | jq '[.[] | select(.identifier | startswith("<TEAM_KEY>-"))]'   # search is workspace-wide; no --team option
 ```
 
 Then mark as duplicate:
 ```bash
-linear-cli issues update <ID> --state canceled --quiet --no-pager
+linear-cli issues update <ID> --state Canceled --quiet --no-pager
 linear-cli issues comment <ID> --body "Duplicate of <ORIGINAL_ID>"
-linear-relations add <ID> -r duplicate <ORIGINAL_ID> --quiet --no-pager
+linear-cli relations add <ID> -r duplicate <ORIGINAL_ID> --quiet --no-pager
 ```
 
 **Snooze** — Not now, but don't reject. Defer for later:
@@ -130,7 +131,7 @@ linear-cli triage claim <ID> --quiet --no-pager
 
 ### Step 3: Brainstorm into a Spec
 
-For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **`npx skills use Finesssee/linear-cli@brainstorming`** — not a full design process, but enough to produce:
+For accepted items, run a focused brainstorming session to produce a complete issue spec. This is a lightweight version of **`linear-superpowers:brainstorming`** — not a full design process, but enough to produce:
 
 1. **Title** with proper `[Type]` prefix
 2. **Background** — why this issue exists, what problem it solves
@@ -201,8 +202,8 @@ linear-cli issues comment <ISSUE_ID> --body "Execution notes: <notes>"
 ### Step 5: Size Check
 
 If the brainstormed spec reveals the issue is too large for a single branch/PR:
-1. Use **`npx skills use Finesssee/linear-cli@linear-cowork`** to decompose into sub-issues
-2. Set parent relationships: `linear-relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
+1. Use **`linear-superpowers:linear-cowork`** to decompose into sub-issues
+2. Set parent relationships: `linear-cli relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
 3. Set the parent to an appropriate status
 
 If the issue is blocked by another issue, missing dependency, or external coordination, note that explicitly and do not send it to Todo until the user agrees on the right status.
@@ -237,13 +238,13 @@ Every issue leaving triage must have:
 | Task | CLI | Fallback |
 |------|-----|----------|
 | Read triage queue | `linear-cli triage list --team <KEY>` | Haiku subagent via MCP |
-| Search for duplicates | `linear-search "<query>" --team <KEY>` | Haiku subagent via MCP |
+| Search for duplicates | `linear-cli search issues "<query>"` + `jq` prefix filter | Haiku subagent via MCP |
 | Snooze issue | `linear-cli triage snooze <ID> --duration 1w` | — |
 | Claim issue (quick accept) | `linear-cli triage claim <ID>` | — |
 | Update issue (spec, labels, priority) | `linear-cli issues update <ID>` | Haiku subagent via MCP |
 | Add comments | `linear-cli issues comment <ID> --body "..."` | Haiku subagent via MCP |
-| Mark duplicate relationship | `linear-relations add <ID> -r duplicate <ORIGINAL>` | Haiku subagent via MCP |
-| Set parent/child | `linear-relations parent <SUB> <PARENT>` | Haiku subagent via MCP |
+| Mark duplicate relationship | `linear-cli relations add <ID> -r duplicate <ORIGINAL>` | Haiku subagent via MCP |
+| Set parent/child | `linear-cli relations parent <SUB> <PARENT>` | Haiku subagent via MCP |
 | Explore codebase for context | Explore subagent | — |
 | Brainstorm spec content | Main model | — |
 

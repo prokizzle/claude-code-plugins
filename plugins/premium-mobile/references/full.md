@@ -13,7 +13,7 @@ Chains all verb skills. Detection-first, gates on approval, resumes cleanly.
 New app or existing native?
 
 Greenfield -> continue to Step 1
-Brownfield -> run /premium-mobile brownfield first, then return here
+Brownfield -> run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-mobile` (brownfield mode) first, then return here
 
 ## Step 1: Product Marketing Context
 
@@ -21,11 +21,13 @@ Check .agents/product-marketing-context.md. If missing, invoke `npx skills use c
 
 ## Step 2: Research
 
-If .premium/research/ is stale, run /premium-mobile research.
+If .premium/research/ is stale, run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-mobile` (research mode).
 
 ## Step 3: Full Detection
 
-Run all 14 areas from references/detection-rules.md. Cache to .premium/detection/status.json.
+Run all 18 areas from `references/detection-rules.md` — including the 5 visual-quality areas
+(animations, icons, copy, rendering-complexity, ai-ui-patterns), which are what keep the output
+from reading as AI-generated. Cache to `.premium/detection/status.json`.
 
 Present status matrix with plan:
   1. init          -> Expo scaffold, Unistyles, RevenueCat, EAS

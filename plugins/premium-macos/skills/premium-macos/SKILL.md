@@ -1,6 +1,6 @@
 ---
 name: premium-macos
-description: Use when building or improving a macOS Tahoe app — AppKit + SwiftUI hybrid, Liquid Glass, window management, menu bar, distribution. Sub-commands: full, init, create, refactor, audit, research.
+description: "Use when building or improving a macOS Tahoe app — AppKit + SwiftUI hybrid, Liquid Glass, window management, menu bar, distribution. Sub-commands: full, init, create, refactor, audit, research."
 ---
 
 ## Plugin Root

@@ -26,7 +26,7 @@ The context file feeds every subsequent phase.
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-macos research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-macos` (research mode) with app context. This:
 - Researches competitor macOS apps
 - Identifies design patterns for the category
 - Gathers pricing benchmarks
@@ -61,13 +61,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `/premium-macos init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-macos` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Create
 
-Run `/premium-macos create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-macos` (create mode) for all `✗ missing` creative elements.
 
 Build AppKit + SwiftUI views, Liquid Glass chrome, window management, menus.
 
@@ -75,7 +75,7 @@ Build AppKit + SwiftUI views, Liquid Glass chrome, window management, menus.
 
 ## Step 6: Refactor
 
-Run `/premium-macos refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-macos` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
@@ -105,7 +105,7 @@ macOS-specific considerations:
 
 ## Step 10: Audit
 
-Run `/premium-macos audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-macos` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

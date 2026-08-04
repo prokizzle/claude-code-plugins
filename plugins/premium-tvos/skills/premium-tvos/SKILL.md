@@ -1,6 +1,6 @@
 ---
 name: premium-tvos
-description: Use when building or improving a tvOS 26 app — focus engine, Siri Remote, 10-foot UI, Top Shelf, Liquid Glass. Sub-commands: full, init, create, refactor, audit, research, screenshots.
+description: "Use when building or improving a tvOS 26 app — focus engine, Siri Remote, 10-foot UI, Top Shelf, Liquid Glass. Sub-commands: full, init, create, refactor, audit, research, screenshots."
 ---
 
 ## Plugin Root

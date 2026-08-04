@@ -124,7 +124,7 @@ Performance:    ✓ Passing
   ✓ Lazy loading implemented
 
 Copy:           ✗ 6 AI-isms detected
-  Run: /premium-core humanize
+  Run: `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
 
 Monetization:   ✓ Passing
   ✓ StoreKit 2 configured

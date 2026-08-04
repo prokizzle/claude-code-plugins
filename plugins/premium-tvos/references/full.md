@@ -27,7 +27,7 @@ The context file feeds every subsequent phase.
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-tvos research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (research mode) with app context. This:
 - Researches competitor tvOS apps
 - Identifies 10-foot UI patterns for the category
 - Gathers content delivery benchmarks
@@ -64,13 +64,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `/premium-tvos init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Create
 
-Run `/premium-tvos create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (create mode) for all `✗ missing` creative elements.
 
 Build focus-aware screens, horizontal shelves, Top Shelf, playback views.
 
@@ -78,7 +78,7 @@ Build focus-aware screens, horizontal shelves, Top Shelf, playback views.
 
 ## Step 6: Refactor
 
-Run `/premium-tvos refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
@@ -104,7 +104,7 @@ tvOS-specific humanize rules:
 
 ## Step 9: Screenshots
 
-Run `/premium-tvos screenshots` for App Store screenshot capture and upload.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (screenshots mode) for App Store screenshot capture and upload.
 
 tvOS screenshot requirements:
 - 1920x1080 or 3840x2160 dimensions
@@ -114,7 +114,7 @@ tvOS screenshot requirements:
 
 ## Step 10: Audit
 
-Run `/premium-tvos audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

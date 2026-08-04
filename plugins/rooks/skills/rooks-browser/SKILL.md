@@ -1,6 +1,6 @@
 ---
 name: rooks-browser
-description: Use when accessing browser APIs: geolocation, online/offline status, speech synthesis, device vibration, device orientation, navigator language, idle detection, screen details, web locks, broadcast channel, or picture-in-picture.
+description: "Use when accessing browser APIs: geolocation, online/offline status, speech synthesis, device vibration, device orientation, navigator language, idle detection, screen details, web locks, broadcast channel, or picture-in-picture."
 ---
 
 # Rooks — Browser APIs

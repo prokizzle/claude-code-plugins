@@ -131,5 +131,5 @@ export function EntitlementGuard({ entitlement, children, fallback }: Entitlemen
 
 ## Phase 6: Screenshots & Submit
 
-Screenshots: references/screenshots-capture.md.
+Screenshots: `premium-core/references/screenshots.md` (capture, compose, quality-check, metadata, upload).
 eas submit --platform ios --profile production

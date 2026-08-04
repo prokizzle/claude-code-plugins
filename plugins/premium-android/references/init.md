@@ -24,12 +24,12 @@ Missing infrastructure:
 
 Already exists:
   architecture:   ✓ Orbit MVI pattern detected
-  typography:     ⚠ (use /premium-android configure to fix)
+  typography:     ⚠ (use `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```
 
-If notifications are needed but not set up, recommend: "Run `/premium-android notifications` to set up push/local notification architecture."
+If notifications are needed but not set up, recommend: "Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (notifications mode) to set up push/local notification architecture."
 
 ## Step 2: Infrastructure Init
 
@@ -78,7 +78,7 @@ Must exit 0 before proceeding.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — empty token files and Theme wrapper. Actual design choices are made by `/premium-android create`.
+Create the **scaffold only** — empty token files and Theme wrapper. Actual design choices are made by `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode).
 
 From `references/premium-material3-theme.md`:
 - `PremiumTheme.kt` — wrapper composable

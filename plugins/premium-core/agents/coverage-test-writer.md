@@ -1,7 +1,7 @@
 ---
 name: coverage-test-writer
 description: |
-  Use when pr-fix-all or babysit-prs needs to write targeted tests to close a SonarQube new-code coverage gap. Reads the file and its existing test suite, writes the minimum tests needed to cover specific uncovered line ranges, and runs them. May refactor the source file (extract function, inject dependency, split unit, promote helper visibility) when doing so makes the uncovered code testable without changing observable behavior.
+  Use when pr-fix-all or babysit-prs needs to write targeted tests to close a CI-enforced coverage gap on new code. Reads the file and its existing test suite, writes the minimum tests needed to cover specific uncovered line ranges, and runs them. May refactor the source file (extract function, inject dependency, split unit, promote helper visibility) when doing so makes the uncovered code testable without changing observable behavior.
 
   <example>
   Context: pr-fix-all Phase 2.7 is executing a Coverage Plan for PR #1234, file src/api/handler.ts has uncovered lines 45-52, 67, 89-93.
@@ -10,7 +10,7 @@ description: |
   </example>
 
   <example>
-  Context: User has run `/fix-pr` and approved the Coverage Plan.
+  Context: babysit-prs § 4.5 built a Coverage Plan for a failing CI coverage check. No user approval is required.
   assistant: [Launches coverage-test-writer per file in the plan, in parallel]
   </example>
 model: inherit

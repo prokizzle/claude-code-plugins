@@ -1,6 +1,6 @@
 # Screenshot Pipeline
 
-Automates the full App Store / Play Store screenshot lifecycle. Run `/premium-core screenshots` for the complete pipeline, or pass a step name to run individually.
+Automates the full App Store / Play Store screenshot lifecycle. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) for the complete pipeline, or pass a step name to run individually.
 
 ## Prerequisites
 
@@ -18,13 +18,13 @@ Fail fast with install instructions if required tools missing.
 
 | Step | Command | Purpose |
 |---|---|---|
-| init | `/premium-core screenshots init` | First-run setup — generate config, templates, detect screens |
-| capture | `/premium-core screenshots capture` | Run screenshot tests, output raw PNGs |
-| compose | `/premium-core screenshots compose` | Apply templates — frames, text, backgrounds |
-| quality | `/premium-core screenshots quality` | Humanize text, validate dimensions, ASO check |
-| metadata | `/premium-core screenshots metadata` | Generate store listing text |
-| upload | `/premium-core screenshots upload` | Push to App Store Connect / Play Console |
-| (none) | `/premium-core screenshots` | Run all 6 steps in sequence |
+| init | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `init` step) | First-run setup — generate config, templates, detect screens |
+| capture | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `capture` step) | Run screenshot tests, output raw PNGs |
+| compose | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `compose` step) | Apply templates — frames, text, backgrounds |
+| quality | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `quality` step) | Humanize text, validate dimensions, ASO check |
+| metadata | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `metadata` step) | Generate store listing text |
+| upload | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `upload` step) | Push to App Store Connect / Play Console |
+| (none) | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) | Run all 6 steps in sequence |
 
 ## Step 1: Initialize
 

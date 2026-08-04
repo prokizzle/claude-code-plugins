@@ -1,6 +1,6 @@
 ---
 name: babysit-prs
-description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto main, triages bot comments, resolves conflicts where intent is clear, fixes CI failures at the root cause (including large refactors via subagent-driven-development when the fix requires it, not deferred to backlog), and closes SonarQube quality gate gaps (including coverage gaps via the coverage-test-writer agent, which may refactor source for testability). Runs without prompting the user. Pair with /loop for continuous monitoring.
+description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto main, triages bot comments, resolves conflicts where intent is clear, fixes CI failures at the root cause (including large refactors via subagent-driven-development when the fix requires it, not deferred to backlog), and enables GitHub auto-merge once the PR is green. Runs without prompting the user. For one specific PR with an interactive confirmation step, use pr-fix-all instead. Pair with /loop for continuous monitoring.
 ---
 
 # Babysit PRs
@@ -19,13 +19,124 @@ Autonomously keep every open PR in the repo merge-ready. No user prompts. Run on
 
 ## Sweep Plan
 
+> **Reading JSON from `gh`:** every `gh` call below that emits JSON is prefixed with
+> `NO_COLOR=1 CLICOLOR_FORCE=0`. Both are required — see
+> `${CLAUDE_PLUGIN_ROOT}/references/shared/gh-json-output.md`. Without the second, a shell that
+> exports `CLICOLOR_FORCE=1` returns ANSI-wrapped JSON and every parse below fails.
+
 ```bash
-# Step 0: Enumerate open PRs
-gh pr list --state open --json number,headRefName,baseRefName,mergeable,mergeStateStatus,reviewDecision \
-  --jq '.[] | .number'
+# Step 0: Enumerate open PRs AND fingerprint them in one call.
+# Every field here comes free with the same request — fetching them now is what makes Step 0.5
+# able to skip work without paying for a per-PR probe.
+NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --state open --limit 100 \
+  --json number,headRefName,baseRefName,headRefOid,isDraft,mergeable,mergeStateStatus,reviewDecision,autoMergeRequest,statusCheckRollup \
+  --jq '.[] | {
+      n: .number,
+      branch: .headRefName,
+      sha: .headRefOid,
+      draft: .isDraft,
+      mergeable: .mergeable,
+      review: .reviewDecision,
+      armed: (.autoMergeRequest != null),
+      checks: {
+        failed:  [.statusCheckRollup[]? | select((.conclusion // .state) as $c | $c == "FAILURE" or $c == "TIMED_OUT" or $c == "CANCELLED" or $c == "ERROR")] | length,
+        pending: [.statusCheckRollup[]? | select((.conclusion // .state) == null or .status == "IN_PROGRESS" or .status == "QUEUED" or (.state // "") == "PENDING")] | length,
+        total:   (.statusCheckRollup | length)
+      }
+    }'
 ```
 
-For **each** open PR, run steps 1-5 below. Process PRs sequentially within the sweep (one at a time) so commits to the same branch don't conflict. Across the loop, the sweep itself is one iteration.
+### 0.5 Skip Gate — do not redo work whose inputs have not changed
+
+Each sweep records what it saw per PR. On the next iteration, compare the fingerprint above against
+the record and skip the PRs that cannot have changed. This is the difference between a loop that
+costs a full pipeline per PR per iteration and one that costs a single `gh pr list` when the repo is
+quiet.
+
+State lives in the git dir, so it is per-repo, survives across sweeps, and can never be committed
+or need a gitignore entry:
+
+```bash
+STATE="$(git rev-parse --git-dir)/babysit-state.json"
+[ -f "$STATE" ] || echo '{}' > "$STATE"
+```
+
+Fingerprint for comparison — everything that, if unchanged, means every step below would reach the
+same conclusion it reached last time:
+
+```
+sig = "<sha>|<draft>|<mergeable>|<review>|<armed>|<failed>/<pending>/<total>"
+```
+
+**Decision per PR** — first match wins:
+
+| Condition | Action |
+|---|---|
+| `draft == true` | **SKIP.** Auto-merge cannot be armed on a draft. Report as `not ready: draft`. |
+| `armed == true` and `sha` unchanged | **SKIP.** Auto-merge is already armed and the branch has not moved; GitHub is holding it. Nothing to add. |
+| `sig` unchanged and last outcome was `blocked` | **SKIP.** The blocker was human-judgement or external; none of its inputs moved. Re-report the same blocker without re-deriving it. |
+| `sig` unchanged and last outcome was `merge-ready` | **SKIP.** Already handled; re-arming is a no-op. |
+| `total == 0` | **FULL.** Zero checks is ambiguous — it means either the repo runs no CI, or CI has not been *created* yet on a just-pushed commit. Those are indistinguishable from the rollup alone, and treating the second as green would arm auto-merge before CI starts. Investigate rather than assume. |
+| `sha` unchanged, `total > 0`, `failed == 0`, `pending == 0`, and last pass ended with zero unresolved comments | **FAST PATH.** Skip Steps 1-4 entirely. Go straight to Step 5's gate, which re-verifies cheaply and arms auto-merge. |
+| anything else | **FULL.** Run Steps 1-5. |
+
+**What each skip actually saves.** A FULL pass per PR spends roughly: one `gh pr checkout` plus a
+rebase, up to a 5-minute bot-review watch in Step 1.5, two `agent-reviews` calls, a `gh pr checks`,
+and — the expensive one — `gh run view --log-failed | tail -200` per failing check, which is the
+single largest token cost in the sweep. SKIP spends nothing beyond the shared Step 0 call. FAST PATH
+spends one `agent-reviews --unresolved` and one reviews query.
+
+**Record the outcome** at the end of each PR's processing, whichever path ran:
+
+```bash
+# outcome ∈ merge-ready | refactored | updated | blocked | skipped
+python3 - "$STATE" "<number>" "<sig>" "<outcome>" "<unresolved-count>" <<'PY'
+import json, os, sys, tempfile
+
+path, num, sig, outcome, unresolved = sys.argv[1:6]
+
+# Tolerate a missing or corrupt state file. This runs unattended on a loop; a bad read must
+# degrade to "no cached state" (every PR takes the FULL path once) rather than crash the sweep.
+try:
+    with open(path) as f:
+        d = json.load(f)
+    if not isinstance(d, dict):
+        d = {}
+except (FileNotFoundError, json.JSONDecodeError):
+    d = {}
+
+d[num] = {"sig": sig, "outcome": outcome, "unresolved": int(unresolved)}
+
+# Atomic write. A truncating open() corrupts the file if interrupted mid-write, and the next
+# sweep then fails to read it. Write a temp file in the same directory (os.replace is only
+# atomic within one filesystem), fsync, then swap.
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path) or ".", suffix=".tmp")
+try:
+    with os.fdopen(fd, "w") as f:
+        json.dump(d, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+except BaseException:
+    os.unlink(tmp)
+    raise
+PY
+```
+
+The state file is a cache, never a source of truth. If it is lost or unreadable the only cost is one
+sweep with no skips — so recovery is always "start clean and carry on", never "stop and report an
+error".
+
+Prune entries for PRs that are no longer open so the file does not grow without bound.
+
+**Two hard rules on the gate:**
+- A skip is only valid when the fingerprint is *identical*. If any component differs — including a
+  check flipping from pending to green — take the FULL path. When in doubt, do the work.
+- `--limit 100` is explicit because `gh pr list` defaults to 30. On a repo with more open PRs than
+  the limit, the sweep would silently ignore the remainder. Raise it if the repo needs more, and say
+  so in the report rather than truncating quietly.
+
+For **each** open PR that the gate did not skip, run steps 1-5 below. Process PRs sequentially within the sweep (one at a time) so commits to the same branch don't conflict. Across the loop, the sweep itself is one iteration.
 
 ---
 
@@ -58,7 +169,7 @@ fi
 
 ### 1.5 Await Bot Re-review (after rebase push)
 
-After a rebase push, bots like CodeRabbit re-review the updated branch. Watch for new comments before triaging to avoid acting on stale findings:
+After a rebase push, review bots re-review the updated branch. Watch for new comments before triaging to avoid acting on stale findings:
 
 ```bash
 # Wait up to 5 minutes for new bot comments to arrive; exits immediately on detection
@@ -73,21 +184,26 @@ npx agent-reviews --pr <number> --watch --bots-only --interval 30 --timeout 300
 ### 2. Triage Comments
 
 ```bash
-# Unanswered bot comments — highest priority, need a reply+fix
-npx agent-reviews --pr <number> --bots-only --unanswered --expanded --json
+# Unresolved bot comments — highest priority, need a reply+fix.
+# Use --unresolved (not --unanswered): Step 5's merge gate is keyed on --unresolved, so a
+# thread that was answered but never resolved must still surface here or the gate never clears.
+npx agent-reviews --pr <number> --bots-only --unresolved --expanded --json
 
 # Unresolved human comments
 npx agent-reviews --pr <number> --humans-only --unresolved --json
 ```
 
 Auto-action per comment:
-- **Bot comment with concrete actionable suggestion** (CodeRabbit, Bugbot, Dependabot, SonarCloud): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply and resolve:
+- **Bot comment with concrete actionable suggestion** (Copilot, Sentry Seer, or any review bot configured on the repo): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply and resolve:
   ```bash
   npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
   # or: --reply <COMMENT_ID> "Refactored in <SHA>" --resolve
   ```
   Do NOT defer because the fix grew larger than the literal suggestion.
-- **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): skip (no reply needed).
+- **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): no code change, but still reply and resolve — an open thread blocks the Step 5 gate whether or not it was actionable:
+  ```bash
+  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Acknowledged — no change needed." --resolve
+  ```
 - **Human comment requesting a change**: apply the fix at the root cause, regardless of size. Files outside the PR's original diff are in scope when the root cause lives there — touch them. Commit + reply:
   ```bash
   npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
@@ -117,11 +233,17 @@ After resolution (jj): `jj squash` then `jj git push`. After resolution (git): `
 ### 4. Fix CI
 
 ```bash
-gh pr checks <number> --json name,state,bucket
+NO_COLOR=1 CLICOLOR_FORCE=0 gh pr checks <number> --json name,state,bucket,link
 ```
 
 For each FAILING check:
-1. `gh run view <run-id> --log-failed | tail -200`
+1. Derive the run id from the check's `link` and read the failing log. `link` is
+   `.../actions/runs/<RUN_ID>/job/<JOB_ID>`, so the trailing path segment is the *job* id —
+   `gh run view` 404s on it:
+   ```bash
+   RUN_ID=$(echo "$LINK" | grep -oE 'runs/[0-9]+' | cut -d/ -f2)
+   gh run view "$RUN_ID" --log-failed | tail -200
+   ```
 2. Diagnose root cause from the tail of the log.
 3. Apply a **root-cause fix**, regardless of size. For small fixes (typo, missing import, wrong type), commit `fix(ci): <one-line root cause>`. For fixes that require restructuring (extract a unit so it's actually testable, untangle a circular import, fix a shared abstraction whose contract was wrong), follow § 4.6 — dispatch `superpowers:subagent-driven-development`, ensure behavior-preservation tests cover the change, then commit as `refactor: <what>` plus a separate `fix(ci):` for the symptom.
 4. Files outside the PR's original diff are in scope when the root cause lives there. Touch them. The original PR was about a feature; CI is failing because of a structural problem the feature exposed — the fix belongs in this PR, not in a backlog ticket.
@@ -134,48 +256,15 @@ For each FAILING check:
 - Fix requires a product or design decision (e.g., which behavior is correct?): mark `blocked: needs product decision — <one-line>` and continue.
 - External blocker (missing credentials, third-party outage, dependency on an unreleased upstream version): mark `blocked: external — <one-line>` and continue.
 
-### 4.5 SonarQube Quality Gate
+### 4.5 Coverage Gate (if the repo enforces one)
 
-Detect SonarQube usage:
-```bash
-test -f sonar-project.properties && SONAR=yes
-NO_COLOR=1 gh pr checks <number> --json name \
-  --jq '[.[] | select(.name | test("sonar|SonarQube|SonarCloud"; "i"))] | length' \
-  | grep -qv '^0$' && SONAR=yes
-```
+Only applies when the repo's CI has a coverage check that failed in Step 4 (e.g. a `jest --coverage` threshold, `cargo llvm-cov`, `swift test --enable-code-coverage` gate). Read the threshold and the uncovered lines out of the failing check's log — no external service.
 
-If `SONAR` unset, skip this step.
-
-**Check the gate:**
-```
-mcp__sonarqube__get_project_quality_gate_status({ pullRequestKey: <number> })
-```
-
-For each failing condition:
-
-**Issue-based** (`new_blocker_violations`, `new_critical_violations`, `new_vulnerabilities`, `reliability_rating`, `security_rating`):
-1. Fetch BLOCKER + CRITICAL issues:
-   ```bash
-   sonar list issues -p "$SONAR_KEY" --pr <number> --severity BLOCKER,CRITICAL --statuses OPEN --format json
-   ```
-2. Dispatch the **`sonarqube-issue-fixer`** agent in parallel — one invocation per issue, passing `(rule-key, file, line)`. Agents return PASS or a `STOPPED: <reason>` payload with the rule's proposed approach.
-3. Commit successful fixes: `fix(sonar): resolve quality gate blockers`. Push.
-4. For each `STOPPED` agent result:
-   - **Scope STOPPED** (`>20 line fix`, `multi-file`, `requires restructuring`): escalate to § 4.6 — dispatch `superpowers:subagent-driven-development` with the rule, the file, the agent's proposed approach, and a behavior-preservation contract. Land the refactor as `refactor: <rule key> — <what changed>`. Do NOT mark blocked.
-   - **Design/product STOPPED** (the agent flagged that the rule's fix is itself a code-review judgment call): mark PR `blocked: SonarQube rule <key> needs human judgment — <reason>` and continue.
-
-**Coverage-based** (`new_coverage`, `new_line_coverage`, `new_branch_coverage`):
-1. Compute uncovered new lines per file:
-   ```
-   mcp__sonarqube__search_files_by_coverage({ pullRequest: <number>, maxCoverage: <errorThreshold - 1> })
-   mcp__sonarqube__get_file_coverage_details({ key: "<projectKey>:<filePath>", pullRequest: <number> })
-   ```
-2. **Auto-write tests and refactor for testability where needed.** Dispatch the **`coverage-test-writer`** agent in parallel — one per file, passing `(file, uncovered line ranges, current coverage %, threshold)`. The agent is allowed to refactor source code when doing so makes coverage easier (extract function, split a long method, inject a dependency for testing). No size gate. No user prompt.
-3. Commit: `test(sonar): close coverage gap on new code` (or `refactor: extract <unit> to enable test coverage` if refactor was needed). Push.
-4. Re-check the gate. If still failing, dispatch a second round for the remaining gap.
-5. After two rounds, if the gate still fails: mark PR `blocked: coverage gap remains after auto-write + refactor` and list the files.
-
-**Other** (`new_duplicated_lines_density`, `open_issues`): record in the report; do not auto-fix.
+1. Parse the coverage report from the failing run for files below threshold and their uncovered line ranges.
+2. Dispatch the **`coverage-test-writer`** agent in parallel — one per file, passing `(file, uncovered line ranges, current coverage %, threshold)`. The agent is allowed to refactor source code when doing so makes coverage easier (extract function, split a long method, inject a dependency for testing). No size gate. No user prompt.
+3. Commit: `test: close coverage gap on new code` (or `refactor: extract <unit> to enable test coverage` if refactor was needed). Push.
+4. Re-run, re-check. If still failing, dispatch a second round for the remaining gap.
+5. After two rounds, if the check still fails: mark PR `blocked: coverage gap remains after auto-write + refactor` and list the files.
 
 ### 4.6 Escalate to Refactor (no scope-based deferral)
 
@@ -183,7 +272,7 @@ When Step 2, Step 4, or Step 4.5 hits a fix that's larger than a one-spot edit �
 
 Escalation procedure (autonomous, no user prompt):
 
-1. **Capture the root cause** as a `decision` node in the thinking-graph via the `think` tool, with `addresses` edges to the comment/CI failure/SonarQube finding that triggered it.
+1. **Capture the root cause** as a `decision` node in the thinking-graph via the `think` tool, with `addresses` edges to the comment/CI failure/coverage gap that triggered it.
 2. **Dispatch `superpowers:subagent-driven-development`** with:
    - The root-cause diagnosis
    - The target shape of the code after the refactor
@@ -199,48 +288,86 @@ Escalation procedure (autonomous, no user prompt):
 
 **Refactors are auto-actions.** They do not need user confirmation. The safety net is: behavior-preservation tests pass, the refactor and fix are separate commits, and the final report flags the PR for human review.
 
-### 4.7 Dismiss CodeRabbit Change Request (if blocking)
+### 4.7 Dismiss Bot Change Request (if blocking)
 
-After resolving threads in Step 2, check whether CodeRabbit placed a review-level `CHANGES_REQUESTED` vote on the PR. This is distinct from individual comment threads — it's a blocking review state that prevents merge even when every thread is resolved.
+After resolving threads in Step 2, clear any review-level `CHANGES_REQUESTED` vote left by a
+**bot** — it blocks merge even when every thread is resolved, so Step 5 would otherwise arm
+auto-merge on a PR GitHub will refuse to merge.
 
-```bash
-OWNER_REPO=$(gh repo view --json nameWithOwner --jq '.nameWithOwner')
-REVIEW_ID=$(NO_COLOR=1 gh pr view <number> --json reviews \
-  --jq '[.reviews[] | select(.author.login | test("coderabbit"; "i")) | select(.state == "CHANGES_REQUESTED")] | last | .id // empty')
+Follow `${CLAUDE_PLUGIN_ROOT}/references/shared/bot-review-dismissal.md` (use `<number>` as
+`$PR_NUM`). Human `CHANGES_REQUESTED` reviews are never dismissed — those are handled in Step 2.
 
-if [ -n "$REVIEW_ID" ]; then
-  gh api -X PUT "repos/$OWNER_REPO/pulls/<number>/reviews/$REVIEW_ID/dismissals" \
-    -f message="All review comments addressed"
-fi
-```
-
-**Auto-action rules:**
-- No `CHANGES_REQUESTED` review found: skip silently.
-- Review found + dismissed: continue to Step 5.
-- If CodeRabbit MCP available: `mcp__coderabbitai__resolve_conversation` can also be used per-thread, but the review-level dismissal still requires the GitHub API call above.
+No matching bot review: skip silently and continue to Step 5.
 
 ---
 
-### 5. Mark Merge-Ready, Refactored, or Blocked
+### 5. Enable Auto-Merge, or Mark Refactored / Blocked
 
 Before marking merge-ready, run the final gate — do not assume triage was complete:
 
 ```bash
-# Must return [] (empty array) to proceed
-npx agent-reviews --pr <number> --unresolved --json
+npx agent-reviews --pr <number> --unresolved --json \
+  | jq '[.[] | select(.path != null)]'      # must be [] to proceed
 ```
 
-If any unresolved comments remain, loop back to Step 2 for those specific comments.
+**Why the filter.** A bot may leave a **PR-level** comment rather than a review thread — it comes
+back with `path: null` and `line: null`, and `--resolve` on it reports `Thread resolution skipped
+(not a review comment thread)` while it still counts as unresolved. A gate keyed on the raw array
+can therefore never clear, and the sweep loops on that PR forever.
+
+Reply to a PR-level comment if it says something actionable, then ignore it for gating purposes.
+Real examples safe to exclude: a bot announcing it is not enabled for the account, or a run-status
+summary. If one *is* actionable, act on it — just do not expect resolving it to clear the gate.
+
+**This filter belongs on gates only.** The triage fetches in Step 2 deliberately stay unfiltered:
+they must surface every comment, PR-level ones included, so you can act on them. Filtering there
+would hide real feedback.
+
+If any resolvable unresolved comments remain, loop back to Step 2 for those specific comments.
 
 PR is **merge-ready** when ALL true:
-- `npx agent-reviews --pr <number> --unresolved --json` returns `[]` (verified)
-- No CodeRabbit `CHANGES_REQUESTED` review remaining (dismissed in Step 4.7 if present)
+- `npx agent-reviews --pr <number> --unresolved --json | jq '[.[] | select(.path != null)]'`
+  returns `[]` (verified — filtered to resolvable comments, per the gate above)
+- No bot `CHANGES_REQUESTED` review remaining (dismissed in Step 4.7 if present)
+- **No human `CHANGES_REQUESTED` review outstanding.** Check this explicitly — branch protection is
+  not a substitute, and resolving comment threads does NOT clear a review-level vote (only the
+  reviewer re-reviewing does). Without a required-approving-reviews rule on the base branch, GitHub
+  auto-merge will happily merge over a human's block:
+  ```bash
+  OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
+  NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/<number>/reviews" \
+    --jq '[.[] | select((.user.login | test("\\[bot\\]$")) | not)
+                | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
+           | group_by(.user.login) | map(last)
+           | map(select(.state == "CHANGES_REQUESTED")) | length'   # must be 0
+  ```
+  Group first, then take each reviewer's latest — an APPROVED supersedes their earlier block, a
+  COMMENTED does not. Filtering to CHANGES_REQUESTED before grouping counts stale blocks.
+
+  If non-zero: mark the PR `blocked: human CHANGES_REQUESTED awaiting re-review` and do NOT arm
+  auto-merge. This is the one blocker the sweep can never clear on its own.
 - `mergeable: MERGEABLE`
-- All CI checks passing
-- SonarQube quality gate passing (if used)
+- All CI checks passing. GitHub auto-merge only waits on checks that branch protection marks
+  **required**, so an in-flight non-required check is not covered by arming auto-merge — it can go
+  red on an already-merged commit. This matches Step 4's auto-skip rule: a PR with `pending`/
+  `queued` checks is skipped this sweep and retried next loop iteration.
 - Review approved (if branch protection requires it)
 
-If merge-ready, leave it alone — do NOT auto-merge (out of scope; user merges when they're ready).
+When merge-ready, **enable GitHub auto-merge** on the PR. Do not add labels — the repo does not use a label-driven merge queue.
+
+```bash
+# Match the repo's merge strategy; squash is the default assumption.
+# Read the repo's allowed methods first:
+NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json squashMergeAllowed,rebaseMergeAllowed,mergeCommitAllowed
+
+gh pr merge <number> --auto --squash   # or --rebase / --merge per repo config
+```
+
+**Auto-action rules:**
+- Auto-merge enabled: report the PR as `✅ auto-merge armed`.
+- `gh` errors with auto-merge not enabled for the repo: fall back to leaving the PR alone and report `✅ merge-ready (auto-merge disabled on repo)`. Do NOT merge directly.
+- PR is a draft: skip — auto-merge cannot be armed on drafts. Report as `🔧 Updated, not yet ready`.
+- Branch protection requires a human approval that isn't present: still arm auto-merge (GitHub holds it until approval lands).
 
 PR is **refactored (scope expanded)** when this sweep landed a refactor via § 4.6. The PR may also be merge-ready — the refactor flag is additive and exists so the human can audit the autonomous structural change.
 
@@ -253,9 +380,9 @@ If blocked: record the structured reason for the final report. Blockers are now 
 ```
 Babysit sweep complete — N open PRs processed
 
-✅ Merge-ready: M
-   #101  feat: add export endpoint (auto-rebased, 2 bot comments fixed)
-   #103  fix: handle null user (CI fixed, coverage 91.2%)
+✅ Merge-ready (auto-merge armed): M
+   #101  feat: add export endpoint (auto-rebased, 2 bot comments fixed) — auto-merge armed (squash)
+   #103  fix: handle null user (CI fixed, coverage 91.2%) — auto-merge armed (squash)
 
 🛠️ Refactored (scope expanded — review the structural change): R
    #104  fix: auth bug → expanded to split AuthService into AuthService + TokenStore (root cause)
@@ -273,7 +400,7 @@ Babysit sweep complete — N open PRs processed
    #112  external blocker: STRIPE_TEST_KEY missing in CI secrets
 ```
 
-PRs in `🛠️ Refactored` are also typically `✅ Merge-ready`, but they appear here so the human can audit the structural change before approving the merge. The refactor flag persists in the report until a human acknowledges it (by approving, merging, or commenting on the PR).
+PRs in `🛠️ Refactored` also have auto-merge armed, but they appear here so the human can audit the structural change before it lands. The refactor flag persists in the report until a human acknowledges it (by approving, merging, or commenting on the PR).
 
 ## Using with /loop
 
@@ -298,7 +425,8 @@ These all run without confirmation:
 - Resolve conflicts matching the auto-resolve rules
 - Write coverage tests via the coverage-test-writer agent (any size)
 - Refactor source for testability when it unlocks coverage (extract function, split long method, inject dependency)
-- Fix SonarQube BLOCKER/CRITICAL issues via the sonarqube-issue-fixer agent
+- Dismiss **bot** `CHANGES_REQUESTED` reviews once every thread is resolved (§ 4.7) — never human ones
+- Enable GitHub auto-merge (`gh pr merge --auto`) on a merge-ready PR (§ 5). Never merge directly, and never add merge-queue labels.
 - **Escalate to a larger refactor via `superpowers:subagent-driven-development`** (§ 4.6) when a fix's root cause requires extracting a unit, splitting a class, eliminating a duplicated pattern, threading a dependency, or touching files outside the PR's original diff. Behavior-preservation tests are mandatory; the refactor and the symptom-level fix go in separate commits; the PR appears in the report's `🛠️ Refactored` bucket for human audit.
 
 ## Hard Boundaries (auto-skip, mark blocked, continue)
@@ -310,6 +438,7 @@ Blockers are narrow and require **human judgment**, not just larger scope:
 - **External blockers** — missing credentials, third-party API outages, dependencies on an unreleased upstream version
 - **Refactor broke a previously-passing test** that the autonomous agent can't diagnose — § 4.6 requires behavior preservation
 - **Coverage gaps where refactor + tests still can't reach the code** (e.g., the uncovered branch requires an external service mock the project doesn't have)
+- **Merging a PR directly.** Auto-merge is armed and GitHub does the merge under branch protection; the sweep never runs `gh pr merge` without `--auto`.
 
 Scope is **not** a blocker. "Out of scope," "files outside the PR's diff," "needs broader refactor," and "too risky" are now refactor triggers (§ 4.6), not stop conditions. Deferring those to Linear converts engineering judgment into permanent backlog, which is the failure mode this skill exists to prevent.
 

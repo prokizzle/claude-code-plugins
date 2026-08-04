@@ -111,7 +111,7 @@ Animations:        ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no animation)
 Icons:             ✓ Custom set, Material Icons for system only
 Copy:              ✗ 6 AI-isms detected
-  → Run /premium-core humanize
+  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
 Compose Stability: ✓ All state classes are data classes
 Recomposition:     ⚠ 1 broad state read
   → HomeScreen.kt:34 — reads entire state in parent
@@ -123,10 +123,10 @@ Security:          ✓ EncryptedSharedPreferences, ProGuard enabled
 Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
-  /premium-android create design           → simplify surface hierarchy and record clearer design direction
-  /premium-android refactor design-tokens  → fix 3 hardcoded colors
-  /premium-android refactor animations     → add 2 micro-interactions
-  /premium-core humanize                        → fix 6 AI-isms
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) design           → simplify surface hierarchy and record clearer design direction
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) design-tokens  → fix 3 hardcoded colors
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) animations     → add 2 micro-interactions
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)                        → fix 6 AI-isms
 ```
 
 ## Step 7: Makeover Mode (when invoked via reasoning makeover)

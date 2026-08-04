@@ -30,7 +30,7 @@ The context file feeds every subsequent phase — research, create, refactor, gr
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `/premium-watch research` with app context. This:
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (research mode) with app context. This:
 - Runs competitor watch app analysis
 - Researches complication patterns for the category
 - Gathers watch-specific UX differentiators
@@ -77,25 +77,25 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `/premium-watch init` for all `✗ missing` infrastructure items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify watchOS target builds on simulator before continuing.
 
 ## Step 5: Configure
 
-Run `/premium-watch configure` for any `⚠ needs-work` configuration items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
 ## Step 6: Refactor
 
-Run `/premium-watch refactor` for all `⚠ needs-work` code items.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Run `/premium-watch create` for all `✗ missing` creative elements.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (create mode) for all `✗ missing` creative elements.
 
 This includes: design tokens, complication templates, glance layouts, haptic map, navigation structure. Load `references/design-patterns.md` for category-specific guidance.
 
@@ -124,7 +124,7 @@ Watch-specific humanize rules:
 
 ## Step 10: Audit
 
-Run `/premium-watch audit` for final verification.
+Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

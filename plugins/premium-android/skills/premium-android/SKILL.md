@@ -1,6 +1,6 @@
 ---
 name: premium-android
-description: Use when building or improving an Android app with the premium stack (Gradle, Hilt, Orbit MVI, Material 3, Compose, Play Billing). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, research, paywall. Run without args for guided selection.
+description: "Use when building or improving an Android app with the premium stack (Gradle, Hilt, Orbit MVI, Material 3, Compose, Play Billing). Accepts sub-commands: full, init, configure, create, refactor, audit, notifications, research, paywall. Run without args for guided selection."
 ---
 
 ## Plugin Root

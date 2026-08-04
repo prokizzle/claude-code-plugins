@@ -14,7 +14,7 @@ Ask the user:
 
 ### 0.2 Brainstorm
 
-Invoke `npx skills use Finesssee/linear-cli@brainstorming` with the idea context. Explore:
+Invoke `linear-superpowers:brainstorming` with the idea context. Explore:
 - Value proposition clarity
 - Competitive positioning
 - Feature prioritization (MVP scope)

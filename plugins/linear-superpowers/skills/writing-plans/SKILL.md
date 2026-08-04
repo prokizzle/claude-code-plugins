@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: "Use when turning a spec or brainstorm into an approval-bounded implementation plan that will become Linear issues — every task carries Dependencies, Verification commands, an Approval Gate, and a Linear Sync instruction, so it can be previewed, approved, executed, and synced back. For plans that are not tracked in Linear, use the plain superpowers writing-plans skill."
 ---
 
 # Writing Plans
@@ -62,7 +62,7 @@ If you cannot fill these in precisely, the task is not ready yet. Refine the pla
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `npx skills use Finesssee/linear-cli@subagent-driven-development` (recommended) or `npx skills use Finesssee/linear-cli@executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Every task must include Dependencies, Verification, Approval Gate, and Linear Sync instructions.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `linear-superpowers:subagent-driven-development` (recommended) or `linear-superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Every task must include Dependencies, Verification, Approval Gate, and Linear Sync instructions.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -166,9 +166,9 @@ After saving the plan, offer execution choice:
 **Which approach?"**
 
 **If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use `npx skills use Finesssee/linear-cli@subagent-driven-development`
+- **REQUIRED SUB-SKILL:** Use `linear-superpowers:subagent-driven-development`
 - Fresh subagent per task + two-stage review
 
 **If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use `npx skills use Finesssee/linear-cli@executing-plans`
+- **REQUIRED SUB-SKILL:** Use `linear-superpowers:executing-plans`
 - Bounded execution with approval stops and sync-ready summaries

@@ -29,7 +29,7 @@ Missing watch infrastructure:
 
 Already exists:
   security:      ✓ No issues
-  project-config: ⚠ (run `/premium-watch configure` to fix)
+  project-config: ⚠ (run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```

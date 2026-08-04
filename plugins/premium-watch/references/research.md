@@ -96,7 +96,7 @@ Recommended Watch Strategy:
 - Primary differentiator: {what to do differently}
 - Pricing: {recommendation based on market}
 
-Proceed to `/premium-watch full` to implement? Or adjust strategy?
+Proceed to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (full mode) to implement? Or adjust strategy?
 ```
 
 ## Fallback

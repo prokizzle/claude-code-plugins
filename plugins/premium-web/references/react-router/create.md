@@ -1,5 +1,11 @@
 # React Router v7 Create
 
+> **Design system:** the anti-AI-slop rulebook, token taxonomy and visual-strategy system are
+> platform-neutral and live in `premium-core/references/design/` — read `principles.md` before writing UI, `tokens.md` for the
+> token contract, `strategies.md` to pick a visual direction, and `premium-core/references/design/adapters/web.md` for how each
+> maps to this platform.
+
+
 Create premium UI and interaction surfaces for React Router apps.
 
 ## Step 1: Detect missing creative work

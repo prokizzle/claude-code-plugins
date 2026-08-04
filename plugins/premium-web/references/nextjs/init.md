@@ -88,7 +88,7 @@ If `packages/db` needs setup:
 
 ### 4.1 Drizzle ORM
 
-From `references/nextjs/drizzle-schema.md`:
+From `references/shared/drizzle-schema.md`:
 - Install `drizzle-orm` + `drizzle-kit`
 - Create base schema with `users`, `organizations`, `memberships` tables
 - Configure Neon (default) or Supabase PostgreSQL connection

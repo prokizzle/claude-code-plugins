@@ -1,12 +1,49 @@
 # Codebase Search Integration
 
-Project-level semantic search for the current working directory. Used by the reasoning skill to understand the codebase before framing any problem -- not just during decide/diagnose.
+Semantic search over the current project, used to ground reasoning in what the codebase actually
+does before framing any problem. This file describes a **capability**, not a vendor. Use whatever
+the harness already exposes; never require an install to proceed.
 
-## Signal Sources (prefer Auggie, fallback to Lumen)
+## Rule: prefer what is already in the harness
 
-### Auggie MCP (primary)
+Check the tools available in this session and take the first match. An in-harness MCP tool costs
+nothing extra to call. A provider needing a binary on `PATH` or a separate daemon is a fallback, not
+a default.
 
-When the `auggie` MCP server is connected, use `codebase-retrieval` for natural language queries:
+MCP tool names are namespaced by how the server was installed — the same server can appear as
+`mcp__lumen__semantic_search` or `mcp__plugin_lumen_lumen__semantic_search`. **Match on the suffix**
+(`semantic_search`, `codebase-retrieval`), not the full string.
+
+| Order | Provider | Tool (match by suffix) | Notes |
+|---|---|---|---|
+| 1 | **Lumen** | `…__semantic_search` | In-harness MCP. Auto-indexes when the index is stale or empty. Often promoted by a session hook — if the harness is telling you to use it, that settles it. |
+| 2 | **Socraticode** | its semantic-search tool | In-harness MCP where present. Same capability, same usage shape. |
+| 3 | **Auggie** | `codebase-retrieval` | Needs the `auggie` binary on `PATH`. Only reach for it when no in-harness provider is connected. |
+| 4 | none connected | — | Say so explicitly, then fall back to Grep/Glob over known literals. Do not silently skip grounding. |
+
+Call **one** provider per question. They answer the same query; a second call is duplicated cost,
+not corroboration.
+
+## Usage
+
+Lumen and Socraticode take a natural-language query:
+
+```
+semantic_search({
+  query: "<natural language query>",
+  cwd: "<project root>",
+  limit: 8
+})
+```
+
+Parameters worth knowing:
+- `summary: true` returns path, symbol, kind and line range with no code body — the cheap way to
+  answer "where does X live" without pulling source into context.
+- `min_score: 0` (or `-1`) widens a search that returned nothing. Retry with a lower threshold
+  before concluding a pattern is absent — an empty result is often a threshold artifact.
+- Raise `limit` for broader coverage when mapping an unfamiliar area.
+
+Auggie, only when it is the sole provider available:
 
 ```
 codebase-retrieval({
@@ -15,55 +52,23 @@ codebase-retrieval({
 })
 ```
 
-Best for:
-- "How does [feature] work in this codebase?"
-- "Where is [concept] implemented?"
-- "What architecture pattern does this project use?"
-- "What files would be affected by changing [component]?"
+## What semantic search is for, and what it is not
 
-Not for (use grep/glob instead):
-- Finding all references to a known identifier
-- Exact file path lookups
+Use it for: how a feature works, where a concept is implemented, what calls what, which files a
+change would touch, and — most importantly for reasoning — **what convention the project already
+follows**.
 
-### Lumen MCP (fallback)
+Do not use it for an identifier, import path, or error string you already know verbatim. That is a
+Grep. One question decides it: *do I already know the exact literal I am looking for?* Yes → Grep.
+No → semantic search.
 
-When Auggie is unavailable but Lumen is connected, use `semantic_search`:
+## Recording what you find
 
-```
-semantic_search({
-  query: "<natural language query>",
-  cwd: "<project root>",
-  limit: 5
-})
-```
-
-### Availability Check
-
-```
-# Auggie: check if codebase-retrieval tool is available
-# Lumen fallback: check if semantic_search tool is available
-# If neither is available, log: "No codebase search available -- skipping project-level context. Install Auggie or Lumen for semantic codebase search."
-```
-
-## Use in Reasoning
-
-### In ALL reasoning modes (NEW)
-
-Before framing any problem, search the codebase for relevant context. This was previously only done in `decide` and `diagnose` -- it is now universal.
-
-```
-# Understand the area relevant to the problem
-codebase-retrieval({
-  information_request: "What files, patterns, and conventions are relevant to [the problem domain]?",
-  directory_path: "<root>"
-})
-```
-
-Record findings as `code_fact` nodes:
+Findings become `code_fact` nodes so later steps can depend on them:
 
 ```
 think({
-  thought: "[observation about the codebase]",
+  thought: "<observation about the codebase>",
   type: "code_fact",
   thoughtNumber: 2,
   totalThoughts: <estimate>,
@@ -74,21 +79,18 @@ think({
 })
 ```
 
-### In `makeover` (Step 3: Detect)
+Valid edge types are `depends_on`, `contradicts`, `supports`, `refines`, `supersedes`, `similar_to`,
+`located_in`, `violates`, `addresses`, `detected_by`, `invoked_by`. Valid node types are `thought`,
+`decision`, `insight`, `code_fact`, `assumption`, `detection`, `tech_debt`, `principle`, `pattern`,
+`skill_result`, `research`. Anything outside those sets is rejected.
 
-Unchanged -- Auggie already integrated for detection context.
+## When nothing is connected
 
-### In `diagnose` (debugging)
+State it rather than proceeding as though the codebase were understood:
 
-Unchanged -- Auggie already the first tool for understanding affected areas.
+> No semantic codebase search is connected. Grounding on Grep/Glob over known literals only;
+> conclusions about project conventions are correspondingly weaker.
 
-### In `decide` (architecture decisions)
-
-Unchanged -- Auggie already used for current-state analysis and impact assessment.
-
-## Signal Merging
-
-1. Use Auggie results to **contextualize** the problem
-2. Use Lumen results as **supplementary** for specific file/code lookups
-3. When both agree, escalate confidence. When they disagree, investigate further
-4. Tag findings with `source: "auggie"` or `source: "lumen"`
+Then still make the effort: Grep the obvious identifiers, read the entry points, and check for a
+`CLAUDE.md` / `AGENTS.md` recording conventions. Ungrounded reasoning is the failure this step
+exists to prevent, and a degraded search beats no search.

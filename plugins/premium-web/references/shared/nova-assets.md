@@ -1,10 +1,23 @@
-# AWS Bedrock Nova Asset Generation Reference (Web / Next.js)
+# AWS Bedrock Nova Asset Generation Reference (Web)
+
+> Generation and auth steps are framework-neutral. The image-component examples below use
+> `next/image`; substitute your framework's equivalent (Astro `<Image />`, plain `<img>` for
+> React Router) — the Bedrock calls are identical.
 
 ## Prerequisites
 
 - Bedrock Image MCP server configured with AWS_PROFILE=bedrock
 - AWS account with Bedrock model access enabled (Amazon Nova Canvas model)
 - Next.js project with `next/image` configured
+
+## Auth Gate
+
+Before generating assets, follow `references/shared/tool-first-auth-gates.md`:
+- verify the AWS identity for the intended profile
+- verify the target region
+- verify Bedrock model access before prompting the MCP to generate anything
+
+If Bedrock access, AWS profile wiring, or the required MCP surface is missing, use `/find-skills` before asking the user to do manual console setup.
 
 ## Illustration Categories
 

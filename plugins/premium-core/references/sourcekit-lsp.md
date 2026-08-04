@@ -30,7 +30,9 @@ ls Package.swift
 ls Tuist/ Project.swift
 
 # Xcode project (no SwiftPM)
-ls *.xcodeproj *.xcworkspace
+# `ls *.xcodeproj` aborts the whole command under zsh when nothing matches, and
+# 2>/dev/null cannot suppress it — the shell fails before ls runs. Use find.
+find . -maxdepth 1 \( -name '*.xcodeproj' -o -name '*.xcworkspace' \)
 ```
 
 ---

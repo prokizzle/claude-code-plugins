@@ -1,5 +1,11 @@
 # Next.js Create
 
+> **Design system:** the anti-AI-slop rulebook, token taxonomy and visual-strategy system are
+> platform-neutral and live in `premium-core/references/design/` — read `principles.md` before writing UI, `tokens.md` for the
+> token contract, `strategies.md` to pick a visual direction, and `premium-core/references/design/adapters/web.md` for how each
+> maps to this platform.
+
+
 Create new design system elements, assets, and premium UI components. Detection-first: only creates what's missing.
 
 ## Step 1: Detection
@@ -134,7 +140,7 @@ Choose ONE icon library for consistency (Lucide recommended for DaisyUI 5 compat
 
 ### 5.2 Custom Brand Icons
 
-Use Bedrock Image MCP to generate brand-specific icons. See `references/nextjs/nova-assets.md`:
+Use Bedrock Image MCP to generate brand-specific icons. See `references/shared/nova-assets.md`:
 - **Navigation icons** — sidebar, tab bar (if applicable)
 - **Feature section icons** — match design system style
 - **Empty state illustrations** — consistent with brand

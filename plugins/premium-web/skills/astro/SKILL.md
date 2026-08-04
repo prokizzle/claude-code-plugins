@@ -1,6 +1,6 @@
 ---
 name: astro
-description: Use when building or improving an Astro web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, island components, Content Collections, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research, sanity-import. Run without args for guided selection.
+description: "Use when building or improving an Astro web app with the premium stack (DaisyUI 5, Tailwind UI, Framer Motion, island components, Content Collections, Vercel). Accepts sub-commands: full, init, configure, create, refactor, audit, research, sanity-import. Run without args for guided selection."
 ---
 
 ## Plugin Root

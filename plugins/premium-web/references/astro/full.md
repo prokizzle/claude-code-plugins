@@ -46,7 +46,7 @@ Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (research mod
 - Saves results to `.premium/research/`
 
 Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `npx skills use Finesssee/linear-cli@brainstorming` for product vision exploration.
+Invoke `linear-superpowers:brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero, OG images).
@@ -100,7 +100,7 @@ Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mo
 Key decisions at this phase:
 - Output mode (static / server / hybrid) — use thinking-graph
 - CMS selection (Content Collections only vs headless CMS) — see `references/astro/cms-content-link.md`
-- Ecosystem choice (Composable vs Supabase vs Firebase) — see `references/astro/scaling-cost-matrix.md` (if exists)
+- Ecosystem choice (Composable vs Supabase vs Firebase) — see `references/shared/scaling-cost-matrix.md`
 
 **Gate:** Verify build still succeeds.
 

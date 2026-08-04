@@ -1,6 +1,6 @@
 # Scaling Cost Matrix and Debt Forecast
 
-Reference for cost projections and lock-in analysis across the premium Next.js stack.
+Reference for cost projections and lock-in analysis across the premium web stack.
 All costs are approximate as of March 2026 and should be verified with current pricing pages.
 
 Interpret this matrix through the plugin's stack posture:

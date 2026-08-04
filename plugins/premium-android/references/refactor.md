@@ -92,8 +92,8 @@ If `icons` is ⚠:
 
 1. Identify Material Icons used for non-system-action purposes
 2. List what needs custom replacement (bottom nav, feature headers, settings)
-3. **Do not generate icons here** — queue them for `/premium-android create`
-4. Report: "Found {N} icons needing custom replacement. Run `/premium-android create` to generate via Bedrock Image MCP."
+3. **Do not generate icons here** — queue them for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode)
+4. Report: "Found {N} icons needing custom replacement. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) to generate via Bedrock Image MCP."
 
 ## Step 5: Animation Refactor
 
@@ -102,7 +102,7 @@ If `animations` is ⚠:
 1. Find stock indicators: `grep -r "CircularProgressIndicator\|LinearProgressIndicator" --include="*.kt"`
 2. Replace default animation specs with premium spring curves from `references/compose-animations.md`
 3. Add micro-interactions to interactive elements (buttons, cards, toggles)
-4. **Complex animations** (onboarding, empty states) — queue for `/premium-android create`
+4. **Complex animations** (onboarding, empty states) — queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode)
 
 ## Step 6: Copy Refactor
 

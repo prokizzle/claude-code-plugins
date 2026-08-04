@@ -147,7 +147,7 @@ View Transitions:   ✓ Working, no flicker, 5 named transitions
 Design Tokens:      ✓ Tailwind v4 tokens, dark mode, DaisyUI 5 theme, Tailwind UI in islands
 Typography:         ✓ Inter font, swap, subsetting
 Copy:               ⚠ 4 AI-isms detected
-  → Run /premium-core humanize
+  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
 Monetization:       ✓ Stripe + paywall + webhooks
 Security:           ✓ Env-based secrets, rate limiting, CORS
 Observability:      ⚠ Sentry configured, PostHog missing
@@ -159,5 +159,5 @@ Recommendations:
   run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → convert 2 unnecessary islands
   run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → fix client:load on ContactForm
   run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode) seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
-  /premium-core humanize                       → fix 4 AI-isms
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)                       → fix 4 AI-isms
 ```

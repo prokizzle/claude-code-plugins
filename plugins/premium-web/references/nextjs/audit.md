@@ -121,7 +121,7 @@ Animations:      ⚠ 3 pages missing transitions
   → /dashboard (no loading state), /settings (no save feedback), /pricing (no toggle animation)
 Icons:           ✓ Lucide + custom brand set
 Copy:            ✗ 8 AI-isms detected
-  → Run /premium-core humanize
+  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
 Monetization:    ✓ Stripe + pricing page + webhooks
 Performance:     ⚠ LCP 3.1s on /dashboard
   → Large hero image not optimized; consider next/image with priority
@@ -137,6 +137,6 @@ Overall: 6/11 passing, 4 warnings, 1 failing
 Recommendations:
   run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (refactor mode) design-tokens  → fix 5 hardcoded colors
   run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (create mode) animations       → add 3 page transitions
-  /premium-core humanize                           → fix 8 AI-isms
+  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)                           → fix 8 AI-isms
   run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode) seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
 ```

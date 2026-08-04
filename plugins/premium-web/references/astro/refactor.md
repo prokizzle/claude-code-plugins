@@ -26,7 +26,7 @@ Refactoring opportunities:
   view-transitions:  ⚠ ViewTransitions imported but no transition:name usage
 
   copy:              ⚠ 6 AI-isms detected
-    (delegate to /premium-core humanize)
+    (delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode))
 
 Refactor all? Or pick areas: [islands, service-layer, actions, cache, transitions, copy]
 ```

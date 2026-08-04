@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [OpenCode.ai](https://opencode.ai) installed
-- (Optional) [linear-cli](https://github.com/Finesssee/linear-cli) for full Linear workflow automation
+- (Optional) [linear-cli](https://github.com/nesszer/linear-cli) for full Linear workflow automation
 
 ## Installation
 
