@@ -44,7 +44,7 @@ git submodule update --init --recursive
 | **premium-macos** | 1.1.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
 | **premium-watch** | 2.1.4 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
 | **premium-tvos** | 1.2.1 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
-| **premium-core** | 2.23.0 | 8 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs |
+| **premium-core** | 2.24.0 | 8 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs |
 
 ### Cross-Platform
 
