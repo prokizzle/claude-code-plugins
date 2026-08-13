@@ -303,31 +303,53 @@ No matching bot review: skip silently and continue to Step 5.
 
 ### 5. Enable Auto-Merge, or Mark Refactored / Blocked
 
-Before marking merge-ready, run the final gate — do not assume triage was complete:
+Before marking merge-ready, run the final gate — do not assume triage was complete.
+
+**Ask GitHub, not `agent-reviews`.** When `required_conversation_resolution` is enabled on the base
+branch, GitHub's own `reviewThreads` list is what gates the merge. `agent-reviews` is the right tool
+for *triage* — it expands bodies and can reply and resolve — but it is not authoritative for
+*gating*, and the two do disagree:
 
 ```bash
-npx agent-reviews --pr <number> --unresolved --json \
-  | jq '[.[] | select(.path != null)]'      # must be [] to proceed
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api graphql -f query='
+{ repository(owner:"OWNER", name:"REPO") {
+    pullRequest(number: NUMBER) {
+      reviewThreads(first: 100) {
+        nodes { isResolved isOutdated path line
+                comments(first: 1) { nodes { databaseId author { login } body } } }
+      } } } }' \
+  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)] | length'
+# must be 0 to proceed
 ```
 
-**Why the filter.** A bot may leave a **PR-level** comment rather than a review thread — it comes
-back with `path: null` and `line: null`, and `--resolve` on it reports `Thread resolution skipped
-(not a review comment thread)` while it still counts as unresolved. A gate keyed on the raw array
-can therefore never clear, and the sweep loops on that PR forever.
+Drop the `--jq` filter to see the bodies and `databaseId`s of whatever is still open, then hand those
+ids to `agent-reviews --reply <id> --resolve` in Step 2.
 
-Reply to a PR-level comment if it says something actionable, then ignore it for gating purposes.
-Real examples safe to exclude: a bot announcing it is not enabled for the account, or a run-status
-summary. If one *is* actionable, act on it — just do not expect resolving it to clear the gate.
+**Do not arm while a review-producing check is still pending.** A bot review that lands *after* the
+gate runs creates an unresolved thread on an already-armed PR. With
+`required_conversation_resolution` on, that PR sits `BLOCKED` forever while every signal the sweep
+knows how to query reads green — the loop reports "merge-ready, holding on checks" indefinitely and
+never surfaces a reason. Wait for `gh pr checks` to show no `pending` bucket before running this
+gate, not just before merging.
 
-**This filter belongs on gates only.** The triage fetches in Step 2 deliberately stay unfiltered:
-they must surface every comment, PR-level ones included, so you can act on them. Filtering there
-would hide real feedback.
+**PR-level comments are still excluded, and this query excludes them for free.** A bot may leave a
+comment on the PR rather than a review thread; `agent-reviews` returns it with `path: null` and
+`--resolve` reports `Thread resolution skipped (not a review comment thread)` while it still counts
+as unresolved. `reviewThreads` never contains those, so no filter is needed. Reply to such a comment
+if it is actionable, but do not expect resolving it to clear anything. Real examples safe to ignore
+for gating: a bot announcing it is not enabled for the account, or a run-status summary.
 
-If any resolvable unresolved comments remain, loop back to Step 2 for those specific comments.
+**Gating only.** The triage fetches in Step 2 deliberately stay on `agent-reviews` and unfiltered:
+they must surface every comment, PR-level ones included, so you can act on them.
+
+If any unresolved threads remain, loop back to Step 2 for those specific comments.
 
 PR is **merge-ready** when ALL true:
-- `npx agent-reviews --pr <number> --unresolved --json | jq '[.[] | select(.path != null)]'`
-  returns `[]` (verified — filtered to resolvable comments, per the gate above)
+- **No review-producing check still `pending`.** Run this gate only once `gh pr checks` shows an
+  empty pending bucket — a late bot review otherwise lands on an already-armed PR and blocks it
+  silently (see above).
+- GitHub's `reviewThreads` reports **0** unresolved (verified with the GraphQL query above, not with
+  `agent-reviews` — the two disagree, and GitHub's answer is the one branch protection enforces)
 - No bot `CHANGES_REQUESTED` review remaining (dismissed in Step 4.7 if present)
 - **No human `CHANGES_REQUESTED` review outstanding.** Check this explicitly — branch protection is
   not a substitute, and resolving comment threads does NOT clear a review-level vote (only the
