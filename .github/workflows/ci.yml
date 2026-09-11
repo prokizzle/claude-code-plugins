@@ -1,0 +1,61 @@
+# The `ci` status check that `main` requires.
+#
+# Branch protection has required a context named `ci` for some time while no workflow
+# produced one, so every pull request sat BLOCKED indefinitely — a required check that never
+# reports is indistinguishable from one that never passes, and the only way to land anything
+# was an admin override. This is that check.
+#
+# The job name below MUST stay `ci`: branch protection matches on the job's name, so renaming
+# it silently reinstates the same deadlock.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# Deliberately NOT path-filtered. `ci` is a required check, and GitHub never reports a check
+# whose workflow a path filter skipped, so filtering would block every PR that missed the
+# filter — exactly the state this workflow exists to end.
+
+# Keyed by PR number for pull_request runs, not by branch name. `github.head_ref` is only the
+# source branch name, so two PRs from different forks that both use `main` (or `feature`, or
+# any common name) would share one group and cancel each other. The victim loses its required
+# `ci` run with no replacement and sits blocked until someone retriggers it — reintroducing,
+# per PR, exactly the deadlock this workflow exists to end. `github.ref` still keys pushes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          # No submodules on purpose. `plugins/*/upstream` are other people's repositories
+          # and the validator skips them; fetching them would cost minutes and add nothing
+          # this repo can act on.
+          submodules: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      # No dependencies: the validator is plain Node with no imports outside this repo, so
+      # there is nothing to install and no lockfile to drift.
+      # The frontmatter rules have edge cases that review found once and that would otherwise
+      # regress silently — a quoted scalar trailed by an inline comment, a doubled quote, a
+      # backslash-escaped one. Pinned here so they cannot come back.
+      - name: Unit tests
+        run: node --test 'scripts/*.test.mjs'
+
+      - name: Validate skills and plugin manifests
+        run: node scripts/validate-skills.mjs
