@@ -12,7 +12,7 @@ It also checks the default branch's own push runs once per sweep and reports a r
 
 Use with `/loop` for continuous monitoring:
 ```
-/loop 5m /premium-core:babysit $ARGUMENTS
+/loop 15m /premium-core:babysit $ARGUMENTS
 ```
 
 If no argument is given, run the skill's default sweep over every open PR. Do NOT ask which

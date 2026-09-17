@@ -17,6 +17,31 @@ Autonomously keep every open PR in the repo merge-ready. No user prompts. Run on
 
 **Autonomous.** This skill does not ask the user. Every step has a defined auto-action or auto-skip. If a step exceeds its scope, the PR is marked `blocked` with a structured reason and the sweep continues — the user reads the final report.
 
+## Cost Discipline
+
+A sweep runs in the caller's session, so every tool result is re-read on every later turn of that
+session. Waiting for CI *inside* a sweep is therefore the most expensive thing this skill can do:
+the wait itself produces no output, but each poll turn re-reads the whole accumulated session, and
+an idle gap past the prompt-cache TTL re-caches the entire context at write rates. A sweep that
+polls a check to completion can cost more tokens than the fix it was waiting on.
+
+**Four rules, all hard:**
+
+1. **Never wait for CI inside a sweep.** No `--watch` flags, no `sleep`, no "poll until green", no
+   re-running `gh pr checks` on a PR already seen this sweep. Push, record the fingerprint, move to
+   the next PR. The sweep ends; the next one sees the new state. `/loop` is the wait.
+2. **Never read a raw CI log in this session.** Logs are the largest single payload in the sweep and
+   the main thread only needs the diagnosis. Dispatch the read to a subagent (§ 4.1) and keep its
+   answer to a short diagnosis.
+3. **Every dispatched subagent gets an explicit cheap model.** Log triage, status summarising, and
+   coverage-test writing are Haiku or Sonnet work — pass `model` on the Agent call. Reserve the
+   caller's model for the refactor escalation in § 4.6, where reasoning depth actually pays.
+4. **Ask `gh` for named fields, never bare output.** Every call in this skill already lists its
+   `--json` fields; keep it that way and do not widen them "just in case".
+
+**One sweep, one pass per PR.** A PR is visited once. If it is not resolvable this sweep, it carries
+its state into the next one — which is exactly what the Step 0.5 fingerprint gate is for.
+
 ## Sweep Plan
 
 > **Reading JSON from `gh`:** every `gh` call below that emits JSON is prefixed with
@@ -168,10 +193,13 @@ sig = "<sha>|<draft>|<mergeable>|<review>|<armed>|<failed>/<pending>/<total>"
 | anything else | **FULL.** Run Steps 1-5. |
 
 **What each skip actually saves.** A FULL pass per PR spends roughly: one `gh pr checkout` plus a
-rebase, up to a 5-minute bot-review watch in Step 1.5, two `agent-reviews` calls, a `gh pr checks`,
-and — the expensive one — `gh run view --log-failed | tail -200` per failing check, which is the
-single largest token cost in the sweep. SKIP spends nothing beyond the shared Step 0 call. FAST PATH
-spends one `agent-reviews --unresolved` and one reviews query.
+rebase, two `agent-reviews` calls, a `gh pr checks`, and one subagent dispatch per failing check
+(§ 4.1). SKIP spends nothing beyond the shared Step 0 call. FAST PATH spends one
+`agent-reviews --unresolved` and one reviews query.
+
+The gate is the *only* thing standing between a `/loop` and re-deriving every PR from scratch every
+cycle, so a sweep over unchanged PRs should be nearly free. If a sweep over an idle repo is costing
+real tokens, the gate is not matching — check the fingerprint before blaming the interval.
 
 **Record the outcome** at the end of each PR's processing, whichever path ran:
 
@@ -254,19 +282,22 @@ fi
 - Rebase produces conflicts: drop to Step 3 with the rebase context.
 - Push rejected (someone else updated remote): `git fetch && git rebase origin/<branch>` once, retry push. If still rejected, mark PR `blocked: remote diverged` and continue to next PR.
 
-### 1.5 Await Bot Re-review (after rebase push)
+### 1.5 Bot Re-review After a Rebase Push — Do Not Wait
 
-After a rebase push, review bots re-review the updated branch. Watch for new comments before triaging to avoid acting on stale findings:
+A rebase push retriggers the review bots, and their new comments land minutes later. **Do not wait
+for them.** A `--watch` here idles the session for up to five minutes and, worse, leaves the sweep's
+whole context sitting in memory across that gap — see Cost Discipline above.
 
-```bash
-# Wait up to 5 minutes for new bot comments to arrive; exits immediately on detection
-npx agent-reviews --pr <number> --watch --bots-only --interval 30 --timeout 300
-```
+Instead, when Step 1 pushed a rebase:
 
-**Auto-action rules:**
-- Bot comments detected → proceed to Step 2 immediately (don't wait for full timeout).
-- Timeout with no new comments → proceed to Step 2 (triage existing comments).
-- Branch had no rebase (was already up to date in Step 1) → skip this step; bots haven't been triggered by a new push.
+- Triage whatever comments already exist (Step 2), then finish this PR's pass normally.
+- End this PR's processing at Step 5 as `updated`, not `merge-ready`: the fingerprint changed, so
+  the gate will take the FULL path next sweep and the bots' new findings get triaged then.
+- Do **not** arm auto-merge on this pass. Arming before the re-review lands is how a bot's
+  post-rebase `CHANGES_REQUESTED` ends up racing the merge.
+
+Branch needed no rebase (already up to date in Step 1): no bots were triggered, so continue straight
+through to Step 5 as usual.
 
 ### 2. Triage Comments
 
@@ -324,18 +355,14 @@ NO_COLOR=1 CLICOLOR_FORCE=0 gh pr checks <number> --json name,state,bucket,link
 ```
 
 For each FAILING check:
-1. Derive the run id from the check's `link` and read the failing log. `link` is
-   `.../actions/runs/<RUN_ID>/job/<JOB_ID>`, so the trailing path segment is the *job* id —
-   `gh run view` 404s on it:
-   ```bash
-   RUN_ID=$(echo "$LINK" | grep -oE 'runs/[0-9]+' | cut -d/ -f2)
-   gh run view "$RUN_ID" --log-failed | tail -200
-   ```
-2. Diagnose root cause from the tail of the log.
+1. Get the diagnosis from a subagent — see § 4.1. Never run `gh run view --log-failed` in this
+   session.
+2. Work from the returned diagnosis, not from log text.
 3. Apply a **root-cause fix**, regardless of size. For small fixes (typo, missing import, wrong type), commit `fix(ci): <one-line root cause>`. For fixes that require restructuring (extract a unit so it's actually testable, untangle a circular import, fix a shared abstraction whose contract was wrong), follow § 4.6 — dispatch `superpowers:subagent-driven-development`, ensure behavior-preservation tests cover the change, then commit as `refactor: <what>` plus a separate `fix(ci):` for the symptom.
 4. Files outside the PR's original diff are in scope when the root cause lives there. Touch them. The original PR was about a feature; CI is failing because of a structural problem the feature exposed — the fix belongs in this PR, not in a backlog ticket.
-5. Push.
-6. Wait for re-run, re-check.
+5. Push, record the PR's outcome as `updated`, and move to the next PR. **Do not wait for the
+   re-run.** The next sweep sees a new head SHA, takes the FULL path, and either finds the check
+   green or diagnoses the next failure.
 
 **Auto-skip rules:**
 - Same check failed twice with the same error after two fix attempts: mark `blocked: CI flaky or root cause not found` and continue.
@@ -343,15 +370,59 @@ For each FAILING check:
 - Fix requires a product or design decision (e.g., which behavior is correct?): mark `blocked: needs product decision — <one-line>` and continue.
 - External blocker (missing credentials, third-party outage, dependency on an unreleased upstream version): mark `blocked: external — <one-line>` and continue.
 
+### 4.1 CI Log Triage — Always via Subagent
+
+A failing GitHub Actions log is tens of thousands of tokens, and the main thread needs perhaps
+twenty lines of it. Reading it here pins that payload into every later turn of the caller's session;
+reading it in a subagent throws the payload away and keeps the answer.
+
+Dispatch one agent per failing check, in parallel, with `model: "haiku"` (`"sonnet"` if the failure
+looks like a genuine test regression rather than a build or lint error):
+
+```
+Agent(
+  description: "Triage CI failure",
+  model: "haiku",
+  prompt: """
+    PR #<number>, failing check "<name>", link <link>.
+
+    Run:
+      RUN_ID=$(echo "<link>" | grep -oE 'runs/[0-9]+' | cut -d/ -f2)
+      gh run view "$RUN_ID" --log-failed
+
+    The trailing path segment of the link is the JOB id, not the run id — `gh run view` 404s on it,
+    which is why the run id is extracted above.
+
+    Read the log yourself and reply with ONLY:
+      FAILURE: <one line — the error, quoted exactly, shortest decisive line>
+      FILE: <path:line the failure points at, or "unknown">
+      CAUSE: <one or two lines of root cause>
+      FIX: <one or two lines — what to change>
+      FLAKE: <yes|no — yes only if the log shows a timeout, network error, or a known-flaky retry>
+
+    Do not paste the log. Do not edit any file. Keep the whole reply under 20 lines.
+  """
+)
+```
+
+The main thread acts on those five fields. If a diagnosis comes back `unknown`/`unknown`, dispatch
+**one** retry with `model: "sonnet"` and a note to widen the search to setup and dependency steps.
+Still unknown after that: mark `blocked: CI failure not diagnosable from logs` and continue — do not
+start reading the log here to "check for yourself".
+
+`FLAKE: yes` counts as one of the two attempts in the auto-skip rules below; re-running a flaky job
+is not a fix.
+
 ### 4.5 Coverage Gate (if the repo enforces one)
 
 Only applies when the repo's CI has a coverage check that failed in Step 4 (e.g. a `jest --coverage` threshold, `cargo llvm-cov`, `swift test --enable-code-coverage` gate). Read the threshold and the uncovered lines out of the failing check's log — no external service.
 
 1. Parse the coverage report from the failing run for files below threshold and their uncovered line ranges.
-2. Dispatch the **`coverage-test-writer`** agent in parallel — one per file, passing `(file, uncovered line ranges, current coverage %, threshold)`. The agent is allowed to refactor source code when doing so makes coverage easier (extract function, split a long method, inject a dependency for testing). No size gate. No user prompt.
+2. Dispatch the **`coverage-test-writer`** agent in parallel with `model: "sonnet"` — one per file, passing `(file, uncovered line ranges, current coverage %, threshold)`. The agent is allowed to refactor source code when doing so makes coverage easier (extract function, split a long method, inject a dependency for testing). No size gate. No user prompt.
 3. Commit: `test: close coverage gap on new code` (or `refactor: extract <unit> to enable test coverage` if refactor was needed). Push.
-4. Re-run, re-check. If still failing, dispatch a second round for the remaining gap.
-5. After two rounds, if the check still fails: mark PR `blocked: coverage gap remains after auto-write + refactor` and list the files.
+4. Push and end this PR's pass as `updated`. **Do not wait for the coverage check to re-run.** The
+   next sweep reads the new result and, if the gap remains, dispatches the second round then.
+5. After two sweeps' worth of rounds, if the check still fails: mark PR `blocked: coverage gap remains after auto-write + refactor` and list the files.
 
 ### 4.6 Escalate to Refactor (no scope-based deferral)
 
@@ -416,8 +487,11 @@ ids to `agent-reviews --reply <id> --resolve` in Step 2.
 gate runs creates an unresolved thread on an already-armed PR. With
 `required_conversation_resolution` on, that PR sits `BLOCKED` forever while every signal the sweep
 knows how to query reads green — the loop reports "merge-ready, holding on checks" indefinitely and
-never surfaces a reason. Wait for `gh pr checks` to show no `pending` bucket before running this
-gate, not just before merging.
+never surfaces a reason. This gate therefore requires `gh pr checks` to show no `pending` bucket.
+
+**Requires, not waits for.** If any check is still `pending`, end this PR's pass as `updated` and
+move on; the next sweep runs the gate against a settled rollup. Do not idle here — that is the
+polling this skill's Cost Discipline section forbids.
 
 **PR-level comments are still excluded, and this query excludes them for free.** A bot may leave a
 comment on the PR rather than a review thread; `agent-reviews` returns it with `path: null` and
@@ -525,9 +599,17 @@ For continuous autonomous monitoring:
 
 The loop fires the skill every 15 minutes. Each invocation does one full sweep over all open PRs. Blocked PRs stay in the report until a human resolves the blocker — the sweep won't retry blocked work until the underlying state changes (e.g., new push, new comment).
 
-For faster cadence on a small number of PRs:
+**15 minutes is the floor, not a default to tune downward.** A CI run takes minutes; a sweep fired
+faster than CI completes re-reads the same pending state and pays a full sweep to learn nothing. If
+the loop keeps reporting "checks still running", the interval is too short — raise it to 30m.
+
+In dynamic mode (`/loop` with no interval), schedule the next wake at **1200s or more**. A sweep is a
+fallback heartbeat, not a poller: pushes and new comments arrive on their own schedule and nothing
+is lost by seeing them one cycle later.
+
+Restricting to specific PRs narrows the sweep, but does not license a faster cadence:
 ```
-/loop 5m /premium-core:babysit 123 456
+/loop 15m /premium-core:babysit 123 456
 ```
 
 ## Non-Negotiable Auto-Actions (no user prompts)
