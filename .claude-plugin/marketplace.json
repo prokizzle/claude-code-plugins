@@ -27,7 +27,7 @@
     {
       "name": "font-tools",
       "source": "./plugins/font-tools",
-      "description": "Download and manage Google Fonts for iOS and web projects, with an AI font advisor MCP server",
+      "description": "Download and manage Google Fonts for iOS and web projects",
       "version": "1.1.0",
       "category": "design",
       "keywords": [
@@ -36,8 +36,7 @@
         "typography",
         "ios",
         "woff2",
-        "ttf",
-        "font-mcp"
+        "ttf"
       ]
     },
     {

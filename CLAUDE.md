@@ -31,12 +31,11 @@ plugins/<name>/
 
 - **Orchestrator plugins** (premium-ios, premium-android, ios-to-android-port): Single master skill that walks through phases, invoking other skills/MCPs along the way. Reference docs are in `references/`.
 - **Skill collection plugins** (marketing-skills): Multiple independent skills users invoke directly.
-- **Tool plugins** (font-tools): Skills + bundled MCP servers declared in `plugin.json` under `mcpServers`.
+- **Tool plugins** (font-tools): Skills plus setup scripts or bundled MCP servers declared in `plugin.json` under `mcpServers`.
 
 ### Submodules
 
-Four git submodules bring in external code:
-- `plugins/font-tools/font-mcp` → `Microck/font-mcp` (MCP server, needs `npm install && npm run build`)
+Three git submodules bring in external code:
 - `plugins/marketing-skills/upstream` → `coreyhaines31/marketingskills` (skills symlinked from here)
 - `plugins/marketing-skills/skills/humanizer/upstream` → `blader/humanizer`
 - `packages/knowledge-graph` → `feeling-mindful/knowledge-graph` (first-party; bumped by moving the submodule pointer, never edited in place here)

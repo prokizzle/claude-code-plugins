@@ -188,7 +188,7 @@ For on-demand runtime animations, implement `LottieService` actor from `referenc
 
 If `typography` is missing:
 
-1. Use `npx skills use feeling-mindful/feeling-mindful-plugins@google-font-downloader` to download fonts
+1. Invoke the `google-font-downloader` skill (font-tools plugin) to download fonts
 2. Convert woff2 → ttf if needed (`fonttools` from setup.sh)
 3. Add font files to project resources
 4. Register in `UIAppFonts` (Tuist Info.plist)

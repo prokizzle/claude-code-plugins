@@ -62,7 +62,7 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **font-tools** | 1.1.0 | 1 | Download Google Fonts for iOS/web, AI font advisor MCP server |
+| **font-tools** | 1.1.0 | 1 | Download Google Fonts for iOS/web, woff2 → ttf for iOS |
 | **rooks** | 1.0.0 | 10 | Rooks React hooks library — orchestrator checks Rooks before writing custom hooks |
 
 ### Workflow & Project Management
@@ -86,7 +86,6 @@ Several plugins bundle MCP servers that are automatically configured when the pl
 | premium-core | `auggie` | binary | — | Augment CLI bridge (requires `auggie` on PATH) |
 | premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
 | premium-mobile | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
-| font-tools | `font-mcp` | node | — | AI font advisor (bundled submodule, requires build) |
 
 ### API keys for MCP servers
 
@@ -138,7 +137,7 @@ Then restart Claude Code so the new env reaches the spawned MCP children.
 
 - **Orchestrator plugins** — Single master skill that walks through phases, invoking other skills/MCPs along the way (`premium-ios`, `premium-android`, `premium-web`, etc.)
 - **Skill collection plugins** — Multiple independent skills users invoke directly (`marketing-skills`, `linear-superpowers`)
-- **Tool plugins** — Skills + bundled MCP servers (`font-tools`, `premium-core`, `premium-ios`)
+- **Tool plugins** — Skills + bundled MCP servers (`premium-core`, `premium-ios`)
 
 ### Cross-Plugin Dependencies
 
@@ -153,7 +152,6 @@ The orchestrator plugins reference skills from other plugins in this marketplace
 
 | Path | Upstream | Notes |
 |------|----------|-------|
-| `plugins/font-tools/font-mcp` | `Microck/font-mcp` | MCP server; run `npm install && npm run build` |
 | `plugins/marketing-skills/upstream` | `coreyhaines31/marketingskills` | Skills symlinked from here |
 | `plugins/marketing-skills/skills/humanizer/upstream` | `blader/humanizer` | Humanizer skill content |
 | `packages/knowledge-graph` | `feeling-mindful/knowledge-graph` | First-party; bumped by moving the submodule pointer |
@@ -394,7 +392,6 @@ This marketplace pulls in work by other authors as git submodules. Their code is
 |--------|--------|---------|---------|
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Corey Haines | MIT | `marketing-skills` (most skills are symlinked from it) |
 | [blader/humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | `marketing-skills` humanizer skill |
-| [Microck/font-mcp](https://github.com/Microck/font-mcp) | Microck | none declared | `font-tools` MCP server |
 
 ## License
 

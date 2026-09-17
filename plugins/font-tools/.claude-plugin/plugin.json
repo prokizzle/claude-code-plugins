@@ -1,6 +1,6 @@
 {
   "name": "font-tools",
-  "description": "Download and manage Google Fonts for iOS and web projects. Optional font-mcp advisor in the font-mcp submodule (not bundled — add MCP manually if wanted).",
+  "description": "Download and manage Google Fonts for iOS and web projects.",
   "version": "1.1.0",
   "author": {
     "name": "feeling-mindful",
@@ -15,8 +15,7 @@
     "ios",
     "woff2",
     "ttf",
-    "self-hosting",
-    "font-mcp"
+    "self-hosting"
   ],
   "license": "MIT"
 }
