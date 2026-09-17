@@ -72,11 +72,6 @@ git submodule update --init --recursive
 | **linear-superpowers** | 2.0.1 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
 | **jj-workflow** | 1.0.0 | 1 | jj (Jujutsu VCS) workflow — co-located with git, replaces staging/stash/rebase with simpler primitives |
 
-### Personal
-
-| Plugin | Version | Skills | Description |
-|--------|---------|--------|-------------|
-
 ## MCP Servers
 
 Several plugins bundle MCP servers that are automatically configured when the plugin is installed:
@@ -391,6 +386,16 @@ plugins/premium-android/setup.sh
 plugins/premium-web/setup.sh
 ```
 
+## Third-Party
+
+This marketplace pulls in work by other authors as git submodules. Their code is not copied into this repo and stays under its own license.
+
+| Source | Author | License | Used by |
+|--------|--------|---------|---------|
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Corey Haines | MIT | `marketing-skills` (most skills are symlinked from it) |
+| [blader/humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | `marketing-skills` humanizer skill |
+| [Microck/font-mcp](https://github.com/Microck/font-mcp) | Microck | none declared | `font-tools` MCP server |
+
 ## License
 
-MIT
+MIT, for the code written in this repo. Third-party submodules keep their own licenses.
