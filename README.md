@@ -1,6 +1,6 @@
 # feeling-mindful-plugins
 
-A Claude Code plugin marketplace with **18 plugins** and **98 skills** for premium app development, marketing, legal docs, project management, and more.
+A Claude Code plugin marketplace with **16 plugins** and **89 skills** for premium app development, marketing, legal docs, project management, and more.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
 }
 ```
 
-Then restart Claude Code. All 18 plugins will appear in your plugin list.
+Then restart Claude Code. All 16 plugins will appear in your plugin list.
 
 ### Clone for Development
 
@@ -372,10 +372,6 @@ Recall → Frame → Reason → Research/Find-Skills → Decide → Learn
                                 │
                     ┌───────────▼───────────┐
                     │   marketing-skills    │  ← CRO, paywall, onboarding
-                    └───────────────────────┘
-                                │
-                    ┌───────────▼───────────┐
-                    │   Tailwind UI         │  ← external library (web)
                     └───────────────────────┘
 
   ios-to-android-port ──references──▶ premium-android + marketing-skills + linear-superpowers
