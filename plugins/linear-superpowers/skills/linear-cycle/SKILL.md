@@ -1,6 +1,6 @@
 ---
 name: linear-cycle
-description: Use when the user wants to work through multiple Linear issues in sequence, or wants a cycle planned. Full lifecycle - plans and fills the active cycle from velocity-derived capacity, closes in-progress work, heals open PRs, grooms backlog, then pulls and executes the next actionable Todo, promoting Backlog issues into Todo when nothing in Todo is actionable. Uses reasoning to decide what matters most at each step.
+description: Use when the user wants to work through multiple Linear issues in sequence, or wants a cycle planned, issues spec'd, or issues estimated. Full lifecycle - plans and fills the active cycle from velocity-derived capacity, closes in-progress work, heals open PRs, grooms backlog, then pulls and executes the next actionable Todo. Promotes Backlog into Todo when nothing is actionable, writes missing acceptance criteria from codebase evidence, and estimates or decomposes unsized issues. Uses reasoning to decide what matters most at each step.
 ---
 
 # Linear Cycle
@@ -80,6 +80,8 @@ digraph cycle {
     "Any promotable Backlog?" [shape=diamond];
     "Sprint complete + carry-over" [shape=box style=filled fillcolor=lightgreen];
     "7. Spec Check" [shape=diamond];
+    "Write spec (approval)" [shape=box];
+    "Set estimate" [shape=box];
     "Flag + skip" [shape=box];
     "8. Size Check" [shape=diamond];
     "Decompose via brainstorming" [shape=box];
@@ -115,9 +117,13 @@ digraph cycle {
     "Promote Backlog -> Todo" -> "6. Pull Next Todo";
     "Any promotable Backlog?" -> "Sprint complete + carry-over" [label="no"];
     "Any actionable Todo?" -> "7. Spec Check" [label="yes"];
-    "7. Spec Check" -> "Flag + skip" [label="incomplete"];
+    "7. Spec Check" -> "Write spec (approval)" [label="incomplete"];
+    "Write spec (approval)" -> "8. Size Check" [label="drafted"];
+    "Write spec (approval)" -> "Flag + skip" [label="needs product decision"];
     "Flag + skip" -> "6. Pull Next Todo";
     "7. Spec Check" -> "8. Size Check" [label="ready"];
+    "8. Size Check" -> "Set estimate" [label="unestimated"];
+    "Set estimate" -> "9. Reasoning: approval gate";
     "8. Size Check" -> "Decompose via brainstorming" [label="too large"];
     "Decompose via brainstorming" -> "6. Pull Next Todo";
     "8. Size Check" -> "9. Reasoning: approval gate" [label="right-sized"];
@@ -417,34 +423,43 @@ same`), because that is a grooming signal, not a finished sprint.
 
 ### Step 7: Spec Check
 
-Before executing, verify the issue is fully spec'd:
+Required before execution: `[Type] description` title, non-empty background, 1+ testable acceptance
+criteria, priority set, 1+ label.
 
-| Element | Required |
-|---------|----------|
-| Title | `[Type] description` format |
-| Background | Non-empty — explains why the issue exists |
-| Acceptance Criteria | 1+ specific, testable items |
-| Priority | Set (not "No priority") |
-| Labels | At least one |
+**If incomplete, write the spec — do not reflexively skip.** Read the issue, its comments and
+relations, ground it with semantic search, draft only the missing elements, get user approval, then
+write it back. `--description` **replaces** the body, so merge with the original.
 
-**If incomplete:** Flag and skip:
-1. `linear-cli issues update <ID> --labels needs-spec --state Backlog --quiet`
-2. `linear-cli issues comment <ID> --body "Flagged during cycle — missing [element]. Needs spec before execution."`
-3. Announce: *"ONE-42 is missing acceptance criteria — flagged, moved to backlog. Pulling next issue."*
-4. Return to Step 6
+Then continue to Step 8 with the spec'd issue.
+
+**Flag `needs-spec` + Backlog only when the gap needs a decision you cannot make** — a product or UX
+choice with no precedent, two readings that imply different implementations, or a rejected draft. The
+comment states the question, not just "missing acceptance criteria".
+
+Commands, the draft table and the merge-safe `--description` pattern: `references/spec-and-size.md`.
 
 ---
 
 ### Step 8: Size Check
 
-Assess whether the issue is right-sized (single branch, single PR, clear scope).
+Right-sized = single branch, single PR, clear scope.
 
-**If too large:**
-1. Invoke **`linear-superpowers:brainstorming`** to design the decomposition
-2. Create sub-issues via **`linear-superpowers:linear-cowork`**
-3. Set parent relationship: `linear-cli relations parent <SUB_ID> <PARENT_ID>` for each sub-issue
-4. Update parent issue to reference sub-issues; move parent to Backlog
-5. Return to Step 6 — sub-issues are now in the queue
+Read the team's estimation setting first — there is no CLI flag, and `notUsed` means skip estimating
+entirely:
+
+```bash
+linear-cli api query 'query($k:String!){teams(filter:{key:{eq:$k}}){nodes{key issueEstimationType issueEstimationAllowZero issueEstimationExtended defaultIssueEstimate}}}' -v k=<TEAM_KEY> --output json --compact
+```
+
+- **Unestimated** → size from evidence (files touched, new tests, module boundaries) anchored to
+  comparable **Done** issues, then `linear-cli issues update <ID> --estimate <N> --quiet`. An estimate
+  that ignores past scores corrupts the capacity figure in Step 0.5b.
+- **Too large** → decompose via `linear-superpowers:brainstorming` + `linear-cowork`, estimate and
+  spec each sub-issue, assign them to the active cycle, move the parent to Backlog, return to Step 6.
+
+Estimating and decomposing are approval-bounded.
+
+Scales, the comparable-issues query and the full decomposition checklist: `references/spec-and-size.md`.
 
 ---
 
@@ -600,6 +615,10 @@ Present a final summary to the user.
 - Merge a conflicting PR without user confirmation on conflict resolution
 - Close or cancel more than 2 backlog issues without asking the user
 - Execute an issue missing acceptance criteria
+- Flag `needs-spec` without first attempting to draft the spec from the codebase
+- Write a spec or estimate onto an issue without user approval
+- Pass `--description` without preserving the existing body — the flag replaces, it does not append
+- Estimate on a scale the team does not use, or without anchoring to completed comparable issues
 - Combine multiple issues into one branch
 - Mark work done before verification has run
 - Skip triage at cycle start
@@ -629,7 +648,8 @@ Present a final summary to the user.
 | Todo → In Progress | Move to In Progress immediately on selection |
 | Branch creation | `linear-cli git checkout <ID>` for consistent branch naming |
 | PR creation | `linear-cli git pr <ID> --draft` for Linear-linked PRs |
-| Spec gate | Flag + backlog if incomplete; never execute underspecified work |
+| Spec gate | Draft the missing spec from codebase evidence (approval), then continue; flag + backlog only when a product decision is needed |
+| Size gate | Read `issueEstimationType` first; estimate from comparable Done issues; decompose over scale top |
 | Approval gate | reasoning-generated execution packet; stop for risky actions |
 | Execute | One issue · one branch · one PR |
 | After each issue | `linear-cli done` + comment, then pull next |
