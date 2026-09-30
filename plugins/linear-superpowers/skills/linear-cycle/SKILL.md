@@ -1,6 +1,6 @@
 ---
 name: linear-cycle
-description: Use when the user wants to work through multiple Linear issues in sequence. Full lifecycle - closes in-progress work, heals open PRs, grooms backlog, then pulls and executes the next Todo. Uses reasoning to decide what matters most at each step.
+description: Use when the user wants to work through multiple Linear issues in sequence, or wants a cycle planned. Full lifecycle - plans and fills the active cycle from velocity-derived capacity, closes in-progress work, heals open PRs, grooms backlog, then pulls and executes the next actionable Todo, promoting Backlog issues into Todo when nothing in Todo is actionable. Uses reasoning to decide what matters most at each step.
 ---
 
 # Linear Cycle
@@ -58,6 +58,11 @@ digraph cycle {
     rankdir=TB;
 
     "0. Sprint Status" [shape=box];
+    "0.5 Cycle Plan" [shape=box];
+    "Active cycle?" [shape=diamond];
+    "Create cycle (approval)" [shape=box];
+    "Cycle underfilled?" [shape=diamond];
+    "Fill cycle to capacity (approval)" [shape=box];
     "1. Clear Triage" [shape=box];
     "Triage empty?" [shape=diamond];
     "Invoke `linear-superpowers:linear-triage`" [shape=box];
@@ -70,7 +75,9 @@ digraph cycle {
     "4. Groom Backlog (reasoning + auggie)" [shape=box];
     "5. Review Active Projects" [shape=box];
     "6. Pull Next Todo" [shape=box];
-    "Any Todo issues?" [shape=diamond];
+    "Any actionable Todo?" [shape=diamond];
+    "Promote Backlog -> Todo" [shape=box];
+    "Any promotable Backlog?" [shape=diamond];
     "Sprint complete + carry-over" [shape=box style=filled fillcolor=lightgreen];
     "7. Spec Check" [shape=diamond];
     "Flag + skip" [shape=box];
@@ -80,7 +87,14 @@ digraph cycle {
     "10. Execute issue" [shape=box];
     "11. Sync to Linear + pull next" [shape=box];
 
-    "0. Sprint Status" -> "1. Clear Triage";
+    "0. Sprint Status" -> "0.5 Cycle Plan";
+    "0.5 Cycle Plan" -> "Active cycle?";
+    "Active cycle?" -> "Create cycle (approval)" [label="no"];
+    "Create cycle (approval)" -> "Cycle underfilled?";
+    "Active cycle?" -> "Cycle underfilled?" [label="yes"];
+    "Cycle underfilled?" -> "Fill cycle to capacity (approval)" [label="yes"];
+    "Fill cycle to capacity (approval)" -> "1. Clear Triage";
+    "Cycle underfilled?" -> "1. Clear Triage" [label="no"];
     "1. Clear Triage" -> "Triage empty?";
     "Triage empty?" -> "2. PR Health Check" [label="yes"];
     "Triage empty?" -> "Invoke `linear-superpowers:linear-triage`" [label="no"];
@@ -95,9 +109,12 @@ digraph cycle {
     "Mark done / complete integration" -> "4. Groom Backlog (reasoning + auggie)";
     "4. Groom Backlog (reasoning + auggie)" -> "5. Review Active Projects";
     "5. Review Active Projects" -> "6. Pull Next Todo";
-    "6. Pull Next Todo" -> "Any Todo issues?";
-    "Any Todo issues?" -> "Sprint complete + carry-over" [label="no"];
-    "Any Todo issues?" -> "7. Spec Check" [label="yes"];
+    "6. Pull Next Todo" -> "Any actionable Todo?";
+    "Any actionable Todo?" -> "Any promotable Backlog?" [label="no"];
+    "Any promotable Backlog?" -> "Promote Backlog -> Todo" [label="yes"];
+    "Promote Backlog -> Todo" -> "6. Pull Next Todo";
+    "Any promotable Backlog?" -> "Sprint complete + carry-over" [label="no"];
+    "Any actionable Todo?" -> "7. Spec Check" [label="yes"];
     "7. Spec Check" -> "Flag + skip" [label="incomplete"];
     "Flag + skip" -> "6. Pull Next Todo";
     "7. Spec Check" -> "8. Size Check" [label="ready"];
@@ -152,12 +169,39 @@ think({
   thought: "Sprint status: <completion%>, <days remaining>, <N issues in progress>, <M in todo>. Velocity trend: <from recall>.",
   type: "code_fact",
   thoughtNumber: 1,
-  totalThoughts: 5,
+  totalThoughts: 6,
   nextThoughtNeeded: true
 })
 ```
 
 Present a brief sprint summary to the user before proceeding.
+
+---
+
+### Step 0.5: Cycle Plan
+
+Velocity, burndown and carry-over all read from the active cycle, so before touching the queue, make
+sure a cycle exists and holds work.
+
+```bash
+linear-cli cycles current --team <TEAM_KEY> --output json --compact --no-pager
+linear-cli sprint plan --team <TEAM_KEY> --output json --compact --fields identifier,title,estimate,state.name --no-pager
+```
+
+- `"activeCycle": null` — no cycle running. **Ask before creating one**; never switch a team to
+  cycle-based planning unprompted.
+- Capacity = mean of the last up-to-4 completed cycles (`sprint velocity`). Fewer than two completed
+  cycles means there is no trend — propose a number and let the user set it. Never invent velocity.
+- Underfilled = below ~70% of capacity with more than a third of the cycle left. At or over capacity
+  is not a reason to pull more in.
+- Fill from Todo first, then Backlog, using Step 6's selection order and actionability test.
+  Assigning issues to a cycle needs the GraphQL mutation — there is no `--cycle` flag on
+  `issues update`.
+
+Filling a cycle changes what the team is committed to: **show the proposed cycle and get approval
+before assigning anything.** Record the plan with `think({ type: "decision" })`.
+
+Full commands, the `issueUpdate` mutation and the skip case: `references/cycle-planning.md`.
 
 ---
 
@@ -324,12 +368,50 @@ linear-cli issues list --team <TEAM_KEY> --state Todo --sort priority --output j
 3. Within same priority + project: issues that unblock others first (check with `relations list`)
 4. Otherwise: oldest first
 
+**Actionability test.** A Todo issue counts as actionable only when all four hold:
+
+| Check | How |
+|---|---|
+| Not blocked | `linear-cli issues relations list <ID> --output json --compact --no-pager` — no `blocked_by` whose blocker is not Done/Canceled |
+| Spec'd | Passes Step 7's spec check: has acceptance criteria and a clear scope |
+| Not flagged | No `needs-spec`, `blocked`, or `on-hold` label from an earlier pass |
+| Free | Unassigned, or assigned to the current user |
+
+"No Todo issues" and "no *actionable* Todo issues" are different states, and the second one is the
+common one: a queue full of issues that each failed the spec gate last pass. Treating that as sprint
+complete is how a cycle ends early with a full backlog.
+
 **Move to In Progress immediately upon selection:**
 ```bash
 linear-cli issues update <ID> --state "In Progress" --quiet --no-pager
 ```
 
-If no Todo issues remain, the sprint cycle is complete — go to **Sprint Complete**.
+**If nothing in Todo is actionable, promote from Backlog** (do not go to Sprint Complete yet):
+
+1. Fetch backlog candidates, already groomed by Step 4:
+   ```bash
+   linear-cli issues list --team <TEAM_KEY> --state Backlog --sort priority \
+     --output json --compact --fields id,identifier,title,priority,estimate,labels,project.name,description --no-pager --limit 30
+   ```
+2. Apply the same actionability test. Skip anything labeled `needs-spec` — Step 4 flagged it for a
+   reason, and promoting it just moves the failure one step later.
+3. Rank by the selection order above.
+4. Cap the promotion by what is left of cycle capacity (Step 0.5b), and by **3 issues per pass** so
+   the queue stays reviewable.
+5. Show the user which issues will move and why, then promote:
+   ```bash
+   linear-cli bulk update-state Todo --issues "<ID1>,<ID2>,<ID3>" --quiet --no-pager
+   ```
+6. If a cycle is active, assign the promoted issues to it with the `issueUpdate` mutation from
+   Step 0.5d — otherwise they are in Todo but outside the cycle, and burndown will not see them.
+7. Return to the top of Step 6 and pull normally.
+
+**Promotion is approval-bounded.** It changes what the team is committed to, so it needs the user's
+yes — the same gate as filling a cycle in Step 0.5d.
+
+**Only when neither Todo nor Backlog has an actionable issue** is the cycle done — go to
+**Sprint Complete**. Report the counts that led there (`N Todo, all blocked or unspec'd; M Backlog,
+same`), because that is a grooming signal, not a finished sprint.
 
 ---
 
@@ -521,6 +603,10 @@ Present a final summary to the user.
 - Combine multiple issues into one branch
 - Mark work done before verification has run
 - Skip triage at cycle start
+- Report "sprint complete" while Backlog still holds an actionable issue
+- Promote Backlog to Todo, create a cycle, or assign issues to a cycle without user approval
+- Promote an issue labeled `needs-spec` — Step 4 flagged it, promotion does not unflag it
+- Fill a cycle past capacity, or state a velocity figure not derived from completed cycles
 - Skip PR health check before executing new work
 - Apply reasoning output without grounding it in actual codebase state
 - Run `sprint carry-over` without user confirmation
@@ -532,11 +618,14 @@ Present a final summary to the user.
 | Phase | Rule |
 |-------|------|
 | Orient | Sprint status + burndown + notifications first |
+| Cycle plan | Active cycle must exist and be filled to capacity; capacity = mean of last ≤4 cycles |
 | Start | Clear triage first |
 | PR health | pr-fix-all on all open PRs; rebase stale; sync merged PRs to Done via `linear-cli done` |
 | In Progress | Advance to Done if mergeable; use `history` to detect stalls; use `relations` for blockers |
 | Backlog grooming | Use auggie + reasoning; `bulk` for batch changes; update priority, spec gaps, dependencies |
+| Actionable | Unblocked + spec'd + unflagged + free; an unactionable queue is not an empty queue |
 | Pull order | Priority → active project → unblocks others → oldest |
+| Empty Todo | Promote ≤3 actionable Backlog issues (with approval), assign to cycle, then re-pull |
 | Todo → In Progress | Move to In Progress immediately on selection |
 | Branch creation | `linear-cli git checkout <ID>` for consistent branch naming |
 | PR creation | `linear-cli git pr <ID> --draft` for Linear-linked PRs |
@@ -545,4 +634,4 @@ Present a final summary to the user.
 | Execute | One issue · one branch · one PR |
 | After each issue | `linear-cli done` + comment, then pull next |
 | Sprint end | Carry-over incomplete, post project updates, show velocity |
-| Stop when | No Todo issues remain or user says stop |
+| Stop when | No actionable Todo AND no promotable Backlog, or user says stop |

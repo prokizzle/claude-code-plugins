@@ -13,7 +13,7 @@
       "name": "linear-superpowers",
       "source": "./plugins/linear-superpowers",
       "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "category": "workflow",
       "keywords": [
         "linear",

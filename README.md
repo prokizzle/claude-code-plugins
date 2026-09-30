@@ -69,7 +69,7 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **linear-superpowers** | 2.0.1 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
+| **linear-superpowers** | 2.1.0 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
 | **jj-workflow** | 1.0.0 | 1 | jj (Jujutsu VCS) workflow — co-located with git, replaces staging/stash/rebase with simpler primitives |
 
 ## MCP Servers
