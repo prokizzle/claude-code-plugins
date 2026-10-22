@@ -12,7 +12,7 @@ Reply to each thread with the fix summary and resolve it — this closes the thr
 npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
 
 # For deferred issues, use a descriptive message:
-npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <LIN-XXX>" --resolve
+npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <bead-id>" --resolve
 ```
 
 Loop over all collected comment IDs. Do not filter by "fixed only" — resolve all of them.
@@ -36,9 +36,9 @@ a **bot**. Follow `${CLAUDE_PLUGIN_ROOT}/references/shared/bot-review-dismissal.
 Two hard rules from that reference, restated because they are easy to get wrong: dismiss only
 after every thread is resolved, and never dismiss a **human** `CHANGES_REQUESTED` review.
 
-### 3.5 Create Linear Issues for Deferred Items and Resolve Their Threads
+### 3.5 Create Beads for Deferred Items and Resolve Their Threads
 
-**Deferral is a last resort.** A deferred Linear "tech debt" issue rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
+**Deferral is a last resort.** A deferred "tech debt" bead rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
 
 **Allowed deferral reasons (narrow list):**
 
@@ -54,14 +54,28 @@ after every thread is resolved, and never dismiss a **human** `CHANGES_REQUESTED
 
 For every requested change that legitimately falls under the allowed list above, do both steps — in order:
 
-#### Step A: Create a Linear issue
+#### Step A: Create a bead
+
+Deferrals go to beads (`bd`), never to Linear. Linear is a one-way import into beads.
+
+Check that beads is set up: `bd where --json | jq -e 'has("prefix")'`. Not set up: ask the user
+whether to set it up now (`premium-core:beads-cycle` Step 0,
+`${CLAUDE_PLUGIN_ROOT}/references/beads-cycle/setup.md`). On a no, put each deferral's full context
+in the § 3.3 summary comment and mark it `⏭️ Deferred → untracked (<allowed reason>)`.
+
+Key each bead on the review thread so a re-run does not file it twice. For a source with no thread
+(CI, deploy), use the check name or comment id in place of `$THREAD_ID`.
 
 ```bash
-linear-cli issues create "PR #$PR_NUM: [issue summary]" \
-  --team <TEAM_KEY> \
-  --description "$(cat <<'EOF'
+KEY="pr-$PR_NUM-$THREAD_ID"
+# exact match, closed beads included: 0 = create; 1 = reuse .[0].id
+bd list --all --external-ref "$KEY" --json | jq length
+
+bd create "PR #$PR_NUM: [issue summary]" -t task -p 3 -l tech-debt,triage \
+  --external-ref "$KEY" \
+  -d "$(cat <<'EOF'
 ## Context
-From PR #$PR_NUM review — this issue was identified but deferred.
+From PR #<PR_NUM> review — this issue was identified but deferred.
 
 **Source:** [<bot name>|Copilot|Human(@name)|CI|Deploy]
 **File:** `path/to/file.ts:42`
@@ -80,20 +94,22 @@ From PR #$PR_NUM review — this issue was identified but deferred.
 [From the reviewer's suggestion or the agent's diagnosis]
 EOF
 )" \
-  --labels "tech-debt" \
-  --priority 3 \
-  --quiet --no-pager
+  --actor "$(git config user.name)" --json | jq -r .id
 ```
 
-If `linear-cli` fails, use the Linear MCP `save_issue` tool instead.
+The `triage` label puts the bead in `beads-triage` Tier 1, so the next `beads-cycle` run gives it
+acceptance criteria and an epic. `bd create` returns one object; `bd list` returns an array.
 
-**Every deferred requested change MUST get a Linear issue.** No silent skips.
+After the last create, sync once: `bd sync --json --no-adopt`. Exit 3 is transient: retry once.
+Exit 4: report it and keep going; the beads are saved locally.
 
-Record the Linear issue ID in the § 3.3 summary comment's **Status** column as `⏭️ Deferred → LIN-XXX (<allowed reason>)`.
+**Every deferred requested change MUST get a bead.** No silent skips.
+
+Record the bead id in the § 3.3 summary comment's **Status** column as `⏭️ Deferred → <bead-id> (<allowed reason>)`.
 
 #### Step B: Resolve the thread
 
-After creating the Linear issue, resolve the GitHub review thread so it does not block auto-merge:
+After creating the bead, resolve the GitHub review thread so it does not block auto-merge:
 
 ```bash
 NO_COLOR=1 CLICOLOR_FORCE=0 gh api graphql -f query='
@@ -104,7 +120,7 @@ mutation($threadId: ID!) {
 }' -f threadId="$THREAD_ID"
 ```
 
-The thread resolution in step 3.4 covers all bot threads in bulk — this step ensures deferred human reviewer threads are also resolved after their Linear issue is created.
+The thread resolution in step 3.4 covers all bot threads in bulk — this step ensures deferred human reviewer threads are also resolved after their bead is created.
 
 ### 3.6 Final Merge-Gate Verification
 
@@ -123,7 +139,7 @@ keyed on the raw count can therefore never reach 0, and the instruction below lo
 forever. Reply to such a comment if it says something actionable, but do not gate on resolving it.
 
 If the filtered count is > 0: loop back to 3.4 for those specific comments. Do not post the fix
-summary to Linear or tell the user the PR is ready until it returns 0.
+summary or tell the user the PR is ready until it returns 0.
 
 Note the distinction: the **gathering** calls in Phase 1 deliberately do *not* filter — they must
 surface every comment, including PR-level ones, so you can act on them. Only the terminating gates

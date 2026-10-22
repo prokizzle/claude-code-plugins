@@ -55,14 +55,7 @@ const EXCLUDED = [...VENDORED, ...submoduleDirs(ROOT)];
  * Keep this list short and justified. An entry is a promise that the exception was
  * considered, not a place to park a failure.
  */
-const EXEMPT = new Map([
-  [
-    'plugins/linear-superpowers/skills/brainstorming/SKILL.md',
-    'Vendored from obra/superpowers. Its "You MUST use this before any creative work" ' +
-      'opening is a deliberate assertive trigger, and rewording it would both drift from ' +
-      'upstream and weaken the selection behaviour the skill depends on.',
-  ],
-]);
+const EXEMPT = new Map([]);
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {

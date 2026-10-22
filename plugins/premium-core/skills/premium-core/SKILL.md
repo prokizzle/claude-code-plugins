@@ -1,6 +1,6 @@
 ---
 name: premium-core
-description: "Use when you need a cross-platform premium workflow not tied to one platform plugin — competitor/market research, growth and CRO sequences, humanizing AI-sounding copy, a11y/security/performance audits, fixing everything on a PR, the App Store screenshot pipeline (capture, compose, upload), Sentry/PostHog observability setup, test infrastructure and CI scaffolding, generating a project-tuned .coderabbit.yaml, wiring Claude Code hooks and permissions, or configuring SourceKit-LSP for Swift. Run without args for guided selection."
+description: "Use when you need a cross-platform premium workflow not tied to one platform plugin — competitor/market research, growth and CRO sequences, humanizing AI-sounding copy, a11y/security/performance audits, fixing everything on a PR, the App Store screenshot pipeline (capture, compose, upload), Sentry/PostHog observability setup, test infrastructure and CI scaffolding, generating a project-tuned .coderabbit.yaml, wiring Claude Code hooks and permissions, configuring SourceKit-LSP for Swift, or beads (bd) issue tracking (cycle, triage, plan-to-beads). Run without args for guided selection."
 ---
 
 ## Plugin Root
@@ -9,7 +9,7 @@ All reference docs live in this plugin's directory, not the user's project. Use 
 
 ## Router
 
-Parse the user's args for a sub-command. If found, read the matching path below and follow it. Most commands load a reference doc from `${CLAUDE_PLUGIN_ROOT}/references/`; `pr-fix-all` delegates to its skill file directly. If no args or unrecognized, present the menu below.
+Parse the user's args for a sub-command. If found, read the matching path below and follow it. Most commands load a reference doc from `${CLAUDE_PLUGIN_ROOT}/references/`; `pr-fix-all` and the `beads-*` commands delegate to their skill files directly. If no args or unrecognized, present the menu below.
 
 ### Sub-commands
 
@@ -28,6 +28,9 @@ Parse the user's args for a sub-command. If found, read the matching path below 
 | setup-automation | `${CLAUDE_PLUGIN_ROOT}/references/setup-automation.md` | Hooks, permissions, skill discovery via claude-automation-recommender + find-skills |
 | screenshots | `${CLAUDE_PLUGIN_ROOT}/references/screenshots.md` | Screenshot pipeline — capture, compose, quality-check, metadata sync, upload |
 | sourcekit-lsp | `${CLAUDE_PLUGIN_ROOT}/references/sourcekit-lsp.md` | Configure .sourcekit-lsp/config.json for Swift/iOS/watchOS/tvOS projects |
+| beads-cycle | `${CLAUDE_PLUGIN_ROOT}/skills/beads-cycle/SKILL.md` | Work issues in sequence from beads — setup, Linear import, Sentry intake, plan, execute, PR, close |
+| beads-triage | `${CLAUDE_PLUGIN_ROOT}/skills/beads-triage/SKILL.md` | Triage untriaged or under-specified beads into execution-ready work |
+| beads-plan | `${CLAUDE_PLUGIN_ROOT}/skills/beads-plan/SKILL.md` | Turn an implementation plan into a beads epic + child beads with dependencies |
 
 ### No args — Interactive menu
 
@@ -48,11 +51,14 @@ Present to the user:
 > 11. setup-coderabbit — Generate .coderabbit.yaml for automated PR code review
 > 12. setup-automation — Hooks, permissions, and skill discovery for Claude Code
 > 13. sourcekit-lsp  — Configure .sourcekit-lsp/config.json for Swift projects
+> 14. beads-cycle    — Work issues in sequence from beads (setup, Linear import, Sentry, PRs)
+> 15. beads-triage   — Triage untriaged or under-specified beads
+> 16. beads-plan     — Turn an implementation plan into beads epics and issues
 >
 > Or describe what you need and I'll suggest the right workflow.
 
 ### Execution
 
-1. Read the matched path above (`references/` for most commands, `skills/pr-fix-all/SKILL.md` for `pr-fix-all`)
+1. Read the matched path above (`references/` for most commands, `skills/<name>/SKILL.md` for `pr-fix-all` and `beads-*`)
 2. Follow its instructions exactly
 3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `npx skills use feeling-mindful/feeling-mindful-plugins@api` (notifications mode)")

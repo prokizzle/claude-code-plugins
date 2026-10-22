@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 16 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
+A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 15 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
 
 ## Architecture
 
@@ -46,7 +46,7 @@ After cloning, run `git submodule update --init --recursive`.
 
 The orchestrator plugins reference skills from other plugins in this marketplace:
 - `premium-ios` and `premium-android` invoke skills from `marketing-skills` (Phase 3.5)
-- `ios-to-android-port` references `premium-android-setup` in generated Linear issues
+- `ios-to-android-port` references `premium-android` in generated beads and invokes `premium-core:beads-plan` to create them (Phase 5)
 - `marketing-skills` skills reference each other (most read `product-marketing-context`)
 
 ## Adding a New Plugin

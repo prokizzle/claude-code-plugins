@@ -46,7 +46,7 @@ Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (research mod
 - Saves results to `.premium/research/`
 
 Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `linear-superpowers:brainstorming` for product vision exploration.
+Invoke `superpowers:brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero, OG images).

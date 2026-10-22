@@ -50,7 +50,7 @@ Run Next.js DevTools MCP scan. Produce tech debt audit using thinking-graph.
 ## Phase 0.5: Product Vision + Nova Assets
 
 Invoke `npx skills use coreyhaines31/marketingskills@product-marketing-context` to establish positioning, audience, and brand voice.
-Invoke `linear-superpowers:brainstorming` for product vision exploration.
+Invoke `superpowers:brainstorming` for product vision exploration.
 Use thinking-graph MCP to align product vision with technical decisions.
 
 Generate Nova assets early (logo, hero image, OG images) — see `references/shared/nova-assets.md`.

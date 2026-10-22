@@ -211,7 +211,7 @@ Escalation procedure:
 4. **Update the PR title/description** if scope materially changed. Add a "Scope expanded" note: what was originally asked, what was actually done, why.
 5. **Commit the refactor separately** from the targeted fixes when it's substantial: `refactor: <what>` followed by `fix: <original issue>`. Reviewers can read the refactor and the symptom-level fix as independent units.
 
-Do NOT defer a refactor to Linear because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5 (in `references/pr-fix-all/closeout.md`).
+Do NOT defer a refactor to a bead because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5 (in `references/pr-fix-all/closeout.md`).
 
 ### 2.5 Handle Related Issues
 
@@ -307,7 +307,7 @@ Resolved **N** issues across **M** files.
 | 6 | Copilot | Missing null check | ✅ Fixed |
 | 7 | @alice | Race condition in cache | ✅ Fixed |
 | 8 | CI: Lint | Unused var in utils | ✅ Fixed |
-| 9 | @bob | Feature-flag the new rollout path | ⏭️ Deferred → LIN-XXX (product decision) |
+| 9 | @bob | Feature-flag the new rollout path | ⏭️ Deferred → gp-d4 (product decision) |
 
 **Commit:** `<sha>`
 **Branch:** `<branch>`
@@ -317,7 +317,7 @@ EOF
 )"
 ```
 
-Steps 3.4-3.6 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, filing Linear issues for allowed deferrals, and the final merge-gate verification: read `${CLAUDE_PLUGIN_ROOT}/references/pr-fix-all/closeout.md`.
+Steps 3.4-3.6 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, filing beads for allowed deferrals, and the final merge-gate verification: read `${CLAUDE_PLUGIN_ROOT}/references/pr-fix-all/closeout.md`.
 
 ### 3.7 Record Learnings in Thinking-Graph
 

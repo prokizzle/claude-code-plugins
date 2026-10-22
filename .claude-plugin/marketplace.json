@@ -10,21 +10,6 @@
   },
   "plugins": [
     {
-      "name": "linear-superpowers",
-      "source": "./plugins/linear-superpowers",
-      "description": "Linear integration skills: issue triage, work cycles, plan-to-issue conversion, and project management workflows",
-      "version": "2.2.0",
-      "category": "workflow",
-      "keywords": [
-        "linear",
-        "triage",
-        "project-management",
-        "issue-tracking",
-        "workflows",
-        "cycles"
-      ]
-    },
-    {
       "name": "font-tools",
       "source": "./plugins/font-tools",
       "description": "Download and manage Google Fonts for iOS and web projects",
@@ -42,8 +27,8 @@
     {
       "name": "premium-core",
       "source": "./plugins/premium-core",
-      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows.",
-      "version": "2.26.0",
+      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows, and beads issue tracking (cycle, triage, plan).",
+      "version": "2.27.0",
       "category": "premium",
       "keywords": [
         "anti-ai",
@@ -60,7 +45,11 @@
         "better-icons",
         "vibe-check",
         "factory-droids",
-        "screenshots"
+        "screenshots",
+        "beads",
+        "issue-tracking",
+        "sentry",
+        "linear-import"
       ]
     },
     {
@@ -130,8 +119,8 @@
     {
       "name": "ios-to-android-port",
       "source": "./plugins/ios-to-android-port",
-      "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates Linear issues",
-      "version": "1.5.3",
+      "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates beads epics and issues",
+      "version": "1.6.0",
       "category": "planning",
       "keywords": [
         "ios",
@@ -147,7 +136,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator \u2014 explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.5",
+      "version": "2.4.6",
       "category": "web",
       "keywords": [
         "nextjs",

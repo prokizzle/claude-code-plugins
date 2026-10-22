@@ -426,7 +426,7 @@ Only applies when the repo's CI has a coverage check that failed in Step 4 (e.g.
 
 ### 4.6 Escalate to Refactor (no scope-based deferral)
 
-When Step 2, Step 4, or Step 4.5 hits a fix that's larger than a one-spot edit — extract a unit, split a class, untangle a duplicated pattern, thread a dependency through several call sites — **do the refactor in this PR**. Do not mark `blocked: out of scope` and do not file a Linear issue to "come back to it later." Deferred refactors accumulate as tech debt that rarely gets paid down, which is precisely what this skill exists to prevent.
+When Step 2, Step 4, or Step 4.5 hits a fix that's larger than a one-spot edit — extract a unit, split a class, untangle a duplicated pattern, thread a dependency through several call sites — **do the refactor in this PR**. Do not mark `blocked: out of scope` and do not file a bead to "come back to it later." Deferred refactors accumulate as tech debt that rarely gets paid down, which is precisely what this skill exists to prevent.
 
 Escalation procedure (autonomous, no user prompt):
 
@@ -640,6 +640,6 @@ Blockers are narrow and require **human judgment**, not just larger scope:
   auto-action in this skill — it changes what is on the default branch rather than what is on a
   branch waiting to join it.
 
-Scope is **not** a blocker. "Out of scope," "files outside the PR's diff," "needs broader refactor," and "too risky" are now refactor triggers (§ 4.6), not stop conditions. Deferring those to Linear converts engineering judgment into permanent backlog, which is the failure mode this skill exists to prevent.
+Scope is **not** a blocker. "Out of scope," "files outside the PR's diff," "needs broader refactor," and "too risky" are now refactor triggers (§ 4.6), not stop conditions. Deferring those to a bead converts engineering judgment into permanent backlog, which is the failure mode this skill exists to prevent.
 
 For genuine blockers (the narrow list above): record the structured reason in the report and move to the next PR. The user reviews the blocked list at their cadence.

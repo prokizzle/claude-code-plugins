@@ -1,7 +1,7 @@
 {
   "name": "premium-web",
   "description": "Premium web orchestrator — explore ideas, pick the right framework and stack, and generate premium web products. Routes to Next.js, React Router v7, Astro, and API sub-skills with guidance for Vercel, AWS, Firebase, Supabase, TanStack, Zustand, and observability.",
-  "version": "2.4.5",
+  "version": "2.4.6",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"

@@ -1,6 +1,6 @@
 ---
 name: port-planner
-description: Use when planning an iOS-to-Android port. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates Linear issues. Triggers on 'port to Android', 'iOS to Android', 'Android version of my app', 'cross-platform planning', 'migrate to Android'
+description: Use when planning an iOS-to-Android port. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates beads epics and issues. Triggers on 'port to Android', 'iOS to Android', 'Android version of my app', 'cross-platform planning', 'migrate to Android'
 ---
 
 ## Plugin Root
@@ -9,14 +9,14 @@ All reference docs live in this plugin's directory, not the user's project. Use 
 
 # iOS to Android Port Planner
 
-Plans an Android port of an existing iOS app. Does NOT write Android code — it analyzes the iOS codebase, maps features to Android-native equivalents, and creates Linear issues for implementation.
+Plans an Android port of an existing iOS app. Does NOT write Android code — it analyzes the iOS codebase, maps features to Android-native equivalents, and creates beads epics and issues for implementation.
 
 **Core principle:** This is NOT a 1:1 copy. Every feature gets adapted to Android idioms using Material 3, Compose, and platform-native patterns.
 
 ## Prerequisites
 
 - iOS project source code accessible in the working directory (or a sibling directory)
-- Linear CLI configured (`npx skills use nesszer/linear-cli@linear-config`)
+- `premium-core` plugin enabled (`beads-plan` creates the beads; needs `bd` v1.3.0+)
 - `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` enabled (referenced in generated issues)
 - `marketing-skills` plugin enabled (referenced for CRO issues)
 
@@ -28,7 +28,7 @@ digraph phases {
     "Phase 1: Scan iOS Codebase" -> "Phase 2: Identify Shared Backend";
     "Phase 2: Identify Shared Backend" -> "Phase 3: Map Features";
     "Phase 3: Map Features" -> "Phase 4: Generate Plan";
-    "Phase 4: Generate Plan" -> "Phase 5: Create Linear Issues";
+    "Phase 4: Generate Plan" -> "Phase 5: Create Beads Issues";
 }
 ```
 
@@ -189,17 +189,20 @@ List assets that can be reused without modification:
 
 ---
 
-## Phase 5 — Create Linear Issues
+## Phase 5 — Create Beads Epics and Issues
 
-Use the `linear-superpowers:linear-cowork` skill to create a Linear project with issues.
+Use the `premium-core:beads-plan` skill to turn the Phase 4 plan into a beads epic with child beads. Pass it the feature inventory and tiers. It follows its `port-planner` caller contract (premium-core's `references/beads-plan/callers.md` section 3, loaded by beads-plan; not in this plugin), previews every bead, and creates nothing until you approve. It never writes to Linear.
 
-### Project Setup
+### Epic Setup
 
-Create a Linear project named: `[App Name] Android Port`
+- Slug: `<app-slug>-android-port`. Stable across reruns, so a rerun creates only the new features.
+- Epic: `[App Name] Android Port`, label `port`, description = the port summary
+- One sub-epic per tier present: `Tier 1: Foundation` ... `Tier 5: Polish`, label `tier-<n>`
+- Keys: `<tier>-<feature-slug>`, e.g. `t1-foundation`, `t2-feed`
 
-### Issue Template
+### Bead Template
 
-Each feature becomes one Linear issue with this structure:
+Each feature becomes one bead under its tier sub-epic. The sections below go into the bead's `description`. The Acceptance Criteria list goes into `acceptance_criteria`.
 
 ```
 Title: [Android] [Feature Name]
@@ -232,20 +235,19 @@ Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native p
 - [ ] No AI-sounding copy (run humanizer)
 ```
 
-### Issue Labels
+### Labels, Type and Priority
 
-Apply these labels:
-- `tier-1` through `tier-5` based on priority
-- `port` to identify all port-related issues
-- `backend-reuse` for features that use existing backend
-- `needs-new-backend` for features that need backend changes (e.g., CloudKit migration)
+- Labels: `port`, `tier-<n>`, and `backend-reuse` or `needs-new-backend` (e.g., CloudKit migration)
+- Type: `feature` for screens and flows, `task` for setup and infra, `chore` for polish passes
+- Priority: Tier 1 = 1, Tier 2-4 = 2, Tier 5 = 3, unless the user says otherwise
 
 ### Dependencies
 
-Set blocking relationships:
-- Tier 1 issues block Tier 2
-- Foundation (`npx skills use feeling-mindful/feeling-mindful-plugins@premium-android`, full mode) blocks everything else
-- Auth blocks any feature that requires authentication
+- Tier N blocks Tier N+1: one `blocks` edge between adjacent tier sub-epics, not one per bead
+- Foundation (`npx skills use feeling-mindful/feeling-mindful-plugins@premium-android`, full mode) is the first Tier 1 bead and blocks every other Tier 1 bead
+- Auth blocks each feature that requires a signed-in user
+
+After `beads-plan` verifies and syncs, hand off to `premium-core:beads-cycle` to work the beads in order.
 
 ---
 
@@ -258,5 +260,5 @@ Set blocking relationships:
 | Android setup | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (referenced in issues) |
 | CRO optimization | `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` (referenced in issues) |
 | Copy cleanup | `npx skills use blader/humanizer@humanizer` (referenced in issues) |
-| Create Linear issues | `linear-superpowers:linear-cowork` |
-| Create Linear project | `npx skills use nesszer/linear-cli@linear-projects` |
+| Create beads epic + issues | `premium-core:beads-plan` |
+| Work the beads | `premium-core:beads-cycle` |

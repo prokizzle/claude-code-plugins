@@ -14,7 +14,7 @@ Ask the user:
 
 ### 0.2 Brainstorm
 
-Invoke `linear-superpowers:brainstorming` with the idea context. Explore:
+Invoke `superpowers:brainstorming` with the idea context. Explore:
 - Value proposition clarity
 - Competitive positioning
 - Feature prioritization (MVP scope)

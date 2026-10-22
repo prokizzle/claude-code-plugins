@@ -1,6 +1,6 @@
 # feeling-mindful-plugins
 
-A Claude Code plugin marketplace with **16 plugins** and **89 skills** for premium app development, marketing, legal docs, project management, and more.
+A Claude Code plugin marketplace with **15 plugins** and **75 skills** for premium app development, marketing, legal docs, project management, and more.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
 }
 ```
 
-Then restart Claude Code. All 16 plugins will appear in your plugin list.
+Then restart Claude Code. All 15 plugins will appear in your plugin list.
 
 ### Clone for Development
 
@@ -44,13 +44,13 @@ git submodule update --init --recursive
 | **premium-macos** | 1.1.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
 | **premium-watch** | 2.1.4 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
 | **premium-tvos** | 1.2.1 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
-| **premium-core** | 2.26.0 | 8 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs |
+| **premium-core** | 2.27.0 | 11 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs, beads issue tracking |
 
 ### Cross-Platform
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **ios-to-android-port** | 1.5.3 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates Linear issues |
+| **ios-to-android-port** | 1.5.3 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates beads epics and issues |
 
 ### Marketing & Growth
 
@@ -69,7 +69,6 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **linear-superpowers** | 2.2.0 | 17 | Linear integration — triage, work cycles, plan-to-issue conversion, sprints, search |
 | **jj-workflow** | 1.0.0 | 1 | jj (Jujutsu VCS) workflow — co-located with git, replaces staging/stash/rebase with simpler primitives |
 
 ## MCP Servers
@@ -136,7 +135,7 @@ Then restart Claude Code so the new env reaches the spawned MCP children.
 ### Plugin Types
 
 - **Orchestrator plugins** — Single master skill that walks through phases, invoking other skills/MCPs along the way (`premium-ios`, `premium-android`, `premium-web`, etc.)
-- **Skill collection plugins** — Multiple independent skills users invoke directly (`marketing-skills`, `linear-superpowers`)
+- **Skill collection plugins** — Multiple independent skills users invoke directly (`marketing-skills`, `rooks`)
 - **Tool plugins** — Skills + bundled MCP servers (`premium-core`, `premium-ios`)
 
 ### Cross-Plugin Dependencies
@@ -144,7 +143,7 @@ Then restart Claude Code so the new env reaches the spawned MCP children.
 The orchestrator plugins reference skills from other plugins in this marketplace:
 
 - `premium-ios` and `premium-android` invoke skills from `marketing-skills` (Phase 3.5 — growth CRO)
-- `ios-to-android-port` references `premium-android` in generated Linear issues
+- `ios-to-android-port` references `premium-android` in generated beads and uses `premium-core:beads-plan` to create them
 - `premium-core` provides shared reasoning, research, and audit skills to all premium plugins
 - `marketing-skills` skills reference each other (most read `product-marketing-context`)
 
@@ -278,14 +277,14 @@ matrix   + Tailwind    /premium-web astro
 /ios-to-android-port
 ```
 
-Plans the port without writing Android code — produces a Linear project with prioritized issues:
+Plans the port without writing Android code — produces a beads epic with prioritized, tiered child beads:
 
 ```
 Phase 1: Scan iOS codebase
 Phase 2: Identify shared backend (reusable vs must-migrate)
 Phase 3: Map features to Android-native patterns
 Phase 4: Generate 5-tier implementation plan
-Phase 5: Create Linear project + issues with blocking relationships
+Phase 5: Create beads epic + tier sub-epics + issues with blocking relationships (premium-core:beads-plan)
               │
               ▼
          Tier 1 references /premium-android full
@@ -333,7 +332,7 @@ Gathers unresolved issues from all sources, fixes them in priority order:
 ```
 Phase 1: Gather (Sentry Seer + Copilot + any review bot + CodeQL + humans + CI failures)
 Phase 2: Diagnose + fix (CRITICAL first, parallel subagents)
-Phase 3: Commit → push → resolve threads → create Linear issues for deferred items
+Phase 3: Commit → push → resolve threads → create beads for deferred items
 ```
 
 ### Structured Reasoning
@@ -367,7 +366,7 @@ Recall → Frame → Reason → Research/Find-Skills → Decide → Learn
                     │   marketing-skills    │  ← CRO, paywall, onboarding
                     └───────────────────────┘
 
-  ios-to-android-port ──references──▶ premium-android + marketing-skills + linear-superpowers
+  ios-to-android-port ──references──▶ premium-android + marketing-skills + premium-core (beads-plan)
 ```
 
 ## Setup Scripts

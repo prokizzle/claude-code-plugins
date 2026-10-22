@@ -136,8 +136,8 @@ Custom icon set: NOT found — @expo/vector-icons in the tab bar is an anti-slop
   fi
 fi
 
-# Linear issue for this branch. Only when the branch name encodes an issue ID, which every
-# branch created by linear-cycle Step 10a does. Negative path is local and costs no network.
+# Linear issue for this branch. Only when the branch name encodes a Linear issue ID (older
+# Linear-named branches; beads-cycle branches use bead ids and skip this). Negative path is local and costs no network.
 if command -v linear-cli >/dev/null 2>&1; then
   linear_ctx=$(linear-cli context --output json --compact --quiet 2>/dev/null || true)
   case "$linear_ctx" in

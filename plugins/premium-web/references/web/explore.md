@@ -14,7 +14,7 @@ Ask the user:
 
 ## Step 2: Brainstorm
 
-Invoke `linear-superpowers:brainstorming` to explore the idea space:
+Invoke `superpowers:brainstorming` to explore the idea space:
 - Alternative approaches to the same problem
 - Feature prioritization (must-have vs nice-to-have)
 - Technical risks and unknowns
