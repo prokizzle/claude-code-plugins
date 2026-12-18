@@ -136,7 +136,7 @@
       "name": "premium-web",
       "source": "./plugins/premium-web",
       "description": "Premium web orchestrator \u2014 explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.6",
+      "version": "2.4.7",
       "category": "web",
       "keywords": [
         "nextjs",

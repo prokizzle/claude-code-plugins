@@ -39,7 +39,7 @@ git submodule update --init --recursive
 | **premium-ios** | 4.7.3 | 2 | iOS 26+ orchestrator — Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry |
 | **premium-android** | 3.0.3 | 1 | Android orchestrator — Gradle, Orbit MVI + Hilt, Material 3, Lottie Compose, Play Billing 7+ |
 | **premium-mobile** | 1.0.3 | 1 | iOS + Android via Expo — research, init, configure, create, refactor, audit, paywall orchestration |
-| **premium-web** | 2.4.5 | 6 | Web orchestrator — Next.js, Astro, React Router, TanStack, API services, Tailwind UI + DaisyUI 5 |
+| **premium-web** | 2.4.7 | 6 | Web orchestrator — Next.js, Astro, React Router, TanStack, API services, Tailwind UI + DaisyUI 5 |
 | **premium-ipad** | 1.1.1 | 1 | iPadOS 26 — windowing, multitasking, menu bar, external display, pointer interaction |
 | **premium-macos** | 1.1.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
 | **premium-watch** | 2.1.4 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
