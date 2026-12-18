@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 15 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
+A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 14 plugins. Users add this as a marketplace in Claude Code settings to access all plugins.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ plugins/<name>/
 ### Plugin Types
 
 - **Orchestrator plugins** (premium-ios, premium-android, ios-to-android-port): Single master skill that walks through phases, invoking other skills/MCPs along the way. Reference docs are in `references/`.
-- **Skill collection plugins** (marketing-skills): Multiple independent skills users invoke directly.
+- **Skill collection plugins** (marketing-skills, rooks): Multiple independent skills users invoke directly.
 - **Tool plugins** (font-tools): Skills plus setup scripts or bundled MCP servers declared in `plugin.json` under `mcpServers`.
 
 ### Submodules

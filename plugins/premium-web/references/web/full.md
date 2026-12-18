@@ -320,7 +320,7 @@ Launch Readiness for {Product Name}
   CI/CD:          □ Preview deployments per PR, staging environment
   Copy:           □ All copy humanized, no AI-isms
   Assets:         □ Custom icons, illustrations, OG images
-  Legal:          □ Privacy policy, terms of service
+  Legal:          □ Privacy policy, terms of service (reviewed by a lawyer)
   Marketing:      □ Launch strategy defined, channels prepared
 
 All checks passing? Ship it.

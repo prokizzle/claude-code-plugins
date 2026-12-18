@@ -1,6 +1,6 @@
 # feeling-mindful-plugins
 
-A Claude Code plugin marketplace with **15 plugins** and **75 skills** for premium app development, marketing, legal docs, project management, and more.
+A Claude Code plugin marketplace with **14 plugins** and **72 skills** for premium app development, marketing, project management, and more.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
 }
 ```
 
-Then restart Claude Code. All 15 plugins will appear in your plugin list.
+Then restart Claude Code. All 14 plugins will appear in your plugin list.
 
 ### Clone for Development
 
