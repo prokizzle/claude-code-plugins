@@ -12,7 +12,7 @@ Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
 {
   "plugins": {
     "marketplaces": [
-      "https://github.com/feeling-mindful/feeling-mindful-plugins"
+      "https://github.com/prokizzle/feeling-mindful-plugins"
     ]
   }
 }
@@ -23,7 +23,7 @@ Then restart Claude Code. All 14 plugins will appear in your plugin list.
 ### Clone for Development
 
 ```bash
-git clone --recurse-submodules git@github.com:feeling-mindful/feeling-mindful-plugins.git
+git clone --recurse-submodules git@github.com:prokizzle/feeling-mindful-plugins.git
 cd feeling-mindful-plugins
 
 # If already cloned without submodules:
@@ -153,7 +153,7 @@ The orchestrator plugins reference skills from other plugins in this marketplace
 |------|----------|-------|
 | `plugins/marketing-skills/upstream` | `coreyhaines31/marketingskills` | Skills symlinked from here |
 | `plugins/marketing-skills/skills/humanizer/upstream` | `blader/humanizer` | Humanizer skill content |
-| `packages/knowledge-graph` | `feeling-mindful/knowledge-graph` | First-party; bumped by moving the submodule pointer |
+| `packages/knowledge-graph` | `prokizzle/knowledge-graph` | Maintained fork of `obra/knowledge-graph`; bumped by moving the submodule pointer |
 
 ## Contributing
 
@@ -385,13 +385,15 @@ plugins/premium-web/setup.sh
 
 ## Third-Party
 
-This marketplace pulls in work by other authors as git submodules. Their code is not copied into this repo and stays under its own license.
+This marketplace uses work by other authors. Some of it is linked as git submodules, and some is copied or adapted in this repo. All of it stays under its own license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full notices.
 
-| Source | Author | License | Used by |
-|--------|--------|---------|---------|
-| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Corey Haines | MIT | `marketing-skills` (most skills are symlinked from it) |
-| [blader/humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | `marketing-skills` humanizer skill |
+| Source | Author | License | How it is included | Used by |
+|--------|--------|---------|--------------------|---------|
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Corey Haines | MIT | Submodule | `marketing-skills` (most skills are symlinked from it) |
+| [blader/humanizer](https://github.com/blader/humanizer) | Siqi Chen | MIT | Submodule | `marketing-skills` humanizer skill |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Next Level Builder | MIT | Copied and modified | `premium-web` design search script and data |
+| [imbhargav5/rooks](https://github.com/imbhargav5/rooks) | Bhargav Ponnapalli | MIT | Adapted | `rooks` hook references |
 
 ## License
 
-MIT, for the code written in this repo. Third-party submodules keep their own licenses.
+MIT, for the code written in this repo. Third-party work keeps its own licenses.

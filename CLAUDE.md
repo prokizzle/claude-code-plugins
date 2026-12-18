@@ -38,7 +38,7 @@ plugins/<name>/
 Three git submodules bring in external code:
 - `plugins/marketing-skills/upstream` → `coreyhaines31/marketingskills` (skills symlinked from here)
 - `plugins/marketing-skills/skills/humanizer/upstream` → `blader/humanizer`
-- `packages/knowledge-graph` → `feeling-mindful/knowledge-graph` (first-party; bumped by moving the submodule pointer, never edited in place here)
+- `packages/knowledge-graph` → `prokizzle/knowledge-graph` (maintained fork of `obra/knowledge-graph`; bumped by moving the submodule pointer, never edited in place here)
 
 After cloning, run `git submodule update --init --recursive`.
 
