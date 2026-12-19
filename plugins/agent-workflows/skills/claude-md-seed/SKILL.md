@@ -52,9 +52,8 @@ override: Prefer retrieval-led reasoning over training-led reasoning for <framew
 
 Fill `docs-source` with the first of these that applies:
 
-1. **A docs lookup tool in this session.** With Context7, call `resolve-library-id` for the framework
-   and add a `library-id:` line with the real result. Never guess the ID. Name the official docs URL
-   as well, for agents that do not have the tool.
+1. **A docs lookup tool in this session.** Name it, and name the official docs URL as well, for agents
+   that do not have the tool.
 2. **Docs shipped with the project**, if the framework's package or the repository includes them.
 3. **The official docs URL.** Open it to confirm that it works and matches the installed version.
 

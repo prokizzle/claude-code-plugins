@@ -61,8 +61,8 @@ bd update <id> --remove-label triage --add-label wontfix --actor "<me>" --json
 bd close <id> -r "Won't fix: <reason>" --actor "<me>" --json
 ```
 
-Sentry-backed, with a separate yes and the Sentry MCP server: `update_issue` with `status: "ignored"`,
-`ignoreMode: "untilEscalating"` (`references/beads/sentry-intake.md` section 6).
+Sentry-backed, with a separate yes: `sentry issue archive <org>/<SHORTID> --until escalating`
+(`references/beads/sentry-intake.md` section 6).
 Linear-backed: local only. Tell the user the Linear issue is still open there.
 
 ### Duplicate

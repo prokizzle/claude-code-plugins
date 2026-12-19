@@ -118,7 +118,7 @@ Skills then carry the plugin's name, for example `/agent-workflows:pr-fix-all`.
 
 ### Requirements
 
-The pull request skills need the [GitHub CLI](https://cli.github.com), signed in. The beads skills need `bd`. `jj-workflow` needs `jj`.
+The pull request skills need the [GitHub CLI](https://cli.github.com), signed in. The beads skills need `bd`; importing from Sentry also needs the [Sentry CLI](https://cli.sentry.dev). `jj-workflow` needs `jj`.
 
 ## Optional: reasoning that lasts between sessions
 
@@ -127,6 +127,8 @@ The pull request skills need the [GitHub CLI](https://cli.github.com), signed in
 ```bash
 claude mcp add thinking-graph -- npx -y @feelingmindful/thinking-graph
 ```
+
+With [`knowledge-graph`](https://github.com/prokizzle/knowledge-graph), my fork of obra/knowledge-graph, it can also search an Obsidian vault by meaning and keyword. These are the only MCP servers the skills refer to, and both are optional.
 
 ## Coming from the old plugins?
 

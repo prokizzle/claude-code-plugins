@@ -103,7 +103,7 @@ Merged PR found in Step 2 with an open bead: same close, reason `PR #<n> merged`
 
 | Bead source | Follow-up |
 |---|---|
-| `external_ref` starts with `sentry-` | Rely on `Fixes <SHORTID>`. If the user wants it now: Sentry `update_issue` per `sentry-intake.md` section 6. |
+| `external_ref` starts with `sentry-` | Rely on `Fixes <SHORTID>`. If the user wants it now: `sentry issue resolve` per `sentry-intake.md` section 6. |
 | `external_ref` is a Linear URL | Nothing. Linear is one-way (`linear-import.md` section 8). Mention the drift to the user. |
 | Local only | Nothing |
 
