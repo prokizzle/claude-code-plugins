@@ -1,7 +1,8 @@
 {
   "name": "@feelingmindful/thinking-graph",
   "version": "1.21.1",
-  "description": "Persistent graph-based MCP thinking server for the feeling-mindful plugin marketplace",
+  "license": "MIT",
+  "description": "Persistent, graph-based reasoning memory for coding agents, served over MCP",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
