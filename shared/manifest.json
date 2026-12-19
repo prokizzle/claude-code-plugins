@@ -1,0 +1,101 @@
+{
+  "beads/setup.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/epics.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/cycle-planning.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/linear-import.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/sentry-intake.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/pr-and-close.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "beads/conventions.md": [
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage"
+  ],
+  "codebase-search.md": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/beads-cycle",
+    "plugins/agent-workflows/skills/beads-plan",
+    "plugins/agent-workflows/skills/beads-triage",
+    "plugins/agent-workflows/skills/reasoning",
+    "plugins/anti-slop/skills/makeover"
+  ],
+  "gh-json-output.md": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
+  "pr-branch.sh": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
+  "bot-review-dismissal.md": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
+  "merge-gate.md": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
+  "anti-ai-detection-rules.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "design-principles.md": [
+    "plugins/anti-slop/skills/design",
+    "plugins/anti-slop/skills/makeover"
+  ],
+  "platforms/ios.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/ipados.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/macos.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/watchos.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/tvos.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/android.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/expo.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ],
+  "platforms/web.md": [
+    "plugins/anti-slop/skills/makeover",
+    "plugins/anti-slop/skills/audit"
+  ]
+}

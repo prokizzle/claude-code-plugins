@@ -11,7 +11,7 @@
 import { readFileSync } from 'fs';
 import { validateSkillFrontmatter } from './lib/skill-frontmatter.mjs';
 
-const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const input = JSON.parse(readFileSync(0, 'utf-8'));
 const toolInput = input.tool_input;
 
 if (!(toolInput?.file_path || '').endsWith('SKILL.md')) process.exit(0);

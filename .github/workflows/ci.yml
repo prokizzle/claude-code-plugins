@@ -40,10 +40,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          # No submodules on purpose. `plugins/*/upstream` are other people's repositories
-          # and the validator skips them; fetching them would cost minutes and add nothing
-          # this repo can act on.
-          submodules: false
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
@@ -59,3 +56,10 @@ jobs:
 
       - name: Validate skills and plugin manifests
         run: node scripts/validate-skills.mjs
+
+      # Installers for agents other than Claude Code copy only the skill's own folder.
+      - name: Check that every skill is self-contained
+        run: node scripts/check-skills.mjs
+
+      - name: Check that shared copies match their source
+        run: node scripts/sync-shared.mjs --check

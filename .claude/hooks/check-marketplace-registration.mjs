@@ -11,7 +11,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname, basename } from 'path';
 
-const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const input = JSON.parse(readFileSync(0, 'utf-8'));
 const toolName = input.tool_name;
 const toolInput = input.tool_input;
 

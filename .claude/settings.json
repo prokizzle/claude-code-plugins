@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/jj-guard.mjs"
+            "command": "node plugins/agent-workflows/skills/jj-workflow/scripts/jj-guard.mjs"
           }
         ]
       }
@@ -30,7 +30,7 @@
           },
           {
             "type": "command",
-            "command": "node .claude/hooks/validate-reference-paths.mjs"
+            "command": "node .claude/hooks/check-self-contained.mjs"
           },
           {
             "type": "command",
