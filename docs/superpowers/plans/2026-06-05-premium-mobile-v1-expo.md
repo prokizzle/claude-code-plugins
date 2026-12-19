@@ -82,7 +82,6 @@ mkdir -p plugins/premium-mobile/.claude-plugin
       "command": "uvx",
       "args": ["bedrock-image-mcp-server@latest"],
       "env": {
-        "AWS_PROFILE": "premium-ios",
         "AWS_REGION": "us-east-1",
         "FASTMCP_LOG_LEVEL": "ERROR"
       }
@@ -91,7 +90,6 @@ mkdir -p plugins/premium-mobile/.claude-plugin
       "command": "uvx",
       "args": ["awslabs.iam-mcp-server@latest"],
       "env": {
-        "AWS_PROFILE": "premium-ios",
         "AWS_REGION": "us-east-1",
         "FASTMCP_LOG_LEVEL": "ERROR"
       }
