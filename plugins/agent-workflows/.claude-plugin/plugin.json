@@ -1,0 +1,21 @@
+{
+  "name": "agent-workflows",
+  "description": "Skills and orchestrators for agent-driven development: fix and babysit pull requests, reason through decisions, reach full coverage, and run issue cycles with beads.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
+  },
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
+  "keywords": [
+    "skills",
+    "orchestration",
+    "pull-requests",
+    "code-review",
+    "reasoning",
+    "beads",
+    "coverage"
+  ],
+  "license": "MIT"
+}

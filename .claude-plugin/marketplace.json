@@ -1,287 +1,42 @@
 {
-  "name": "feeling-mindful-plugins",
+  "name": "prokizzle-skills",
   "owner": {
     "name": "Nick Prokesch"
   },
   "metadata": {
-    "description": "Claude Code plugins by Nick Prokesch \u2014 premium iOS/Android/web/watchOS development, marketing/CRO, font tools, and project management",
-    "version": "5.0.0"
+    "description": "Agent skills and orchestrators by Nick Prokesch",
+    "version": "6.0.0"
   },
   "plugins": [
     {
-      "name": "font-tools",
-      "source": "./plugins/font-tools",
-      "description": "Download and manage Google Fonts for iOS and web projects",
-      "version": "1.2.0",
-      "category": "design",
+      "name": "agent-workflows",
+      "source": "./plugins/agent-workflows",
+      "description": "Skills and orchestrators for agent-driven development: fix and babysit pull requests, reason through decisions, reach full coverage, and run issue cycles with beads.",
+      "version": "1.0.0",
+      "category": "development",
       "keywords": [
-        "fonts",
-        "google-fonts",
-        "typography",
-        "ios",
-        "woff2",
-        "ttf"
-      ]
-    },
-    {
-      "name": "premium-core",
-      "source": "./plugins/premium-core",
-      "description": "Premium core \u2014 anti-AI quality makeover, thinking-graph, context7, better-icons, vibe-check, knowledge-graph MCP servers. Shared reasoning, research, growth CRO, humanize, audit, full-stack orchestration, and SourceKit-LSP setup workflows, and beads issue tracking (cycle, triage, plan).",
-      "version": "2.28.0",
-      "category": "premium",
-      "keywords": [
-        "anti-ai",
-        "makeover",
+        "skills",
+        "orchestration",
+        "pull-requests",
+        "code-review",
         "reasoning",
-        "research",
-        "parallel-cli",
-        "growth",
-        "cro",
-        "audit",
-        "shared",
-        "thinking-graph",
-        "context7",
-        "better-icons",
-        "vibe-check",
-        "factory-droids",
-        "screenshots",
         "beads",
-        "issue-tracking",
-        "sentry",
-        "linear-import"
+        "coverage"
       ]
     },
     {
-      "name": "premium-ios",
-      "source": "./plugins/premium-ios",
-      "description": "Premium iOS 26+ app skills \u2014 research, init, configure, refactor, create, audit, paywall orchestrator, full orchestrator. Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, ASC subscription API, App Intents, Sentry, Axiom, Bedrock Image + IAM MCP servers",
-      "version": "4.7.4",
-      "category": "ios",
-      "keywords": [
-        "ios",
-        "ios26",
-        "premium",
-        "design-system",
-        "liquid-glass",
-        "tuist",
-        "mvi",
-        "storekit",
-        "swiftui",
-        "swiftdata",
-        "app-intents",
-        "sentry",
-        "axiom",
-        "bedrock-image",
-        "research",
-        "refactor",
-        "audit"
-      ]
-    },
-    {
-      "name": "premium-android",
-      "source": "./plugins/premium-android",
-      "description": "Premium Android app skills \u2014 research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3, Lottie Compose, Play Billing 7+, Google Play Console API, Bedrock assets",
-      "version": "3.0.4",
-      "category": "android",
-      "keywords": [
-        "android",
-        "premium",
-        "design-system",
-        "gradle",
-        "tuist",
-        "mvi",
-        "orbit",
-        "hilt",
-        "compose",
-        "research",
-        "refactor",
-        "audit"
-      ]
-    },
-    {
-      "name": "marketing-skills",
-      "source": "./plugins/marketing-skills",
-      "description": "Mobile app growth and conversion optimization: onboarding CRO, paywall design, pricing strategy, churn prevention, referral programs, A/B testing, marketing psychology, and humanizer",
-      "version": "1.4.4",
-      "category": "marketing",
-      "keywords": [
-        "marketing",
-        "cro",
-        "onboarding",
-        "paywall",
-        "pricing",
-        "churn",
-        "referral",
-        "humanizer"
-      ]
-    },
-    {
-      "name": "ios-to-android-port",
-      "source": "./plugins/ios-to-android-port",
-      "description": "Plan an iOS-to-Android port: scans iOS codebase, maps features to Android-native patterns, identifies reusable backend, and creates beads epics and issues",
-      "version": "1.6.1",
-      "category": "planning",
-      "keywords": [
-        "ios",
-        "android",
-        "port",
-        "migration",
-        "planning",
-        "linear",
-        "cross-platform"
-      ]
-    },
-    {
-      "name": "premium-web",
-      "source": "./plugins/premium-web",
-      "description": "Premium web orchestrator \u2014 explore ideas, pick frameworks, generate codebases with Tailwind UI + DaisyUI 5. Routes to Next.js, Astro, and API sub-skills.",
-      "version": "2.4.8",
-      "category": "web",
-      "keywords": [
-        "nextjs",
-        "astro",
-        "api",
-        "premium",
-        "daisyui",
-        "framer-motion",
-        "vercel",
-        "notifications",
-        "webhooks"
-      ]
-    },
-    {
-      "name": "premium-ipad",
-      "source": "./plugins/premium-ipad",
-      "description": "iPad-specific companion to premium-ios \u2014 iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction. Full orchestrator with create, refactor, humanize, audit.",
-      "version": "1.1.2",
-      "category": "ipad",
-      "keywords": [
-        "ipad",
-        "ipados26",
-        "windowing",
-        "multitasking",
-        "stage-manager",
-        "menu-bar",
-        "external-display",
-        "pointer",
-        "liquid-glass"
-      ]
-    },
-    {
-      "name": "premium-watch",
-      "source": "./plugins/premium-watch",
-      "description": "watchOS design patterns and best practices across 8 app categories \u2014 glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, watchOS 26",
-      "version": "2.1.5",
-      "category": "watchos",
-      "keywords": [
-        "watchos",
-        "apple-watch",
-        "wearable",
-        "swiftui",
-        "complications",
-        "widgetkit",
-        "haptics",
-        "digital-crown",
-        "glanceability",
-        "fitness",
-        "health",
-        "smart-stack",
-        "live-activities"
-      ]
-    },
-    {
-      "name": "premium-tvos",
-      "source": "./plugins/premium-tvos",
-      "description": "Premium tvOS 26 app skills \u2014 focus engine, Siri Remote, 10-foot UI, Top Shelf, horizontal shelves, Liquid Glass. Full orchestrator with growth, humanize, screenshots, audit.",
-      "version": "1.2.2",
-      "category": "tvos",
-      "keywords": [
-        "tvos",
-        "apple-tv",
-        "focus-engine",
-        "siri-remote",
-        "top-shelf",
-        "10-foot-ui",
-        "swiftui",
-        "liquid-glass"
-      ]
-    },
-    {
-      "name": "premium-macos",
-      "source": "./plugins/premium-macos",
-      "description": "Premium macOS Tahoe app skills \u2014 AppKit + SwiftUI, Liquid Glass, window management, menu bar, distribution (App Store + direct). Full orchestrator with growth, humanize, screenshots, audit.",
-      "version": "1.1.2",
-      "category": "macos",
-      "keywords": [
-        "macos",
-        "tahoe",
-        "appkit",
-        "swiftui",
-        "liquid-glass",
-        "menu-bar",
-        "nswindow",
-        "notarization",
-        "sparkle"
-      ]
-    },
-    {
-      "name": "rooks",
-      "source": "./plugins/rooks",
-      "description": "Comprehensive skills for the Rooks React hooks library \u2014 intercepts custom hook writing and routes to the right Rooks hook",
+      "name": "anti-slop",
+      "source": "./plugins/anti-slop",
+      "description": "Skills that find and remove AI-generated tells from code, interfaces and writing, with rules for web, Apple and Android platforms.",
       "version": "1.0.0",
-      "category": "web",
+      "category": "development",
       "keywords": [
-        "react",
-        "hooks",
-        "rooks",
-        "debounce",
-        "state",
-        "events",
-        "performance"
-      ]
-    },
-    {
-      "name": "jj-workflow",
-      "source": "./plugins/jj-workflow",
-      "description": "jj (Jujutsu VCS) workflow for AI-coded projects \u2014 co-locates with git, eliminates index.lock contention, automatic rebasing, first-class conflicts, guard hook for git write interception",
-      "version": "1.0.0",
-      "category": "workflow",
-      "keywords": [
-        "jj",
-        "jujutsu",
-        "git",
-        "version-control",
-        "ai-workflow",
-        "co-location",
-        "rebasing",
-        "conflicts"
-      ]
-    },
-    {
-      "name": "premium-mobile",
-      "source": "./plugins/premium-mobile",
-      "description": "Premium mobile app skills for iOS + Android via Expo: Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui (Liquid Glass + Material 3), Unistyles, Zustand, Expo Modules API. Greenfield + brownfield orchestrator.",
-      "version": "1.0.4",
-      "category": "premium",
-      "keywords": [
-        "expo",
-        "react-native",
-        "ios",
-        "android",
-        "mobile",
-        "cross-platform",
-        "eas",
-        "revenuecat",
-        "expo-router",
-        "unistyles",
-        "liquid-glass",
-        "brownfield",
-        "greenfield",
-        "paywall",
-        "subscriptions",
+        "skills",
+        "anti-slop",
+        "design",
         "audit",
-        "design-system",
-        "expo-modules"
+        "writing",
+        "code-quality"
       ]
     }
   ]
