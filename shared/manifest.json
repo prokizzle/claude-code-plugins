@@ -46,6 +46,10 @@
     "plugins/agent-workflows/skills/pr-fix-all",
     "plugins/agent-workflows/skills/babysit-prs"
   ],
+  "pr-branch.sh": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
   "bot-review-dismissal.md": [
     "plugins/agent-workflows/skills/pr-fix-all",
     "plugins/agent-workflows/skills/babysit-prs"

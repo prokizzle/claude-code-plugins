@@ -1,6 +1,6 @@
 # Merge Gate
 
-Run every check below before you call a PR merge-ready or arm auto-merge. Each one must return `0`.
+Run every check below before you call a PR merge-ready or run `gh pr merge`, with or without `--auto`. Each one must return `0`.
 An empty result or an error is not `0`: the check did not run.
 
 ## 1. Unresolved review threads
@@ -27,7 +27,7 @@ query($owner: String!, $name: String!, $number: Int!) {
 ```
 
 Not 0: drop `| length` to see what is still open. Resolve each one with
-`npx agent-reviews@1 --pr NUMBER --reply <databaseId> "<what was done>" --resolve`, or pass the thread's
+`GH_REPO=OWNER/REPO npx agent-reviews@1 --pr NUMBER --reply <databaseId> "<what was done>" --resolve`, or pass the thread's
 `id` to the `resolveReviewThread` mutation.
 
 **PR-level comments are not in this list, and that is correct.** A bot may leave a comment on the PR
@@ -47,15 +47,17 @@ on the base branch, GitHub auto-merge merges over a human's block.
 
 ```bash
 OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/NUMBER/reviews?per_page=100" \
-  --jq '[.[] | select((.user.login | test("\\[bot\\]$")) | not)
+REVIEWS=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh api --paginate "repos/$OWNER_REPO/pulls/NUMBER/reviews?per_page=100") &&
+  jq -s 'add | [.[] | select((.user.login | test("\\[bot\\]$")) | not)
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
          | group_by(.user.login) | map(last)
-         | map(select(.state == "CHANGES_REQUESTED")) | length'
+         | map(select(.state == "CHANGES_REQUESTED")) | length' <<<"$REVIEWS"
 ```
+
+Read every page: GitHub returns the oldest reviews first, so the newest vote is on the last one.
 
 Group first, then take each reviewer's latest: an `APPROVED` supersedes their earlier block, a
 `COMMENTED` does not. Filtering to `CHANGES_REQUESTED` before grouping counts stale blocks.
 
-Not 0: the PR is blocked until that person reviews again. Never dismiss the review, never arm
+Not 0: the PR is blocked until that person reviews again. Never dismiss the review, never merge or arm
 auto-merge over it, and do not loop on it. Report it.

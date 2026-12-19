@@ -4,7 +4,7 @@ The agent ships with the `agent-workflows` Claude Code plugin. When it is not in
 general-purpose subagent per file with the same inputs and the rules below. Without subagents, work
 through the files one at a time yourself under the same rules.
 
-Inputs per file: source path, uncovered line ranges, current coverage %, threshold %.
+Inputs per file: the PR's worktree (work only in that folder), source path, uncovered line ranges, current coverage %, threshold %.
 
 1. Read the source and its existing test file. No test file: match the conventions of sibling tests.
 2. Write the minimum tests that execute the uncovered lines, one per logical branch or case, with

@@ -10,4 +10,11 @@
 
 **If none of the rules apply** (real semantic conflict): mark PR `blocked: semantic merge conflict in <file>` and continue to the next PR. Do NOT guess.
 
-After resolution (jj): `jj new <branch>`, edit the conflicted files, `jj squash`, then `jj git push --bookmark <branch>`. After resolution (git): `git add <files> && git rebase --continue && git push --force-with-lease`.
+All of this happens in the worktree that `start` printed, never in the user's checkout. `$PRB` is `references/pr-branch.sh`, see Step 1:
+
+```bash
+cd "/the/printed/path" && git diff --name-only --diff-filter=U   # the conflicted files
+cd "/the/printed/path" && git add <files> && GIT_EDITOR=true git rebase --continue && bash "$PRB" push <number>
+```
+
+If `rebase` said `git merge --continue`, because the PR contains merge commits, run that instead of `git rebase --continue`.

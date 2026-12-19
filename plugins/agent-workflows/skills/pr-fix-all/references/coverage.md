@@ -8,6 +8,7 @@ For each file in the Coverage Plan, dispatch the **`coverage-test-writer`** agen
 Task: Close coverage gap for <file>
 
 Context:
+- Worktree: <path that start printed>. Work only in that folder.
 - File: <path>
 - Uncovered new lines: <line ranges from the Coverage Plan>
 - Current coverage: <actual>% (the percentage read in the Coverage Plan)
@@ -26,16 +27,16 @@ The agent will write minimum tests for those uncovered lines and may refactor th
 # Swift: xcodebuild test ... (check coverage report)
 ```
 
-Compare the resulting percentage against the threshold recorded in the Coverage Plan. After pushing, confirm the CI coverage check itself flipped green:
+Compare the resulting percentage against the threshold recorded in the Coverage Plan. Do not push for this. After the push in § 3.2, confirm the CI coverage check itself flipped green:
 
 ```bash
 NO_COLOR=1 CLICOLOR_FORCE=0 gh pr checks $PR_NUM --json name,bucket --jq '.[] | select(.name | test("cov"; "i"))'
 ```
 
-If the coverage check is still failing after the first round of tests:
+If the local result is still below the threshold after the first round of tests:
 1. Re-run the coverage tool to see the remaining uncovered lines
 2. Write additional targeted tests for those lines
-3. Repeat until the check passes — no size limit. Auto-write coverage tests to whatever extent is needed to close the gap.
+3. Repeat until it is reached — no size limit. Auto-write coverage tests to whatever extent is needed to close the gap.
 
 **Coverage tests and supporting refactors are auto-written.** Do NOT ask the user before writing tests OR refactoring source for testability when the Coverage Plan needs it. Dispatch coverage-test-writer per file and let it run. The agent's own boundaries (no behavior changes, refactor blast-radius cap, no test renaming) are the only checks — gap size is not a stopping condition.
 

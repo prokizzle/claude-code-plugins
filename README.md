@@ -26,13 +26,13 @@ It collects review comments from people and bots, failed checks, deploy failures
 Use babysit-prs
 ```
 
-One sweep visits each open pull request once: it rebases stale branches, resolves clear conflicts, handles bot comments, fixes failing checks, and turns on auto-merge when the pull request is green. It does not ask questions. Anything it cannot finish is reported as blocked, with the reason. In Claude Code, repeat it on a schedule:
+One sweep visits each open pull request once: it rebases stale branches, resolves clear conflicts, handles bot comments, fixes failing checks, and, when the pull request is green, merges it if GitHub already allows that, or else turns on auto-merge. It does not ask questions. Anything it cannot finish is reported as blocked, with the reason. In Claude Code, repeat it on a schedule:
 
 ```text
 /loop 15m /agent-workflows:babysit
 ```
 
-> `babysit-prs` pushes to branches and enables auto-merge without asking. Read the skill before you run it on a repository you share.
+> `babysit-prs` force-pushes pull request branches and merges pull requests without asking. It does not merge into another open pull request's branch. It does not merge while a person's comment asks to wait. A pull request from a fork, or from an author without write access, first needs an approval from someone with write access. Read the skill before you run it on a repository you share.
 
 ### `reasoning`: work through a problem before acting
 

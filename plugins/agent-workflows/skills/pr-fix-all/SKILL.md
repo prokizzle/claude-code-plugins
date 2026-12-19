@@ -53,15 +53,16 @@ echo "head branch: ${HEAD_BRANCH:-NONE}"
 
 # Never run this with an empty name: `--head ""` is no filter at all and lists every open PR.
 [ -n "$HEAD_BRANCH" ] && NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --head "$HEAD_BRANCH" --state open \
-  --json number,title,headRefName,headRepositoryOwner
+  --json number,title,headRefName,isCrossRepository,headRepositoryOwner
 ```
 
-**Stop when the PR is not certain**: no branch name, more than one name, no open PR, or more than one open PR
-(a fork can use the same branch name). Say which it was, and ask for a PR number or for a PR to be created.
-Never pick one from the list.
+**Stop when the PR is not certain**: no branch name, more than one name, no open PR, more than one open PR, or one
+from a fork whose owner is not `gh api user --jq .login` (`--head` matches names only, and a stranger's fork can use
+the same name). Say which it was, and ask for a PR number or for a PR to be created. Never pick one from the list.
 
 Then read the PR and **show the user its number, title, head branch and base branch before any write**: before
-any push, comment, review request, dismissal or thread resolution.
+any push, comment, review request, dismissal or thread resolution. In a jj repository without a `.git` folder, put
+`GIT_DIR=$(jj git root)` in front of `gh` until `start` has printed the worktree.
 
 ```bash
 NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view "$PR_NUM" \
@@ -69,15 +70,31 @@ NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view "$PR_NUM" \
 ```
 
 - `state` is not `OPEN`: stop and say so.
-- The PR's head branch is not checked out (possible when a number was given): check it out with
-  `gh pr checkout "$PR_NUM"`. If there are uncommitted changes, stop and ask first.
+- Otherwise make a temporary git worktree for the PR with `references/pr-branch.sh`, in git and in jj repositories alike:
 
-Keep the number, `headRefName` (`HEAD_BRANCH`) and `baseRefName` (`BASE_BRANCH`). Later steps use `$PR_NUM`,
-`$HEAD_BRANCH` and `$BASE_BRANCH`, but shell variables do not persist between an agent's Bash calls: set them
-again at the top of each call. An empty `$PR_NUM` must never reach a `gh` command.
+```bash
+PRB="<this skill's folder>/references/pr-branch.sh"   # run from the repo
+bash "$PRB" start "$PR_NUM"
+```
 
-In a jj repository, use the commands in `references/jj-repositories.md` wherever a step checks out, rebases,
-commits or pushes with git.
+> **AFTER `start`, RUN EVERY COMMAND INSIDE THE WORKTREE IT PRINTS.** Begin each Bash call with
+> `cd "/the/printed/path" &&`, written out in full. Use absolute paths below it for every file you read or edit, and
+> give it to every subagent with "work only in this folder". Anything else edits the user's own files. Dependencies
+> and ignored files such as `.env` are not there: install what a command needs.
+
+**`local commits not on the PR` is not `none`**: show the user the list and ask: push them to the PR too, or leave them
+out? `not checked` names a branch that may belong to the PR: ask the user to look at it. Leave out: do nothing. Push: `git cherry-pick <commits, oldest first>` in the worktree. A line marked `merge commit` cannot be cherry-picked like that: the user either leaves it out, or pushes their branch first, and then you run `leave` and `start` again. Never include them unasked. Uncommitted edits in the user's checkout are never included; say so if there are any.
+
+**`start` prints `cannot push to this fork`**: tell the user before any fix, and ask whether to stop. The fixes could
+only stay in the worktree; the PR's author has to allow edits by maintainers.
+
+The script refuses to push to anything except the PR's head branch, or to a base, default or protected branch. On
+`STOP: <reason>`, tell the user the reason and ask. If the PR `already has a worktree`, another session may be using it:
+do not work in it or remove it unless the user says that none is. Never run `git push`, `jj git push` or `gh pr checkout` instead.
+
+Keep the number, the head branch, the base branch with its commit (`BASE_SHA`) and the repository (`OWNER_REPO`). Shell
+variables do not persist between an agent's Bash calls: set those you use, and `$PRB`, again at the top of each call.
+An empty `$PR_NUM` must never reach a `gh` command.
 
 Steps 1.2-1.6 — the gh/jq/GraphQL recipes for fetching bot reviews, Copilot suggestions, CodeQL alerts, human reviews, the coverage gap, failed checks and failed deploys: read `references/gathering.md`. Run them in order, then continue at 1.7.
 
@@ -134,7 +151,7 @@ A bot review is **stale** when its submission timestamp predates the head commit
 
 ### 1.10 Present and Confirm
 
-Show the PR title, its head branch and the unified table to the user. Ask:
+Show the PR title, its head branch and the unified table to the user. Ask (on cancel, run `bash "$PRB" leave "$PR_NUM"` and end):
 
 > Found **N** unresolved issues (V check/deploy failures, W CodeQL, Y bot review, Z Copilot, A human).
 >
@@ -147,7 +164,7 @@ Show the PR title, its head branch and the unified table to the user. Ask:
 
 Before diagnosing or fixing any review issues, ensure the branch is up to date with the PR's base branch. Stale branches cause false CI failures and merge conflicts that waste fix effort.
 
-Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the base branch, the conflict auto-resolve rules, and force-pushing: read `references/conflicts.md`.
+Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the base branch, the conflict rules, and when the result may be pushed: read `references/conflicts.md`. The rebase stays in the worktree until § 3.2.
 
 ## Phase 2: Diagnose and Fix
 
@@ -202,6 +219,7 @@ Use the **`dispatching-parallel-agents`** pattern (superpowers) when fixes are i
 For each task (in severity order, CRITICAL first):
 
 1. **Dispatch implementer subagent** with:
+   - The worktree path, and that all work happens in that folder: no other checkout, no new worktree
    - The specific issue details (file, line, description)
    - The root-cause diagnosis from 2.1
    - The fix instruction (agent prompt / suggestion / description)
@@ -246,23 +264,13 @@ If multiple issues touch the same file or same pattern:
 
 ### 2.6 Run Build/Test
 
-After all fixes applied:
-
-```bash
-# Detect project type and run appropriate checks
-# TypeScript: npm test / npx tsc --noEmit
-# Swift: tuist build / swift build
-# Python: pytest
-# Go: go test ./...
-```
-
-If tests fail, apply `reasoning` (diagnose mode) to the failure before continuing.
+After all fixes are applied, run the project's own type check, build and tests in the worktree (`npx tsc --noEmit` and `npm test`, `swift build`, `pytest`, `go test ./...`). If tests fail, apply `reasoning` (diagnose mode) to the failure before continuing.
 
 ### 2.7 Execute Coverage Plan (if coverage gate is failing)
 
 **Only run if** a Coverage Plan was built in § 1.4.2 (in `references/gathering.md`).
 
-Dispatch the **`coverage-test-writer`** agent in parallel, one per file in the plan, then repeat until the coverage check passes. Read `references/coverage.md` for the task text, the verification loop, and what to do when the agent is not installed.
+Dispatch the **`coverage-test-writer`** agent in parallel, one per file in the plan, then repeat until the local coverage run reaches the threshold. Read `references/coverage.md` for the task text, the verification loop, and what to do when the agent is not installed.
 
 **Coverage tests and supporting refactors are auto-written.** Do NOT ask the user before writing tests OR refactoring source for testability. Gap size is not a stopping condition.
 
@@ -271,13 +279,22 @@ Dispatch the **`coverage-test-writer`** agent in parallel, one per file in the p
 ### 3.1 Single Consolidated Commit
 
 ```bash
+cd "/the/printed/path"
 git add <all-changed-files>
 git commit -m "fix: resolve PR review comments and CI/deploy failures"
 ```
 
 ### 3.2 Push
 
-Ask user: "Push changes?" If yes: `git push`
+Nothing is pushed before this question, not even a rebase, unless the user already said yes to a push in this run.
+Ask user: "Push changes?" and name the target: the repository and branch that `start` printed. Say if the branch was rebased (a force-push).
+
+- **Yes**: `bash "$PRB" push "$PR_NUM"`. Go on only when it prints `pushed <sha>` (or `nothing to push`, when no
+  issue needed a code change), and use that sha in every reply. Tell the user to update their local branch: `git pull --rebase`, or `jj git fetch`.
+- **No**, or the push stopped: keep the worktree, report its path and commit, and end here. Do not reply, resolve,
+  dismiss or comment: the fixes are not on GitHub. A later yes needs only the same `push` command.
+
+In every case, also after a `STOP`: if any output said auto-merge was turned off, report it. Do not turn it on again.
 
 Steps 3.3-3.5 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, recording allowed deferrals (as beads when the repo uses `bd`), and the final merge-gate verification: read `references/closeout.md`. Run them before the summary comment.
 
@@ -313,7 +330,7 @@ EOF
 
 Without thinking-graph, replace the last line with the root causes themselves, one line each. Without beads, a deferred row's status is `⏭️ Deferred → untracked (<allowed reason>)`, with the full context below the table.
 
-Then report the same result to the user. If `bd` is not installed and anything was deferred, say plainly that those deferrals are **untracked**: they exist only in the PR comment.
+Then run `bash "$PRB" leave "$PR_NUM"` from the repo. If it stops, something was not pushed: tell the user what and where. Report the same result to the user. If `bd` is not installed and anything was deferred, say plainly that those deferrals are **untracked**: they exist only in the PR comment.
 
 ### 3.7 Record Learnings in Thinking-Graph
 

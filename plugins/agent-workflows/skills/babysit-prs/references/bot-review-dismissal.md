@@ -15,15 +15,17 @@ Do **not** read reviews via `gh pr view --json reviews`. Two independent reasons
   path. REST returns the numeric `id` that path requires.
 
 ```bash
+PR_NUM=<number>
 OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
-SHA=$(git rev-parse --short HEAD)
+SHA=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view "$PR_NUM" --json headRefOid --jq '.headRefOid[:7]')
 
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100" \
-  --jq '[.[]
+# Every page: GitHub returns the oldest reviews first.
+REVIEWS=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh api --paginate "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100") &&
+  jq -s 'add | [.[]
          | select(.user.login | test("\\[bot\\]$"))
          | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
         | group_by(.user.login) | map(last)
-        | map(select(.state == "CHANGES_REQUESTED")) | .[].id' \
+        | map(select(.state == "CHANGES_REQUESTED")) | .[].id' <<<"$REVIEWS" \
 | while read -r REVIEW_ID; do
     NO_COLOR=1 CLICOLOR_FORCE=0 gh api -X PUT "repos/$OWNER_REPO/pulls/$PR_NUM/reviews/$REVIEW_ID/dismissals" \
       -f message="All review comments addressed in $SHA"
@@ -46,11 +48,13 @@ A `COMMENTED` review does not clear a block, which is why it is excluded from th
 ## Verifying it worked
 
 ```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100" \
-  --jq '[.[] | select(.user.login | test("\\[bot\\]$"))
+PR_NUM=<number>
+OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
+REVIEWS=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh api --paginate "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100") &&
+  jq -s 'add | [.[] | select(.user.login | test("\\[bot\\]$"))
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
          | group_by(.user.login) | map(last)
-         | map(select(.state == "CHANGES_REQUESTED")) | length'
+         | map(select(.state == "CHANGES_REQUESTED")) | length' <<<"$REVIEWS"
 ```
 
 Must return `0` before the PR is treated as merge-ready.

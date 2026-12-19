@@ -1,5 +1,7 @@
 # Thread Resolution, Bot Dismissal and the Merge Gate
 
+Only after § 3.2 pushed the fixes. If the user said no, or the push stopped, do none of this.
+
 ### 3.3 Resolve ALL Threads You Addressed (bot and human)
 
 > **Critical**: Open review threads block auto-merge regardless of whether the issue was fixed, deferred, or commented on. Every thread you acted on — bot **and** human — must be closed before the PR can auto-merge. The § 3.5 gate checks all authors, so resolving only bot threads leaves it permanently red.
@@ -9,10 +11,10 @@ Reply to each thread with the fix summary and resolve it — this closes the thr
 ```bash
 # For each comment ID collected in Phase 1 — every bot author (Copilot included) AND
 # every human comment you fixed. Deferred human comments are handled in § 3.4 Step B.
-npx agent-reviews@1 --pr $PR_NUM --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
 
 # For deferred issues, use a descriptive message:
-npx agent-reviews@1 --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <bead-id>" --resolve
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <bead-id>" --resolve
 # with no bead (see § 3.4 Step A): "Deferred (<allowed reason>), see the PR summary comment"
 ```
 

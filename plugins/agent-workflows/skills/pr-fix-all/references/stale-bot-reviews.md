@@ -8,8 +8,8 @@ HEAD_TIME=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view $PR_NUM --json commits \
 
 OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
 
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews" \
-  | jq --arg head "$HEAD_TIME" '[.[]
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api --paginate "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100" \
+  | jq -s --arg head "$HEAD_TIME" 'add | [.[]
       | select(.user.login | test("\\[bot\\]$"))
       | {bot: .user.login, id: .id, at: .submitted_at, stale: (.submitted_at < $head)}]'
 ```

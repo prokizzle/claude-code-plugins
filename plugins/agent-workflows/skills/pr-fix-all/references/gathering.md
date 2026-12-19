@@ -2,16 +2,17 @@
 
 ### 1.2 Fetch Bot Reviews
 
-**Preferred: `agent-reviews`** — one call covers every review bot on the PR:
+**Preferred: `agent-reviews`** — one call covers every review bot on the PR. `GH_REPO` names the PR's repository
+(`<owner>/<repo>` from its `url`); without it the tool fails in a clone that has remotes for two GitHub repositories:
 
 ```bash
-npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --expanded --json
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --expanded --json
 ```
 
 **Discover which bots actually reviewed** rather than assuming a fixed roster — repos differ, and Sentry Seer / Copilot are examples here, not a fixed set:
 
 ```bash
-npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
   | jq -r '[.[].user] | unique[]'
 ```
 
@@ -24,7 +25,7 @@ For each unresolved comment, extract:
 
 Copilot's comments come back in this same result set — § 1.3 covers reading its suggestion blocks. Do not count them twice in the unified list.
 
-**Fallback: Raw GraphQL** (if `agent-reviews` is unavailable):
+**Fallback: Raw GraphQL** (if `agent-reviews` is unavailable or fails):
 
 > **Important**: Always prefix `gh` calls that emit JSON with `NO_COLOR=1 CLICOLOR_FORCE=0`. Both are
 > required — a shell exporting `CLICOLOR_FORCE=1` overrides `NO_COLOR` and `gh` embeds ANSI escapes in
@@ -68,7 +69,7 @@ Do not match on a `[bot]` suffix here: GraphQL returns bot logins without it (`s
 Filter Copilot out of the § 1.2 result set — its comments carry GitHub suggestion blocks that apply directly:
 
 ```bash
-npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
   | jq '[.[] | select(.user | test("copilot"; "i"))]'
 ```
 
@@ -86,10 +87,10 @@ Same GraphQL query from 1.2, filter threads where:
 - `isResolved == false`
 - Author login is `github-advanced-security` or `github-code-scanning` (GraphQL drops the `[bot]` suffix)
 
-Also fetch code scanning alerts directly:
+Also fetch code scanning alerts directly. Use the PR's ref, not its branch name: a fork's branch can have the name of a branch in this repository.
 
 ```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/{owner}/{repo}/code-scanning/alerts?ref=$HEAD_BRANCH" \
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/{owner}/{repo}/code-scanning/alerts?ref=refs/pull/$PR_NUM/merge" \
   --jq '.[] | select(.state == "open") | {rule: .rule.id, severity: .rule.security_severity_level // .rule.severity, description: .rule.description, path: .most_recent_instance.location.path, start_line: .most_recent_instance.location.start_line, end_line: .most_recent_instance.location.end_line}'
 ```
 
@@ -107,7 +108,7 @@ Severity mapping:
 ### 1.4.1 Fetch Human Reviews
 
 ```bash
-npx agent-reviews@1 --pr $PR_NUM --humans-only --unresolved --json
+GH_REPO=$OWNER_REPO npx agent-reviews@1 --pr $PR_NUM --humans-only --unresolved --json
 ```
 
 For each comment, extract:
@@ -174,7 +175,7 @@ src/services/processor.ts   | 112-134                    | 2
 src/utils/parser.ts         | 18, 34-38                  | 2
 ```
 
-Scope the plan to lines the PR actually touched — intersect the uncovered ranges with `git diff "origin/$BASE_BRANCH...HEAD" --unified=0` so pre-existing untested code isn't dragged in.
+Scope the plan to lines the PR actually touched — intersect the uncovered ranges with `git diff "$BASE_SHA...HEAD" --unified=0` in the worktree so pre-existing untested code isn't dragged in.
 
 Add a single entry in the unified issue list representing the coverage gate:
 
