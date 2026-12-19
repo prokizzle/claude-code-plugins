@@ -116,9 +116,9 @@ Do not supply a source yourself.
 
 Keep the doubt, and say it once.
 
-> Before: It could potentially be argued that the delay may have been somewhat related to the migration.
+> Before: There is perhaps some chance that Tuesday's outage might possibly be linked to the new router.
 >
-> After: The migration may have caused part of the delay.
+> After: The new router may be linked to Tuesday's outage.
 
 ### A closing that repeats the opening
 

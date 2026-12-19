@@ -58,7 +58,7 @@ bd v1.3.0+, `--json` on reads, `--actor "<git user.name>"` on writes, bd priorit
 | Ignoring a Sentry issue on reject | Separate yes. |
 | Anything written to Linear | **Never.** |
 
-**Hard stop:** requirements stay unclear after 3 questions (flag `needs-spec`, move on), a Dolt sync exits 2 or 4, or access is missing.
+**Hard stop:** requirements stay unclear after 3 questions (flag `needs-spec`, move on), a Dolt sync exits 2 or 4, or access to beads or its Dolt remote is missing. Missing Linear or Sentry access is not a stop: continue as Step 2 says.
 
 ## The Process
 
@@ -104,9 +104,9 @@ Exclude epics, milestones, `in_progress`, `deferred` and `needs-spec` beads. Pre
 
 | # | Bead | Title | Source | Type | P | Missing | Age |
 |---|------|-------|--------|------|---|---------|-----|
-| 1 | gp-a1 | Login fails on Safari | Linear ONE-42 | bug | 2 | AC, epic | 2d |
-| 2 | gp-b7 | NSInvalidArgumentException in Feed | Sentry GP-IOS-20 | bug | 1 | AC | 1d |
-| 3 | gp-c3 | Add dark mode | local | task | 2 | labels, AC, epic | 1w |
+| 1 | app-a1 | Login fails on Safari | Linear ENG-12 | bug | 2 | AC, epic | 2d |
+| 2 | app-b7 | NSInvalidArgumentException in Feed | Sentry WEB-IOS-20 | bug | 1 | AC | 1d |
+| 3 | app-c3 | Add dark mode | local | task | 2 | labels, AC, epic | 1w |
 ```
 
 Source comes from `external_ref`. Missing comes from the field checks plus `bd lint`.
@@ -137,10 +137,10 @@ A lightweight pass of `superpowers:brainstorming`, not a full design. Conversati
 Draft packet:
 
 ```markdown
-### gp-a1: Login fails on Safari   (Linear: ONE-42)
+### app-a1: Login fails on Safari   (Linear: ENG-12)
 
 **Title:** Fix blank screen after OAuth redirect on Safari
-**Type:** bug | **Priority:** 1 | **Labels:** auth, web | **Epic:** gp-e2 Auth revamp
+**Type:** bug | **Priority:** 1 | **Labels:** auth, web | **Epic:** app-e2 Auth revamp
 
 **Background:**
 Safari drops the URL fragment on some redirect types, so the callback cannot parse the token.
@@ -154,7 +154,7 @@ Safari drops the URL fragment on some redirect types, so the callback cannot par
 - [ ] Safari is in the CI browser matrix
 
 **Execution notes:**
-- Dependencies: none (or `bd dep add gp-a1 <blocker>`)
+- Dependencies: none (or `bd dep add app-a1 <blocker>`)
 - Verification focus: Safari callback path, CI matrix
 - Approval-sensitive actions: none
 ```
@@ -195,12 +195,12 @@ Then the next item. Loop until Tier 1 is empty and the chosen Tier 2 scope is do
 ```markdown
 | Outcome | Count | Beads |
 |---|---|---|
-| Ready | 3 | gp-a1, gp-b7, gp-d2 |
-| Backlog | 1 | gp-c3 |
-| Rejected | 1 | gp-f9 |
-| Duplicate | 1 | gp-g4 -> gp-a1 |
-| Snoozed | 1 | gp-h5 (until 2026-10-28) |
-| needs-spec | 1 | gp-k8: "<question>" |
+| Ready | 3 | app-a1, app-b7, app-d2 |
+| Backlog | 1 | app-c3 |
+| Rejected | 1 | app-f9 |
+| Duplicate | 1 | app-g4 -> app-a1 |
+| Snoozed | 1 | app-h5 (until 2026-10-28) |
+| needs-spec | 1 | app-k8: "<question>" |
 | Decomposed | 0 | |
 | Tier 2 left | 12 | out of scope this pass |
 ```
@@ -234,7 +234,7 @@ Name every Linear-backed bead closed here: its Linear issue stays open in Linear
 - Flag `needs-spec` without drafting first.
 - Claim a bead, or add `cycle:<start>`, during triage.
 - Write anything to Linear: no state, no comment, no `bd linear push`, no bare `bd linear sync`.
-- Put `Fixes`, `Closes` or `Resolves` next to a Linear id anywhere. `Linear: ABC-123` is fine.
+- Put `Fixes`, `Closes` or `Resolves` next to a Linear id anywhere. `Linear: ENG-12` is fine.
 - Ignore a Sentry issue without its own yes.
 - Print a token.
 

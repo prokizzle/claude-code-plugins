@@ -94,9 +94,14 @@ git grep -nE --untracked '\.(skip|only)\(|@Disabled|@Ignore|XCTSkip|pytest\.mark
 ```bash
 # Names of files only, so that no secret value is printed
 git grep -lEi --untracked '(api_?key|secret|password|token) *[:=] *["'\''][A-Za-z0-9_/+-]{12,}'
-git grep -nEi --untracked '(select|insert|update|delete) .*(" *\+|\$\{|%s)'
+# SQL joined with +, filled with % or .format, or built in a template string
+git grep -nEi --untracked '(select|insert|update|delete) .*(["'\''] *\+|["'\''] +% *[a-z_(]|["'\'']\.format\(|\$\{)'
+# SQL in a Python f-string
+git grep -nEi --untracked '(^|[^a-z])r?f["'\''].*(select|insert|update|delete) .*\{'
 git grep -nEi --untracked 'verify *= *False|rejectUnauthorized: *false|Access-Control-Allow-Origin.*\*'
 ```
+
+The SQL searches read one line at a time, so read multi-line queries by hand. A placeholder such as `%s`, `?` or `$1` with the values passed as a separate argument is safe. So is a tagged template from a library that binds its values. Table and column names cannot be bound: check them against a fixed list.
 
 Never copy a secret into a report. Give the file, the line and the kind of secret.
 
@@ -118,8 +123,10 @@ Report a performance problem as high only if the data size or call rate makes it
 - Names that describe the edit instead of the purpose: `newHandler`, `improvedParser`, `serviceV2`, `fixedLogic`.
 
 ```bash
-git grep -nE --untracked '(function|func|fun|def|const|let|val|var) +(handleData|processData|doSomething|newData|tempData|[a-z]+(V2|New|Improved|Enhanced|Fixed))([^A-Za-z]|$)'
+git grep -nE --untracked '(function|func|fun|def|class|struct|const|let|val|var) +(handleData|processData|doSomething|tempData|(new|improved|enhanced|fixed)[A-Z][A-Za-z0-9]*|[A-Za-z]+(V[0-9]+|New|Improved|Enhanced|Fixed))([^A-Za-z0-9]|$)'
 ```
+
+Drop matches where the word describes the value: `newValue` beside `oldValue`, `isNew`, `fixedWidth`.
 
 ## 8. Comments and files
 

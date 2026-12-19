@@ -9,9 +9,16 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REMOVED_NAMES = /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos)\b|\bmarketing-skills\b|\brooks\b|\bfeeling-mindful\b/gi;
-const CODE_PATH = /(?<![\w/.-])(?:references|scripts)\/[\w./-]+\.(?:md|sh|mjs|py|json)\b/g;
-const MARKDOWN_LINK = /\]\(([^)\s]+)\)/g;
+/** Plugins and servers this repository used to ship. A skill must not send anyone to them. */
+const REMOVED_NAMES =
+  /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos|nextjs|astro)\b|\bmarketing-skills\b|\brooks\b|\bfont-tools\b|\bios-to-android-port\b|\bfeeling-mindful\b|\bknowledge-graph\b|\bbetter-icons\b|\bvibe-check\b|\bauggie\b|\bmem0\b|\bbedrock-image\b/gi;
+const TEXT_FILE = /\.(?:md|sh|mjs|cjs|js|ts|py|json|ya?ml|toml)$/;
+/** Folders that belong to a skill or a plugin, so a path into one must exist in the skill. */
+const OWN_PATH = /(?<![\w/.~$}-])(?:\.\/)?((?:references|scripts|assets|templates|hooks|agents|commands)\/[\w./-]+\.\w+)\b/g;
+const TEMPLATED_PATH = /(?<![\w/.~$}-])((?:references|scripts|assets|templates)\/[\w/-]*)<[\w-]+>/g;
+const INLINE_LINK = /\]\(\s*(?:<([^>]+)>|([^)\s]+))(?:\s+["'(][^)]*)?\)/g;
+const REFERENCE_LINK = /^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?/gm;
+const PARENT_PATH = /(?<![\w/.])\.\.\/[\w./-]+/g;
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -20,53 +27,115 @@ function walk(dir) {
   });
 }
 
+const read = (file) => readFileSync(file, 'utf-8');
+const withoutFences = (text) => text.replace(/^(\s*)(`{3,}|~{3,})[\s\S]*?^\s*\2`*\s*$/gm, '');
+
+function headingAnchors(text) {
+  return [...withoutFences(text).matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)].map((m) =>
+    m[1].toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-'),
+  );
+}
+
+/** Links written in Markdown syntax, resolved from the file that holds them. */
+function markdownLinks(file, text) {
+  const prose = withoutFences(text).replace(/`[^`\n]*`/g, '');
+  const targets = [
+    ...[...prose.matchAll(INLINE_LINK)].map((m) => m[1] ?? m[2]),
+    ...[...prose.matchAll(REFERENCE_LINK)].map((m) => m[1]),
+  ];
+  return targets
+    .filter((t) => !/^[a-z][\w+.-]*:/i.test(t) && !/[<>{}$*]/.test(t))
+    .map((t) => {
+      const [path, anchor] = t.split('#');
+      return { path: path ? resolve(dirname(file), path) : file, anchor };
+    });
+}
+
+/** Paths named in text or code, resolved from the skill folder. */
+const namedPaths = (root, text) => [...text.matchAll(OWN_PATH)].map((m) => ({ path: resolve(root, m[1]) }));
+
+function checkLink(root, { path, anchor }) {
+  const name = relative(root, path);
+  if (path !== root && !path.startsWith(root + sep)) return `${name} leaves the skill folder`;
+  if (!existsSync(path)) return `${name} does not exist`;
+  if (anchor && path.endsWith('.md') && !headingAnchors(read(path)).includes(anchor)) return `${name}#${anchor} matches no heading`;
+  return null;
+}
+
+/** Checks one file and returns its problems and the files it leads to. */
+function checkFile(root, file, files) {
+  const text = read(file);
+  const isMarkdown = file.endsWith('.md');
+  const fromLinks = isMarkdown ? markdownLinks(file, text) : [];
+  const unlinkedText = isMarkdown ? text.replace(INLINE_LINK, ']').replace(REFERENCE_LINK, '') : text;
+  const links = [...fromLinks, ...namedPaths(root, unlinkedText)];
+  const templates = [...text.matchAll(TEMPLATED_PATH)].map((m) => ({
+    name: m[0],
+    matches: files.filter((f) => f.startsWith(resolve(root, m[1]) + sep)),
+  }));
+  const parents = isMarkdown
+    ? [...text.matchAll(/`(\.\.\/[^`\s]*\.\w+)`/g)].map((m) => m[1])
+    : (text.match(PARENT_PATH) ?? []);
+
+  const issues = [
+    ...(text.includes('CLAUDE_PLUGIN_ROOT') ? ['uses CLAUDE_PLUGIN_ROOT'] : []),
+    ...(text.match(REMOVED_NAMES) ?? []).map((name) => `mentions removed name ${name}`),
+    ...links.map((link) => checkLink(root, link)).filter(Boolean),
+    ...parents.map((path) => `${path} leaves the skill folder`),
+    ...templates.filter((t) => t.matches.length === 0).map((t) => `${t.name} matches no file`),
+  ];
+  return {
+    issues: [...new Set(issues)].map((issue) => `${relative(root, file)}: ${issue}`),
+    leadsTo: [...links.map((l) => l.path), ...templates.flatMap((t) => t.matches)].filter((p) => files.includes(p)),
+  };
+}
+
+function reachable(file, results, seen = new Set()) {
+  if (seen.has(file)) return seen;
+  return (results.get(file)?.leadsTo ?? []).reduce((acc, next) => reachable(next, results, acc), new Set([...seen, file]));
+}
+
 /** Returns one message per problem; an empty array means the skill is self-contained. */
 export function checkSkillDir(dir) {
   const root = resolve(dir);
   const files = walk(root);
-  const linked = new Set();
-  const issues = [];
+  const results = new Map(files.filter((f) => TEXT_FILE.test(f)).map((f) => [f, checkFile(root, f, files)]));
+  const reached = reachable(join(root, 'SKILL.md'), results);
+  return [
+    ...[...results.values()].flatMap((r) => r.issues),
+    ...files.filter((f) => !reached.has(f)).map((f) => `${relative(root, f)} is never linked`),
+  ];
+}
 
-  for (const file of files.filter((f) => f.endsWith('.md'))) {
-    const rel = relative(root, file);
-    const text = readFileSync(file, 'utf-8');
+function skillDirs(root) {
+  return readdirSync(join(root, 'plugins')).flatMap((plugin) => {
+    const parent = join(root, 'plugins', plugin, 'skills');
+    return existsSync(parent) ? readdirSync(parent).map((name) => join(parent, name)) : [];
+  });
+}
 
-    if (text.includes('CLAUDE_PLUGIN_ROOT')) issues.push(`${rel}: uses CLAUDE_PLUGIN_ROOT`);
-    for (const name of new Set(text.match(REMOVED_NAMES) ?? [])) issues.push(`${rel}: mentions removed name ${name}`);
-
-    const fromRoot = [...text.matchAll(CODE_PATH)].map((m) => resolve(root, m[0]));
-    const fromFile = [...text.matchAll(MARKDOWN_LINK)]
-      .map((m) => m[1].split('#')[0])
-      .filter((t) => t && !/^[a-z]+:/i.test(t) && !/[<>{}$*]/.test(t) && /\.\w+$/.test(t))
-      .map((t) => resolve(dirname(file), t));
-    // A root-relative path inside link syntax matches both patterns; the link form wins.
-    const linkText = new Set([...text.matchAll(MARKDOWN_LINK)].map((m) => resolve(root, m[1].split('#')[0])));
-
-    for (const target of new Set([...fromFile, ...fromRoot.filter((t) => !linkText.has(t))])) {
-      if (!target.startsWith(root + sep)) issues.push(`${rel}: ${relative(root, target)} leaves the skill folder`);
-      else if (!existsSync(target)) issues.push(`${rel}: ${relative(root, target)} does not exist`);
-      else linked.add(target);
-    }
-    // A templated path such as references/platforms/<platform>.md links its whole folder.
-    for (const m of text.matchAll(/((?:references|scripts)\/[\w/-]*)<[\w-]+>/g)) {
-      files.filter((f) => f.startsWith(resolve(root, m[1]) + sep)).forEach((f) => linked.add(f));
-    }
-  }
-
-  for (const file of files) {
-    const rel = relative(root, file);
-    if (/^(?:references|scripts)\//.test(rel) && !linked.has(file)) issues.push(`${rel} is never linked`);
-  }
-  return issues;
+/** Checks every skill, and that README.md lists exactly the skills that exist. */
+export function checkRepository(root) {
+  const dirs = skillDirs(root);
+  if (dirs.length === 0) return ['no skills found'];
+  const listed = [...read(join(root, 'README.md')).matchAll(/\]\((plugins\/[^)]+\/SKILL\.md)\)/g)].map((m) => m[1]);
+  return [
+    ...dirs.flatMap((dir) => {
+      const name = relative(root, dir);
+      if (!existsSync(join(dir, 'SKILL.md'))) return [`${name}: no SKILL.md`];
+      const issues = checkSkillDir(dir).map((issue) => `${name}: ${issue}`);
+      return listed.includes(`${name}/SKILL.md`) ? issues : [...issues, `${name}: not in README.md`];
+    }),
+    ...listed.filter((path) => !existsSync(join(root, path))).map((path) => `README.md: ${path} does not exist`),
+  ];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const skills = walk(join(root, 'plugins')).filter((f) => f.endsWith(`${sep}SKILL.md`)).map(dirname);
-  const failures = skills.flatMap((dir) => checkSkillDir(dir).map((issue) => `${relative(root, dir)}: ${issue}`));
-  if (failures.length) {
+  const failures = checkRepository(root);
+  if (failures.length > 0) {
     console.error(`${failures.length} problem(s):\n${failures.join('\n')}`);
     process.exit(1);
   }
-  console.log(`ok: ${skills.length} self-contained skills`);
+  console.log(`ok: ${skillDirs(root).length} self-contained skills`);
 }

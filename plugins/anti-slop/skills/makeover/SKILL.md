@@ -1,6 +1,6 @@
 ---
 name: makeover
-description: Use when code or an interface looks AI-generated and should be cleaned up, or to de-slop a codebase, folder or branch. Finds, classifies, fixes and verifies the tells, and edits files; a dry run only lists the planned changes. For a read-only report on accessibility, security, performance, structure, tests and copy, use audit instead.
+description: Use when existing code or screens should be cleaned of AI-generated tells, or to de-slop a codebase, folder or branch. Finds, fixes and verifies the tells by editing files, and keeps the current visual direction; a dry run only lists the planned changes. To choose a new look or critique the visual design of a screen, use design instead. For a read-only quality report, use audit instead.
 ---
 
 # Makeover

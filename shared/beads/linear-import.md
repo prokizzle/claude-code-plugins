@@ -28,7 +28,7 @@ returns an auth error, run any `linear-cli` read command, then re-export.
 ## 2. Scope to one team
 
 `--team` takes a team **UUID** from `bd linear teams`, not the key. A parent team UUID can return
-issues from many sub-teams (887 vs 21 in testing). Pick the narrowest team that matches the repo
+issues from many sub-teams, often many times more than you want. Pick the narrowest team that matches the repo
 and confirm with the user. Persist it in the first import itself. `bd linear pull <ID>` and bare
 `bd linear sync --pull` have no `--team` flag and fail with `Error: no Linear team ID configured`
 until it is set:
@@ -51,7 +51,7 @@ bd linear status
 Imported before = the stored `linear.team_id` equals the team the user wants **and** the count is
 non-zero. Read the value from `--json`: plain `bd config get` prints `linear.team_id (not set)` and
 exits 0 when unset (verified), so never test its text. A different or empty team id is a first import for that team: dry-run and approval
-again (a parent team can pull 887 issues instead of 21). `bd linear status` showing
+again (a parent team can pull many times more issues). `bd linear status` showing
 `Last Sync: Never` after a real pull is a known display bug; trust the count.
 
 ## 4. First import (approval)
@@ -86,7 +86,7 @@ Idempotent: a rerun created 0 new beads in testing. After any non-dry-run sync b
 last-sync time; later pulls fetch only issues updated in Linear since then.
 
 - A bead you deleted locally is not re-pulled until it changes in Linear. Force one with
-  `bd linear pull DAT-12`. (`bd linear pull` takes identifiers or bead ids, not URLs.)
+  `bd linear pull ENG-12`. (`bd linear pull` takes identifiers or bead ids, not URLs.)
 - Local edits newer than the last sync are not overwritten on pull; the conflict step uses newest
   wins. `--prefer-local` / `--prefer-linear` override.
 - There is no verified flag to force a full re-pull.
@@ -103,11 +103,11 @@ bd matches a Linear issue to a bead by `external_ref`, in this order:
 3. Local bead id.
 
 bd has **no uniqueness constraint** on `external_ref`. `bd create --external-ref <same url>` and
-`bd import` both create duplicates. A bare `DAT-12` ref is not recognised; the next pull would
+`bd import` both create duplicates. A bare `ENG-12` ref is not recognised; the next pull would
 duplicate it.
 
 bd stores no Linear UUID, so dedup does not survive an identifier change. An issue moved to another
-team, or a renamed team key, comes back as a new bead (`OLD-11` and `BRC-11` both exist). Expect
+team, or a renamed team key, comes back as a new bead (`ENG-12` and `WEB-12` both exist). Expect
 this after a move or rename.
 
 ### Rules
@@ -118,7 +118,7 @@ this after a move or rename.
 
 ```bash
 # canonical: strip the slug after /issue/<ID>
-url=$(linear-cli issues get DAT-12 --output json --compact | jq -r .url | sed -E 's#(/issue/[A-Z0-9]+-[0-9]+).*#\1#')
+url=$(linear-cli issues get ENG-12 --output json --compact | jq -r .url | sed -E 's#(/issue/[A-Z0-9]+-[0-9]+).*#\1#')
 bd list --all --external-ref "$url" --json | jq length    # must be 0 before create
 bd create "<title>" --external-ref "$url" -p <0-4> -t <type> -l <labels> --actor "<me>" --json
 ```
@@ -192,7 +192,7 @@ specs, estimates and comments. Never write to Linear from this skill:
   can create Linear issues from every local bead, Sentry beads included.
 - No `linear-cli issues update`, `issues close`, `done` or `issues comment`.
 - No `Fixes`/`Closes`/`Resolves <LINEAR-ID>` in a PR body or commit message. Linear's GitHub
-  integration would move the issue. Cite it as plain text: `Linear: DAT-12`.
+  integration would move the issue. Cite it as plain text: `Linear: ENG-12`.
 
 Read-only `linear-cli` calls (auth status, list, get, statuses, sprint) stay allowed.
 

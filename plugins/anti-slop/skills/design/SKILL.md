@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use when designing or restyling a screen, page, app or design system, choosing a visual direction, or critiquing an interface that looks generic, templated or AI-generated. Covers web, Expo / React Native, SwiftUI and Compose.
+description: Use when deciding how an interface should look, such as designing a new screen, page, app or design system, choosing or changing its visual direction, or critiquing the visual design of a screen. Covers web, Expo / React Native, SwiftUI and Compose. To clean AI-generated tells out of existing code and screens without a new direction, use makeover instead.
 ---
 
 # Design
@@ -18,7 +18,14 @@ Generic output comes from skipping decisions: the library's palette, equal spaci
 
 Accessibility floors are not traded for style: contrast, visible focus, reduced motion, text scaling.
 
-If two reference files give different numbers, `references/design-principles.md` wins, then the file for the chosen platform.
+If two reference files give different numbers, use the first of these that covers the case:
+
+1. the column for the chosen strategy in `references/strategies.md`, section 3
+2. `references/design-principles.md`
+3. the file for the chosen platform
+4. the other reference files
+
+The radius column chosen in `references/tokens.md`, section 6, also replaces the default radii where the strategy sets none. No choice lifts the limits on how many radii, elevation levels and signature devices to use.
 
 ## Reference files
 
@@ -30,7 +37,7 @@ Read a file when its row applies, not all of them up front. Paths are relative t
 | `references/design-principles.md` | Critiquing a screen, or checking your own work before you finish |
 | `references/tokens.md` | Creating or repairing colors, spacing, type, radius or elevation |
 | `references/depth-and-motion.md` | Adding shadows, layers, blur, transitions or gestures |
-| `references/platforms/<platform>.md` | Writing code. Load only the one that matches |
+| `references/platform-design/<platform>.md` | Writing code. Load only the one that matches |
 
 Detect the platform from the project:
 
@@ -115,5 +122,5 @@ Finish with the direction, what changed, what you could not check, and what cont
 These are optional; this skill works without them.
 
 - `makeover` cleans up a whole codebase, including code patterns. Without it, work through the app screen by screen here.
-- `audit` scores a project without changing it. Without it, use the critique steps above.
+- `audit` reports on the quality of a project without changing it. Without it, use the critique steps above.
 - `humanize` rewrites interface copy. Without it, apply the copy section of `references/design-principles.md`.

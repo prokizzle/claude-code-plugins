@@ -17,9 +17,13 @@ git grep -nE --untracked '[a-z]-\[[0-9.]+(px|rem)\]' -- '*.tsx' '*.jsx' '*.astro
 git grep -nE --untracked 'md:grid-cols-2.*lg:grid-cols-3' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
 # Blur and glow
 git grep -nE --untracked 'backdrop-blur|blur-(2|3)xl|bg-clip-text' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
-# Clickable elements that are not buttons or links
-git grep -nE --untracked '<(div|span)[^>]*(onClick|on:click|@click|role="button")' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# Clickable elements that are not buttons or links: tag and handler on one line
+git grep -nE --untracked '<(div|span)([^>]|=>)*(on:?[cC]lick|@click|role="button")' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# The same, with the attributes on their own lines
+git grep -nE --untracked -A8 '<(div|span)([^>]|=>)*$' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html' | grep -E '(on:?[cC]lick|@click|role="button")'
 ```
+
+The second clickable search looks eight lines past the opening tag, so it can report a handler that belongs to a child button, and it misses longer tags. Open the file to see which element has the handler. If the project uses `eslint-plugin-jsx-a11y`, its rules `click-events-have-key-events` and `no-static-element-interactions` find these reliably.
 
 - The template page order: centered hero with two buttons, logo row, three feature cards, testimonials, pricing, final call to action.
 - A component library with its default colors, radius and font.
@@ -87,8 +91,8 @@ git grep -nE --untracked '(NEXT_PUBLIC|VITE|PUBLIC)_[A-Z_]*(SECRET|PRIVATE|PASSW
 git grep -nEi --untracked 'localStorage\.setItem\(.*(token|jwt|session)' -- '*.tsx' '*.jsx' '*.ts' '*.js'
 ```
 
-- **Accessibility (WCAG 2.2 AA):** real buttons, links, labels and headings in order; a visible focus indicator; keyboard access to menus and dialogs, with focus returned on close; contrast 4.5:1 for text and 3:1 for large text and control edges; targets at least 24x24 CSS px, and preferably 44x44; useful `alt` text, empty for decoration; `prefers-reduced-motion` respected; ARIA only where HTML has no equivalent.
-- **Performance:** largest contentful paint at most 2.5 s, interaction to next paint at most 200 ms, layout shift at most 0.1. Images have dimensions and suitable sizes; the main image is not lazy; fonts are few, with a fallback; heavy widgets load when needed; scripts from other sites are justified.
+- **Accessibility (WCAG 2.2 AA):** real buttons, links, labels and headings in order; a visible focus indicator; keyboard access to menus and dialogs, with focus returned on close; contrast 4.5:1 for text and 3:1 for large text and control edges; targets at least 24x24 CSS px, or smaller with enough space around them, and preferably 44x44 (links inside a sentence are exempt); useful `alt` text, empty for decoration; `prefers-reduced-motion` respected; ARIA only where HTML has no equivalent.
+- **Performance:** largest contentful paint at most 2.5 s, interaction to next paint at most 200 ms, layout shift at most 0.1, each at the 75th percentile of real page loads, for mobile and desktop separately. Images have dimensions and suitable sizes; the main image is not lazy; fonts are few, with a fallback; heavy widgets load when needed; scripts from other sites are justified.
 - **Security:** authorization and validation on the server for each request; parameterized queries; no open redirects; cookies with `HttpOnly`, `Secure` and `SameSite`; a content security policy; limits on login and costly endpoints.
 - **Responsive:** no horizontal scroll at 320 px; check 768, 1024 and 1440 px, and 200% zoom.
 - **Search and sharing (public pages):** unique title and description, canonical URL, sitemap, one main heading, real content in the initial HTML.

@@ -4,7 +4,8 @@ Platform-neutral rulebook for building an interface that does not read as machin
 section names a *tell* — a visible property that signals "an AI built this" — says why it reads that
 way, gives the rule that replaces it, and gives a check runnable against a codebase or a screenshot.
 Every rule is a threshold, a count, or a ratio, so it can be checked. They are defaults: the user's
-brief and an established brand or design system outrank them, except for the accessibility floors.
+brief, an established brand or design system, and the values of a visual direction the project has
+chosen on purpose outrank them, except for the accessibility floors.
 Platform files supply syntax; this file supplies the judgement. Governing idea: **quality is not more
 effects. It is stronger taste, clearer hierarchy, better product fit, and more restraint.** If the product still feels
 intentional after you delete every gradient, blur, and decorative animation, the system is working.
@@ -31,12 +32,15 @@ per-composition. Humans vary rhythm to signal grouping; a generator deciding eac
 isolation cannot.
 
 **Rule**
-- Spacing comes from an 8pt grid: `4, 8, 12, 16, 24, 32, 48, 64`. Nothing else. 8 is base, 16 the
-  common inner padding, 32 the common section break.
+- Spacing comes from an 8pt grid: `4, 8, 12, 16, 24, 32, 48, 64`. 8 is base, 16 the common inner
+  padding, 32 the common section break. Two additions only: 2 for an optical nudge, and larger
+  multiples of 8 (from 56 up) for page-level layout. Values between the steps, such as 20 or 40, are off the scale.
 - Related items sit one step apart; unrelated groups at least two steps apart. If the label-to-field
   gap equals the group-to-group gap, grouping is invisible.
 - Radius: at most **three** values per product, each bound to a role — 4pt inline controls and
-  chips, 8-12pt surfaces and cards, pill for status and avatars. One radius everywhere is as much a
+  chips, 8-12pt surfaces and cards, pill for status and avatars. A chosen
+  direction or platform style may set other values for a role, such as 0 for full-bleed media with
+  24-28 for floating panels; the limit of three stays. One radius everywhere is as much a
   tell as ten.
 - Elevation: a five-level ladder pairing opacity/blur/y-offset — `0.08/4/2`, `0.12/8/4`,
   `0.16/12/8`, `0.20/16/12`, `0.24/24/16`. Any one screen uses **at most three** of the five. If

@@ -18,7 +18,7 @@ Do **not** read reviews via `gh pr view --json reviews`. Two independent reasons
 OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
 SHA=$(git rev-parse --short HEAD)
 
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews" \
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100" \
   --jq '[.[]
          | select(.user.login | test("\\[bot\\]$"))
          | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
@@ -46,7 +46,7 @@ A `COMMENTED` review does not clear a block, which is why it is excluded from th
 ## Verifying it worked
 
 ```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews" \
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews?per_page=100" \
   --jq '[.[] | select(.user.login | test("\\[bot\\]$"))
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
          | group_by(.user.login) | map(last)

@@ -74,7 +74,7 @@ you can:
 - Git history for the area: `git log --oneline -- <path>`, and the commit or pull request that
   introduced the behavior.
 - A memory or past-conversation search tool, if the session has one.
-- thinking-graph, if connected.
+- thinking-graph, and the `kg_search` tool over its vault, if connected.
 
 List the earlier decisions that apply. Step 6 checks the conclusion against them. If nothing turns
 up, say so and go on. Do not derive again what is already established.
@@ -161,14 +161,16 @@ the decision without reading every note.
 
 ## Step 7: Learn
 
-If a conclusion took effort to reach, keep it where the next session will find it:
+If a conclusion took effort to reach, propose it as a lesson: the conclusion, the reason, the date.
+Put it in your final answer.
 
 - If the project already has a place for this (decision records, a lessons file, or a section for it
-  in `AGENTS.md` or `CLAUDE.md`), add a short entry in the same format: the conclusion, the reason,
-  the date.
-- If it has none, do not create one. Put the lesson in your final answer, so the user can decide
-  where it goes.
-- If thinking-graph is connected, also store it there.
+  in `AGENTS.md` or `CLAUDE.md`), name the file, show the exact entry in that file's format, and ask
+  whether to add it. **Write to a tracked project file only after the user agrees.** Agreeing with
+  the decision itself is not agreement to this edit. With no answer, leave the file unchanged.
+- If it has none, do not create one. The user can decide where the lesson goes.
+- If thinking-graph is connected, also store it there. That needs no question, because it does not
+  edit the project's tracked files.
 
 Keep only what will still be true and useful later. Progress notes do not qualify.
 
@@ -186,9 +188,11 @@ change those paths.
 |---|---|
 | 1 | `recall({ query: "<topic>", crossProject: true })` and `recall({ type: "decision", query: "<related area>" })` |
 | 2, 3, 4, 6 | `think`, with the note's type |
+| 1, optional | `kg_search({ query: "<topic>", limit: 5 })`, a semantic search over the same vault. It comes from a separate server, so skip it if no tool has that name |
 | 4 | `relate`, to link notes after the fact |
 | 5 | `research` |
-| 7 | `learn` |
+| 5, optional | `recommend-skills({ query: "<the job>" })`, to find a skill for a specialized job. Use only skills that are installed |
+| 7 | `learn`. After an audit or another specialized skill, store its findings with `type: "skill_result"` |
 
 ```
 think({
@@ -221,7 +225,9 @@ learn({
 - `learn` types: `insight` and `pattern` apply across projects. `code_fact` is for this codebase, so
   include `filePath`. `tech_debt` takes `severity`, `effort` and `impact`.
 - `research({ query, intent })` returns a plan, mostly `parallel-cli` commands, and a `researchId`.
-  Intents: `fact_check`, `compare`, `explore`, `how_to`, `current_state`. If that CLI is not installed, do the search with the tools you have. Then store the results with
+  Intents: `fact_check`, `compare`, `explore`, `how_to`, `current_state`,
+  `grounded_qa` (questions answered from a NotebookLM notebook). If a tool the plan names is not
+  installed, do the search with the tools you have. Then store the results with
   `research({ query, researchId, findings: [{ content, source, confidence }] })`.
 - `think` may suggest skills by name. Ignore any that are not installed.
 
@@ -233,3 +239,4 @@ learn({
   `decision`.
 - Using a research result without recording where it came from.
 - Reaching a conclusion and moving on without Step 7.
+- Editing a decision record, `AGENTS.md` or `CLAUDE.md` in Step 7 without the user's yes.

@@ -110,7 +110,8 @@ A single 8-unit grid, with 2 and 4 available as an optical sub-grid only.
 | `space.xxl` | 32 | between sections |
 | `space.xxxl` | 48 | screen-level breathing room, hero padding |
 
-Also expose a `grid(n) = 8 * n` escape for layout math that legitimately needs a multiple beyond 48.
+Also expose a `grid(n) = 8 * n` escape for layout math that legitimately needs a multiple beyond 48,
+so `n` starts at 7 (56). It is not a way to add steps inside the scale: 40 is off the scale.
 
 **Why 8.** It divides cleanly at every common device scale factor (1x, 1.5x, 2x, 3x), so no token
 lands on a half-pixel; and it produces a scale coarse enough that adjacent steps are visibly

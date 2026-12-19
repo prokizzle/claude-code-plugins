@@ -5,14 +5,14 @@
 **Preferred: `agent-reviews`** — one call covers every review bot on the PR:
 
 ```bash
-npx agent-reviews --pr $PR_NUM --bots-only --unresolved --expanded --json
+npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --expanded --json
 ```
 
 **Discover which bots actually reviewed** rather than assuming a fixed roster — repos differ, and Sentry Seer / Copilot are examples here, not a fixed set:
 
 ```bash
-npx agent-reviews --pr $PR_NUM --bots-only --unresolved --json \
-  | jq -r '[.[].author] | unique[]'
+npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
+  | jq -r '[.[].user] | unique[]'
 ```
 
 For each unresolved comment, extract:
@@ -20,7 +20,7 @@ For each unresolved comment, extract:
 - **Severity**, if the bot labels one in the comment header; otherwise infer per the mapping in § 1.7
 - **File path** and **line numbers**
 - **Description** (fallback when there's no structured instruction)
-- **Comment ID** (numeric, for reply+resolve in Phase 3.4)
+- **Comment ID** (numeric, for reply+resolve in Phase 3.3)
 
 Copilot's comments come back in this same result set — § 1.3 covers reading its suggestion blocks. Do not count them twice in the unified list.
 
@@ -43,7 +43,7 @@ query($owner: String!, $name: String!, $number: Int!) {
           isResolved
           comments(first: 10) {
             nodes {
-              author { login }
+              author { __typename login }
               body
               path
               line
@@ -59,35 +59,37 @@ query($owner: String!, $name: String!, $number: Int!) {
 
 Filter threads where:
 - `isResolved == false`
-- Author login ends in `[bot]` (or matches a known bot login on this repo — e.g. Sentry Seer posts as `seer-by-sentry[bot]` / `sentry-io[bot]`; confirm against the discovery command above rather than hardcoding)
+- The first comment's `author.__typename` is `Bot`
+
+Do not match on a `[bot]` suffix here: GraphQL returns bot logins without it (`seer-by-sentry`, `copilot-pull-request-reviewer`), so that filter finds nothing. Only REST keeps the suffix.
 
 ### 1.3 Fetch Copilot Reviews
 
 Filter Copilot out of the § 1.2 result set — its comments carry GitHub suggestion blocks that apply directly:
 
 ```bash
-npx agent-reviews --pr $PR_NUM --bots-only --unresolved --json \
-  | jq '[.[] | select(.author | test("copilot"; "i"))]'
+npx agent-reviews@1 --pr $PR_NUM --bots-only --unresolved --json \
+  | jq '[.[] | select(.user | test("copilot"; "i"))]'
 ```
 
 For each comment, extract:
 - **Suggestion** (look for code blocks with suggested changes)
 - **Description** of the issue
 - **File path** and **line numbers**
-- **Comment ID** (numeric, for reply+resolve in Phase 3.4)
+- **Comment ID** (numeric, for reply+resolve in Phase 3.3)
 
-**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by author `copilot` or `github-copilot[bot]`.
+**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by author login `copilot-pull-request-reviewer`.
 
 ### 1.4 Fetch CodeQL / GitHub Code Quality Reviews
 
 Same GraphQL query from 1.2, filter threads where:
 - `isResolved == false`
-- Author is `github-code-scanning[bot]`, `github-advanced-security[bot]`, or `lgtm-com[bot]`
+- Author login is `github-advanced-security` or `github-code-scanning` (GraphQL drops the `[bot]` suffix)
 
 Also fetch code scanning alerts directly:
 
 ```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api repos/{owner}/{repo}/code-scanning/alerts?ref=$(git branch --show-current) \
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/{owner}/{repo}/code-scanning/alerts?ref=$HEAD_BRANCH" \
   --jq '.[] | select(.state == "open") | {rule: .rule.id, severity: .rule.security_severity_level // .rule.severity, description: .rule.description, path: .most_recent_instance.location.path, start_line: .most_recent_instance.location.start_line, end_line: .most_recent_instance.location.end_line}'
 ```
 
@@ -105,17 +107,17 @@ Severity mapping:
 ### 1.4.1 Fetch Human Reviews
 
 ```bash
-npx agent-reviews --pr $PR_NUM --humans-only --unresolved --json
+npx agent-reviews@1 --pr $PR_NUM --humans-only --unresolved --json
 ```
 
 For each comment, extract:
-- **Reviewer name** (`author` field)
+- **Reviewer name** (`user` field)
 - **Comment body**
 - **File path** and **line numbers**
 - **Whether it's a suggestion** (look for GitHub suggestion blocks)
-- **Comment ID** (numeric, for reply+resolve in Phase 3.4)
+- **Comment ID** (numeric, for reply+resolve in Phase 3.3)
 
-**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by non-bot authors.
+**Fallback** (if `agent-reviews` unavailable): use the same GraphQL query from 1.2, filter by first comments whose `author.__typename` is not `Bot`.
 
 ### 1.4.2 Coverage Gap Analysis
 
@@ -172,7 +174,7 @@ src/services/processor.ts   | 112-134                    | 2
 src/utils/parser.ts         | 18, 34-38                  | 2
 ```
 
-Scope the plan to lines the PR actually touched — intersect the uncovered ranges with `git diff origin/<default>...HEAD --unified=0` so pre-existing untested code isn't dragged in.
+Scope the plan to lines the PR actually touched — intersect the uncovered ranges with `git diff "origin/$BASE_BRANCH...HEAD" --unified=0` so pre-existing untested code isn't dragged in.
 
 Add a single entry in the unified issue list representing the coverage gate:
 

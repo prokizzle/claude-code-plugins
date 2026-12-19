@@ -69,6 +69,9 @@ Only `bd`, `git` and `gh` are required. If one is missing, stop and ask the user
 | `reasoning` | Write down the options, evidence from the code, the choice and why. Show it to the user. |
 | `superpowers:receiving-code-review` | Check each comment against the code. Fix the valid ones, answer the others with evidence. |
 | `superpowers:subagent-driven-development`, `superpowers:executing-plans` | Write a short task list and work through it in this session, tests first. The same applies when the agent has no subagents. |
+| `superpowers:systematic-debugging` | Reproduce the problem and find the root cause before you change code. |
+| `superpowers:test-driven-development` | Write the failing test first, watch it fail, then write the smallest change that passes. |
+| `superpowers:using-git-worktrees` | If the checkout is busy, work in a separate `git worktree` (jj repos: `jj workspace add`). |
 | `superpowers:verification-before-completion` | Run the tests, build and lint for the change now, and check each acceptance criterion against the output. |
 | Linear or Sentry access | Skip Step 0.1 or 0.3. Say so in the Step 0.4 summary. |
 
@@ -213,7 +216,7 @@ Continue automatically only if the user pre-approved low-risk work. Stop on a mi
 
 ### Step 10: Execute
 
-One bead = one branch = one PR. Branch `<type>/<bead-id>-<slug>` off the repo default branch (jj repos: `jj new` + `jj bookmark create`). Execute through the route from Step 9. Push the branch, then open a ready-for-review PR, never `--draft`. The PR body carries `Bead: <id>`, `Fixes <SENTRY-SHORTID>` and the plain reference `Linear: <LINEAR-ID>` where present. Never put a close word before a Linear id. Record the PR on the bead with `bd update <id> --set-metadata pr=<url>`. Long work: `bd heartbeat <id>`. Detail: `pr-and-close.md`.
+One bead = one branch = one PR. Branch `<type>/<bead-id>-<slug>` off the repo default branch (jj repos: `jj new` + `jj bookmark create`). Execute through the route from Step 9. Recommended on any route: `superpowers:using-git-worktrees` when the checkout is busy, `superpowers:test-driven-development` for behavior changes, `superpowers:systematic-debugging` for bugs. Push the branch, then open a ready-for-review PR, never `--draft`. The PR body carries `Bead: <id>`, `Fixes <SENTRY-SHORTID>` and the plain reference `Linear: <LINEAR-ID>` where present. Never put a close word before a Linear id. Record the PR on the bead with `bd update <id> --set-metadata pr=<url>`. Long work: `bd heartbeat <id>`. Detail: `pr-and-close.md`.
 
 ### Step 11: Verify, sync, close, pull next
 
@@ -242,7 +245,7 @@ One bead = one branch = one PR. Branch `<type>/<bead-id>-<slug>` off the repo de
 - Follow bd's `--reinit-local` hint, or re-add a Dolt remote over an existing one, without the user.
 - Run bare `bd linear sync` when you mean import. It pushes too.
 - Create a bead with a Linear or Sentry external ref without the `--all` exact dedup check.
-- Store a bare `DAT-12` as external ref. Only the canonical `https://linear.app/<ws>/issue/DAT-12` is matched.
+- Store a bare `ENG-12` as external ref. Only the canonical `https://linear.app/<ws>/issue/ENG-12` is matched.
 - Put a token in `.beads/config.yaml` or print it.
 - Turn on `dolt.auto-push` with more than one writer, or `bd dolt push` without pulling first.
 - Claim a bead before Step 0 pulled the remote.

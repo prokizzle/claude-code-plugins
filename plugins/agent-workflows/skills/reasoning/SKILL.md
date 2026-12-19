@@ -73,4 +73,5 @@ Frame the problem as an architecture decision:
 - **Step 5 (Research):** always do it. Check current library docs and existing implementations.
 - **Step 6 (Decide):** type the conclusion as `decision`, linked by `depends_on` to the key
   trade-offs, plus `supersedes` or `violates` where the consistency gate calls for them.
-- **Step 7 (Learn):** always do it. Architecture decisions are worth keeping.
+- **Step 7 (Learn):** always propose the lesson. Architecture decisions are worth keeping, but write
+  one to a tracked project file only after the user agrees.

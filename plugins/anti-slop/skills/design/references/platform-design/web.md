@@ -93,8 +93,10 @@ Keep `0.25rem` and enforce the grid as an allowlist instead:
 |---|---|---|---|---|---|---|---|---|
 | Tailwind step | `0.5` | `1` | `2` | `3` | `4` | `6` | `8` | `12` |
 
-Everything else (`5`, `7`, `9`, `10`, `11`, `14`, and every `[...]` arbitrary value) is off-grid and
-fails the audit. `grid(n)` from the core is any even step.
+Larger multiples from the core's `grid(n)` are the even steps from `14` (56px) up: `14`, `16`, `20`, `24`. Use
+them for page-level layout, not inside components. Everything else fails the audit: odd steps from
+`5` up, `10` (40px, between two steps), the half steps `1.5`, `2.5` and `3.5`, and every `[...]`
+arbitrary value.
 
 **Type.** Tailwind v4 attaches line-height, tracking, and weight to a size token via `--*--*`
 modifiers, so one utility carries a whole style — which is what makes `tokens.md` §4 enforceable.
@@ -244,8 +246,9 @@ Run alongside the core checklists in `design-principles.md` and `tokens.md`.
 ```bash
 # Set SRC to the folder that holds the components. Each count should be zero unless noted.
 rg -n  -e '#[0-9a-fA-F]{3,8}\b|rgba?\(' "$SRC"                                   # raw colors
-rg -n  -e '\b(p|m|gap|text|duration)[trblxy]?-\[' "$SRC"                         # arbitrary values
-rg -n  -e '\b([pm][trblxy]?|gap(-[xy])?|space-[xy])-(5|7|9|10|11|13|14)\b' "$SRC" # off-grid
+rg -n  -e '\b([pm][trblxyse]?|gap(-[xy])?|space-[xy]|text|duration)-\[' "$SRC"   # arbitrary values
+# off-grid: any step that is not 0, 0.5, 1, 2, 3, 4, 6, 8, 12 or an even step from 14 up
+rg -nP -e '(?<![\w-])-?([pm][trblxyse]?|gap(-[xy])?|space-[xy])-(?!(0|0\.5|1|2|3|4|6|8|12|1[468]|[2-9][02468]|[1-9]\d+[02468])(?![\d.]))\d' "$SRC"
 rg -n  -e '\bshadow-(sm|md|lg|xl|2xl)\b' "$SRC"                                  # use shadow-e1..e5
 rg -n  -e 'base-content/\d+' "$SRC"                                              # use content-secondary
 rg -n  -e '\bhero\b|\bstat(s|-value)?\b|\bbadge-' "$SRC"                         # justify each one

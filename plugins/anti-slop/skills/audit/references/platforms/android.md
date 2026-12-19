@@ -40,8 +40,8 @@ git grep -nE --untracked 'EncryptedSharedPreferences|EncryptedFile|security-cryp
 git grep -nE --untracked 'onBackPressed\(|KEYCODE_BACK|enableOnBackInvokedCallback' -- '*.kt' '*.java' '*.xml'
 # Edge-to-edge opt-out, fixed orientation and fixed size
 git grep -nE --untracked 'windowOptOutEdgeToEdgeEnforcement|screenOrientation|resizeableActivity|AspectRatio=' -- '*.xml'
-# Material 2 and Material 3 mixed
-git grep -nE --untracked 'import androidx\.compose\.material\.' -- '*.kt'
+# Material 2 components. A finding only if the app also imports material3. Icons and ripple serve both
+git grep -nE --untracked 'import androidx\.compose\.material\.' -- '*.kt' | grep -vE 'compose\.material\.(icons|ripple)'
 ```
 
 - **Target SDK 35:** the app draws edge to edge on Android 15. Check that nothing sits under the system bars or the keyboard.
@@ -57,7 +57,7 @@ git grep -nE --untracked 'import androidx\.compose\.material\.' -- '*.kt'
 # Errors discarded, and assertions that crash
 git grep -nE --untracked 'catch *\([^)]*\) *\{ *\}|!!|runCatching' -- '*.kt'
 # Catch-all in coroutines: it can also catch cancellation
-git grep -nE --untracked 'catch *\([a-z_]+: *(Exception|Throwable)\)' -- '*.kt'
+git grep -nE --untracked 'catch *\( *[A-Za-z_][A-Za-z0-9_]* *: *(Exception|Throwable) *\)' -- '*.kt'
 # Work without an owner, or blocking the thread
 git grep -nE --untracked 'GlobalScope|runBlocking|Thread\.sleep' -- '*.kt'
 # Work started from composition

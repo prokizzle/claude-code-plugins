@@ -16,8 +16,8 @@ STATE="$(git rev-parse --git-dir)/babysit-state.json"
 
 **What each skip actually saves.** A FULL pass per PR spends roughly: one `gh pr checkout` plus a
 rebase, two `agent-reviews` calls, a `gh pr checks`, and one subagent dispatch per failing check
-(§ 4.1). SKIP spends nothing beyond the shared Step 0 call. FAST PATH spends one
-`agent-reviews --unresolved` and one reviews query.
+(§ 4.1). SKIP spends nothing beyond the shared Step 0 call. FAST PATH spends only
+the queries in `references/merge-gate.md`.
 
 The gate is the *only* thing standing between a `/loop` and re-deriving every PR from scratch every
 cycle, so a sweep over unchanged PRs should be nearly free. If a sweep over an idle repo is costing
@@ -29,6 +29,8 @@ real tokens, the gate is not matching — check the fingerprint before blaming t
 
 ```bash
 # outcome ∈ merge-ready | refactored | updated | blocked | skipped
+# Set STATE here too: a variable from an earlier Bash call is gone by now.
+STATE="$(git rev-parse --git-dir)/babysit-state.json"
 python3 - "$STATE" "<number>" "<sig>" "<outcome>" "<unresolved-count>" <<'PY'
 import json, os, sys, tempfile
 

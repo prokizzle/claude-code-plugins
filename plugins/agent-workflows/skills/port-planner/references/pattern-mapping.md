@@ -9,7 +9,7 @@ This is NOT a translation guide. Each mapping shows how to adapt the CONCEPT to 
 | MVI + Factory DI | MVI + Orbit + Hilt | Hilt is compile-time (Factory is runtime). Orbit has Container/Intent/State (Factory uses @Injected). |
 | @Observable model | data class State | Compose uses immutable state snapshots, not mutable observable objects |
 | SwiftUI View | @Composable function | Compose functions don't have a self/body. State hoisting replaces @State. |
-| NavigationStack/Path | Navigation Compose + NavHost | Android uses route strings, not typed destinations. Deep links work differently. |
+| NavigationStack/Path | Navigation Compose + NavHost, or Navigation 3 | Navigation Compose destinations are `@Serializable` types (2.8+); string routes are the older form. [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) gives you the back stack as a list, which is closer to `NavigationPath`. Deep links work differently. |
 | @Environment | CompositionLocal / Hilt | Android prefers DI over environment injection for services |
 
 ## UI Components
@@ -34,7 +34,7 @@ This is NOT a translation guide. Each mapping shows how to adapt the CONCEPT to 
 | Lottie (SwiftUI) | Lottie Compose | Same animations, different API surface |
 | Nuke image loading | Coil | Kotlin-first, Compose-native |
 | Custom Google Fonts (file-based) | GoogleFont() provider (runtime) | Android downloads fonts at runtime -- no file bundling needed |
-| swiftui-navigation-transitions | SharedTransitionScope | Built into Compose Navigation, no library needed |
+| swiftui-navigation-transitions | SharedTransitionScope | Part of Compose animation and works with Compose navigation, no third-party library needed |
 
 ## Data & Networking
 
@@ -43,14 +43,14 @@ This is NOT a translation guide. Each mapping shows how to adapt the CONCEPT to 
 | URLSession | Retrofit / Ktor / OkHttp | Android has richer HTTP client ecosystem. Retrofit is most common. |
 | SwiftData / Core Data | Room / SQLDelight | Room is the standard. SQLDelight for KMP. |
 | UserDefaults | DataStore (Preferences) | DataStore is async and type-safe, unlike SharedPreferences |
-| Keychain | EncryptedSharedPreferences / Keystore | Android uses the Keystore system for secure storage |
+| Keychain | DataStore encrypted with an Android Keystore key | The Keystore holds keys, not your data. Encrypt the data with a Keystore key (the `datastore-tink` artifact can help) and exclude the file from backup, because the key is not restored with it. Do not use EncryptedSharedPreferences: `androidx.security:security-crypto` is [deprecated](https://developer.android.com/jetpack/androidx/releases/security). |
 | FileManager | Context.filesDir / Context.cacheDir | Android scoped storage is more restrictive |
 
 ## Monetization
 
 | iOS | Android | Adaptation |
 |---|---|---|
-| StoreKit 2 | Play Billing Library 7+ | Completely different API. Purchase flow, verification, acknowledgment all differ. |
+| StoreKit 2 | Current Play Billing Library | Each version stops being accepted for new apps and updates about two years after release. Check the [deprecation page](https://developer.android.com/google/play/billing/deprecation-faq) before you name a version. Completely different API. Purchase flow, verification, acknowledgment all differ. |
 | .storekit config file | Play Console product setup | Android products are configured in Play Console, not a local file |
 | Transaction.currentEntitlements | BillingClient.queryPurchasesAsync | Different verification model |
 | App Store subscriptions | Play Store subscriptions | Same concepts, different implementation |
@@ -59,7 +59,7 @@ This is NOT a translation guide. Each mapping shows how to adapt the CONCEPT to 
 
 | iOS | Android | Adaptation |
 |---|---|---|
-| Sign in with Apple | Google Sign-In / Credential Manager | Different auth providers |
+| Sign in with Apple | Sign in with Google through Credential Manager | Different auth provider. The older Google Sign-In API is [no longer supported](https://developer.android.com/identity/legacy/gsi) |
 | Push Notifications (APNs) | Firebase Cloud Messaging (FCM) | Different registration and payload models |
 | WidgetKit | Glance (Jetpack) | Completely different widget system |
 | App Intents / Shortcuts | App Actions / Shortcuts | Different declaration model |
@@ -98,9 +98,9 @@ These should NOT be re-implemented for Android. The Android app connects to the 
 
 ## Monetization (Detailed)
 
-| iOS (StoreKit 2) | Android (Play Billing 7) | Adaptation |
+| iOS (StoreKit 2) | Android (Play Billing Library) | Adaptation |
 |---|---|---|
-| `Product.products(for:)` | `BillingClient.queryProductDetailsAsync()` | Callback-based — wrap in coroutine |
+| `Product.products(for:)` | `BillingClient.queryProductDetailsAsync()` | Callback-based; the `billing-ktx` artifact has the suspending `queryProductDetails()` |
 | `product.purchase()` | `BillingClient.launchBillingFlow()` | Activity-scoped, not view-scoped. Requires Activity reference. |
 | `Transaction.currentEntitlements` | `BillingClient.queryPurchasesAsync()` | Must verify with backend — Play doesn't have reliable local entitlements |
 | `Transaction.updates` (async stream) | `PurchasesUpdatedListener` | Callback-based listener, not async stream |
@@ -116,14 +116,14 @@ These should NOT be re-implemented for Android. The Android app connects to the 
 | Rich push (Notification Service Extension) | `FirebaseMessagingService` + custom layout | No extension model — handle in `onMessageReceived()` |
 | `UNNotificationCategory` + actions | `NotificationCompat.Action` | Actions attached per-notification, not per-category |
 | `UNNotificationSound.default` | `NotificationChannel.setSound()` | Sound set on channel, not per-notification |
-| Badge count (`UNUserNotificationCenter.setBadgeCount()`) | `ShortcutBadger` or launcher-specific APIs | No standard badge API on Android — fragmented |
+| Badge count (`UNUserNotificationCenter.setBadgeCount()`) | Notification dots (Android 8+), from active notifications | Shown by launchers that support them. `NotificationChannel.setShowBadge()` turns them off, and `setNumber()` sets the count in the long-press menu. No standard API puts a number on the icon |
 
 ## Deep Links
 
 | iOS (Universal Links) | Android (App Links) | Adaptation |
 |---|---|---|
 | `apple-app-site-association` JSON | `assetlinks.json` + `<intent-filter>` in AndroidManifest | Android needs BOTH server file AND manifest declaration |
-| `NavigationPath` deep link handling | Navigation Compose `deepLinks` parameter on routes | Route strings with argument placeholders (`{id}`), not typed paths |
+| `NavigationPath` deep link handling | Navigation Compose `deepLinks` parameter on destinations | Typed: `navDeepLink<Profile>(basePath = "...")`. URI patterns with placeholders (`{id}`) are the older form. Navigation 3 matches deep links in your own code |
 | `NSUserActivity` / Handoff | No direct equivalent | Use App Links + `SavedStateHandle` for state restoration |
 | `webpageURL` on `NSUserActivity` | `intent.data` URI | Access incoming URL from Intent extras |
 | `UIApplication.open(url)` | `startActivity(Intent(ACTION_VIEW, uri))` | Intent-based, not URL-based dispatch |
@@ -162,10 +162,10 @@ The Android app connects to the SAME backend as iOS. No backend changes required
 ### Need Platform Adapters
 - Push notification registration: APNs token (iOS) → FCM token (Android) — same backend topic/channel model, different token type
 - Deep link routing: Universal Links → App Links — same URL scheme, different server verification file
-- Secure storage: Keychain → EncryptedSharedPreferences / Android Keystore
+- Secure storage: Keychain → DataStore encrypted with an Android Keystore key, excluded from backup
 
 ### Platform-Exclusive (No Shared Equivalent)
 - HealthKit → Health Connect (Android equivalent, but separate integration)
 - StoreKit → Play Billing (completely separate purchase flows and verification)
 - CloudKit → No Android equivalent (use Firebase or Supabase instead)
-- App Clips → Instant Apps (rare, different setup, usually not ported)
+- App Clips → No Android equivalent. [Google Play Instant](https://developer.android.com/topic/google-play-instant) ended in December 2025. Use App Links to the installed app or a web page

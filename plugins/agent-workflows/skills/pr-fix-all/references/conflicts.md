@@ -3,23 +3,23 @@
 ### 1.5.1 Check Branch Status
 
 ```bash
-# Detect default branch
-DEFAULT_BRANCH=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')
+# The PR's own base (from § 1.1), which is not always the default branch
+BASE_BRANCH=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view "$PR_NUM" --json baseRefName --jq '.baseRefName')
 
 # Fetch latest
-git fetch origin "$DEFAULT_BRANCH"
+git fetch origin "$BASE_BRANCH"
 
 # Check if branch is behind
-BEHIND=$(git rev-list --count "HEAD..origin/$DEFAULT_BRANCH")
-echo "Branch is $BEHIND commits behind origin/$DEFAULT_BRANCH"
+BEHIND=$(git rev-list --count "HEAD..origin/$BASE_BRANCH")
+echo "Branch is $BEHIND commits behind origin/$BASE_BRANCH"
 ```
 
-### 1.5.2 Rebase onto Default Branch
+### 1.5.2 Rebase onto the Base Branch
 
 If the branch is behind (BEHIND > 0):
 
 ```bash
-git rebase "origin/$DEFAULT_BRANCH"
+git rebase "origin/$BASE_BRANCH"
 ```
 
 ### 1.5.3 Resolve Merge Conflicts
@@ -67,6 +67,6 @@ gh pr checks $PR_NUM --watch --fail-fast 2>/dev/null || true
 NO_COLOR=1 CLICOLOR_FORCE=0 gh pr checks $PR_NUM --json name,state,bucket --jq '.[] | select(.bucket == "fail" or .state == "PENDING")'
 ```
 
-If all checks now pass and all review threads are resolved, the PR is ready — skip to Phase 3.3 (post summary).
+If all checks now pass and all review threads are resolved, go to § 3.5 (the merge gate), then § 3.6 (the summary).
 
 ---

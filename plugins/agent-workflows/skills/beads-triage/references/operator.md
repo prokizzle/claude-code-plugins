@@ -57,7 +57,8 @@ not a blind automation loop.
 - Requirements stay unclear after review.
 - Verification fails twice on the same bead.
 - Scope grows past the approved packet.
-- Access or credentials are missing.
+- Access to beads or its Dolt remote is missing, or credentials the approved work needs. During
+  triage, missing Linear or Sentry access is not a stop: use what the bead holds.
 - The code contradicts the spec.
 
 ## Execution-ready bead

@@ -12,8 +12,9 @@ Line coverage alone is a vanity metric — it tells you code was executed, not t
 ### Quick Start
 
 ```bash
-# TypeScript/Vitest
-npx stryker run
+# TypeScript/Vitest. Plain `stryker` on npm is the abandoned 0.x package.
+npm install --save-dev @stryker-mutator/core @stryker-mutator/vitest-runner
+npx stryker run --testRunner vitest
 
 # Swift — Stryker has no Swift support (JS/.NET/Scala only); use muter
 # install: brew install muter-mutation-testing/formulae/muter
@@ -27,7 +28,7 @@ mutmut run
 
 | Survivor type | Action |
 |--------------|--------|
-| Equivalent mutant (behavior unchanged) | Exclude via `stryker.conf.json` `ignoreStatic` or document |
+| Equivalent mutant (behavior unchanged) | Exclude that one mutant with a comment on the line above: `// Stryker disable next-line EqualityOperator: equivalent because ...`. Not `ignoreStatic`: it skips mutants that run only while a file loads, equivalent or not |
 | Weak assertion (test passed but shouldn't have) | Strengthen the assertion until mutant dies |
 | Dead code (no test covers this path) | Remove the code or add a test that exercises it |
 

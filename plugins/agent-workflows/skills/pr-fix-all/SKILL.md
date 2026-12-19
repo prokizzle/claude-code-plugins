@@ -5,7 +5,12 @@ description: Use when a PR has unresolved review comments from Sentry Seer, GitH
 
 # PR Fix All
 
-Gather every unresolved review comment on the current PR (Sentry Seer, Copilot, any other review bot, human reviewers), plus failed CI checks and deploy failures, diagnose root causes, and systematically fix them all.
+Gather every unresolved review comment on one PR (Sentry Seer, Copilot, any other review bot, human reviewers), plus failed CI checks and deploy failures, diagnose root causes, and systematically fix them all.
+
+## Arguments
+
+- **None (default)**: the open PR of the current branch.
+- **A PR number** (optional): `123` works on that PR instead.
 
 ## Prerequisites
 
@@ -15,7 +20,7 @@ Gather every unresolved review comment on the current PR (Sentry Seer, Copilot, 
 > exports `CLICOLOR_FORCE=1` returns ANSI-wrapped JSON and every parse below fails.
 
 - `gh` CLI authenticated (`gh auth status`)
-- Current branch has an open PR
+- An open PR: the current branch's, or the one whose number was given
 - At least one review with unresolved comments, OR failing checks/deploys
 
 ### Optional helpers
@@ -24,22 +29,55 @@ Use each one when it is available. A missing helper never stops the run and is n
 
 | Helper | When it is not available |
 |---|---|
-| `think`, `learn`, `research`, `recommend-skills` tools (MCP server from the npm package `@feelingmindful/thinking-graph`) | Keep the same facts, root causes and decisions in working notes, and put the ones worth keeping in the § 3.3 summary comment. For `research`, read the library's official docs. |
+| `think`, `learn`, `research`, `recommend-skills` tools (MCP server from the npm package `@feelingmindful/thinking-graph`) | Keep the same facts, root causes and decisions in working notes, and put the ones worth keeping in the § 3.6 summary comment. For `research`, read the library's official docs. |
 | `reasoning` skill | Fetch it with `npx skills use prokizzle/claude-code-plugins@reasoning`, or do the five steps in § 2.1 by hand. |
 | `systematic-debugging`, `dispatching-parallel-agents`, `subagent-driven-development` (superpowers skills) | Fetch one with `npx skills use obra/superpowers@<name>`, or follow the steps written in this file. They are complete without the skill. |
 | Subagents | Work through the tasks one at a time in this session, in severity order, with the same reviews after each. |
 | `coverage-test-writer` agent | Use the fallback in `references/coverage.md`. |
-| Beads (`bd`) | Deferred items go in the § 3.3 summary comment. See § 3.5 in `references/closeout.md`. |
+| Beads (`bd`) | Do not ask about it. Deferred items go in the § 3.6 summary comment, and the final report says they are untracked. See § 3.4 in `references/closeout.md`. |
 
 ## Phase 1: Gather All Review Feedback
 
 ### 1.1 Find the PR
 
+With a PR number, use it as `PR_NUM`. Without one, find the PR from the current branch:
+
 ```bash
-PR_NUM=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --head "$(git branch --show-current)" --state open --json number --jq '.[0].number')
+HEAD_BRANCH=$(git branch --show-current)
+if [ -z "$HEAD_BRANCH" ] && jj root >/dev/null 2>&1; then
+  # In a jj repository git's HEAD is detached. Take the bookmark on @ or @- instead.
+  HEAD_BRANCH=$(jj log --no-graph -r 'heads((@ | @-) & bookmarks())' \
+    -T 'local_bookmarks.map(|b| b.name()).join("\n") ++ "\n"')
+fi
+echo "head branch: ${HEAD_BRANCH:-NONE}"
+
+# Never run this with an empty name: `--head ""` is no filter at all and lists every open PR.
+[ -n "$HEAD_BRANCH" ] && NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --head "$HEAD_BRANCH" --state open \
+  --json number,title,headRefName,headRepositoryOwner
 ```
 
-If no PR found, ask user to create one first.
+**Stop when the PR is not certain**: no branch name, more than one name, no open PR, or more than one open PR
+(a fork can use the same branch name). Say which it was, and ask for a PR number or for a PR to be created.
+Never pick one from the list.
+
+Then read the PR and **show the user its number, title, head branch and base branch before any write**: before
+any push, comment, review request, dismissal or thread resolution.
+
+```bash
+NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view "$PR_NUM" \
+  --json number,title,state,headRefName,baseRefName,isCrossRepository,url
+```
+
+- `state` is not `OPEN`: stop and say so.
+- The PR's head branch is not checked out (possible when a number was given): check it out with
+  `gh pr checkout "$PR_NUM"`. If there are uncommitted changes, stop and ask first.
+
+Keep the number, `headRefName` (`HEAD_BRANCH`) and `baseRefName` (`BASE_BRANCH`). Later steps use `$PR_NUM`,
+`$HEAD_BRANCH` and `$BASE_BRANCH`, but shell variables do not persist between an agent's Bash calls: set them
+again at the top of each call. An empty `$PR_NUM` must never reach a `gh` command.
+
+In a jj repository, use the commands in `references/jj-repositories.md` wherever a step checks out, rebases,
+commits or pushes with git.
 
 Steps 1.2-1.6 — the gh/jq/GraphQL recipes for fetching bot reviews, Copilot suggestions, CodeQL alerts, human reviews, the coverage gap, failed checks and failed deploys: read `references/gathering.md`. Run them in order, then continue at 1.7.
 
@@ -96,7 +134,7 @@ A bot review is **stale** when its submission timestamp predates the head commit
 
 ### 1.10 Present and Confirm
 
-Show the unified table to the user. Ask:
+Show the PR title, its head branch and the unified table to the user. Ask:
 
 > Found **N** unresolved issues (V check/deploy failures, W CodeQL, Y bot review, Z Copilot, A human).
 >
@@ -107,9 +145,9 @@ Show the unified table to the user. Ask:
 
 ## Phase 1.5: Update Branch and Resolve Conflicts
 
-Before diagnosing or fixing any review issues, ensure the branch is up to date with the default branch. Stale branches cause false CI failures and merge conflicts that waste fix effort.
+Before diagnosing or fixing any review issues, ensure the branch is up to date with the PR's base branch. Stale branches cause false CI failures and merge conflicts that waste fix effort.
 
-Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the default branch, the conflict auto-resolve rules, and force-pushing: read `references/conflicts.md`.
+Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the base branch, the conflict auto-resolve rules, and force-pushing: read `references/conflicts.md`.
 
 ## Phase 2: Diagnose and Fix
 
@@ -196,7 +234,7 @@ Escalation procedure:
 4. **Update the PR title/description** if scope materially changed. Add a "Scope expanded" note: what was originally asked, what was actually done, why.
 5. **Commit the refactor separately** from the targeted fixes when it's substantial: `refactor: <what>` followed by `fix: <original issue>`. Reviewers can read the refactor and the symptom-level fix as independent units.
 
-Do NOT defer a refactor to a bead or any other backlog because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5 (in `references/closeout.md`).
+Do NOT defer a refactor to a bead or any other backlog because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.4 (in `references/closeout.md`).
 
 ### 2.5 Handle Related Issues
 
@@ -241,7 +279,11 @@ git commit -m "fix: resolve PR review comments and CI/deploy failures"
 
 Ask user: "Push changes?" If yes: `git push`
 
-### 3.3 Post Summary Comment
+Steps 3.3-3.5 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, recording allowed deferrals (as beads when the repo uses `bd`), and the final merge-gate verification: read `references/closeout.md`. Run them before the summary comment.
+
+### 3.6 Post Summary Comment
+
+Post it only after the § 3.5 gate has run, because it reports bead ids, resolved threads and the gate's result.
 
 ```bash
 gh pr comment $PR_NUM --body "$(cat <<'EOF'
@@ -259,7 +301,7 @@ Resolved **N** issues across **M** files.
 | 6 | Copilot | Missing null check | ✅ Fixed |
 | 7 | @alice | Race condition in cache | ✅ Fixed |
 | 8 | CI: Lint | Unused var in utils | ✅ Fixed |
-| 9 | @bob | Feature-flag the new rollout path | ⏭️ Deferred → gp-d4 (product decision) |
+| 9 | @bob | Feature-flag the new rollout path | ⏭️ Deferred → app-d4 (product decision) |
 
 **Commit:** `<sha>`
 **Branch:** `<branch>`
@@ -271,11 +313,11 @@ EOF
 
 Without thinking-graph, replace the last line with the root causes themselves, one line each. Without beads, a deferred row's status is `⏭️ Deferred → untracked (<allowed reason>)`, with the full context below the table.
 
-Steps 3.4-3.6 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, recording allowed deferrals (as beads when the repo uses `bd`), and the final merge-gate verification: read `references/closeout.md`.
+Then report the same result to the user. If `bd` is not installed and anything was deferred, say plainly that those deferrals are **untracked**: they exist only in the PR comment.
 
 ### 3.7 Record Learnings in Thinking-Graph
 
-Use the `learn` tool to persist patterns found during the fix cycle. Without it, skip this step, or add the one or two learnings that matter to the § 3.3 comment:
+Use the `learn` tool to persist patterns found during the fix cycle. Without it, skip this step, or add the one or two learnings that matter to the § 3.6 comment:
 
 ```
 learn({

@@ -9,12 +9,16 @@ Coverage captures state. These techniques actively expose bugs — they break th
 Fuzzers evolve semi-random inputs based on coverage feedback, reaching branches no human would test. Use for parsers, protocol handlers, and any code that accepts unstructured input.
 
 ```bash
-# Jazzer.js (libFuzzer-based)
-npx jazzer fuzzTarget --max_total_time=60
+# Jazzer.js (libFuzzer-based). The npm package is @jazzer.js/core; plain `jazzer` is unrelated.
+npm install --save-dev @jazzer.js/core
+mkdir -p corpus
+npx jazzer fuzzTarget corpus -- -max_total_time=60   # libFuzzer options go after --, with one dash
 
 # jsfuzz (simpler, good for libraries)
 npx jsfuzz fuzz-target.js
 ```
+
+Jazzer.js loads JavaScript. Compile a TypeScript target first (for example with `npx tsc`) and pass the path of the compiled file.
 
 **Harness pattern:**
 

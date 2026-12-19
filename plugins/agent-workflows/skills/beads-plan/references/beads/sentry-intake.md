@@ -12,8 +12,10 @@ Detail for `beads-cycle` Step 0.3 and Step 11d. Never print a token.
 
 Try in order; stop at the first hit:
 
-1. `SENTRY_ORG` / `SENTRY_PROJECT` env, or a `.premium/sentry.json` file if the repo has one: `{ "org": "...", "projects": [...] }`.
-   Monorepos need this (one repo, several projects).
+1. A line in the repo's `AGENTS.md` or `CLAUDE.md`. Monorepos need it (one repo, several projects):
+   `Sentry: org=<org-slug> projects=<project-slug>,<project-slug>`. Find it with
+   `grep -hE '^Sentry: org=' AGENTS.md CLAUDE.md 2>/dev/null`. Otherwise the `SENTRY_ORG` and
+   `SENTRY_PROJECT` environment variables.
 2. `sentry.properties`, `ios/sentry.properties`, `android/sentry.properties`: `defaults.org`,
    `defaults.project`.
 3. `.sentryclirc` `[defaults] org= project=`.
@@ -22,6 +24,9 @@ Try in order; stop at the first hit:
    as `projectSlugOrId`.
 6. `find_projects({ organizationSlug, query: "<repo basename>" })`. It pages 25 at a time; follow
    `nextCursor`. More than one match: ask the user.
+
+If the user had to choose, offer to add the line from item 1 so the next run finds it. Write it only
+on a yes.
 
 Many `.sentryclirc` files hold only `[auth] token`. That is not a project mapping; keep going.
 Get the org's `regionUrl` from `find_organizations` and pass it on later calls.
@@ -71,8 +76,8 @@ bd list --all --external-contains sentry- --json -n 0 > "<scratchpad>/sentry-bea
 ```
 
 Match a candidate only when `external_ref` equals `sentry-<SHORTID>` exactly (upper case). The
-`--external-contains` and `--desc-contains` filters are case-insensitive substrings: `APP-2` also
-matches `APP-20`. Diff against the prefetch file in jq:
+`--external-contains` and `--desc-contains` filters are case-insensitive substrings: `WEB-IOS-2`
+also matches `WEB-IOS-20`. Diff against the prefetch file in jq:
 
 ```bash
 jq --arg r "sentry-<SHORTID>" '[.[] | select(.external_ref == $r)]' "<scratchpad>/sentry-beads.json"
@@ -121,7 +126,7 @@ exact field name in that output is UNVERIFIED, so inspect it. `--set-metadata` i
 Store the numeric id after create (`sentry-cli issues resolve -i` takes it):
 `bd update <id> --set-metadata sentry_id=<numeric> --json`.
 
-Keep the short id in upper case: `sentry-MYAPP-IOS-20`.
+Keep the short id in upper case: `sentry-WEB-IOS-20`.
 
 The `triage` label puts every new or regressed Sentry bead in `beads-triage` Tier 1, the same
 queue as Linear triage imports, so `beads-cycle` Step 1 clears them before the cycle continues.

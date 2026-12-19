@@ -1,6 +1,6 @@
 ---
 name: babysit-prs
-description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto main, triages bot comments, resolves conflicts where intent is clear, fixes CI failures at the root cause (including large refactors via subagent-driven-development when the fix requires it, not deferred to backlog), and enables GitHub auto-merge once the PR is green. Also reports — without fixing — a red default branch, since a push-run failure lands after its PR closes and is invisible to any PR-keyed check. Runs without prompting the user. For one specific PR with an interactive confirmation step, use pr-fix-all instead. Pair with /loop for continuous monitoring.
+description: Use when you want every open PR in the repo kept merge-ready autonomously — auto-rebases stale branches onto their base branch, triages bot comments, resolves conflicts where intent is clear, fixes CI failures at the root cause (including large refactors via subagent-driven-development when the fix requires it, not deferred to backlog), and enables GitHub auto-merge once the PR is green. Also reports — without fixing — a red default branch, since a push-run failure lands after its PR closes and is invisible to any PR-keyed check. Runs without prompting the user. For one specific PR with an interactive confirmation step, use pr-fix-all instead. Pair with /loop for continuous monitoring.
 ---
 
 # Babysit PRs
@@ -60,6 +60,7 @@ NO_COLOR=1 CLICOLOR_FORCE=0 gh pr list --state open --limit 100 \
   --jq '.[] | {
       n: .number,
       branch: .headRefName,
+      base: .baseRefName,
       sha: .headRefOid,
       draft: .isDraft,
       mergeable: .mergeable,
@@ -102,7 +103,7 @@ Fingerprint for comparison — everything that, if unchanged, means every step b
 same conclusion it reached last time:
 
 ```
-sig = "<sha>|<draft>|<mergeable>|<review>|<armed>|<failed>/<pending>/<total>"
+sig = "<sha>|<base>|<draft>|<mergeable>|<review>|<armed>|<failed>/<pending>/<total>"
 ```
 
 **Decision per PR** — first match wins:
@@ -110,11 +111,11 @@ sig = "<sha>|<draft>|<mergeable>|<review>|<armed>|<failed>/<pending>/<total>"
 | Condition | Action |
 |---|---|
 | `draft == true` | **SKIP.** Auto-merge cannot be armed on a draft. Report as `not ready: draft`. |
-| `armed == true` and `sha` unchanged | **SKIP.** Auto-merge is already armed and the branch has not moved; GitHub is holding it. Nothing to add. |
+| `armed == true`, `sig` unchanged, `failed == 0`, `mergeable` is not `CONFLICTING` and `review` is not `CHANGES_REQUESTED` | **SKIP.** Auto-merge is already armed and nothing has moved; GitHub is holding it. Nothing to add. An armed PR with a failed check, a conflict or a requested change is stuck, not held: it falls through to the rows below. |
 | `sig` unchanged and last outcome was `blocked` | **SKIP.** The blocker was human-judgement or external; none of its inputs moved. Re-report the same blocker without re-deriving it. |
 | `sig` unchanged and last outcome was `merge-ready` | **SKIP.** Already handled; re-arming is a no-op. |
 | `total == 0` | **FULL.** Zero checks is ambiguous — it means either the repo runs no CI, or CI has not been *created* yet on a just-pushed commit. Those are indistinguishable from the rollup alone, and treating the second as green would arm auto-merge before CI starts. Investigate rather than assume. |
-| `sha` unchanged, `total > 0`, `failed == 0`, `pending == 0`, and last pass ended with zero unresolved comments | **FAST PATH.** Skip Steps 1-4 entirely. Go straight to Step 5's gate, which re-verifies cheaply and arms auto-merge. |
+| `sha` unchanged, `total > 0`, `failed == 0`, `pending == 0`, `mergeable` is not `CONFLICTING`, `review` is not `CHANGES_REQUESTED`, and last pass ended with zero unresolved comments | **FAST PATH.** Skip Steps 1-4 entirely. Go straight to Step 5's gate, which re-verifies cheaply and arms auto-merge. |
 | anything else | **FULL.** Run Steps 1-5. |
 
 **Record the outcome** at the end of each PR's processing, whichever path ran, with the script in
@@ -132,29 +133,38 @@ For **each** open PR that the gate did not skip, run steps 1-5 below. Process PR
 
 ---
 
-### 1. Refresh Branch — Auto-Rebase onto main
+### 1. Refresh Branch — Auto-Rebase onto the PR's Base
 
-Before doing anything else, get the PR branch up to date with `main`. Stale branches cause confusing CI failures and unresolvable conflicts later.
+Before doing anything else, get the PR branch up to date with **its own base branch**: the `base` field from Step 0. That is often the default branch, but a PR can target a release branch or another PR's branch, and rebasing it onto anything else rewrites it wrongly. Stale branches cause confusing CI failures and unresolvable conflicts later.
 
 ```bash
-gh pr checkout <number>
+BRANCH="<branch>"   # this PR's `branch` and `base` from Step 0
+BASE="<base>"
 
 # Detect VCS
-if [ -d .jj ]; then
+if jj root >/dev/null 2>&1; then
   jj git fetch
-  jj rebase -d main@origin
-  # If conflicts surface, see Step 3 — jj leaves them as data and the branch stays usable
-  jj git push --allow-new
+  jj bookmark track "$BRANCH" --remote=origin   # an untracked remote branch is immutable
+  jj rebase -b "$BRANCH" -o "$BASE@origin"      # the bookmark follows the rebased commits
+  jj new "$BRANCH"                              # work on top of the PR
+  # Conflicts do not stop the rebase, but jj refuses to push them: see Step 3
+  jj git push --bookmark "$BRANCH"
 else
-  git fetch origin main:main
-  git rebase origin/main
+  gh pr checkout <number>
+  git fetch origin "$BASE"
+  git rebase "origin/$BASE"
   # If git rebase pauses on conflicts, see Step 3
   git push --force-with-lease
 fi
 ```
 
+**Later pushes in a jj repo.** Wherever a step below says commit and push, use `jj commit -m "..."`, then
+`jj bookmark move "$BRANCH" --to @-` (bookmarks do not follow new commits), then
+`jj git push --bookmark "$BRANCH"`. For a PR from a fork, the branch is not on `origin`: add the fork with
+`jj git remote add <owner> <url>` and use `--remote <owner>` in the track and push commands.
+
 **Auto-action rules:**
-- Branch already on top of `origin/main` (no rebase needed): continue silently.
+- Branch already on top of `origin/<base>` (no rebase needed): continue silently.
 - Rebase succeeds cleanly: push, then continue per Step 1.5 (do not wait for the bots).
 - Rebase produces conflicts: drop to Step 3 with the rebase context.
 - Push rejected (someone else updated remote): `git fetch && git rebase origin/<branch>` once, retry push. If still rejected, mark PR `blocked: remote diverged` and continue to next PR.
@@ -180,33 +190,34 @@ through to Step 5 as usual.
 
 ```bash
 # Unresolved bot comments — highest priority, need a reply+fix.
-# Use --unresolved (not --unanswered): Step 5's merge gate is keyed on --unresolved, so a
-# thread that was answered but never resolved must still surface here or the gate never clears.
-npx agent-reviews --pr <number> --bots-only --unresolved --expanded --json
+# Use --unresolved (not --unanswered): a thread that only another bot answered must still surface.
+# It hides a thread once a person (or this skill) has replied, even if it was never resolved. The Step 5
+# gate asks GitHub and catches those.
+npx agent-reviews@1 --pr <number> --bots-only --unresolved --expanded --json
 
 # Unresolved human comments
-npx agent-reviews --pr <number> --humans-only --unresolved --json
+npx agent-reviews@1 --pr <number> --humans-only --unresolved --json
 ```
 
 Auto-action per comment:
 - **Bot comment with concrete actionable suggestion** (Copilot, Sentry Seer, or any review bot configured on the repo): apply the fix at the root cause, regardless of size. For small targeted fixes (typo, missing null check, lint), commit per fix: `fix(review): <bot> - <one-line summary>`. For fixes that require a refactor (extract function, split unit, eliminate a duplicated pattern, thread a dependency), follow § 4.6 — dispatch `superpowers:subagent-driven-development` and commit as `refactor: <what>` plus a `fix:` for the specific symptom. Reply and resolve:
   ```bash
-  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+  npx agent-reviews@1 --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
   # or: --reply <COMMENT_ID> "Refactored in <SHA>" --resolve
   ```
   Do NOT defer because the fix grew larger than the literal suggestion.
 - **Bot comment that's informational only** (suggestion the bot itself marks low-priority, "consider X" without rationale): no code change, but still reply and resolve — an open thread blocks the Step 5 gate whether or not it was actionable:
   ```bash
-  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Acknowledged — no change needed." --resolve
+  npx agent-reviews@1 --pr <number> --reply <COMMENT_ID> "Acknowledged — no change needed." --resolve
   ```
 - **Human comment requesting a change**: apply the fix at the root cause, regardless of size. Files outside the PR's original diff are in scope when the root cause lives there — touch them. Commit + reply:
   ```bash
-  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
+  npx agent-reviews@1 --pr <number> --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
   ```
 - **Human comment requiring a product or design decision** (e.g., "which behavior do you want here?", "should this be feature-flagged?"): leave unresolved and mark PR `blocked: needs product decision — <one-line>`. Do NOT guess and do NOT reply asking for clarification.
 - **Comment already addressed by a later commit**: reply with the SHA and resolve:
   ```bash
-  npx agent-reviews --pr <number> --reply <COMMENT_ID> "Already addressed in <SHA>" --resolve
+  npx agent-reviews@1 --pr <number> --reply <COMMENT_ID> "Already addressed in <SHA>" --resolve
   ```
 
 ### 3. Resolve Merge Conflicts
@@ -214,7 +225,7 @@ Auto-action per comment:
 If Step 1's rebase produced conflicts, OR `gh pr view --json mergeable` reports `CONFLICTING`:
 
 Apply every auto-resolve rule that fits, in the order given in `references/conflicts.md`: identical
-sides, formatting versus logic, lock files, generated files, trivial changes on main, and
+sides, formatting versus logic, lock files, generated files, trivial changes on the base branch, and
 comment-only conflicts. The file also has the jj and git commands to finish.
 
 **If none of the rules apply** (real semantic conflict): mark PR `blocked: semantic merge conflict in <file>` and continue to the next PR. Do NOT guess.
@@ -298,18 +309,19 @@ No matching bot review: skip silently and continue to Step 5.
 
 Before marking merge-ready, run the final gate — do not assume triage was complete.
 
-Run the GraphQL `reviewThreads` query in `references/merge-gate.md`; it must return 0. **Ask GitHub, not
+Run the checks in `references/merge-gate.md`; each must return 0. **Ask GitHub, not
 `agent-reviews`**: the two disagree, and GitHub's answer is the one branch protection enforces.
 
 If any check is still `pending`, do not arm and do not wait: end this PR's pass as `updated` and let the
-next sweep run the gate.
+next sweep run the gate against a settled rollup. A bot review that lands after the gate creates an
+unresolved thread on an already-armed PR, which then sits `BLOCKED` while every other signal reads green.
 
 If any unresolved threads remain, loop back to Step 2 for those specific comments.
 
 PR is **merge-ready** when ALL true:
 - **No review-producing check still `pending`.** Run this gate only once `gh pr checks` shows an
   empty pending bucket — a late bot review otherwise lands on an already-armed PR and blocks it
-  silently (see `references/merge-gate.md`).
+  silently.
 - GitHub's `reviewThreads` reports **0** unresolved (verified with the GraphQL query, not with
   `agent-reviews` — the two disagree, and GitHub's answer is the one branch protection enforces)
 - No bot `CHANGES_REQUESTED` review remaining (dismissed in Step 4.7 if present)
@@ -367,7 +379,7 @@ the self-paced mode, restricting to specific PRs, and what to do in an agent wit
 ## Non-Negotiable Auto-Actions (no user prompts)
 
 These all run without confirmation:
-- Rebase onto main
+- Rebase onto the PR's own base branch
 - Force-push with `--force-with-lease` after rebase or conflict resolution
 - Apply fixes from bot comments at the root cause, **regardless of size**
 - Resolve conflicts matching the auto-resolve rules

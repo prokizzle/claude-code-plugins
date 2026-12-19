@@ -1,13 +1,13 @@
 ---
 name: audit
-description: Use when someone wants a read-only quality report on an app or codebase, covering accessibility, security, performance, structure, tests and copy, or just one of these areas. Changes no files. To have AI-generated tells found and fixed, use makeover instead.
+description: Use when someone wants a read-only quality report on an app or codebase, covering accessibility, security, performance, structure, tests and copy, or just one of these areas. Changes no files. To have AI-generated tells found and fixed, use makeover instead. To judge or change how a screen looks, use design instead.
 ---
 
 # Audit
 
 Produce an evidence-based quality report. This skill reads and reports. It does not edit, format, install, commit or open issues.
 
-If the user wants the problems fixed, use the `makeover` skill for generated-looking code and interfaces. If it is not installed, finish the report, then offer to fix the findings in priority order.
+If the user wants the problems fixed, use the `makeover` skill for generated-looking code and interfaces. If it is not installed, finish the report, then offer to fix the findings in priority order. If the user wants an opinion on the visual design, use the `design` skill. If it is not installed, say that this report does not judge visual direction.
 
 ## 1. Set the scope
 

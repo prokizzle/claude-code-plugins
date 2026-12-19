@@ -256,7 +256,7 @@ Run from the repo root; each maps to a core checklist item.
 # raw color literals outside the token file
 rg -n "#[0-9a-fA-F]{3,8}\b" app components --glob '!**/tokens.ts'
 # off-grid spacing and inline shadows in components
-rg -n "(padding|margin|gap)\w*:\s*(?!(?:0|2|4|8|12|16|24|32|48|64)\b)\d+" components -P
+rg -n "(padding|margin|gap)\w*:\s*(?!(?:0|2|4|8|12|16|24|32|48|56|64|72|80|88|96)\b)\d+" components -P
 rg -n "shadow(Color|Opacity|Radius|Offset)|boxShadow" components
 # duration literals outside the motion token
 rg -n "duration:\s*\d+" app components --glob '!**/tokens.ts'

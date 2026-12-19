@@ -35,7 +35,7 @@ git grep -nE --untracked 'CommandMenu|CommandGroup|\.commands|keyboardShortcut|U
 ```
 
 - `UIRequiresFullScreen` is deprecated from iPadOS 26. With the iPadOS 27 SDK it no longer stops the system from resizing the app. Make every layout resize, support all orientations, then remove the key.
-- If older systems still need the key, `UIRequiresFullScreenIgnoredStartingWithVersion` tells newer ones to ignore it.
+- If older systems still need the key, `UIRequiresFullScreenIgnoredStartingWithVersion` tells newer ones to ignore it. Its value is the first version that ignores the key.
 - `UIScreen.screens` is deprecated from iOS 16 and `UIScreen.main` from iOS 26. Get the screen from the window scene.
 - On iPadOS 26 and later, `.commands` also fills the iPad menu bar, so commands serve more than keyboard users.
 

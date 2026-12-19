@@ -1,63 +1,61 @@
-# Merge Gate (Step 5)
+# Merge Gate
+
+Run every check below before you call a PR merge-ready or arm auto-merge. Each one must return `0`.
+An empty result or an error is not `0`: the check did not run.
+
+## 1. Unresolved review threads
 
 **Ask GitHub, not `agent-reviews`.** When `required_conversation_resolution` is enabled on the base
 branch, GitHub's own `reviewThreads` list is what gates the merge. `agent-reviews` is the right tool
-for *triage* — it expands bodies and can reply and resolve — but it is not authoritative for
-*gating*, and the two do disagree:
+for *triage* (it expands bodies and can reply and resolve), but its `--unresolved` filter never reads
+the thread state. It drops a thread as soon as a person has replied to it, so a reply that was posted
+without a successful resolve reads as done while GitHub still blocks the merge.
 
 ```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api graphql -f query='
-{ repository(owner:"OWNER", name:"REPO") {
-    pullRequest(number: NUMBER) {
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api graphql -f owner=OWNER -f name=REPO -F number=NUMBER -f query='
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
       reviewThreads(first: 100) {
-        nodes { isResolved isOutdated path line
-                comments(first: 1) { nodes { databaseId author { login } body } } }
+        pageInfo { hasNextPage }
+        nodes { id isResolved isOutdated path line
+                comments(first: 1) { nodes { databaseId author { __typename login } body } } }
       } } } }' \
-  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)] | length'
-# must be 0 to proceed
+  --jq '.data.repository.pullRequest.reviewThreads
+        | if .pageInfo.hasNextPage then "more than 100 threads: page through the rest first"
+          else [.nodes[] | select(.isResolved | not)] | length end'
 ```
 
-Drop the `--jq` filter to see the bodies and `databaseId`s of whatever is still open, then hand those
-ids to `agent-reviews --reply <id> --resolve` in Step 2.
+Not 0: drop `| length` to see what is still open. Resolve each one with
+`npx agent-reviews@1 --pr NUMBER --reply <databaseId> "<what was done>" --resolve`, or pass the thread's
+`id` to the `resolveReviewThread` mutation.
 
-**Do not arm while a review-producing check is still pending.** A bot review that lands *after* the
-gate runs creates an unresolved thread on an already-armed PR. With
-`required_conversation_resolution` on, that PR sits `BLOCKED` forever while every signal the sweep
-knows how to query reads green — the loop reports "merge-ready, holding on checks" indefinitely and
-never surfaces a reason. This gate therefore requires `gh pr checks` to show no `pending` bucket.
+**PR-level comments are not in this list, and that is correct.** A bot may leave a comment on the PR
+instead of a review thread. `agent-reviews` returns it with `path: null`, and it cannot be resolved, so a
+gate that counted it could never reach 0. Reply to it if it is actionable, but do not gate on it.
 
-**Requires, not waits for.** If any check is still `pending`, end this PR's pass as `updated` and
-move on; the next sweep runs the gate against a settled rollup. Do not idle here — that is the
-polling this skill's Cost Discipline section forbids.
+## 2. Bot `CHANGES_REQUESTED`
 
-**PR-level comments are still excluded, and this query excludes them for free.** A bot may leave a
-comment on the PR rather than a review thread; `agent-reviews` returns it with `path: null` and
-`--resolve` reports `Thread resolution skipped (not a review comment thread)` while it still counts
-as unresolved. `reviewThreads` never contains those, so no filter is needed. Reply to such a comment
-if it is actionable, but do not expect resolving it to clear anything. Real examples safe to ignore
-for gating: a bot announcing it is not enabled for the account, or a run-status summary.
+Run the query under "Verifying it worked" in `references/bot-review-dismissal.md`. Not 0: do the
+dismissal in that file once every thread is resolved, then check again.
 
-**Gating only.** The triage fetches in Step 2 deliberately stay on `agent-reviews` and unfiltered:
-they must surface every comment, PR-level ones included, so you can act on them.
+## 3. Human `CHANGES_REQUESTED`
 
-If any unresolved threads remain, loop back to Step 2 for those specific comments.
+**Check this explicitly.** Branch protection is not a substitute, and resolving threads does not clear a
+review-level vote: only the reviewer can, by reviewing again. Without a required-approving-reviews rule
+on the base branch, GitHub auto-merge merges over a human's block.
 
-## Human `CHANGES_REQUESTED` check
-
-**Check this explicitly** — branch protection is
-not a substitute, and resolving comment threads does NOT clear a review-level vote (only the
-reviewer re-reviewing does). Without a required-approving-reviews rule on the base branch, GitHub
-auto-merge will happily merge over a human's block:
 ```bash
 OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/<number>/reviews" \
+NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/NUMBER/reviews?per_page=100" \
   --jq '[.[] | select((.user.login | test("\\[bot\\]$")) | not)
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")]
          | group_by(.user.login) | map(last)
-         | map(select(.state == "CHANGES_REQUESTED")) | length'   # must be 0
+         | map(select(.state == "CHANGES_REQUESTED")) | length'
 ```
-Group first, then take each reviewer's latest — an APPROVED supersedes their earlier block, a
-COMMENTED does not. Filtering to CHANGES_REQUESTED before grouping counts stale blocks.
 
-If non-zero: mark the PR `blocked: human CHANGES_REQUESTED awaiting re-review` and do NOT arm
-auto-merge. This is the one blocker the sweep can never clear on its own.
+Group first, then take each reviewer's latest: an `APPROVED` supersedes their earlier block, a
+`COMMENTED` does not. Filtering to `CHANGES_REQUESTED` before grouping counts stale blocks.
+
+Not 0: the PR is blocked until that person reviews again. Never dismiss the review, never arm
+auto-merge over it, and do not loop on it. Report it.

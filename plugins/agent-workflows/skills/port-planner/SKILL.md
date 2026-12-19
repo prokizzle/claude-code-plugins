@@ -95,10 +95,10 @@ Identify which services are already cross-platform:
 ### 2.3 Auth Flow
 
 Document the authentication flow:
-- Sign in with Apple → map to Google Sign-In + Credential Manager
+- Sign in with Apple → map to Sign in with Google through Credential Manager (the older Google Sign-In API is no longer supported)
 - Email/password → same backend, different UI
 - OAuth providers → same backend
-- Token storage: Keychain → EncryptedSharedPreferences
+- Token storage: Keychain → DataStore, encrypted with an Android Keystore key and excluded from backup. Do not use EncryptedSharedPreferences: it is deprecated
 
 ---
 
@@ -152,7 +152,7 @@ Organize features into a prioritized implementation plan:
 - Foundation: Gradle project, Hilt, Orbit, Material 3 theme from the Android design direction, and baseline app structure
 - Set up networking layer (Retrofit/Ktor) pointing to existing backend
 - Auth flow implementation
-- Core navigation structure (Navigation Compose with bottom navigation)
+- Core navigation structure (bottom navigation, with Navigation Compose type-safe routes or Navigation 3)
 
 **Tier 2 — Core Features:**
 - Main app screens in priority order

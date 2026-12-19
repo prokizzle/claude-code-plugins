@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { checkSkillDir } from './check-skills.mjs';
-import { syncShared } from './sync-shared.mjs';
+import { checkRepository, checkSkillDir } from './check-skills.mjs';
+import { checkManifest, syncShared } from './sync-shared.mjs';
 
 function tree(files) {
   const root = mkdtempSync(join(tmpdir(), 'skills-'));
@@ -47,7 +47,10 @@ test('reports reference files nothing links to', () => {
 });
 
 test('ignores web links and placeholder paths', () => {
-  const dir = tree({ 'SKILL.md': '[d](https://example.com/x.md) and `references/platforms/<platform>.md`' });
+  const dir = tree({
+    'SKILL.md': '[d](https://example.com/x.md) and `references/platforms/<platform>.md`',
+    'references/platforms/web.md': 'x',
+  });
   assert.deepEqual(checkSkillDir(dir), []);
 });
 
@@ -61,4 +64,72 @@ test('check mode names a stale copy, and syncing fixes it', () => {
   syncShared({ root, check: false });
   assert.equal(readFileSync(join(root, 'plugins/p/skills/s/references/a.md'), 'utf-8'), 'new');
   assert.deepEqual(syncShared({ root, check: true }), []);
+});
+
+test('reports missing files with any extension, with ./, and in plugin folders', () => {
+  const dir = tree({ 'SKILL.md': 'Use `references/a.yaml`, `./references/b.md` and `hooks/guard.sh`.' });
+  const issues = checkSkillDir(dir).join('\n');
+  for (const path of ['references/a.yaml', 'references/b.md', 'hooks/guard.sh']) assert.ok(issues.includes(path), path);
+});
+
+test('reports broken links in every Markdown link form', () => {
+  const dir = tree({
+    'SKILL.md': '[a](references/a.md "Title") [b](<references/b.md>) [c][ref] [d](references/noext)\n\n[ref]: references/c.md',
+  });
+  const issues = checkSkillDir(dir).join('\n');
+  for (const path of ['a.md', 'b.md', 'c.md', 'noext']) assert.ok(issues.includes(`references/${path}`), path);
+});
+
+test('reports an anchor that matches no heading', () => {
+  const dir = tree({
+    'SKILL.md': '[ok](references/a.md#step-1-do-it) [bad](references/a.md#nope)',
+    'references/a.md': '# Step 1: Do it',
+  });
+  const issues = checkSkillDir(dir);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0], /#nope/);
+});
+
+test('reports files that only link to each other', () => {
+  const dir = tree({ 'SKILL.md': 'x', 'references/a.md': '[b](b.md)', 'references/b.md': '[a](a.md)' });
+  assert.equal(checkSkillDir(dir).filter((i) => i.includes('never linked')).length, 2);
+});
+
+test('reports a templated path that matches no file', () => {
+  const dir = tree({ 'SKILL.md': 'Read `references/platforms/<platform>.md`.' });
+  assert.match(checkSkillDir(dir).join('\n'), /matches no file/);
+});
+
+test('checks scripts as well as Markdown', () => {
+  const dir = tree({ 'SKILL.md': 'Run `scripts/x.sh`.', 'scripts/x.sh': 'source "$CLAUDE_PLUGIN_ROOT/lib.sh"; . ../lib.sh' });
+  const issues = checkSkillDir(dir).join('\n');
+  assert.match(issues, /CLAUDE_PLUGIN_ROOT/);
+  assert.match(issues, /leaves the skill folder/);
+});
+
+test('fails with no skills, without SKILL.md, or when the README is out of date', () => {
+  assert.match(checkRepository(tree({ 'README.md': '', 'plugins/p/x': '' })).join('\n'), /no skills/);
+  const root = tree({
+    'README.md': '[`gone`](plugins/p/skills/gone/SKILL.md)',
+    'plugins/p/skills/listed/SKILL.md': 'x',
+    'plugins/p/skills/empty/notes.md': 'x',
+  });
+  const issues = checkRepository(root).join('\n');
+  assert.match(issues, /empty.*no SKILL\.md/);
+  assert.match(issues, /listed.*not in README/);
+  assert.match(issues, /gone.*does not exist/);
+});
+
+test('reports unlisted shared files, unknown skills and unlisted copies', () => {
+  const root = tree({
+    'shared/a.md': 'a',
+    'shared/orphan.md': 'o',
+    'shared/manifest.json': JSON.stringify({ 'a.md': ['plugins/p/skills/typo'] }),
+    'plugins/p/skills/s/SKILL.md': 'x',
+    'plugins/p/skills/s/references/a.md': 'old',
+  });
+  const issues = checkManifest({ root }).join('\n');
+  assert.match(issues, /orphan\.md/);
+  assert.match(issues, /typo/);
+  assert.match(issues, /skills\/s\/references\/a\.md/);
 });

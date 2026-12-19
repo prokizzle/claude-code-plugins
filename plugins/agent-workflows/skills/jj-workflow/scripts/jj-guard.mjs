@@ -1,95 +1,79 @@
 #!/usr/bin/env node
 
 /**
- * PreToolUse hook: intercepts git write commands in jj-managed repos.
+ * PreToolUse hook: stops git commands that rewrite local state in a jj-managed repository,
+ * where they leave jj's working copy out of step, and names the jj equivalent.
  *
- * When jj is co-located with git, direct git write operations (add, commit,
- * stash, rebase) can cause sync issues. This hook detects them and suggests
- * jj equivalents.
+ * Each part of a compound command is checked, so one allowed command cannot carry another
+ * through. Commands that only read, or that have no jj equivalent (push, submodule), pass.
  *
- * Read-only git operations (status, diff, log, show) are allowed.
- * Git operations with no jj equivalent (submodule, push) are allowed.
- *
- * Reads tool input from stdin (JSON with tool_name, tool_input).
- * Exits 0 to allow, exits 2 to block with message on stderr.
+ * Reads the tool call as JSON on stdin. Exit 0 allows, exit 2 blocks with a message on stderr.
+ * Put JJ_GUARD=off in front of a command to allow it once.
  */
 
-import { readFileSync, existsSync } from 'fs';
-import { resolve } from 'path';
+import { existsSync, readFileSync } from 'fs';
+import { dirname, resolve } from 'path';
+
+const JJ_EQUIVALENTS = {
+  add: 'jj tracks changes automatically, so there is no staging. Use `jj commit -m "..."`, or `jj split` to select changes.',
+  commit: 'Use `jj commit -m "type: description"`. It commits every change in the working copy.',
+  stash: 'Use `jj new` to start a fresh change; the current work stays as a commit. Use `jj edit <change-id>` to go back.',
+  rebase: 'jj rebases descendants automatically. Use `jj rebase -d <destination>` to move a change yourself.',
+  merge: 'Use `jj new <change1> <change2>` to create a merge commit.',
+  reset: 'Use `jj restore` to restore files, or `jj abandon` to drop a change.',
+  'cherry-pick': 'Use `jj duplicate <change-id>` to copy a change.',
+};
+const NEW_BRANCH = 'Use `jj new` to start a change, then `jj bookmark create <name>` if you need a named branch.';
+
+const GIT_CALL =
+  /^\s*(?:\w+=\S*\s+)*(?:(?:command|rtk|sudo|time)\s+)*git((?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*)\s+([a-z][\w-]*)(.*)$/;
+
+/** Removes heredoc bodies and quoted text, which can mention git without running it. */
+function stripText(command) {
+  return command
+    .replace(/<<-?\s*(['"]?)(\w+)\1[\s\S]*?\n\s*\2(?=\s|$)/g, '')
+    .replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, (text) => (/\s/.test(text) ? 'TEXT' : text.slice(1, -1)));
+}
+
+function isJjRepo(start) {
+  for (let dir = start; ; dir = dirname(dir)) {
+    if (existsSync(resolve(dir, '.jj'))) return true;
+    // A .git entry without .jj marks a plain git repository or submodule.
+    if (existsSync(resolve(dir, '.git')) || dir === dirname(dir)) return false;
+  }
+}
+
+function equivalentFor(subcommand, rest) {
+  if (['checkout', 'switch'].includes(subcommand)) return /\s(?:-[bBcC]|--create)\b/.test(rest) ? NEW_BRANCH : null;
+  return Object.hasOwn(JJ_EQUIVALENTS, subcommand) ? JJ_EQUIVALENTS[subcommand] : null;
+}
+
+/** Returns the jj equivalent of the first blocked git call, or null. */
+function findBlockedCall(command) {
+  let cwd = process.cwd();
+  for (const part of stripText(command).split(/&&|\|\||[;|&\n(){}]/)) {
+    const cd = part.match(/^\s*cd\s+(\S+)/);
+    if (cd) cwd = resolve(cwd, cd[1].replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
+
+    const call = part.match(GIT_CALL);
+    if (!call) continue;
+    const equivalent = equivalentFor(call[2], call[3]);
+    const target = call[1].match(/-C\s+(\S+)/)?.[1];
+    if (equivalent && isJjRepo(target ? resolve(cwd, target) : cwd)) return equivalent;
+  }
+  return null;
+}
 
 const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const command = input.tool_name === 'Bash' ? (input.tool_input?.command ?? '') : '';
+if (!/\bgit\b/.test(command) || /\bJJ_GUARD=off\b/.test(command) || process.env.JJ_GUARD === 'off') process.exit(0);
 
-// Only intercept Bash tool calls
-if (input.tool_name !== 'Bash') {
-  process.exit(0);
+const equivalent = findBlockedCall(command);
+if (equivalent) {
+  process.stderr.write(
+    `jj-guard: this repository uses jj (Jujutsu) alongside git.\n\n` +
+      `Detected: ${command.slice(0, 80)}\n\n${equivalent}\n\n` +
+      `To use git anyway, put JJ_GUARD=off in front of the command, then run \`jj git import\`.\n`,
+  );
+  process.exit(2);
 }
-
-const command = (input.tool_input?.command || '').trim();
-
-// Only intercept git commands
-if (!command.match(/\bgit\s/)) {
-  process.exit(0);
-}
-
-// Check if this is a jj-managed repo (look for .jj/ directory)
-const cwd = process.cwd();
-if (!existsSync(resolve(cwd, '.jj'))) {
-  process.exit(0);
-}
-
-// Git write commands that should use jj instead
-const gitWritePatterns = [
-  { pattern: /\bgit\s+add\b/, jjEquivalent: 'jj tracks all changes automatically — no staging needed. Use `jj commit -m "..."` to commit, or `jj split` to select specific changes.' },
-  { pattern: /\bgit\s+commit\b/, jjEquivalent: 'Use `jj commit -m "type: description"` instead. No staging needed — jj commits all working copy changes.' },
-  { pattern: /\bgit\s+stash\b/, jjEquivalent: 'Use `jj new` to start a fresh change (current work is preserved as a commit). Use `jj edit <change-id>` to go back.' },
-  { pattern: /\bgit\s+rebase\b/, jjEquivalent: 'jj rebases descendants automatically. Use `jj rebase -d <destination>` only for manual rebase targets.' },
-  { pattern: /\bgit\s+merge\b/, jjEquivalent: 'Use `jj new <change1> <change2>` to create a merge commit.' },
-  { pattern: /\bgit\s+checkout\s+-b\b/, jjEquivalent: 'Use `jj new` to start a new change, then `jj bookmark create <name>` if you need a named branch.' },
-  { pattern: /\bgit\s+reset\b/, jjEquivalent: 'Use `jj restore` to restore files, or `jj abandon` to discard a change entirely.' },
-  { pattern: /\bgit\s+cherry-pick\b/, jjEquivalent: 'Use `jj duplicate <change-id>` to copy a change.' },
-];
-
-// Git read commands and allowed operations — let these through
-const gitAllowedPatterns = [
-  /\bgit\s+status\b/,
-  /\bgit\s+diff\b/,
-  /\bgit\s+log\b/,
-  /\bgit\s+show\b/,
-  /\bgit\s+blame\b/,
-  /\bgit\s+ls-files\b/,
-  /\bgit\s+rev-parse\b/,
-  /\bgit\s+branch\b(?!\s+-[dD])/,
-  /\bgit\s+remote\b/,
-  /\bgit\s+submodule\b/,
-  /\bgit\s+push\b/,
-  /\bgit\s+pull\b/,
-  /\bgit\s+fetch\b/,
-  /\bgit\s+clone\b/,
-  /\bgit\s+config\b/,
-  /\bgit\s+tag\b/,
-  /\bgit\s+check-ignore\b/,
-  /\bgit\s+ls-tree\b/,
-];
-
-// Check allowed patterns first
-for (const allowed of gitAllowedPatterns) {
-  if (allowed.test(command)) {
-    process.exit(0);
-  }
-}
-
-// Check write patterns
-for (const { pattern, jjEquivalent } of gitWritePatterns) {
-  if (pattern.test(command)) {
-    process.stderr.write(
-      `jj-guard: This repo uses jj (Jujutsu) co-located with git.\n\n` +
-      `Detected: \`${command.substring(0, 80)}\`\n\n` +
-      `jj equivalent: ${jjEquivalent}\n\n` +
-      `If you must use git directly, run \`jj git import\` afterward to sync jj's state.`
-    );
-    process.exit(2);
-  }
-}
-
-// Unknown git command — allow but don't block
-process.exit(0);

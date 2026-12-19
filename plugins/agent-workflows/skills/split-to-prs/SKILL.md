@@ -16,19 +16,23 @@ Turn one pile of work into small, reviewable PRs.
 
 ## 1. Analyze the Work
 
-Compare current state to the default branch, including both committed and uncommitted changes:
+Compare current state to the default branch, including both committed and uncommitted changes. The git commands assume `main`; use the repo's own default branch name.
 
 **jj** (preferred if `.jj/` exists):
 ```bash
-jj log -r 'mine() ~ main'    # committed changes not on main
+jj git fetch
+jj log -r 'trunk()..@'        # changes not on the default branch
 jj diff                       # working copy changes
+jj status                     # also lists new files that jj refused to save
 ```
 
 **git**:
 ```bash
-git diff main --stat          # committed changes
-git diff --stat               # uncommitted changes
-git log main..HEAD --oneline  # commits since main
+git fetch origin main
+git diff origin/main...HEAD --stat   # committed changes
+git log origin/main..HEAD --oneline  # commits since main
+git diff HEAD --stat                 # uncommitted changes to tracked files
+git status --short                   # new files too, marked ??
 ```
 
 Also review chat history to recover intent behind each change.
@@ -57,42 +61,68 @@ Ask for approval before executing.
 
 **jj**:
 ```bash
-# Working copy is always saved — just note the current change ID
-jj log -r @ --no-graph -T 'change_id ++ "\n"'
+jj status                                       # saves the working copy, new files included
+jj log -r @ --no-graph -T 'change_id ++ "\n"'   # note this ID: it is the snapshot and the <source-change> below
 ```
+
+If `jj status` lists `Untracked paths`, those files are **not** saved, because jj refuses new files over a size
+limit. Run the one-time `jj --config snapshot.max-new-file-size=<bytes> status` that it prints, and check again.
+Do not go on while any file that matters is still listed there.
 
 **git**:
 ```bash
-# Save uncommitted work without changing the working tree
-SHA=$(git stash create "pre-split")
-if [ -n "$SHA" ]; then
-  git update-ref "refs/backup/pre-split-$(date +%s)" "$SHA"
-fi
+# Save everything, new files included, without changing the working tree or the real index.
+# `git add -A` writes to a temporary index here, so Hard Rule 4 holds. Run this as one block.
+cd "$(git rev-parse --show-toplevel)"
+REF="refs/backup/pre-split-$(date +%s)"
+IDX="$(mktemp -d)/index"
+cp "$(git rev-parse --git-path index)" "$IDX"
+STAGED=$(git commit-tree "$(git write-tree)" -p HEAD -m "pre-split: staged") &&
+GIT_INDEX_FILE="$IDX" git add -A &&
+SNAP=$(git commit-tree "$(GIT_INDEX_FILE="$IDX" git write-tree)" -p HEAD -p "$STAGED" -m "pre-split: working tree") &&
+git update-ref "$REF" "$SNAP" && echo "snapshot: $REF"
+
+# Check it: nothing may be printed below the snapshot line
+GIT_INDEX_FILE="$IDX" git diff --stat "$REF"
+git ls-files --others --exclude-standard -z | while IFS= read -r -d '' f; do
+  git cat-file -e "${REF}:${f}" || echo "MISSING: $f"
+done
 ```
+
+**Stop if the `snapshot:` line is missing, or if the check prints a difference or a `MISSING` file.** Nothing
+has moved yet. Ignored files are not in the snapshot; name any that matter to the user.
+
+Once the check is clean, and only then, clear the working tree so that branches can be switched:
+
+```bash
+git stash push --include-untracked -m "pre-split"   # skip when `git status --short` is empty
+```
+
+The snapshot ref is now the `<source>` for every slice. Leave the stash in place as a second copy.
 
 ### Create each PR
 
-For each approved slice:
+For each approved slice, start from the commit where the work left the default branch. Taking whole files onto a newer `main` would silently undo what others have changed in them since.
 
 **jj**:
 ```bash
-# Create a new change off main with specific files
-jj new main
+# Create a new change off the default branch with specific files
+jj new 'fork_point(trunk() | <source-change>)'
 jj restore --from <source-change> <file1> <file2>
 jj commit -m "type: description"
-jj bookmark create <branch-name>
-jj git push
-gh pr create --title "type: description" --body "..."
+jj bookmark create <branch-name> -r @-   # @ is the new empty change; the commit is @-
+jj git push --bookmark <branch-name>     # plain `jj git push` skips new bookmarks
+gh pr create --head <branch-name> --title "type: description" --body "..."
 ```
 
 **git**:
 ```bash
-git checkout -b <branch-name> main
-git checkout <source> -- <file1> <file2>
+git checkout --no-track -b <branch-name> "$(git merge-base origin/main <source>)"
+git checkout <source> -- <file1> <file2>   # for a file the slice deletes: git rm <file>
 git add <file1> <file2>
 git commit -m "type: description"
 git push -u origin <branch-name>
-gh pr create --title "type: description" --body "..."
+gh pr create --head <branch-name> --title "type: description" --body "..."
 ```
 
 Cut every branch from the default branch, never from another PR's branch — that is what keeps each PR independently mergeable and reviewable in any order.
@@ -107,11 +137,11 @@ Split complete:
   PR #2: feat: add OAuth provider → https://github.com/.../pull/102
   PR #3: fix: rate limiter edge case → https://github.com/.../pull/103
 
-Backup ref: refs/backup/pre-split-1745563200
+Backup ref: refs/backup/pre-split-1745563200 (jj: the source change ID)
 Nothing left on working tree.
 ```
 
-Do not delete the backup ref or original branch unless the user asks.
+Do not delete the backup ref, the stash or the original branch unless the user asks.
 
 ## Tips
 

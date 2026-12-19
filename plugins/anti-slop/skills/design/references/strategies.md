@@ -88,7 +88,9 @@ re-deriving a different answer.
 
 ## 3. What Actually Changes
 
-The strategy is only real if it changes numbers. This is the delta table.
+The strategy is only real if it changes numbers. This is the delta table. For the strategy you chose,
+its values replace the default numbers in `references/design-principles.md`. The accessibility floors and the limits
+on how many radii, elevation levels and signature devices to use still apply.
 
 | Token axis | Editorial | Spatial | Cinematic |
 |---|---|---|---|

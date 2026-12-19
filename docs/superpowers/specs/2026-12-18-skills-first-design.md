@@ -36,7 +36,7 @@ The repository presents itself as plugins and MCP servers. The parts that get us
 
 - Skills in use keep their names. The marketplace is renamed `prokizzle-skills`.
 - `makeover` moves out of `reasoning` into its own skill. `reasoning` points to it.
-- Platform rules live in `references/platforms/<platform>.md` inside the skill that needs them, and load only for the detected platform.
+- Platform rules live in `references/platforms/<platform>.md` inside `makeover` and `audit`, and load only for the detected platform. `design` keeps its own guidance in `references/platform-design/`.
 - Commands, agents and hooks that support kept skills stay with the Claude Code plugin. Skills must work without them.
 
 ### Self-contained skills

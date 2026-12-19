@@ -171,10 +171,12 @@ Runnable against a SwiftUI codebase. Every count should be zero unless noted. Re
 
 ```
 rg 'Color\(hex:|Color\(red:'  Sources --glob '!**/Tokens/**'   # raw color literals
-rg '\.padding\([0-9]|\.frame\((width|height): [0-9]' Sources   # off-token spacing
+rg '\.padding\(((\.[a-zA-Z]+|\[[^]]*\]), *)?[1-9]|spacing: *[1-9]|\.frame\((width|height): *[1-9]' Sources   # off-token spacing
 rg '\.font\(\.system\(' Sources                                 # bypassing the type tokens
 rg '\.shadow\(' Sources --glob '!**/Tokens/**'                  # ad-hoc elevation
-rg 'Animation\.(easeIn|easeOut|easeInOut|linear|spring)\(' Sources --glob '!**/Tokens/**'
+# raw animation values: called with arguments, then used bare
+rg '\.(easeIn|easeOut|easeInOut|linear|spring|interactiveSpring|interpolatingSpring|snappy|bouncy|smooth|timingCurve)\(' Sources --glob '!**/Tokens/**'
+rg '(withAnimation|\.animation)\( *(Animation)?\.(default|easeIn|easeOut|easeInOut|linear|spring|interactiveSpring|snappy|bouncy|smooth)\b' Sources --glob '!**/Tokens/**'
 rg 'Image\(systemName:|systemImage:' Sources                    # compare against the allowlist
 rg '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' Sources             # emoji in strings
 rg 'focusEffectDisabled'  Sources                               # suppressed focus

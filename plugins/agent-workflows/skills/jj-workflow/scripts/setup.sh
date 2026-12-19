@@ -17,7 +17,7 @@ else
         echo "Homebrew not found. Install jj manually:"
         echo "  macOS: brew install jj"
         echo "  cargo: cargo install --locked jj-cli"
-        echo "  See: https://docs.jj-vcs.dev/latest/install/"
+        echo "  See: https://docs.jj-vcs.dev/latest/install-and-setup/"
         exit 1
     fi
 fi

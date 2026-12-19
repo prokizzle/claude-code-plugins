@@ -4,7 +4,7 @@ Detail for `beads-cycle` Steps 2, 10 and 11. One bead = one branch = one PR.
 
 ## 1. Branch
 
-`<type>/<bead-id>-<slug>`, e.g. `fix/gp-a3f-crash-on-empty-feed`. Type from `issue_type`
+`<type>/<bead-id>-<slug>`, e.g. `fix/app-a3-crash-on-empty-feed`. Type from `issue_type`
 (bug=fix, feature=feat, task/chore/spike=chore).
 
 `<base>` is the repo default branch unless the bead says otherwise:
@@ -42,7 +42,11 @@ Push the branch first. Without it a non-TTY `gh pr create` fails or prompts "Whe
 | VCS | Push |
 |---|---|
 | git | `git push -u origin <branch>` |
-| jj co-located | `jj git push --bookmark <branch>` |
+| jj co-located | `jj bookmark move <branch> --to @-`, then `jj git push --bookmark <branch>` |
+
+In jj, a bookmark does not follow new commits. Without the move, every commit after the first stays
+local and the push reports `Nothing changed`. `@-` is the last finished commit after `jj commit`; if
+the work is still in `@`, commit it first.
 
 ```bash
 url=$(gh pr create --head <branch> --base <base> --title "<type>: <title>" \

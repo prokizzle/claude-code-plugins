@@ -50,6 +50,10 @@
     "plugins/agent-workflows/skills/pr-fix-all",
     "plugins/agent-workflows/skills/babysit-prs"
   ],
+  "merge-gate.md": [
+    "plugins/agent-workflows/skills/pr-fix-all",
+    "plugins/agent-workflows/skills/babysit-prs"
+  ],
   "anti-ai-detection-rules.md": [
     "plugins/anti-slop/skills/makeover",
     "plugins/anti-slop/skills/audit"

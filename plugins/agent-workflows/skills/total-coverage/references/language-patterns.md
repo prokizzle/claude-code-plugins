@@ -11,7 +11,7 @@ export function validateEmail(email: string): string | null {
   if (email.length > 254) return "Too long"
   return null // valid
 }
-// 100% branch coverage: test "", "a@b", "a".repeat(255), valid email
+// 100% branch coverage: test "" (Missing @), "a".repeat(250) + "@b.co" (Too long), "a@b.co" (valid)
 ```
 
 ### Swift
@@ -19,8 +19,8 @@ export function validateEmail(email: string): string | null {
 ```swift
 // Extract pure functions from SwiftUI views
 func formattedPrice(_ cents: Int) -> String {
-    let dollars = Double(cents) / 100.0
-    return String(format: "$%.2f", dollars)
+    let sign = cents < 0 ? "-" : ""   // "$%.2f" alone would print $-0.50
+    return sign + String(format: "$%.2f", abs(Double(cents)) / 100.0)
 }
 // Test: 0 → "$0.00", 199 → "$1.99", -50 → "-$0.50"
 ```
