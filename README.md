@@ -88,8 +88,8 @@ Several plugins bundle MCP servers that are automatically configured when the pl
 | premium-core | `better-icons` | npx | — | Icon search and recommendations |
 | premium-core | `vibe-check` | npx | `GEMINI_API_KEY` | Architecture drift / vibe checks |
 | premium-core | `auggie` | binary | — | Augment CLI bridge (requires `auggie` on PATH) |
-| premium-ios | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
-| premium-mobile | `bedrock-image` | uvx | (AWS creds) | Amazon Bedrock image generation, editing, upscaling |
+| premium-ios | `bedrock-image` | uvx | AWS credentials (`AWS_PROFILE` if not the default) | Amazon Bedrock image generation, editing, upscaling |
+| premium-mobile | `bedrock-image` | uvx | AWS credentials (`AWS_PROFILE` if not the default) | Amazon Bedrock image generation, editing, upscaling |
 
 ### API keys for MCP servers
 

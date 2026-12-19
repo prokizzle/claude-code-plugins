@@ -7,7 +7,7 @@ Smart orchestrator that chains all verb skills with detection. Skips what's done
 Before starting, verify:
 - Tuist installed (`tuist version`) — if not, run `setup.sh`
 - Xcode with valid development team, iOS 26 SDK
-- AWS profile configured (`aws sts get-caller-identity --profile premium-ios`) — see `references/aws-setup.md`
+- AWS profile configured (`aws sts get-caller-identity --profile <your-profile>`) — see `references/aws-setup.md`
 - Bedrock Image MCP configured (for Bedrock asset generation)
 - IAM MCP configured (for team access management)
 - **marketing-skills plugin enabled** (for growth phase)

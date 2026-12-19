@@ -47,7 +47,6 @@
         "bedrock-image-mcp-server@latest"
       ],
       "env": {
-        "AWS_PROFILE": "premium-ios",
         "AWS_REGION": "us-east-1",
         "FASTMCP_LOG_LEVEL": "ERROR"
       }

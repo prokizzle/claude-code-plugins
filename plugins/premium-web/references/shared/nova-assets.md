@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-- Bedrock Image MCP server configured with AWS_PROFILE=bedrock
+- Bedrock Image MCP server configured, with AWS credentials for Bedrock (set `AWS_PROFILE` in your shell if you do not use the default profile)
 - AWS account with Bedrock model access enabled (Amazon Nova Canvas model)
 - Next.js project with `next/image` configured
 

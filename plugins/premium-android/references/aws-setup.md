@@ -12,20 +12,20 @@ Configure AWS profiles for Bedrock asset generation (Bedrock Image) and IAM mana
 
 ```bash
 # Configure SSO profile
-aws configure sso --profile premium-ios
+aws configure sso --profile <your-profile>
 
 # Login
-aws sso login --profile premium-ios
+aws sso login --profile <your-profile>
 ```
 
 Or configure static credentials (less secure):
 ```bash
-aws configure --profile premium-ios
+aws configure --profile <your-profile>
 ```
 
 ## Step 2: Required IAM Permissions
 
-The `premium-ios` profile needs two permission sets:
+The profile needs two permission sets:
 
 ### Bedrock Permissions (for Bedrock Image asset generation)
 
@@ -93,15 +93,15 @@ with Bedrock InvokeModel access to Nova Canvas and IAM user/role management perm
 
 ```bash
 # Test Bedrock access
-aws bedrock list-foundation-models --profile premium-ios --region us-east-1 --query "modelSummaries[?modelId=='amazon.nova-canvas-v1:0'].modelId"
+aws bedrock list-foundation-models --profile <your-profile> --region us-east-1 --query "modelSummaries[?modelId=='amazon.nova-canvas-v1:0'].modelId"
 
 # Test IAM access
-aws iam get-user --profile premium-ios
+aws iam get-user --profile <your-profile>
 ```
 
 ## Step 4: MCP Server Configuration
 
-Both MCP servers are declared in plugin.json and use the `AWS_PROFILE` env var.
+Both MCP servers use the AWS profile from your shell. Run `export AWS_PROFILE=<your-profile>` before you start Claude Code, or leave it unset to use your default credentials.
 
 ### Bedrock Image MCP
 
@@ -131,17 +131,17 @@ Tools available:
 
 ```bash
 # Add Bedrock Image MCP
-claude mcp add-json "bedrock-image" '{"command":"uvx","args":["bedrock-image-mcp-server@latest"],"env":{"AWS_PROFILE":"premium-ios","AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
+claude mcp add-json "bedrock-image" '{"command":"uvx","args":["bedrock-image-mcp-server@latest"],"env":{"AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
 
 # Add IAM MCP
-claude mcp add-json "aws-iam" '{"command":"uvx","args":["awslabs.iam-mcp-server@latest"],"env":{"AWS_PROFILE":"premium-ios","AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
+claude mcp add-json "aws-iam" '{"command":"uvx","args":["awslabs.iam-mcp-server@latest"],"env":{"AWS_REGION":"us-east-1","FASTMCP_LOG_LEVEL":"ERROR"}}'
 ```
 
 ## Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
-| "ExpiredToken" | Run `aws sso login --profile premium-ios` |
+| "ExpiredToken" | Run `aws sso login --profile <your-profile>` |
 | "AccessDeniedException" on Bedrock | Enable Nova Canvas model in AWS Console → Bedrock → Model access |
 | "AccessDenied" on IAM | Attach IAM permissions policy to your user/role |
 | MCP server not starting | Ensure `uv` is installed: `brew install uv` |
