@@ -1,4 +1,4 @@
-# feeling-mindful-plugins
+# Claude Code plugins
 
 A Claude Code plugin marketplace with **14 plugins** and **72 skills** for premium app development, marketing, project management, and more.
 
@@ -9,7 +9,7 @@ A Claude Code plugin marketplace with **14 plugins** and **72 skills** for premi
 In a Claude Code session, add the marketplace, then install the plugins you want:
 
 ```text
-/plugin marketplace add prokizzle/feeling-mindful-plugins
+/plugin marketplace add prokizzle/claude-code-plugins
 /plugin install premium-core@feeling-mindful-plugins
 /plugin install premium-web@feeling-mindful-plugins
 ```
@@ -17,7 +17,7 @@ In a Claude Code session, add the marketplace, then install the plugins you want
 Or from your shell:
 
 ```bash
-claude plugin marketplace add prokizzle/feeling-mindful-plugins
+claude plugin marketplace add prokizzle/claude-code-plugins
 claude plugin install premium-core@feeling-mindful-plugins
 ```
 
@@ -28,8 +28,8 @@ The platform plugins (`premium-ios`, `premium-web`, and so on) call skills from 
 ### Clone for Development
 
 ```bash
-git clone --recurse-submodules git@github.com:prokizzle/feeling-mindful-plugins.git
-cd feeling-mindful-plugins
+git clone --recurse-submodules git@github.com:prokizzle/claude-code-plugins.git
+cd claude-code-plugins
 
 # If already cloned without submodules:
 git submodule update --init --recursive
@@ -173,7 +173,7 @@ The orchestrator plugins reference skills from other plugins in this marketplace
      "name": "<name>",
      "description": "What this plugin does",
      "version": "1.0.0",
-     "author": { "name": "feeling-mindful" },
+     "author": { "name": "Nick Prokesch" },
      "keywords": ["relevant", "keywords"],
      "license": "MIT"
    }

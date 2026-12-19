@@ -153,7 +153,7 @@ UI strings, one icon collection, never mixed.
 ## Area: copy
 
 **Primary:** grep "<Text[ >]" **/*.tsx (inline string literal count), glob **/locales/**, grep "i18n\|expo-localization" **/package.json
-**Quality:** run the AI-ism scan from `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)
+**Quality:** run the AI-ism scan from `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode)
 - ✗ No app copy written yet, or every string inline with no i18n path
 - ⚠ Copy exists but AI-isms detected (em-dash overuse, "seamless/effortless/elevate", signposting, hedging)
 - ✓ Humanizer has run, zero AI-isms, strings centralised

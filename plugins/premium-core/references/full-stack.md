@@ -32,24 +32,24 @@ Research output is saved to `.premium/research/` and automatically picked up by 
 
 Ask: "Which web framework? 1. Next.js  2. React Router v7  3. Astro"
 
-**Next.js path:** Tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (full mode).
+**Next.js path:** Tell the user to invoke `npx skills use prokizzle/claude-code-plugins@nextjs` (full mode).
 - This runs the full Next.js orchestrator: research → init → configure → design system → features → audit
 - Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 
-**Astro path:** Tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (full mode).
+**Astro path:** Tell the user to invoke `npx skills use prokizzle/claude-code-plugins@astro` (full mode).
 - This runs the full Astro orchestrator: research → init → configure → design system → features → audit
 - Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 
-**React Router path:** Tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (full mode).
+**React Router path:** Tell the user to invoke `npx skills use prokizzle/claude-code-plugins@react-router` (full mode).
 - This runs the full React Router orchestrator: research → init → configure → design system → features → audit
 - Record the web design decisions it produces and carry them forward into API/mobile phases
 - Wait for it to complete before proceeding to API phase
 
 ### Phase 2: API Setup
 
-After the web frontend is scaffolded, tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@api` (full mode).
+After the web frontend is scaffolded, tell the user to invoke `npx skills use prokizzle/claude-code-plugins@api` (full mode).
 
 The API skill handles:
 - tRPC router setup with type-safe procedures
@@ -73,12 +73,12 @@ After both frontend and API are done:
 
 Ask: "Which mobile platform(s)? 1. iOS only  2. Android only  3. Both iOS and Android"
 
-**iOS path:** Tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (full mode).
+**iOS path:** Tell the user to invoke `npx skills use prokizzle/claude-code-plugins@premium-ios` (full mode).
 - Runs the full iOS orchestrator: research → init → configure → design system → features → audit
 - Capture its recorded visual strategy and what intentionally stays native/plain
 - Covers SwiftUI, StoreKit 2, HealthKit, Sign in with Apple
 
-**Android path:** Tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (full mode).
+**Android path:** Tell the user to invoke `npx skills use prokizzle/claude-code-plugins@premium-android` (full mode).
 - Runs the full Android orchestrator: research → init → configure → design system → features → audit
 - Capture its recorded `android-design-direction` and what intentionally stays native/plain
 - Covers Compose, Billing, Google Sign-In, Play Store setup
@@ -87,7 +87,7 @@ Ask: "Which mobile platform(s)? 1. iOS only  2. Android only  3. Both iOS and An
 
 ### Phase 2: API Setup
 
-After mobile app(s) are scaffolded, tell the user to invoke `npx skills use prokizzle/feeling-mindful-plugins@api` (full mode).
+After mobile app(s) are scaffolded, tell the user to invoke `npx skills use prokizzle/claude-code-plugins@api` (full mode).
 
 Key considerations for mobile APIs:
 - Push notification endpoints (APNs for iOS, FCM for Android)
@@ -109,15 +109,15 @@ Run all phases in this order:
 Invoke `research` (already done in Step 2 above).
 
 ### Phase 2: Web Frontend
-Choose Next.js or Astro. Invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (full mode) or `npx skills use prokizzle/feeling-mindful-plugins@astro` (full mode).
+Choose Next.js or Astro. Invoke `npx skills use prokizzle/claude-code-plugins@nextjs` (full mode) or `npx skills use prokizzle/claude-code-plugins@astro` (full mode).
 
 ### Phase 3: Mobile App(s)
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (full mode) and/or `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (full mode).
+Invoke `npx skills use prokizzle/claude-code-plugins@premium-ios` (full mode) and/or `npx skills use prokizzle/claude-code-plugins@premium-android` (full mode).
 
 The mobile plugins should reference web decisions (brand direction, API contracts, auth provider) to maintain consistency while still adapting UI to native platform rules.
 
 ### Phase 4: Shared API
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@api` (full mode).
+Invoke `npx skills use prokizzle/claude-code-plugins@api` (full mode).
 
 The API skill detects all connected clients (web + mobile) and generates:
 - Unified auth middleware (Clerk works across web and mobile)
@@ -136,9 +136,9 @@ Invoke `humanize` — scans all platforms (Swift, Kotlin, TSX/JSX) for AI-isms a
 
 ### Phase 7: Audit
 Invoke `audit` — runs cross-platform quality checks. At the end, suggests platform-specific audits:
-- `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (audit mode) for Axiom concurrency and SwiftUI patterns
-- `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (audit mode) for Compose stability and ProGuard
-- `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (audit mode) or `npx skills use prokizzle/feeling-mindful-plugins@astro` (audit mode) for Core Web Vitals
+- `npx skills use prokizzle/claude-code-plugins@premium-ios` (audit mode) for Axiom concurrency and SwiftUI patterns
+- `npx skills use prokizzle/claude-code-plugins@premium-android` (audit mode) for Compose stability and ProGuard
+- `npx skills use prokizzle/claude-code-plugins@nextjs` (audit mode) or `npx skills use prokizzle/claude-code-plugins@astro` (audit mode) for Core Web Vitals
 
 ## Phase: Dev Environment Setup (any option)
 

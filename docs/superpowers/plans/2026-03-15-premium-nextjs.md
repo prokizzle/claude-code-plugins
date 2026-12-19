@@ -33,11 +33,11 @@
   "description": "Premium Next.js web app infrastructure: Turborepo, tRPC + Server Actions, multi-tenant architecture, Tailwind v4 + DaisyUI 5 primitives + Tailwind UI reference patterns, Stripe/Clerk billing, Sentry + PostHog observability, CMS with Vercel Content Link, realtime + push notifications, and AWS Bedrock asset generation",
   "version": "1.0.0",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "nextjs", "premium", "turborepo", "trpc", "drizzle", "neon",
     "clerk", "stripe", "tailwind", "daisyui", "sentry", "posthog",

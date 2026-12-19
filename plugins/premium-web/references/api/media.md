@@ -2,7 +2,7 @@
 
 Handling user-generated media: uploads, processing pipelines, and CDN delivery.
 
-> **CMS-backed media:** For uploading and managing images through Sanity Studio, use `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (sanity-import mode) or `npx skills use prokizzle/feeling-mindful-plugins@astro` (sanity-import mode). See `references/shared/sanity-media-import.md` for the full photo import pipeline (AI analysis, Bedrock editing, WebP conversion, Sanity upload).
+> **CMS-backed media:** For uploading and managing images through Sanity Studio, use `npx skills use prokizzle/claude-code-plugins@nextjs` (sanity-import mode) or `npx skills use prokizzle/claude-code-plugins@astro` (sanity-import mode). See `references/shared/sanity-media-import.md` for the full photo import pipeline (AI analysis, Bedrock editing, WebP conversion, Sanity upload).
 
 ---
 

@@ -1,6 +1,6 @@
 # iOS Research
 
-Platform-specific research that wraps `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with iOS context and Axiom-powered Apple documentation research.
+Platform-specific research that wraps `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode) with iOS context and Axiom-powered Apple documentation research.
 
 ## Step 0: Product Marketing Context
 
@@ -71,7 +71,7 @@ If app will have monetization, invoke `npx skills use CharlesWiltgen/Axiom@axiom
 
 ## Step 3: Augment Research Queries
 
-Add iOS-specific context to research prompts before delegating to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode):
+Add iOS-specific context to research prompts before delegating to `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode):
 
 | Query Type | iOS Augmentation |
 |-----------|-----------------|
@@ -83,7 +83,7 @@ Add iOS-specific context to research prompts before delegating to `npx skills us
 
 ## Step 4: Delegate to Core
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
+Invoke `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode) with the augmented context. All provider routing, schema selection, and result persistence is handled by core.
 
 ## Step 5: iOS-Specific Post-Processing
 

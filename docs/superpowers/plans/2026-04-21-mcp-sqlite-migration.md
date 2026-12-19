@@ -709,7 +709,7 @@ Add `repository`:
 ```json
 "repository": {
   "type": "git",
-  "url": "https://github.com/prokizzle/feeling-mindful-plugins.git",
+  "url": "https://github.com/prokizzle/claude-code-plugins.git",
   "directory": "packages/knowledge-graph"
 },
 ```

@@ -13,11 +13,11 @@ Before starting, verify:
 ## Relationship to premium-ios
 
 This plugin handles iPad-specific concerns only. It assumes the app already has:
-- Tuist project structure (from `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (init mode))
-- MVI architecture (from `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (refactor mode))
-- Design system and tokens (from `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode))
+- Tuist project structure (from `npx skills use prokizzle/claude-code-plugins@premium-ios` (init mode))
+- MVI architecture (from `npx skills use prokizzle/claude-code-plugins@premium-ios` (refactor mode))
+- Design system and tokens (from `npx skills use prokizzle/claude-code-plugins@premium-ios` (create mode))
 
-If the project hasn't been through premium-ios setup, suggest running `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (full mode) first.
+If the project hasn't been through premium-ios setup, suggest running `npx skills use prokizzle/claude-code-plugins@premium-ios` (full mode) first.
 
 ## Step 1: Product Marketing Context
 
@@ -57,7 +57,7 @@ Proceed? [yes / adjust plan]
 
 ## Step 3: Create
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ipad` (create mode) for all `*` missing items.
+Run `npx skills use prokizzle/claude-code-plugins@premium-ipad` (create mode) for all `*` missing items.
 
 Build iPad-specific features:
 - Window lifecycle and resize support
@@ -71,7 +71,7 @@ Build iPad-specific features:
 
 ## Step 4: Refactor
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ipad` (refactor mode) for all `!` needs-work items.
+Run `npx skills use prokizzle/claude-code-plugins@premium-ipad` (refactor mode) for all `!` needs-work items.
 
 Fix issues where existing iOS views don't adapt properly to iPad:
 - Hard-coded widths that break in Split View
@@ -83,7 +83,7 @@ Fix issues where existing iOS views don't adapt properly to iPad:
 
 ## Step 5: Humanize
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
+Invoke `npx skills use prokizzle/claude-code-plugins@reasoning` (makeover mode) for a full anti-AI quality pass. Falls back to `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) if makeover is not available.
 
 iPad-specific humanize rules:
 - Copy should leverage available screen space — no cramped phone-style layouts
@@ -93,7 +93,7 @@ iPad-specific humanize rules:
 
 ## Step 6: Audit
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ipad` (audit mode) for final verification.
+Run `npx skills use prokizzle/claude-code-plugins@premium-ipad` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

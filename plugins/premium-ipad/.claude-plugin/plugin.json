@@ -3,11 +3,11 @@
   "description": "iPad-specific companion to premium-ios — iPadOS 26 windowing, multitasking, menu bar, external display, pointer interaction. Full orchestrator with create, refactor, humanize, audit.",
   "version": "1.1.2",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "ipad",
     "ipados26",

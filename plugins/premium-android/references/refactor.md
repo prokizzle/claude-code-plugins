@@ -92,8 +92,8 @@ If `icons` is ⚠:
 
 1. Identify Material Icons used for non-system-action purposes
 2. List what needs custom replacement (bottom nav, feature headers, settings)
-3. **Do not generate icons here** — queue them for `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode)
-4. Report: "Found {N} icons needing custom replacement. Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode) to generate via Bedrock Image MCP."
+3. **Do not generate icons here** — queue them for `npx skills use prokizzle/claude-code-plugins@premium-android` (create mode)
+4. Report: "Found {N} icons needing custom replacement. Run `npx skills use prokizzle/claude-code-plugins@premium-android` (create mode) to generate via Bedrock Image MCP."
 
 ## Step 5: Animation Refactor
 
@@ -102,13 +102,13 @@ If `animations` is ⚠:
 1. Find stock indicators: `grep -r "CircularProgressIndicator\|LinearProgressIndicator" --include="*.kt"`
 2. Replace default animation specs with premium spring curves from `references/compose-animations.md`
 3. Add micro-interactions to interactive elements (buttons, cards, toggles)
-4. **Complex animations** (onboarding, empty states) — queue for `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode)
+4. **Complex animations** (onboarding, empty states) — queue for `npx skills use prokizzle/claude-code-plugins@premium-android` (create mode)
 
 ## Step 6: Copy Refactor
 
 If `copy` is ⚠:
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if reasoning makeover unavailable. Do not duplicate humanizer logic here.
+Invoke `npx skills use prokizzle/claude-code-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass. Falls back to `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) if reasoning makeover unavailable. Do not duplicate humanizer logic here.
 
 ## Step 7: Verify
 

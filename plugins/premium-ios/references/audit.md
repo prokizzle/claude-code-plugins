@@ -168,7 +168,7 @@ Invoke `npx skills use coreyhaines31/marketingskills@copy-editing` to sweep all 
 - Brand voice matches context file?
 - Customer language used (not internal jargon)?
 - Benefits over features in value propositions?
-- No AI-isms (delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) for fixes)
+- No AI-isms (delegate to `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) for fixes)
 
 ## Step 5: Axiom Agent Audits
 
@@ -246,7 +246,7 @@ Check breadcrumbs are present at key points:
 
 ## Step 7: Cross-Platform Checks
 
-Delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
+Delegate to `npx skills use prokizzle/claude-code-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
 
 ## Step 8: Research Comparison
 
@@ -271,7 +271,7 @@ Animations:       ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no shake)
 Icons:            ✓ Custom set, SF Symbols for system only
 Copy:             ✗ 6 AI-isms detected
-  → Run npx skills use prokizzle/feeling-mindful-plugins@premium-core (humanize mode)
+  → Run npx skills use prokizzle/claude-code-plugins@premium-core (humanize mode)
 Monetization:     ✓ StoreKit 2 complete
 Build:            ✓ tuist build succeeds (0 warnings)
 Security:         ✓ Keychain, ATS enabled, no hardcoded keys
@@ -291,7 +291,7 @@ Platform Integration:
 
 Error Handling & Sentry:
   Silent Failures: ⚠ 7 try? without logging, 2 empty catch blocks
-    → Run npx skills use prokizzle/feeling-mindful-plugins@premium-ios (refactor mode, Step 12: Error Handling)
+    → Run npx skills use prokizzle/claude-code-plugins@premium-ios (refactor mode, Step 12: Error Handling)
   SDK Setup:       ✓ SentrySDK initialized, tracing enabled
   Breadcrumbs:     ⚠ Missing on purchase flow and deep link handling
   Live Issues:     ⚠ 3 unresolved crashes (Seer analysis attached)
@@ -311,18 +311,18 @@ Axiom Deep Analysis:
 Overall: 8/14 passing, 5 warnings, 1 failing
 
 Recommendations:
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (refactor mode: design-tokens)  → fix 3 hardcoded colors
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (refactor mode: components)     → upgrade 4 stock buttons
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (refactor mode: animations)     → add 2 micro-interactions
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (refactor mode: ios26-modernization)  → migrate 6 deprecated patterns
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (create mode: widgets)          → add widget target
-  npx skills use prokizzle/feeling-mindful-plugins@premium-ios (create mode: app-intents)      → add 3 missing intents
-  npx skills use prokizzle/feeling-mindful-plugins@premium-core (humanize mode)                          → fix 6 AI-isms
+  npx skills use prokizzle/claude-code-plugins@premium-ios (refactor mode: design-tokens)  → fix 3 hardcoded colors
+  npx skills use prokizzle/claude-code-plugins@premium-ios (refactor mode: components)     → upgrade 4 stock buttons
+  npx skills use prokizzle/claude-code-plugins@premium-ios (refactor mode: animations)     → add 2 micro-interactions
+  npx skills use prokizzle/claude-code-plugins@premium-ios (refactor mode: ios26-modernization)  → migrate 6 deprecated patterns
+  npx skills use prokizzle/claude-code-plugins@premium-ios (create mode: widgets)          → add widget target
+  npx skills use prokizzle/claude-code-plugins@premium-ios (create mode: app-intents)      → add 3 missing intents
+  npx skills use prokizzle/claude-code-plugins@premium-core (humanize mode)                          → fix 6 AI-isms
 ```
 
 ## Step 10: Makeover Mode (when invoked via reasoning makeover)
 
-If this audit was invoked through `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode):
+If this audit was invoked through `npx skills use prokizzle/claude-code-plugins@reasoning` (makeover mode):
 1. Auto-fix all findings per the shared detection rules' auto-fix behavior
 2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
 3. Record all findings and fixes in thinking-graph

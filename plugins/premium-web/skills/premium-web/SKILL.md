@@ -30,11 +30,11 @@ Present to the user:
 > 3. **design**  — Choose design direction, pick DaisyUI/Tailwind UI patterns, establish visual identity
 >
 > **Already know your framework or stack posture?** Jump directly to:
-> - `npx skills use prokizzle/feeling-mindful-plugins@nextjs` — Next.js App Router workflows
-> - `npx skills use prokizzle/feeling-mindful-plugins@react-router` — React Router v7 app workflows
-> - `npx skills use prokizzle/feeling-mindful-plugins@astro` — Astro island architecture workflows
-> - `npx skills use prokizzle/feeling-mindful-plugins@tanstack` — TanStack adoption and framework-fit specialist
-> - `npx skills use prokizzle/feeling-mindful-plugins@api` — Backend API services
+> - `npx skills use prokizzle/claude-code-plugins@nextjs` — Next.js App Router workflows
+> - `npx skills use prokizzle/claude-code-plugins@react-router` — React Router v7 app workflows
+> - `npx skills use prokizzle/claude-code-plugins@astro` — Astro island architecture workflows
+> - `npx skills use prokizzle/claude-code-plugins@tanstack` — TanStack adoption and framework-fit specialist
+> - `npx skills use prokizzle/claude-code-plugins@api` — Backend API services
 >
 > Or describe your idea and I'll guide you through the whole process.
 
@@ -46,10 +46,10 @@ Present to the user:
 4. Prefer one primary system of record for auth/data/storage. Avoid stacking Supabase, Firebase, and AWS as co-equal backends unless there is a clear boundary.
 5. Prefer TanStack Query for server state in app-heavy web stacks. Use Zustand only for shared client workflow/UI state, not as the source of truth for server data.
 6. Default to Vercel for the frontend, prefer Firebase before AWS when a secondary backend choice is needed, and optimize for simplest efficient architecture rather than a Vercel-only stack.
-7. If the user explicitly wants a TanStack-centered path or needs help deciding between Query-only vs deeper TanStack adoption, invoke `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode) before locking the implementation plan.
+7. If the user explicitly wants a TanStack-centered path or needs help deciding between Query-only vs deeper TanStack adoption, invoke `npx skills use prokizzle/claude-code-plugins@tanstack` (full mode) before locking the implementation plan.
 8. `explore` is the plugin-level discovery and stack-selection phase. Framework-specific skills use `research` for platform-specific enrichment after a framework has been chosen.
-9. When delegating to framework-specific skills, invoke them directly (e.g., `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (init mode), `npx skills use prokizzle/feeling-mindful-plugins@react-router` (full mode), `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode))
-10. When delegating to other plugins, invoke them directly (e.g., `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode))
-11. Before writing any React hooks or custom React utility logic, invoke `npx skills use prokizzle/feeling-mindful-plugins@rooks` to check if a Rooks hook already solves the problem.
+9. When delegating to framework-specific skills, invoke them directly (e.g., `npx skills use prokizzle/claude-code-plugins@nextjs` (init mode), `npx skills use prokizzle/claude-code-plugins@react-router` (full mode), `npx skills use prokizzle/claude-code-plugins@tanstack` (full mode))
+10. When delegating to other plugins, invoke them directly (e.g., `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode))
+11. Before writing any React hooks or custom React utility logic, invoke `npx skills use prokizzle/claude-code-plugins@rooks` to check if a Rooks hook already solves the problem.
 12. Before any provider-specific work (AWS, Bedrock, Vercel, Firebase/gcloud, Sentry, Linear, Supabase, Neon), follow `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md`: prefer MCP/CLI, authenticate first, discover org/project/profile context, and use `/find-skills` if support is missing.
-13. For growth, conversion, SEO, content, paid acquisition, and launch work, default to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) so the full `marketing-skills` surface is considered rather than only the legacy CRO subset.
+13. For growth, conversion, SEO, content, paid acquisition, and launch work, default to `npx skills use prokizzle/claude-code-plugins@premium-core` (growth mode) so the full `marketing-skills` surface is considered rather than only the legacy CRO subset.

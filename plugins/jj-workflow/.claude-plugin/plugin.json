@@ -3,11 +3,11 @@
   "description": "jj (Jujutsu VCS) workflow for AI-coded projects — co-locates with git, replaces staging/stash/rebase with simpler primitives, includes guard hook and setup automation",
   "version": "1.0.0",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "jj",
     "jujutsu",

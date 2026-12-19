@@ -1,6 +1,6 @@
 # watchOS Research
 
-Delegates to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with watchOS-specific prompts. Gathers competitive intelligence for the watch app category.
+Delegates to `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode) with watchOS-specific prompts. Gathers competitive intelligence for the watch app category.
 
 ## Step 1: Load Context
 
@@ -15,7 +15,7 @@ If no context file exists:
 
 ## Step 2: Delegate to Premium Core Research
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with the following watchOS-specific research prompts:
+Invoke `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode) with the following watchOS-specific research prompts:
 
 ### 2.1 Competitor Watch Apps
 
@@ -96,7 +96,7 @@ Recommended Watch Strategy:
 - Primary differentiator: {what to do differently}
 - Pricing: {recommendation based on market}
 
-Proceed to `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (full mode) to implement? Or adjust strategy?
+Proceed to `npx skills use prokizzle/claude-code-plugins@premium-watch` (full mode) to implement? Or adjust strategy?
 ```
 
 ## Fallback
@@ -105,6 +105,6 @@ If research is unavailable (parallel-cli not installed/authenticated):
 
 > "Research unavailable. Proceeding with generic watchOS best practices for {category} apps. Recommendations will not be personalized to your competitive landscape.
 >
-> To get personalized research later, install and authenticate parallel-cli (`parallel-cli login`, verify with `parallel-cli auth`) and run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (research mode) again."
+> To get personalized research later, install and authenticate parallel-cli (`parallel-cli login`, verify with `parallel-cli auth`) and run `npx skills use prokizzle/claude-code-plugins@premium-watch` (research mode) again."
 
 Use `references/design-patterns.md` category patterns as fallback guidance.

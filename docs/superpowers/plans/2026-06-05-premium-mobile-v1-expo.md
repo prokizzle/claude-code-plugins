@@ -59,11 +59,11 @@ mkdir -p plugins/premium-mobile/.claude-plugin
   "description": "Premium mobile app skills for iOS + Android via Expo: research, init, configure, create, refactor, audit, paywall orchestrator, full orchestrator, brownfield extraction, and native module authoring. Expo SDK 54+, Expo Router, EAS, RevenueCat, @expo/ui (Liquid Glass + Material 3), Unistyles, Zustand, Expo Modules API, Bedrock Image assets. Requires premium-core plugin.",
   "version": "1.0.0",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "ios", "android", "ios26", "mobile", "cross-platform", "premium",
     "expo", "expo-router", "eas", "react-native", "revenuecat",

@@ -11,7 +11,7 @@ The watchOS target requires an iOS companion app. Verify:
 3. **Shared App Group** — check for app group capability in iOS entitlements
 
 If no iOS project found:
-> "watchOS apps require an iOS companion. Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (init mode) first to set up the iOS project, then return here."
+> "watchOS apps require an iOS companion. Run `npx skills use prokizzle/claude-code-plugins@premium-ios` (init mode) first to set up the iOS project, then return here."
 
 Stop and do not proceed without a companion.
 
@@ -29,7 +29,7 @@ Missing watch infrastructure:
 
 Already exists:
   security:      ✓ No issues
-  project-config: ⚠ (run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (configure mode) to fix)
+  project-config: ⚠ (run `npx skills use prokizzle/claude-code-plugins@premium-watch` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```

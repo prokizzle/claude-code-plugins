@@ -17,7 +17,7 @@ Plans an Android port of an existing iOS app. Does NOT write Android code — it
 
 - iOS project source code accessible in the working directory (or a sibling directory)
 - `premium-core` plugin enabled (`beads-plan` creates the beads; needs `bd` v1.3.0+)
-- `npx skills use prokizzle/feeling-mindful-plugins@premium-android` enabled (referenced in generated issues)
+- `npx skills use prokizzle/claude-code-plugins@premium-android` enabled (referenced in generated issues)
 - `marketing-skills` plugin enabled (referenced for CRO issues)
 
 ## Orchestration Flow
@@ -137,7 +137,7 @@ Follow these rules strictly:
 
 1. **Navigation:** iOS uses push/pop stacks. Android uses bottom nav + back button. Redesign navigation hierarchy for Android.
 2. **Modals:** iOS uses sheets and full-screen covers. Android prefers bottom sheets and dialogs. Only use full-screen for complex flows (onboarding, checkout).
-3. **Design:** Do NOT copy iOS design tokens. Use Material 3 with custom theme guidance from `npx skills use prokizzle/feeling-mindful-plugins@premium-android`, and record an Android-specific design direction instead of mirroring iOS chrome.
+3. **Design:** Do NOT copy iOS design tokens. Use Material 3 with custom theme guidance from `npx skills use prokizzle/claude-code-plugins@premium-android`, and record an Android-specific design direction instead of mirroring iOS chrome.
 4. **Permissions:** iOS requests permissions at point of use. Android has a different permission flow — adapt timing and rationale dialogs.
 5. **Monetization:** StoreKit → Play Billing. Different product types, purchase flow, and verification.
 6. **Typography:** iOS custom fonts via file bundling → Android runtime Google Fonts download.
@@ -152,7 +152,7 @@ Organize features into a prioritized implementation plan:
 ### Priority Tiers
 
 **Tier 1 — Foundation (do first):**
-- Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (full mode) orchestrator (or sequence `premium-android init` → `configure` → `create`) for Gradle, Hilt, Material 3 theme, and baseline app structure
+- Run `npx skills use prokizzle/claude-code-plugins@premium-android` (full mode) orchestrator (or sequence `premium-android init` → `configure` → `create`) for Gradle, Hilt, Material 3 theme, and baseline app structure
 - Set up networking layer (Retrofit/Ktor) pointing to existing backend
 - Auth flow implementation
 - Core navigation structure
@@ -167,7 +167,7 @@ Organize features into a prioritized implementation plan:
 - Notifications setup (FCM)
 
 **Tier 4 — Monetization & Growth:**
-- Play Billing subscriptions (handled within the `npx skills use prokizzle/feeling-mindful-plugins@premium-android` workflow)
+- Play Billing subscriptions (handled within the `npx skills use prokizzle/claude-code-plugins@premium-android` workflow)
 - Paywall screens (reference `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`)
 - Onboarding CRO (reference `npx skills use coreyhaines31/marketingskills@onboarding-cro`)
 - Referral program
@@ -217,7 +217,7 @@ Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native p
 
 ## Android Implementation
 - UI: [Compose approach from pattern mapping]
-- Architecture: MVI with Orbit + Hilt (see `npx skills use prokizzle/feeling-mindful-plugins@premium-android`)
+- Architecture: MVI with Orbit + Hilt (see `npx skills use prokizzle/claude-code-plugins@premium-android`)
 - Design: Material 3 custom theme tokens aligned to the recorded `android-design-direction`
 
 ## What changes from iOS
@@ -244,7 +244,7 @@ Porting [feature] from iOS. This is NOT a 1:1 copy — adapt to Android-native p
 ### Dependencies
 
 - Tier N blocks Tier N+1: one `blocks` edge between adjacent tier sub-epics, not one per bead
-- Foundation (`npx skills use prokizzle/feeling-mindful-plugins@premium-android`, full mode) is the first Tier 1 bead and blocks every other Tier 1 bead
+- Foundation (`npx skills use prokizzle/claude-code-plugins@premium-android`, full mode) is the first Tier 1 bead and blocks every other Tier 1 bead
 - Auth blocks each feature that requires a signed-in user
 
 After `beads-plan` verifies and syncs, hand off to `premium-core:beads-cycle` to work the beads in order.
@@ -257,7 +257,7 @@ After `beads-plan` verifies and syncs, hand off to `premium-core:beads-cycle` to
 |---|---|
 | Scan iOS codebase | Thinking-graph + file exploration |
 | Map patterns | `references/pattern-mapping.md` |
-| Android setup | `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (referenced in issues) |
+| Android setup | `npx skills use prokizzle/claude-code-plugins@premium-android` (referenced in issues) |
 | CRO optimization | `npx skills use coreyhaines31/marketingskills@onboarding-cro`, `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro` (referenced in issues) |
 | Copy cleanup | `npx skills use blader/humanizer@humanizer` (referenced in issues) |
 | Create beads epic + issues | `premium-core:beads-plan` |

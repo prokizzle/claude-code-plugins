@@ -130,7 +130,7 @@ Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the default branch, 
 
 ### 2.1 Root-Cause Each Issue via Reasoning
 
-For CRITICAL and HIGH issues, use **`npx skills use obra/superpowers@systematic-debugging`** methodology combined with **`npx skills use prokizzle/feeling-mindful-plugins@reasoning`** (diagnose mode) for structured root-cause analysis:
+For CRITICAL and HIGH issues, use **`npx skills use obra/superpowers@systematic-debugging`** methodology combined with **`npx skills use prokizzle/claude-code-plugins@reasoning`** (diagnose mode) for structured root-cause analysis:
 
 The reasoning flow will:
 1. **Recall** — check thinking-graph for prior knowledge about these files/patterns
@@ -233,7 +233,7 @@ After all fixes applied:
 # Go: go test ./...
 ```
 
-If tests fail, apply `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (diagnose mode) to the failure before continuing.
+If tests fail, apply `npx skills use prokizzle/claude-code-plugins@reasoning` (diagnose mode) to the failure before continuing.
 
 ### 2.7 Execute Coverage Plan (if coverage gate is failing)
 

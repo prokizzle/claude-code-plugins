@@ -3,11 +3,11 @@
   "description": "watchOS design patterns and best practices across 8 app categories. Covers glanceability, Digital Crown, haptics, complications, Smart Stack, Live Activities, and watchOS 26 features.",
   "version": "2.1.5",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "watchos",
     "apple-watch",

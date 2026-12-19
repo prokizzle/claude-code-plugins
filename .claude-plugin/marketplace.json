@@ -1,10 +1,10 @@
 {
   "name": "feeling-mindful-plugins",
   "owner": {
-    "name": "feeling-mindful"
+    "name": "Nick Prokesch"
   },
   "metadata": {
-    "description": "Claude Code plugins by feeling-mindful \u2014 premium iOS/Android/web/watchOS development, marketing/CRO, font tools, and project management",
+    "description": "Claude Code plugins by Nick Prokesch \u2014 premium iOS/Android/web/watchOS development, marketing/CRO, font tools, and project management",
     "version": "5.0.0"
   },
   "plugins": [

@@ -131,9 +131,9 @@ Add to project CLAUDE.md:
 
 After implementation:
 
-1. Tell the user to run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (configure mode) to verify permissions are properly declared in the manifest
+1. Tell the user to run `npx skills use prokizzle/claude-code-plugins@premium-android` (configure mode) to verify permissions are properly declared in the manifest
 2. Verify notification channels are created in `Application.onCreate()`
 3. Run `./gradlew build` to confirm everything compiles
-4. Note that `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (full mode) includes this skill in its orchestration flow
+4. Note that `npx skills use prokizzle/claude-code-plugins@premium-android` (full mode) includes this skill in its orchestration flow
 
 Report what was implemented and any remaining setup (e.g., server-side FCM configuration, google-services.json placement).

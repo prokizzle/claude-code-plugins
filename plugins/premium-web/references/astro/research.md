@@ -2,7 +2,7 @@
 
 This sub-command delegates to premium-core research with Astro/web-specific context.
 
-Tell the user: run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) to perform competitor and market research.
+Tell the user: run `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode) to perform competitor and market research.
 
 ---
 

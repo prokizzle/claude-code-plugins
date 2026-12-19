@@ -3,11 +3,11 @@
   "description": "Premium Android app skills — research, init, configure, refactor, create, audit, paywall orchestrator, and full orchestrator. Tuist for Gradle, Orbit MVI + Hilt, custom Material 3 design system, Lottie Compose, Play Billing 7+, Google Play Console API, Bedrock assets",
   "version": "3.0.4",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "android",
     "premium",

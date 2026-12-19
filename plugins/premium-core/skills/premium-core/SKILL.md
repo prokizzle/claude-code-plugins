@@ -61,4 +61,4 @@ Present to the user:
 
 1. Read the matched path above (`references/` for most commands, `skills/<name>/SKILL.md` for `pr-fix-all` and `beads-*`)
 2. Follow its instructions exactly
-3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `npx skills use prokizzle/feeling-mindful-plugins@api` (notifications mode)")
+3. When the reference invokes another plugin's skill, tell the user to run it (e.g., "invoke `npx skills use prokizzle/claude-code-plugins@api` (notifications mode)")

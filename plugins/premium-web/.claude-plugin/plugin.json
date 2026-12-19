@@ -3,11 +3,11 @@
   "description": "Premium web orchestrator — explore ideas, pick the right framework and stack, and generate premium web products. Routes to Next.js, React Router v7, Astro, and API sub-skills with guidance for Vercel, AWS, Firebase, Supabase, TanStack, Zustand, and observability.",
   "version": "2.4.8",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "tanstack",
     "nextjs",

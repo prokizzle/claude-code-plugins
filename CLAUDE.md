@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 14 plugins. Users add it with `/plugin marketplace add prokizzle/feeling-mindful-plugins`, then install the plugins they want.
+A Claude Code plugin marketplace (`feeling-mindful-plugins`) containing 14 plugins. Users add it with `/plugin marketplace add prokizzle/claude-code-plugins`, then install the plugins they want.
 
 ## Architecture
 

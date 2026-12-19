@@ -126,7 +126,7 @@ When running an audit, load the shared base FIRST, then apply these overlays.
 - `grep -r "stringResource\|getString" --include="*.kt"` — resource string usage
 
 **Quality signals:**
-- Run AI-ism scan (see `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) detection patterns)
+- Run AI-ism scan (see `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) detection patterns)
 - Count flagged strings
 
 **Status:**

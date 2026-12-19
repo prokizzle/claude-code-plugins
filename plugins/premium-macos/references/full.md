@@ -26,7 +26,7 @@ The context file feeds every subsequent phase.
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-macos` (research mode) with app context. This:
+Run `npx skills use prokizzle/claude-code-plugins@premium-macos` (research mode) with app context. This:
 - Researches competitor macOS apps
 - Identifies design patterns for the category
 - Gathers pricing benchmarks
@@ -61,13 +61,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-macos` (init mode) for all `✗ missing` infrastructure items.
+Run `npx skills use prokizzle/claude-code-plugins@premium-macos` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Create
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-macos` (create mode) for all `✗ missing` creative elements.
+Run `npx skills use prokizzle/claude-code-plugins@premium-macos` (create mode) for all `✗ missing` creative elements.
 
 Build AppKit + SwiftUI views, Liquid Glass chrome, window management, menus.
 
@@ -75,13 +75,13 @@ Build AppKit + SwiftUI views, Liquid Glass chrome, window management, menus.
 
 ## Step 6: Refactor
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-macos` (refactor mode) for all `⚠ needs-work` code items.
+Run `npx skills use prokizzle/claude-code-plugins@premium-macos` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Growth
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
+Invoke `npx skills use prokizzle/claude-code-plugins@premium-core` (growth mode) for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
@@ -89,11 +89,11 @@ Skips any marketing-skills steps already completed. Uses research data for perso
 
 ## Step 8: Humanize
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
+Invoke `npx skills use prokizzle/claude-code-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) if makeover is not available.
 
 ## Step 9: Screenshots
 
-Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload App Store screenshots.
+Invoke `npx skills use prokizzle/claude-code-plugins@premium-core` (screenshots mode) to capture and upload App Store screenshots.
 
 macOS-specific considerations:
 - Window chrome must be visible in screenshots
@@ -105,7 +105,7 @@ macOS-specific considerations:
 
 ## Step 10: Audit
 
-Run `npx skills use prokizzle/feeling-mindful-plugins@premium-macos` (audit mode) for final verification.
+Run `npx skills use prokizzle/claude-code-plugins@premium-macos` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

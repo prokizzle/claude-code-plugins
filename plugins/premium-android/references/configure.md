@@ -82,7 +82,7 @@ If notification infrastructure needs work:
 - If FCM is intended but not configured, guide user through Firebase Console setup
 - Verify `AppMessagingService` is declared in manifest
 
-For full notification architecture setup (provider selection, WorkManager scheduling, rich notifications), run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (notifications mode).
+For full notification architecture setup (provider selection, WorkManager scheduling, rich notifications), run `npx skills use prokizzle/claude-code-plugins@premium-android` (notifications mode).
 
 ## Step 7: Gradle Completeness
 

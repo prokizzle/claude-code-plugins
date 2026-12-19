@@ -11,5 +11,5 @@ This creates or updates `.agents/product-marketing-context.md` — the shared co
 Run this at the start of a new project, or when your product positioning changes. Pass a brief product description as the argument, or run without args for an interactive setup interview.
 
 After running, use other marketing skills:
-- `npx skills use prokizzle/feeling-mindful-plugins@reasoning` for copy makeovers
+- `npx skills use prokizzle/claude-code-plugins@reasoning` for copy makeovers
 - Growth, social, and ad skills from the marketing-skills plugin

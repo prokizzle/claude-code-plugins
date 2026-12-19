@@ -98,7 +98,7 @@ If GitHub Actions configured:
 
 ## Step 5: Cross-Platform Checks
 
-Delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
+Delegate to `npx skills use prokizzle/claude-code-plugins@premium-core` (audit mode) for shared checks (copy quality, general security, general accessibility).
 
 ## Step 6: Research Comparison
 
@@ -121,7 +121,7 @@ Animations:      ⚠ 3 pages missing transitions
   → /dashboard (no loading state), /settings (no save feedback), /pricing (no toggle animation)
 Icons:           ✓ Lucide + custom brand set
 Copy:            ✗ 8 AI-isms detected
-  → Run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)
+  → Run `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode)
 Monetization:    ✓ Stripe + pricing page + webhooks
 Performance:     ⚠ LCP 3.1s on /dashboard
   → Large hero image not optimized; consider next/image with priority
@@ -135,8 +135,8 @@ Accessibility:   ⚠ 2 forms missing labels
 Overall: 6/11 passing, 4 warnings, 1 failing
 
 Recommendations:
-  run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (refactor mode) design-tokens  → fix 5 hardcoded colors
-  run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (create mode) animations       → add 3 page transitions
-  `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)                           → fix 8 AI-isms
-  run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (audit mode) seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
+  run `npx skills use prokizzle/claude-code-plugins@nextjs` (refactor mode) design-tokens  → fix 5 hardcoded colors
+  run `npx skills use prokizzle/claude-code-plugins@nextjs` (create mode) animations       → add 3 page transitions
+  `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode)                           → fix 8 AI-isms
+  run `npx skills use prokizzle/claude-code-plugins@nextjs` (audit mode) seo               → confirm the remaining SEO surface, then add dynamic OG images via ImageResponse
 ```

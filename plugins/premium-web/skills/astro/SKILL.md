@@ -48,6 +48,6 @@ Present to the user:
 3. The design stack is: DaisyUI 5 + Tailwind UI (headless) + Framer Motion + Tailwind v4 + Astro island architecture
 4. Default to Vercel for the frontend/runtime and keep Astro focused on content-led or hybrid surfaces unless there is a clear reason to over-index on app-heavy islands.
 5. Prefer Firebase before AWS when a managed secondary backend is needed quickly; prefer Supabase/Postgres-first stacks when relational modeling or dashboard-heavy data shapes dominate.
-6. If the team explicitly wants a TanStack-first platform, route through `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode) before committing Astro as the only app architecture.
+6. If the team explicitly wants a TanStack-first platform, route through `npx skills use prokizzle/claude-code-plugins@tanstack` (full mode) before committing Astro as the only app architecture.
 7. Before provider-specific mutation (Vercel, AWS, Firebase/gcloud, Supabase, Neon, Sentry, Bedrock), read `${CLAUDE_PLUGIN_ROOT}/references/shared/tool-first-auth-gates.md` and authenticate/discover context first.
-8. For research, delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode)
+8. For research, delegate to `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode)

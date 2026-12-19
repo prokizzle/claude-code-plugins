@@ -196,6 +196,6 @@ icons), see `references/nextjs/cms-content-link.md`.
 To bulk-import a folder of photos into Sanity — with AI categorization, Amazon
 Bedrock image editing, and WebP conversion — run:
 
-> `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (sanity-import mode) or `npx skills use prokizzle/feeling-mindful-plugins@astro` (sanity-import mode)
+> `npx skills use prokizzle/claude-code-plugins@nextjs` (sanity-import mode) or `npx skills use prokizzle/claude-code-plugins@astro` (sanity-import mode)
 
 See `references/shared/sanity-media-import.md` for the full pipeline.

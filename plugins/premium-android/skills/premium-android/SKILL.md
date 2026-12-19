@@ -53,4 +53,4 @@ Present to the user:
 
 1. Read the matched reference doc from `${CLAUDE_PLUGIN_ROOT}/references/`
 2. Follow its instructions exactly
-3. For research, delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode)
+3. For research, delegate to `npx skills use prokizzle/claude-code-plugins@premium-core` (research mode)

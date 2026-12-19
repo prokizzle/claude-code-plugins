@@ -3,11 +3,11 @@
   "description": "Plan an iOS-to-Android port without 1:1 copying. Scans the iOS codebase, maps features to Android-native patterns, identifies reusable backend services, and creates beads epics and issues for implementation.",
   "version": "1.6.1",
   "author": {
-    "name": "feeling-mindful",
-    "url": "https://github.com/feeling-mindful"
+    "name": "Nick Prokesch",
+    "url": "https://github.com/prokizzle"
   },
-  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
-  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/claude-code-plugins",
+  "repository": "https://github.com/prokizzle/claude-code-plugins",
   "keywords": [
     "ios",
     "android",

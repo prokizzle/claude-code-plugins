@@ -108,7 +108,7 @@ When multiple services are selected, implement in this order to minimize rework:
 After the user selects services and confirms the order, prompt:
 
 > Ready to implement. I'll guide you through each service in order.
-> Starting with `auth` — run `npx skills use prokizzle/feeling-mindful-plugins@api` (auth mode) to begin, or I can proceed directly.
+> Starting with `auth` — run `npx skills use prokizzle/claude-code-plugins@api` (auth mode) to begin, or I can proceed directly.
 
 For each service in the selected list:
 1. Announce: "Now implementing: **[service]**"

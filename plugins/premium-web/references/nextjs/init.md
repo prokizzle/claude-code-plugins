@@ -17,7 +17,7 @@ Missing infrastructure:
 
 Already exists:
   architecture:  ✓ tRPC detected
-  typography:    ⚠ (use "run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (configure mode)" to fix)
+  typography:    ⚠ (use "run `npx skills use prokizzle/claude-code-plugins@nextjs` (configure mode)" to fix)
 
 Init all missing? Or pick areas.
 ```
@@ -115,7 +115,7 @@ If no auth detected:
 
 If `packages/ui` is missing:
 
-Create the **scaffold only** — empty token files and component re-exports. Actual design choices are made by "run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (create mode)".
+Create the **scaffold only** — empty token files and component re-exports. Actual design choices are made by "run `npx skills use prokizzle/claude-code-plugins@nextjs` (create mode)".
 
 - `globals.css` with Tailwind v4 `@theme` block (placeholder tokens)
 - `tailwind.config.ts` with shared preset

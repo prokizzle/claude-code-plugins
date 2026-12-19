@@ -13,7 +13,7 @@ Create new design system elements, assets, and premium UI components. Detection-
 Check the `rendering-complexity` detection area result:
 
 - If **✓ graphics-rich** or user explicitly requests custom graphics:
-  → Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (graphics mode) first to establish rendering layer choices and asset pipeline
+  → Run `npx skills use prokizzle/claude-code-plugins@premium-ios` (graphics mode) first to establish rendering layer choices and asset pipeline
   → Then continue with the standard create flow below for remaining stock components
 
 - If **⚠ mixed**: Ask the user whether they want the graphics-rich workflow for custom portions
