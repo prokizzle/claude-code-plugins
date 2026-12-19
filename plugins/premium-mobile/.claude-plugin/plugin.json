@@ -55,7 +55,7 @@
       }
     }
   },
-  "dependencies": {
-    "premium-core": ">=2.21.0"
-  }
+  "dependencies": [
+    "premium-core"
+  ]
 }
