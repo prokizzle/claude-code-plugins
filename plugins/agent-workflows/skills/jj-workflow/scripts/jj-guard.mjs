@@ -64,7 +64,7 @@ function findBlockedCall(command) {
   return null;
 }
 
-const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const input = JSON.parse(readFileSync(0, 'utf-8'));
 const command = input.tool_name === 'Bash' ? (input.tool_input?.command ?? '') : '';
 if (!/\bgit\b/.test(command) || /\bJJ_GUARD=off\b/.test(command) || process.env.JJ_GUARD === 'off') process.exit(0);
 

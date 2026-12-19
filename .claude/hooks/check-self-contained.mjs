@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'fs';
 import { dirname, join, relative, sep } from 'path';
 import { checkSkillDir } from '../../scripts/check-skills.mjs';
 
-const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const input = JSON.parse(readFileSync(0, 'utf-8'));
 const filePath = input.tool_input?.file_path || '';
 if (!filePath.endsWith('.md') || !filePath.includes(`${sep}plugins${sep}`)) process.exit(0);
 

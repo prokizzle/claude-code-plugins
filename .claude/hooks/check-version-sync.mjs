@@ -12,7 +12,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 
-const input = JSON.parse(readFileSync('/dev/stdin', 'utf-8'));
+const input = JSON.parse(readFileSync(0, 'utf-8'));
 const filePath = input.tool_input?.file_path || '';
 
 const isPluginJson = filePath.includes('.claude-plugin') && filePath.endsWith('plugin.json');
