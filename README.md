@@ -111,17 +111,15 @@ parallel-cli login             # device OAuth — or set: export PARALLEL_API_KE
 parallel-cli auth              # verify
 ```
 
+`thinking-graph` and `knowledge-graph` share one notes folder. It defaults to `~/.premium/vault`. To use your own
+Obsidian vault, run `/plugin configure premium-core@feeling-mindful-plugins` and set **Obsidian vault path**.
+
 Then restart Claude Code so the new env reaches the spawned MCP children.
 
-> **Why no `${env:...}` placeholders in `plugin.json`?** Claude Code's
-> plugin manifest loader does not expand any `${...}` substitution syntax
-> in `mcpServers[].env` blocks (see [anthropics/claude-code#9427][cc9427]).
-> Setting `"env": { "FOO_API_KEY": "${env:FOO_API_KEY}" }` ships the
-> literal placeholder string to the MCP server as the API key, producing
-> silent 401s. Plugins in this marketplace omit the `env` block entirely
-> and rely on POSIX env inheritance from the parent Claude Code process.
->
-> [cc9427]: https://github.com/anthropics/claude-code/issues/9427
+> **Why no API keys in `plugin.json`?** `${env:...}` is not a placeholder that Claude Code
+> expands in plugin manifests, so a value like `"${env:FOO_API_KEY}"` would reach the MCP server as
+> literal text and fail with a 401. These plugins leave API keys out of the manifest, and the
+> servers inherit them from the shell that started Claude Code.
 
 ## Architecture
 

@@ -36,6 +36,14 @@
     "./agents/coverage-test-writer.md",
     "./agents/anti-ai-pattern-detector.md"
   ],
+  "userConfig": {
+    "vault_path": {
+      "type": "string",
+      "title": "Obsidian vault path",
+      "description": "Folder of Markdown notes that thinking-graph and knowledge-graph read and write. A leading ~ is expanded.",
+      "default": "~/.premium/vault"
+    }
+  },
   "mcpServers": {
     "thinking-graph": {
       "command": "npx",
@@ -46,7 +54,7 @@
       "env": {
         "THINKING_GRAPH_PROJECT_DB": ".premium/thinking.db",
         "THINKING_GRAPH_GLOBAL_DB": "~/.premium/thinking.db",
-        "THINKING_GRAPH_VAULT_PATH": "~/.premium/vault"
+        "THINKING_GRAPH_VAULT_PATH": "${user_config.vault_path}"
       }
     },
     "context7": {
@@ -72,7 +80,7 @@
         "@feelingmindful/knowledge-graph@latest"
       ],
       "env": {
-        "KG_VAULT_PATH": "~/.premium/vault"
+        "KG_VAULT_PATH": "${user_config.vault_path}"
       }
     },
     "vibe-check": {
