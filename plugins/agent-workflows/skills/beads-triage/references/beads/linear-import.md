@@ -1,6 +1,6 @@
 # Linear Import and Re-sync
 
-Detail for `beads-cycle` Step 0.1. Pull behaviour verified against bd v1.3.0 (`bd linear`) with
+Detail for `beads-cycle` Step 0.1. Skip this file if the repo has no Linear team. Pull behaviour verified against bd v1.3.0 (`bd linear`) with
 read-only Linear calls. Push was not tested.
 
 ## 1. Auth
@@ -8,7 +8,13 @@ read-only Linear calls. Push was not tested.
 bd reads `LINEAR_API_KEY` (or `LINEAR_OAUTH_CLIENT_ID` + `LINEAR_OAUTH_CLIENT_SECRET`). Keep the key
 in the environment, never in `.beads/config.yaml`, never in output.
 
-No key in env: reuse the linear-cli OAuth token. Refresh it first so it is not expired:
+`linear-cli` is optional. The import itself (`bd linear`) needs only the key. Without `linear-cli`:
+skip the commands here that use it, ask the user which issues are in triage, Todo and the active
+cycle, and say which labels were not set.
+
+No key in env and no `linear-cli`: ask the user to set `LINEAR_API_KEY`. Never ask them to paste it
+in the chat. No key in env but `linear-cli` is signed in: reuse its OAuth token. Refresh it first so
+it is not expired. The path below is for macOS:
 
 ```bash
 linear-cli auth status

@@ -11,7 +11,7 @@ dedup, create and sync. A caller never runs `bd create` itself.
 | Epic | yes | New: title + Goal/Architecture text. Existing: bead id. |
 | Tasks | yes | Per task: key, title, kind, description, AC, verification, labels, deps |
 | Phases | no | Ordered list of phase names and which task keys belong to each |
-| Title format | no | Overrides the plain imperative title (`conventions.md` section 1) |
+| Title format | no | Overrides the plain imperative title (`references/beads/conventions.md` section 1) |
 | Fixed labels | no | Added to every bead (e.g. `port`) |
 | Cycle label | no | `cycle:<start>`, only when the caller is filling a cycle |
 | Plan path | no | Becomes `spec_id` |
@@ -24,21 +24,21 @@ dedup, create and sync. A caller never runs `bd create` itself.
 - Epic: new plan epic for 3+ tasks; otherwise an existing epic the user picks.
 - Deps: from the plan's "depends on" or "after Task N" lines. None stated and the tasks share
   files: propose sequential edges and say why in the preview.
-- After sync: offer `beads-cycle` to execute, or the user runs
-  `superpowers:subagent-driven-development` on one bead.
+- After sync: offer `beads-cycle` to execute. Without it, the user picks one bead from `bd ready` and
+  works it alone, with `superpowers:subagent-driven-development` if it is installed.
 
 ## 2. `beads-cycle` decompose (Step 8)
 
 Input: parent bead `<id>`, its epic, the cycle label, the parent's estimate.
 
 1. Read `bd show <id> --json --include-comments`. Plan the split with `superpowers:brainstorming`,
-   then `superpowers:writing-plans` into the scratchpad. One child = one PR.
+   then `superpowers:writing-plans` into the scratchpad (without them: `SKILL.md` Conventions). One child = one PR.
 2. Slug: `<id>`. Keys `c01`, `c02`, ...
 3. Parent of the children (ask which):
    - Parent stays a task: children use `parent_id` = the parent's epic. The parent is then
      deferred: `bd defer <id> --reason "decomposed into <ids>"`.
    - Parent becomes an epic: `bd update <id> -t epic`, children use `parent_id` = `<id>`.
-4. Labels: the parent's labels **minus** every workflow label in `conventions.md` section 4
+4. Labels: the parent's labels **minus** every workflow label in `references/beads/conventions.md` section 4
    (`triage`, `needs-spec`, `wontfix`, `stalled`, `needs-pr`, `blocked`, `on-hold`, `linear:todo`,
    `linear:backlog`, `linear-project`, `sentry`, `sentry-<slug>`, `cycle`, `cycle:<start>`), plus
    `cycle:<start>` on every child. Graph nodes do not inherit labels, so list
@@ -53,7 +53,7 @@ Input: parent bead `<id>`, its epic, the cycle label, the parent's estimate.
 A Linear-backed or Sentry-backed parent keeps its `external_ref`. Children get only `plan_ref`.
 Nothing is written to Linear.
 
-## 3. `ios-to-android-port:port-planner` (Phase 5)
+## 3. `port-planner` (Phase 5)
 
 Input: the feature inventory and tiers from port-planner Phase 4. Expect 20-80 beads.
 
@@ -74,7 +74,7 @@ Dependencies:
 
 - Tier N blocks Tier N+1: one `blocks` edge per adjacent sub-epic pair (`graph-plan.md`
   section 4). Not N x M bead edges.
-- Foundation (`premium-android` full mode) is the first Tier 1 bead. Every other Tier 1 bead is
+- Foundation (Gradle, Hilt, Material 3 theme, app structure) is the first Tier 1 bead. Every other Tier 1 bead is
   blocked by it. Later tiers inherit through the gate.
 - Auth blocks each feature that needs a signed-in user: one bead edge each.
 

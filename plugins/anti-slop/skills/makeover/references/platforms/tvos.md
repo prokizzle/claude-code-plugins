@@ -1,158 +1,94 @@
-# tvOS Detection Rules
+# tvOS rules
 
-Detection signals for each area. Used by all verb skills (init, create, refactor, audit) to classify project state.
+Apply after the general rules, to the tvOS target. Read `TVOS_DEPLOYMENT_TARGET` first.
 
-> **Axiom skill:** `npx skills use CharlesWiltgen/Axiom@axiom-tvos` — invoke for deeper analysis when detection signals are ambiguous.
+The main tell is a touch interface on a television. People sit across the room and move focus with a remote, so anything that cannot take focus cannot be used.
 
-## How to Use
+## Slop tells
 
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
-
-## Area: focus-management
-
-**Primary signals:**
-- `grep -r "@FocusState" --include="*.swift"` — focus state tracking
-- `grep -r "\.focusable()" --include="*.swift"` — custom views made focusable
-- `grep -r "\.prefersDefaultFocus" --include="*.swift"` — default focus set
-
-**Quality signals:**
-- `grep -r "\.focusScope" --include="*.swift"` — named focus scopes used
-- `grep -r "\.focusSection()" --include="*.swift"` — focus sections for directional nav
-- `grep -r "@Environment.*isFocused" --include="*.swift"` — focus-dependent UI
-- `grep -r "\.buttonStyle(.card)" --include="*.swift"` — CardButtonStyle used
-- Count: custom views with `.focusable()` vs custom views without
-
-**Status:**
-- ✗ No `@FocusState`, no `.focusable()`, no focus management
-- ⚠ Some focus state but missing default focus, no focus scopes, custom views not focusable
-- ✓ `@FocusState` + `.prefersDefaultFocus()` + focus scopes + all interactive views focusable
-
-## Area: navigation
-
-**Primary signals:**
-- `grep -r "TabView" --include="*.swift"` — top-level tab navigation
-- `grep -r "ScrollView.*\.horizontal\|LazyHStack\|LazyHGrid" --include="*.swift"` — horizontal shelves
-- `grep -r "NavigationStack\|NavigationLink" --include="*.swift"` — push navigation
-
-**Quality signals:**
-- `grep -r "NavigationSplitView" --include="*.swift"` — iPad sidebar pattern (bad on tvOS)
-- `grep -r "\.sheet(" --include="*.swift"` — modal sheets (avoid for browsing)
-- Count: horizontal shelves as primary browse pattern
-- Check: Tab > Shelf > Detail (3 levels max)
-
-**Status:**
-- ✗ No TabView, no horizontal shelves, no navigation structure
-- ⚠ TabView exists but no horizontal shelves; or deep nav hierarchy (>3 levels); or sidebar used
-- ✓ TabView + horizontal shelves + flat navigation (3 levels max)
-
-## Area: remote-input
-
-**Primary signals:**
-- `grep -r "\.onMoveCommand\|\.onExitCommand\|\.onPlayPauseCommand" --include="*.swift"` — Siri Remote handlers
-- `grep -r "\.contextMenu" --include="*.swift"` — long-press context menus
-
-**Quality signals:**
-- `grep -r "UITapGestureRecognizer\|UISwipeGestureRecognizer" --include="*.swift"` — UIKit touch (bad)
-- `grep -r "\.onTapGesture\|\.gesture(DragGesture" --include="*.swift"` — touch gestures (suspicious)
-- `grep -r "\.sensoryFeedback\|UIImpactFeedbackGenerator\|UINotificationFeedbackGenerator" --include="*.swift"` — haptics (bad)
-- Check: `.onExitCommand` used for back/dismiss navigation
-
-**Status:**
-- ✗ Touch gesture recognizers present, no remote command handlers
-- ⚠ Some remote handlers but touch gestures also present; or haptic feedback used
-- ✓ Remote commands handled, no touch gestures, no haptics, audio feedback used instead
-
-## Area: top-shelf
-
-**Primary signals:**
-- `glob **/*TopShelf*` — Top Shelf extension target
-- `grep -r "TopShelfProvider\|TopShelfContentProvider" --include="*.swift"` — provider implementation
-- `glob **/*.entitlements` containing `com.apple.developer.top-shelf` — entitlement
-
-**Quality signals:**
-- `grep -r "TopShelfSectionedContent\|TopShelfInsetContent" --include="*.swift"` — content style
-- Check: Top Shelf images at correct resolution (see `tvos-hig.md` specs)
-- Check: dynamic content (not hardcoded placeholder items)
-
-**Status:**
-- ✗ No Top Shelf extension target, no provider
-- ⚠ Extension exists but static placeholder content or wrong image sizes
-- ✓ Top Shelf extension + dynamic content + correct image sizes
-
-## Area: typography-10ft
-
-**Primary signals:**
-- `grep -r "\.font(.*\.system.*size:" --include="*.swift"` — custom font sizes
-- `grep -r "\.font(.*\.title\|\.font(.*\.headline\|\.font(.*\.body" --include="*.swift"` — system styles
-
-**Quality signals:**
-- Check: no font size below 21pt (grep for `size: [0-9]` and `size: 1[0-9]` and `size: 20`)
-- Check: body text at minimum 29pt
-- Check: titles at minimum 48pt
-- `grep -r "\.font(.*\.caption2\|\.font(.*\.footnote" --include="*.swift"` — very small styles (warn)
-
-**Status:**
-- ✗ No explicit font sizing, or font sizes below 21pt detected
-- ⚠ Some font sizes correct but body text below 29pt or titles below 48pt
-- ✓ All text meets 10-foot minimums: body 29pt+, titles 48pt+, nothing below 21pt
-
-## Area: storage
-
-**Primary signals:**
-- `grep -r "FileManager.*documentsDirectory\|\.documentDirectory" --include="*.swift"` — Documents dir (bad)
-- `grep -r "UserDefaults\|@AppStorage" --include="*.swift"` — local preferences
-- `grep -r "import CloudKit\|CKContainer" --include="*.swift"` — cloud sync
-
-**Quality signals:**
-- Check: no Documents directory usage (tvOS has no persistent local storage guarantee)
-- Check: UserDefaults for small preferences only
-- Check: CloudKit or remote API for persistent data
-- `grep -r "import CoreData\|NSPersistentContainer" --include="*.swift"` — Core Data (limited on tvOS)
-
-**Status:**
-- ✗ Documents directory usage found (unreliable on tvOS)
-- ⚠ Heavy local storage without cloud backup strategy
-- ✓ UserDefaults for preferences, CloudKit/remote API for persistent data
-
-## Area: accessibility
-
-**Primary signals:**
-- `grep -r "\.accessibilityLabel\|\.accessibilityHint\|\.accessibilityValue" --include="*.swift"` — labels
-- `grep -r "accessibilityReduceMotion" --include="*.swift"` — reduce motion support
-
-**Quality signals:**
-- Count: focusable elements with accessibility labels vs without
-- `grep -r "\.accessibilityElement(children:" --include="*.swift"` — grouped elements
-- `grep -r "\.accessibilityAction" --include="*.swift"` — custom accessibility actions
-- Check: all images have `.accessibilityLabel` or are marked `.accessibilityHidden`
-- Check: VoiceOver tested (all focus paths reachable, logical reading order)
-
-**Status:**
-- ✗ No accessibility labels, no reduce motion support
-- ⚠ Some labels but incomplete coverage; reduce motion not checked
-- ✓ Full VoiceOver labels + reduce motion + logical focus order + audio descriptions
-
-## Summary Template
-
+```bash
+# Touch gestures, which the remote does not produce in the same way
+git grep -nE --untracked 'DragGesture|MagnifyGesture|UIPanGestureRecognizer|UIPinchGestureRecognizer|\.onTapGesture|\.swipeActions' -- '*.swift'
+# Haptics: the Apple TV remote has none
+git grep -nE --untracked '\.sensoryFeedback|UIImpactFeedbackGenerator|UINotificationFeedbackGenerator' -- '*.swift'
+# Phone-sized text: anything below 23 pt
+git grep -nE --untracked 'size: *(1?[0-9]|2[0-2])([^0-9.]|$)' -- '*.swift'
+# Player controls built by hand
+git grep -nE --untracked 'AVPlayerLayer|VideoPlayer\(|AVPlayerViewController' -- '*.swift'
 ```
-tvOS Detection Report
-═════════════════════
 
-  focus-management: ✓ @FocusState + scopes + CardButtonStyle
-  navigation:       ⚠ TabView present, missing horizontal shelves
-  remote-input:     ✗ UITapGestureRecognizer found in 3 files
-  top-shelf:        ✗ No Top Shelf extension
-  typography-10ft:  ⚠ 2 views have body text at 24pt (below 29pt min)
-  storage:          ✓ UserDefaults + CloudKit, no Documents dir
-  accessibility:    ⚠ 5 focusable elements missing labels
+- Phone copy such as "Tap to continue" or "Swipe left", or a feature that expects a web view. tvOS has no WebKit.
+- Dense tables, long paragraphs or forms. Keep text to two or three lines.
+- Small grid cells packed together, so a focused item covers its neighbors.
+- A focused state that only changes color slightly. It must be obvious from across the room.
+- The same scale and shadow effect written by hand on every item, where `.buttonStyle(.card)` gives the standard one.
+- Sheets on top of sheets for browsing content.
+- A hero carousel that moves by itself, or a background video that never stops.
+- Custom transport controls that lose scrubbing, subtitles and audio selection.
 
-Overall: 2/7 passing, 3 warnings, 2 failing
+## Modernization
 
-Recommended actions:
-  `npx skills use prokizzle/claude-code-plugins@premium-tvos` (refactor mode)  → fix remote-input, typography
-  `npx skills use prokizzle/claude-code-plugins@premium-tvos` (init mode)      → add Top Shelf extension
-  `npx skills use prokizzle/claude-code-plugins@premium-tvos` (create mode)    → add horizontal shelves
+```bash
+# Observation: @Observable needs tvOS 17
+git grep -nE --untracked '@StateObject|@ObservedObject|@EnvironmentObject|ObservableObject|@Published' -- '*.swift'
+# Replaced SwiftUI API
+git grep -nE --untracked 'NavigationView|\.foregroundColor\(|\.cornerRadius\(' -- '*.swift'
 ```
+
+- Focus handled with UIKit notifications or manual offsets can often become `@FocusState`, `.focusSection()` and `.prefersDefaultFocus(_:in:)`. Change it only if the current code misbehaves or blocks other work.
+- TVML and JavaScript templates are a rewrite, not a cleanup. Report them as a decision.
+
+## Quality checks
+
+```bash
+# Focus
+git grep -nE --untracked '@FocusState|\.focusable\(|\.focusSection\(|prefersDefaultFocus|\.isFocused|preferredFocusEnvironments' -- '*.swift'
+# Remote buttons
+git grep -nE --untracked '\.onExitCommand|\.onPlayPauseCommand|\.onMoveCommand' -- '*.swift'
+# Files saved on the device
+git grep -nE --untracked 'documentDirectory|documentsDirectory' -- '*.swift'
+# Accessibility
+git grep -nE --untracked 'accessibilityLabel|accessibilityReduceMotion' -- '*.swift'
+```
+
+**Focus**
+
+- [ ] Each screen starts with focus on the most useful item.
+- [ ] Every action can be reached with the directional pad, and no area traps focus.
+- [ ] Focus returns to the same item after going back, and is not lost when content reloads.
+- [ ] Gaps between uneven columns are bridged with focus sections, so a press never does nothing.
+- [ ] Focused items have room to grow without covering text.
+
+**Remote**
+
+- [ ] Back closes the overlay or goes up one level. At the top level it leaves the app, so the app must not swallow it.
+- [ ] Play/Pause controls playback wherever media is playing.
+- [ ] Press-and-hold menus repeat actions that are also available elsewhere.
+
+**Reading distance**
+
+- [ ] Text is at least 23 pt; the default body size is 29 pt.
+- [ ] Main content is inset 60 pt from the top and bottom, and 80 pt from the sides. Backgrounds can reach the edge.
+- [ ] Text over artwork has a scrim or a solid area behind it.
+- [ ] Thin lines and light font weights are avoided.
+
+**Content and storage**
+
+- [ ] The main sections are visible, and any item is about three levels from the top.
+- [ ] Nothing important exists only on the device. The system can delete local files, so cached data can be fetched again, and user data is stored remotely.
+- [ ] Typing is rare. Offer sign-in on a phone, and keep recent searches.
+- [ ] A Top Shelf extension, if there is one, shows current content and opens the right item.
+
+**Accessibility and cost**
+
+- [ ] Focusable items have VoiceOver labels. A poster's label is its title, not "image".
+- [ ] Captions and audio descriptions are available where the content has them.
+- [ ] Reduce Motion turns off parallax and large movement.
+- [ ] Artwork is downsampled to its displayed size, and shelves load lazily.
+
+## Usually not a finding
+
+- `.onTapGesture` on a view that can take focus and also has a button alternative.
+- `.onMoveCommand` in a game or a custom scrubber.
+- No Top Shelf extension in an app without changing content.
+- A sidebar instead of a tab bar, if focus works.

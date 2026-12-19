@@ -3,6 +3,15 @@
 Shared by `beads-plan` (creating beads), `beads-triage` (triage drafts) and `beads-cycle` (spec
 gate, labels, comments). beads is the source of truth.
 
+How to read the files in this folder:
+
+- A bare file name (`setup.md`) is a file in this folder.
+- "Step N" is a step of the `beads-cycle` skill. If that skill is not installed, ignore the step
+  number and follow the section itself.
+- `<scratchpad>` is any temporary folder outside the repo. `<me>` is `git config user.name`.
+- "Record the decision" means `bd comment` on the bead or epic it concerns. With the optional
+  thinking-graph tools, also call `think({ type: "decision" })`.
+
 ## 1. Title
 
 Short description, imperative, states the change. No `[Type]` prefix: type lives in the
@@ -59,14 +68,14 @@ At least one per bead. Prefer area labels the repo already uses: `bd label list-
 Do not create near-duplicates of existing labels (`auth` vs `authentication`).
 
 Complete registry. Every label below except `<area>` and caller labels is a **workflow label**:
-decompose strips it from children (`callers.md` section 2).
+`beads-plan` strips it from children when it decomposes a bead.
 
 | Label | Meaning | Set by |
 |---|---|---|
 | `<area>` | Subsystem (`auth`, `billing`, `ui`) | beads-plan |
 | caller labels | e.g. `port`, `tier-1`..`tier-5`, `backend-reuse`, `needs-new-backend` | caller |
 | `triage` | Not yet triaged | Linear import. beads-triage removes it. |
-| `needs-spec` | A product decision blocks the spec (drafted first, deferred with the question) | beads-triage section 5, beads-cycle Step 7 |
+| `needs-spec` | A product decision blocks the spec (drafted first, deferred with the question) | beads-triage, beads-cycle Step 7 |
 | `wontfix` | Rejected, closed | beads-triage |
 | `stalled` | In progress, no activity over 2 days | beads-cycle Step 3 |
 | `needs-pr` | In progress, no PR recorded | beads-cycle Step 3 |
@@ -96,7 +105,7 @@ Linear priority on import: 1 Urgent = 0, 2 High = 1, 3 Medium = 2, 4 Low = 3, 0 
 ## 6. Estimate
 
 Integer minutes (`estimated_minutes`, `-e`). Right-sized bead: one branch, one PR, at most about
-480 minutes. Comparables and calibration: `beads-cycle/cycle-planning.md` section 8. Never mix
+480 minutes. Comparables and calibration: `cycle-planning.md` section 8. Never mix
 minutes and counts in one cycle.
 
 ## 7. Status and assignment
@@ -119,5 +128,5 @@ Record approvals the same way: `Spec drafted from <files>, approved by <user>`.
 
 ## 9. Linear is read-only
 
-One-way import. Full rule: `beads-cycle/linear-import.md` section 8. Also never change the
+One-way import. Full rule: `linear-import.md` section 8. Also never change the
 `external_ref` of a Linear-backed bead.

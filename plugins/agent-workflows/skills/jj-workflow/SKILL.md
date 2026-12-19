@@ -9,10 +9,10 @@ jj is a Git-compatible VCS that eliminates three friction points in AI-agent wor
 
 ## Setup a New Repo
 
-```bash
-# Install jj (macOS)
-brew install jj
+Run `bash scripts/setup.sh` (path relative to this skill's folder) to install jj if it is missing. It
+uses Homebrew, and prints other install options if Homebrew is not there. Then, in the repo:
 
+```bash
 # Co-locate with existing git repo
 jj git init --colocate
 
@@ -24,7 +24,7 @@ jj config set --user user.email "<email>"
 jj bookmark track main --remote=origin
 ```
 
-Add `.jj/` to `.gitignore`.
+jj writes a `.gitignore` inside `.jj/`, so git already ignores that folder.
 
 ## Command Reference
 
@@ -34,9 +34,9 @@ Add `.jj/` to `.gitignore`.
 | Diff | `jj diff` | ~~git diff~~ |
 | History | `jj log` | ~~git log~~ |
 | Commit all | `jj commit -m "type: desc"` | ~~git add && git commit~~ |
-| Split changes | `jj split` | ~~git add -p~~ |
+| Split changes | `jj split -m "type: desc" <paths>` | ~~git add -p~~ |
 | New change | `jj new` | ~~git checkout -b~~ |
-| Push | `jj git push` | ~~git push~~ |
+| Push | `jj git push -b <bookmark>` | ~~git push~~ |
 | Pull | `jj git fetch` | ~~git pull~~ |
 | Branch/bookmark | `jj bookmark create <n>` | ~~git branch~~ |
 | Amend | `jj squash` | ~~git commit --amend~~ |
@@ -50,13 +50,13 @@ Add `.jj/` to `.gitignore`.
 
 ## Key Concepts
 
-**No staging area.** All working copy changes are tracked automatically. `jj commit` commits everything. Use `jj split` to separate changes interactively.
+**No staging area.** All working copy changes are tracked automatically. `jj commit` commits everything. To commit only some files, pass their paths: `jj split -m "feat: part one" <paths>`. Without paths, `jj split` opens an interactive editor, which most agents cannot use.
 
 **Automatic rebasing.** When you edit an ancestor commit, all descendants rebase automatically. No `--continue` loops.
 
 **Conflicts are data.** Conflicts are recorded in commits, not broken states. You can commit conflicts, switch to other work, and resolve later. The repo is never in an unrecoverable state.
 
-**Every change is a commit.** The working copy is always a commit (the `@` revision). There's no "uncommitted changes" concept — everything is always saved.
+**Every change is a commit.** The working copy is always a commit (the `@` revision). jj saves the files into it each time a `jj` command runs, so run `jj status` before a risky edit.
 
 ## Commit Workflow
 
@@ -72,15 +72,18 @@ jj commit -m "feat: add user authentication"
 ## PR Workflow
 
 ```bash
-# Create a bookmark (branch name for GitHub)
-jj bookmark create feat/my-feature
+# After `jj commit`, the finished commit is @- (@ is the new empty change)
+jj bookmark create feat/my-feature -r @-
 
-# Push to GitHub
-jj git push
+# Push to GitHub. -b is needed the first time: plain `jj git push` skips new bookmarks
+jj git push -b feat/my-feature
 
-# Create PR (gh CLI works unchanged)
-gh pr create --title "feat: my feature" --body "..."
+# Create the PR. Name the branch, because git's HEAD is detached in a co-located repo
+gh pr create --head feat/my-feature --title "feat: my feature" --body "..."
 ```
+
+Bookmarks do not follow new commits. After another `jj commit`, run
+`jj bookmark move feat/my-feature --to @-`, then push again.
 
 ## Stacked Changes
 
@@ -96,7 +99,7 @@ jj bookmark create refactor/auth -r @--
 jj bookmark create feat/oauth -r @-
 
 # Push both
-jj git push
+jj git push -b refactor/auth -b feat/oauth
 ```
 
 ## Conflict Resolution
@@ -104,9 +107,9 @@ jj git push
 ```bash
 # jj status shows conflicts
 jj status
-# → C src/auth.rs  (conflict)
 
-# Edit the file to resolve (no special markers needed)
+# Start a change on top of the conflicted one, edit the files and remove the conflict markers
+jj new <conflicted-change-id>
 # Then squash the resolution into the conflicted change
 jj squash
 
@@ -121,16 +124,14 @@ jj new  # start fresh change, come back to conflicts later
 3. **Never `git add`** — jj has no staging area
 4. **Never `git stash`** — `jj new` preserves current work as a commit
 5. **Never `git rebase`** — jj rebases automatically
-6. **`jj git push` before `gh pr create`**
+6. **`jj git push -b <bookmark>` before `gh pr create`**
 7. **Conflicts are safe** — commit them, resolve later
 
 ## Guard Hook
 
-Install the `jj-guard.mjs` PreToolUse hook to intercept git write commands and suggest jj equivalents. See `hooks/jj-guard.mjs` in this plugin.
+Optional, for Claude Code. `scripts/jj-guard.mjs` is a PreToolUse hook that blocks git write commands in a repo with a `.jj/` folder and suggests the jj equivalent. It needs Node.
 
-### Install hook in your project
-
-Copy `hooks/jj-guard.mjs` to `.claude/hooks/` and add to `.claude/settings.json`:
+If this skill came with the `agent-workflows` plugin, the hook is already active. If you installed the skill alone, copy `scripts/jj-guard.mjs` to the project's `.claude/hooks/` and add to `.claude/settings.json`:
 
 ```json
 {
@@ -150,8 +151,10 @@ Copy `hooks/jj-guard.mjs` to `.claude/hooks/` and add to `.claude/settings.json`
 }
 ```
 
+In other agents, follow the Agent Rules above. They cover the same commands.
+
 ## Escape Hatch
 
-If jj breaks, git still works — they share `.git/`. Run `jj git import` after any direct git operation to re-sync.
+If jj breaks, git still works — they share the same repository. In a co-located repo, the next `jj` command picks up direct git operations; `jj git import` does it explicitly.
 
 To remove jj entirely: `rm -rf .jj/` — the git repo is untouched.

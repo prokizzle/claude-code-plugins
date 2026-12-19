@@ -23,8 +23,8 @@ bd list --all -t milestone -l cycle --json -n 0
 
 Read the start date from the milestone's `cycle:<start>` label (not the title). The active cycle is
 the one whose start date is today or earlier and whose `due_at` is in the future. Two match: stop
-and ask. None: **ask before creating one**. Ask the cycle length (default 2 weeks) and record it with
-`think({ type: "decision" })`.
+and ask. None: **ask before creating one**. Ask the cycle length (default 2 weeks) and record it in
+the milestone description, as below.
 
 ```bash
 bd create "Cycle 2026-10-21" -t milestone -l cycle,cycle:2026-10-21 --due 2026-11-04 -d "Cycle length 14d. Capacity <N> min." --actor "<me>" --json
@@ -34,7 +34,7 @@ bd update <cycle-id> -s pinned --json
 `bd ready` hides the milestone because it is pinned and because Step 6 passes
 `--exclude-type epic,milestone`, so its own `cycle:<start>` label does not make it a member.
 
-First adoption with Linear: if the team has an active Linear cycle
+First adoption with Linear, when `linear-cli` is installed: if the team has an active Linear cycle
 (`linear-cli sprint status --team <KEY> --output json --compact --no-pager`), propose mirroring
 its start, end and members (approval). Output is one object (verified):
 `{id, name, number, startsAt, endsAt, progress, scopeHistory, issues:{nodes:[...]}}`. Dates:
@@ -87,7 +87,7 @@ section 5. Show the proposal (bead, priority, estimate, epic, running total), ge
 bd label add <id1> <id2> <id3> cycle:<start> --json
 ```
 
-Record the plan with `think({ type: "decision" })`.
+Record the decision on the cycle milestone (`conventions.md`).
 
 ## 5. Actionability (Step 6)
 
@@ -123,7 +123,7 @@ Cycle complete only when neither query yields a promotable bead. Report the coun
 
 | Element | Field | Required |
 |---|---|---|
-| Title | `title` | States the change, not the symptom only. No `[Type]` prefix (`beads-plan/conventions.md` section 1) |
+| Title | `title` | States the change, not the symptom only. No `[Type]` prefix (`conventions.md` section 1) |
 | Background | `description` | Non-empty: why this exists |
 | Acceptance criteria | `acceptance_criteria` | 1+ testable items |
 | Priority | `priority` | Set deliberately (default 2 counts only if reviewed) |
@@ -185,6 +185,8 @@ Show the estimate with a one-line rationale that cites the comparables. On appro
 1. Invoke `beads-plan` with the parent bead, its epic and the cycle label. It plans
    (via `superpowers:brainstorming` and `superpowers:writing-plans`) and creates the children.
    The rules below are what its output must satisfy; check them before re-pulling.
+   `beads-plan` not installed: plan the split yourself, show it, and create the children with the
+   commands below.
 2. Children under the same epic as the parent, or under the parent if it becomes an epic:
    `bd create "<title>" --parent <epic-or-parent> --no-inherit-labels -l <labels> -p <n> -e <min> --acceptance "..." --deps blocked-by:<prev-child> --actor "<me>" --json`.
    Without `--no-inherit-labels` the child copies the parent's labels (`linear-project`, `sentry`,

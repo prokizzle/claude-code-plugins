@@ -1,8 +1,10 @@
 #!/bin/bash
-# Setup script for jj-workflow plugin
-# Installs jj and co-locates with the current git repo
+# Setup script for the jj-workflow skill.
+# Installs jj if it is missing, then prints the remaining steps. It does not change any repository.
 
 set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "Checking for jj (Jujutsu VCS)..."
 if command -v jj &> /dev/null; then
@@ -28,7 +30,7 @@ echo "  cd <your-repo>"
 echo "  jj git init --colocate"
 echo "  jj bookmark track main --remote=origin"
 echo ""
-echo "Then add '.jj/' to your .gitignore."
-echo ""
-echo "To install the guard hook, copy hooks/jj-guard.mjs to .claude/hooks/"
-echo "and register it in .claude/settings.json (see SKILL.md for config)."
+echo "Optional, Claude Code only: a guard hook that blocks git write commands in jj repos."
+echo "The agent-workflows plugin already includes it. Otherwise, from your repo, run:"
+echo "  mkdir -p .claude/hooks && cp \"$SCRIPT_DIR/jj-guard.mjs\" .claude/hooks/"
+echo "and register it in .claude/settings.json (see \"Guard Hook\" in the skill's SKILL.md)."

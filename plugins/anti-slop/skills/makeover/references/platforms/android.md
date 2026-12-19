@@ -1,330 +1,88 @@
-# Android Detection Rules
-
-Detection signals for each area. Used by all verb skills to classify project state.
-
-## How to Use
-
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
-
-## Shared Base
-
-This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are Android-specific overlays (categories 12-15) plus the existing platform-specific areas.
-
-When running an audit, load the shared base FIRST, then apply these overlays.
-
-## Area: infra
-
-**Primary signals:**
-- `glob **/settings.gradle.kts` or `**/settings.gradle` — Gradle project root
-- `glob **/gradle/libs.versions.toml` — version catalog
-- `glob **/gradle/wrapper/gradle-wrapper.properties` — Gradle wrapper
-
-**Quality signals:**
-- Run `./gradlew build` → exit code 0
-- `grep "dev.tuist" **/settings.gradle.kts` — Tuist Gradle plugin applied
-- `grep "org.gradle.caching=true" **/gradle.properties` — build cache enabled
-- `grep "org.gradle.configuration-cache=true" **/gradle.properties` — configuration cache
-
-**Status:**
-- ✗ No `settings.gradle.kts` AND no `build.gradle.kts`
-- ⚠ Project exists but `./gradlew build` fails; no version catalog; no Tuist plugin
-- ✓ `./gradlew build` succeeds, version catalog present, Tuist plugin configured
-
-## Area: architecture
-
-**Primary signals:**
-- `grep -r "ContainerHost" --include="*.kt"` — Orbit MVI usage
-- `grep -r "@HiltViewModel" --include="*.kt"` — Hilt ViewModel injection
-- `glob **/*State.kt` + `**/*SideEffect.kt` + `**/*ViewModel.kt` + `**/*Screen.kt` — MVI 4-file pattern
-
-**Quality signals:**
-- Count features with full Orbit MVI pattern vs partial
-- `grep -r "MutableLiveData\|MutableStateFlow" --include="*.kt"` — MVVM indicators
-- `grep -r "AndroidViewModel\|ViewModel()" --include="*.kt"` — plain ViewModel without Orbit
-- Check for business logic in composable functions
-
-**Status:**
-- ✗ No DI, no clear architecture pattern, logic in composables
-- ⚠ MVVM detected (`MutableStateFlow`, `StateFlow`); some separation but no Orbit; mixed patterns
-- ✓ Orbit MVI 4-file structure consistent; `@HiltViewModel` + `@Inject` used; all features follow pattern
-
-## Area: design-tokens
-
-**Primary signals:**
-- `grep -r "MaterialTheme\|PremiumTheme" --include="*.kt"` — theme system
-- `grep -r "ColorScheme\|lightColorScheme\|darkColorScheme" --include="*.kt"` — custom color scheme
-- `glob **/*Theme.kt` or `**/*Colors.kt` or `**/*Typography.kt` — token files
-
-**Quality signals:**
-- `grep -r "Color(0x\|Color\.Blue\|Color\.Red\|Color\.Green" --include="*.kt"` — hardcoded colors in composables (bad)
-- `grep -r "MaterialTheme.colorScheme\.\|MaterialTheme.typography\." --include="*.kt"` — token usage (good)
-- Count: token references vs hardcoded colors
-
-**Status:**
-- ✗ Default MaterialTheme only (purple), no custom token files
-- ⚠ Some custom colors but hardcoded in composables; no custom Theme wrapper
-- ✓ Custom Theme + token files + composables reference theme tokens, not raw colors
-
-## Area: typography
-
-**Primary signals:**
-- `grep -r "GoogleFont\|FontFamily(" --include="*.kt"` — custom font usage
-- `grep -r "com_google_android_gms_fonts_certs" --include="*.kt" --include="*.xml"` — Google Fonts provider
-- `glob **/res/font/*.ttf **/res/font/*.otf` — bundled font files
-
-**Quality signals:**
-- Count: default `Typography` vs custom `Typography` definitions
-- Check: full type scale defined (display, headline, title, body, label)
-
-**Status:**
-- ✗ Default Material 3 typography only, no custom fonts
-- ⚠ Fonts present but not mapped to full type scale; inconsistent usage
-- ✓ Google Fonts or bundled fonts + custom Typography + full type scale + consistent usage
-
-## Area: animations
-
-**Primary signals:**
-- `grep -r "rememberLottieComposition\|LottieAnimation" --include="*.kt"` — Lottie Compose usage
-- `grep -r "AnimatedVisibility\|animateContentSize\|SharedTransitionScope" --include="*.kt"` — Compose animations
-- `grep -r "spring(\|tween(\|keyframes(" --include="*.kt"` — custom animation specs
-
-**Quality signals:**
-- `grep -r "CircularProgressIndicator\|LinearProgressIndicator" --include="*.kt"` — stock loading (replaceable)
-- Check: custom spring curves defined vs default animation specs
-- Count: interactive elements without animation feedback
-
-**Status:**
-- ✗ No Lottie, no custom animations, stock indicators only
-- ⚠ Some animations but stock specs; no Lottie; no micro-interactions
-- ✓ Lottie + custom Compose animations + micro-interactions + custom spring curves
-
-## Area: icons
-
-**Primary signals:**
-- `grep -r "Icons\.\(Default\|Filled\|Outlined\|Rounded\)" --include="*.kt"` — Material Icons usage count
-- `grep -r "painterResource\|ImageVector" --include="*.kt"` — custom vector assets
-- `glob **/res/drawable/*.xml **/res/drawable/*.webp` — custom drawable assets
-
-**Quality signals:**
-- Count: Material Icons in navigation (bottom bar, primary nav)
-- Count: custom assets vs Material Icons ratio
-- Check: bottom navigation icon source
-
-**Status:**
-- ✗ Material Icons for everything including bottom navigation
-- ⚠ Mix of Material Icons and custom; bottom nav still uses Material Icons
-- ✓ Custom icons for nav + features; Material Icons only for system actions (back, share, search)
-
-## Area: copy
-
-**Primary signals:**
-- `grep -r 'Text("' --include="*.kt"` — inline string literals count
-- `glob **/res/values/strings.xml` — string resources
-- `grep -r "stringResource\|getString" --include="*.kt"` — resource string usage
-
-**Quality signals:**
-- Run AI-ism scan (see `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) detection patterns)
-- Count flagged strings
-
-**Status:**
-- ✗ No app copy written yet
-- ⚠ Copy exists but AI-isms detected
-- ✓ Humanizer has run, zero AI-isms
-
-## Area: monetization
-
-**Primary signals:**
-- `grep -r "BillingClient\|BillingManager" --include="*.kt"` — Play Billing usage
-- `grep -r "launchBillingFlow\|queryPurchasesAsync\|queryProductDetailsAsync" --include="*.kt"` — billing API calls
-- `grep -r "PaywallScreen\|SubscriptionScreen" --include="*.kt"` — paywall UI
-
-**Quality signals:**
-- Check: purchase acknowledgement implemented
-- Check: restore purchases / entitlement checking present
-- Check: billing error handling and retry logic
-
-**Status:**
-- ✗ No BillingClient, no BillingManager
-- ⚠ BillingClient exists but missing acknowledgement or error handling; no paywall
-- ✓ Play Billing 7+ + BillingManager + paywall + acknowledgement + error handling
-
-## Area: security
-
-**Primary signals:**
-- `grep -r "api_key\|secret\|password\|Bearer\|sk_live" --include="*.kt" --include="*.xml"` — hardcoded secrets
-- `grep -r "EncryptedSharedPreferences\|KeyStore" --include="*.kt"` — secure storage usage
-- `grep -r "android:usesCleartextTraffic" --include="*.xml"` — cleartext traffic setting
-
-**Quality signals:**
-- Check: ProGuard/R8 rules configured for release
-- Check: no `android:debuggable="true"` in release manifest
-- Check: `android:usesCleartextTraffic="false"` in manifest
-
-**Status:**
-- ✗ API keys hardcoded in source
-- ⚠ Keys in config but not encrypted; missing ProGuard rules; cleartext allowed
-- ✓ EncryptedSharedPreferences for secrets; ProGuard enabled; cleartext disabled
-
-## Area: project-config
-
-**Primary signals:**
-- `glob **/CLAUDE.md` — Claude Code configuration
-- `glob **/.cursorrules` — Cursor rules
-- `glob **/.github/copilot-instructions.md` — Copilot instructions
-- `glob **/AGENTS.md` — Agent configuration
-
-**Quality signals:**
-- CLAUDE.md contains `./gradlew build` or `./gradlew assembleDebug` command
-- CLAUDE.md describes architecture pattern (MVI/Hilt/Compose)
-- CLAUDE.md mentions minSdk / targetSdk or deployment target
-- CLAUDE.md lists key module paths or feature structure
-- Multi-editor configs exist and are consistent with CLAUDE.md
-
-**Status:**
-- ✗ No CLAUDE.md
-- ⚠ CLAUDE.md exists but missing `./gradlew build` command or architecture description
-- ✓ Complete with build commands, architecture (MVI/Hilt/Compose), test commands, key paths
-
-## Area: components
-
-**Primary signals:**
-- `grep -r "PremiumButton\|PremiumCard\|PremiumTextField\|ToastManager" --include="*.kt"` — design-system components
-- `glob **/ui/components/**/*.kt **/designsystem/**/*.kt` — component library files
-
-**Quality signals:**
-- Count: stock `Button(` vs custom design-system button usage in feature screens
-- Count: manual card styling (`.background(` + `.clip(RoundedCornerShape`) vs shared card component
-- Check: components reference `MaterialTheme` tokens, not raw colors
-- Check: `@Preview` annotations on component files
-
-**Status:**
-- ✗ No shared `ui/components/` or `designsystem/` package
-- ⚠ Some shared Composables but no organized library or M3 theme integration
-- ✓ Organized component library with Material 3 tokens, @Preview annotations
-
-## Area: platform-integration
-
-**Primary signals:**
-- `grep -r "AppShortcutManager\|ShortcutManagerCompat" --include="*.kt"` — App Shortcuts usage
-- `glob **/res/xml/shortcuts.xml` — static shortcuts definition
-- `grep -r "AppWidgetProvider\|GlanceAppWidget" --include="*.kt"` — widget implementation
-- `grep -r "autoVerify.*true\|android\.intent\.action\.VIEW" --include="*.xml"` — deep link intent filter
-
-**Quality signals:**
-- Check: `shortcuts.xml` has at least one static shortcut
-- Check: deep link `intent-filter` includes `android:autoVerify="true"`
-- Check: Digital Asset Links file referenced for domain verification
-- Check: widget provider registered in `AndroidManifest.xml`
-
-**Status:**
-- ✗ No `shortcuts.xml`, no `AppWidgetProvider`/Glance, no deep links (`intent-filter` with `autoVerify`)
-- ⚠ Partial (e.g. deep links only, or shortcuts without widgets)
-- ✓ Shortcuts, widgets, and verified deep links all present
-
-## Area: observability
-
-**Primary signals:**
-- `grep "io.sentry" **/libs.versions.toml **/build.gradle.kts` — Sentry in version catalog or build file
-- `grep -r "SentryAndroid.init\|SentryOptions" --include="*.kt"` — Sentry SDK initialized
-- `grep -r "analytics\|FirebaseAnalytics\|Amplitude\|Mixpanel" --include="*.kt"` — analytics SDK usage
-
-**Quality signals:**
-- Check: `tracesSampleRate` > 0 (performance tracing enabled)
-- Check: DSN not hardcoded in source (build config or secrets manager)
-- Count: `try { } catch { }` blocks without `Sentry.captureException` (silent failures)
-- Check: breadcrumbs / structured logging at key decision points (navigation, purchases, auth)
-
-**Status:**
-- ✗ No Sentry in `libs.versions.toml`, no analytics SDK
-- ⚠ Partial (e.g. Firebase Analytics but no Sentry)
-- ✓ Sentry Android SDK + analytics + performance monitoring configured
-
-## Area: notifications
-
-**Primary signals:**
-- `grep "com.google.firebase:firebase-messaging" **/libs.versions.toml **/build.gradle.kts` — FCM dependency
-- `grep -r "NotificationChannel\|NotificationManager" --include="*.kt"` — notification channel creation
-- `grep -r "POST_NOTIFICATIONS" --include="*.xml"` — runtime permission declared
-- `grep -r "FirebaseMessagingService" --include="*.kt"` — FCM service implementation
-
-**Quality signals:**
-- Check: channels created at app startup (not deferred)
-- Check: runtime permission request flow implemented for Android 13+
-- Check: `onNewToken` override in `FirebaseMessagingService` for token refresh
-
-**Status:**
-- ✗ No FCM dependency, no `NotificationChannel` creation, no `POST_NOTIFICATIONS` permission
-- ⚠ FCM exists but channels not created or runtime permission not handled
-- ✓ FCM configured, channels created, permission flow implemented, `FirebaseMessagingService` present
-
-## Area: rendering-complexity
-
-Detects whether the app uses custom rendering beyond stock Compose components.
-
-### ✗ stock
-- Only standard Compose components (LazyColumn, Scaffold, etc.)
-- No Canvas composable, no AGSL shaders
-- No Rive files, few designer assets
-
-### ⚠ mixed
-- Some Canvas usage for custom views
-- A few designer illustrations in drawable resources
-- Standard Material 3 with occasional custom drawing
-
-### ✓ graphics-rich
-- Canvas composable for core UI surfaces
-- AGSL RuntimeShader files present
-- Custom RenderEffect usage
-- Rive .riv files in assets directory
-- 50+ designer illustration assets
-- Custom View.onDraw() implementations
-
-## Area: compose-antipatterns
-
-### What to check
-- Unstable parameters causing unnecessary recomposition (non-data-class params, lambdas not remembered)
-- State managed in leaf composables instead of hoisted to ViewModel
-- `remember {}` holding values that should survive configuration changes (`rememberSaveable` or ViewModel)
-- `LaunchedEffect(Unit)` used as init block instead of ViewModel init
-- Side effects (network calls, DB writes) inside composable scope
-- `Modifier` chains >10 deep without extraction into custom modifier
-- Inline `Color(0xFF...)` instead of MaterialTheme color tokens
-
-### Status grades
-- ✗ Compose antipatterns detected: [count]
-- ✓ Idiomatic Compose throughout
-
-## Area: ai-ui-patterns
-
-### What to check
-Extends the existing Native Restraint Audit. Full "AI demo app" detection for Android:
-
-- **Material purple/pink**: Default Material 3 seed color never customized — check `colorScheme` in Theme.kt
-- **Uniform corners**: Same `RoundedCornerShape(8.dp)` on every surface — check shape usage diversity
-- **Card-ification**: Every list item, setting, or content block in a `Card` composable
-- **Faux dashboards**: `LazyVerticalGrid` with metric tiles on non-dashboard apps
-- **Glow/shimmer/parallax**: Animation effects as generic "premium" decoration
-- **iOS imitation**: Frosted glass effects, swipe-to-go-back, iOS-style tab bar at bottom with labels
-- **Bottom nav overload**: `NavigationBar` with >5 items
-- **Uniform elevation**: Every surface at the same `tonalElevation` — no visual hierarchy
-
-### Status grades
-- ✗ AI UI patterns detected: [count] — run makeover
-- ✓ UI feels intentional and Material 3 native
-
-## Area: android-accessibility-antipatterns
-
-### What to check
-- Missing `contentDescription` on `Icon`, `Image`, and custom clickable composables
-- Touch targets below 48dp (check `Modifier.size()` on interactive elements)
-- Missing `semantics { }` blocks on custom interactive components
-- Color-only status indicators (no icon or text fallback)
-- Missing TalkBack traversal order (`Modifier.semantics { traversalIndex = ... }`)
-- `clickable {}` without `role = Role.Button` in semantics
-
-### Status grades
-- ✗ AI accessibility antipatterns detected: [count]
-- ✓ Accessibility follows Material guidelines throughout
+# Android rules
+
+Apply after the general rules. Read `minSdk`, `targetSdk`, the Kotlin version and the Compose version first; they decide which items apply. Views, Compose, and any architecture or injection library are all valid: judge whether the project is consistent with itself.
+
+A match is a candidate, not a finding: read the code before you report it.
+
+## Slop tells
+
+```bash
+# Project-template theme colors that nobody changed
+git grep -nE --untracked 'Purple(40|80)|PurpleGrey|Pink(40|80)|6650a4|6750A4' -- '*.kt' '*.xml'
+# Raw colors in composables, bypassing the theme
+git grep -nE --untracked 'Color\(0x|Color\.(Blue|Red|Green|Magenta|Gray)' -- '*.kt'
+# The same shape and elevation everywhere
+git grep -nE --untracked 'RoundedCornerShape\([0-9]+\.dp\)|[eE]levation *= *[0-9]+\.dp' -- '*.kt'
+# Cards: check whether settings rows and list items are all wrapped in one
+git grep -nE --untracked '(Elevated|Outlined)?Card\(' -- '*.kt'
+# Glow, shimmer, confetti and gradients
+git grep -nEi --untracked 'shimmer|confetti|Brush\.(linear|horizontal|vertical|radial)Gradient' -- '*.kt'
+# Hard-coded interface text
+git grep -nE --untracked 'Text\((text *= *)?"' -- '*.kt'
+```
+
+- Metric tiles in a `LazyVerticalGrid` in an app whose subject is not metrics.
+- iOS habits: frosted bars, chevrons on every row, a back label, bottom sheets styled as iOS alerts.
+- More than five destinations in the bottom bar.
+- A custom top bar, switch or dialog that loses the behavior of the Material one.
+- A use case, repository and data source for each call, where each layer only forwards to the next.
+- An interface with one `Impl` class and no test double.
+- Business logic or network calls in a composable.
+
+## Modernization
+
+```bash
+# Flow collection that ignores the lifecycle
+git grep -nE --untracked 'collectAsState\(' -- '*.kt'
+# Deprecated encrypted storage
+git grep -nE --untracked 'EncryptedSharedPreferences|EncryptedFile|security-crypto' -- '*.kt' '*.java' '*.kts' '*.gradle' '*.toml'
+# Back handling that stops working with target SDK 36
+git grep -nE --untracked 'onBackPressed\(|KEYCODE_BACK|enableOnBackInvokedCallback' -- '*.kt' '*.java' '*.xml'
+# Edge-to-edge opt-out, fixed orientation and fixed size
+git grep -nE --untracked 'windowOptOutEdgeToEdgeEnforcement|screenOrientation|resizeableActivity|AspectRatio=' -- '*.xml'
+# Material 2 and Material 3 mixed
+git grep -nE --untracked 'import androidx\.compose\.material\.' -- '*.kt'
+```
+
+- **Target SDK 35:** the app draws edge to edge on Android 15. Check that nothing sits under the system bars or the keyboard.
+- **Target SDK 36:** the edge-to-edge opt-out is ignored, predictive back is on by default, `onBackPressed` is not called, and orientation and resize limits are ignored on displays at least 600 dp wide. Use `BackHandler` or `OnBackPressedDispatcher`, and make layouts adapt.
+- `androidx.security:security-crypto` is deprecated. For existing data, plan a migration that keeps users signed in. Do not add it to new code; use a key from the Android Keystore, and exclude the file from backup.
+- Use `collectAsStateWithLifecycle` when the project already has the lifecycle Compose library.
+- From Kotlin 2.0.20, strong skipping is on by default and lambdas in composables are remembered. Do not report unremembered lambdas, or add `@Stable` and `@Immutable`, without a measurement.
+- `LiveData` and Views still work. Note them as options, not defects.
+
+## Quality checks
+
+```bash
+# Errors discarded, and assertions that crash
+git grep -nE --untracked 'catch *\([^)]*\) *\{ *\}|!!|runCatching' -- '*.kt'
+# Catch-all in coroutines: it can also catch cancellation
+git grep -nE --untracked 'catch *\([a-z_]+: *(Exception|Throwable)\)' -- '*.kt'
+# Work without an owner, or blocking the thread
+git grep -nE --untracked 'GlobalScope|runBlocking|Thread\.sleep' -- '*.kt'
+# Work started from composition
+git grep -nE --untracked 'LaunchedEffect\((Unit|true)\)' -- '*.kt'
+# Images and icons without a description (null is right for decoration)
+git grep -nE --untracked 'contentDescription *= *(null|"")' -- '*.kt'
+# Manifest and network safety
+git grep -nE --untracked 'usesCleartextTraffic="true"|debuggable="true"|exported="true"|allowBackup="true"' -- '*.xml'
+```
+
+- **Accessibility:** touch targets are at least 48x48 dp; custom `clickable` elements have a role and a label; grouped content is read as one item; text uses `sp` and survives the largest font size; contrast is at least 4.5:1 for text.
+- **State:** input and scroll position survive rotation and process death (`rememberSaveable` or `SavedStateHandle`). `remember` alone does not.
+- **Side effects:** no network, database or navigation call directly in composition. A one-time load in `LaunchedEffect(Unit)` runs again when the screen returns; check that this is intended.
+- **Coroutines:** a broad `catch` rethrows `CancellationException`. Scopes end with their owner.
+- **Lists:** lazy lists have stable keys. No sorting or filtering on each recomposition without `remember`.
+- **Performance:** judge it on a release build. Debug Compose builds are slow.
+- **Security:** exported components check their callers and input; no secrets in resources, `BuildConfig` or Gradle files, because all of them can be read from the APK.
+- **Permissions:** each one is requested when it is needed, and the app still works if it is refused, including notifications on Android 13 and later.
+- **Adaptive layout:** check a phone, a foldable or tablet width, split screen and landscape.
+- **Theme:** light, dark and dynamic color (if it is enabled) all keep readable contrast.
+- **Lint:** run the project's own lint task and read the results. Check that a lint baseline does not hide new problems.
+
+## Usually not a finding
+
+- Material components and Material icons used consistently with the project's own theme.
+- `contentDescription = null` on decoration, or beside text that says the same thing.
+- `exported="true"` on the launcher activity.
+- `!!` in tests.

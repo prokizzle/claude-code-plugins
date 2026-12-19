@@ -1,25 +1,13 @@
-# Adapter: Native (SwiftUI, with Compose notes)
+# Native — SwiftUI, with Compose notes
 
-How the platform-neutral core layer — `principles.md`, `tokens.md`, `strategies.md`,
-`depth-and-motion.md` — is expressed in native SwiftUI, and where the full implementations already
-live. This is the origin platform: almost every number in the core layer was extracted from the
-`premium-ios` references, so this file is a pointer and a translation table, not a rewrite. Read the
-core file for the rule and the threshold; come here for the API, the platform-specific caveat, and
-the grep that checks it. Compose equivalents are noted where they are one line; deeper Android
-material lives in `plugins/premium-android/references/`.
+How the core files (`references/design-principles.md`, `references/tokens.md`,
+`references/strategies.md`, `references/depth-and-motion.md`) are expressed in native SwiftUI, with
+the Compose equivalent where it is short. Read the core file for the rule and the threshold; come here
+for the API, the platform caveat, and the search that checks it.
 
-## Where the implementations live
-
-| Core file | Full SwiftUI implementation |
-|---|---|
-| `tokens.md` | `plugins/premium-ios/references/native-design-tokens.md` — `ColorTokens`, `Spacing`, `TypographyTokens`, `ShadowTokens`, `CornerRadius`, `AnimationTokens` |
-| `tokens.md` (theming, white-label) | `plugins/premium-ios/references/native-theme-engine.md` — `ThemeManager`, `ThemeProvider`, `EnvironmentValues.colors`, `WhiteLabelConfig` |
-| `strategies.md` | `plugins/premium-ios/references/visual-strategies.md` — `VisualStrategy`, `StrategyTokens`, per-strategy nav / search / collection / empty-state containers |
-| `depth-and-motion.md` | `plugins/premium-ios/references/native-animations.md`, `native-chrome-theming.md` |
-| `principles.md` | `plugins/premium-ios/references/premium-design-system.md` (the thesis), `detection-rules.md` + `audit.md` (the graded checks) |
-
-Do not duplicate code from those files here or in product code. Import the token types, then
-reference them.
+Type names below (`ColorTokens`, `Spacing`, `StrategyTokens` and so on) are suggestions, not a library.
+If the project already has token types, use those names and fill the gaps. Check the deployment target
+before using an API marked with an OS version, and keep the fallback for older systems.
 
 ## Tokens
 
@@ -30,7 +18,7 @@ reference them.
 | `space.*` (2/4/8/12/16/24/32/48) | `Spacing.xxs … .xxxl`, plus `Spacing.grid(_:)` for multiples beyond 48 | a `Dp` object; M3 ships no spacing scale, define one |
 | `type.*` (10 styles) | `FontStyle(size:weight:lineHeight:letterSpacing:)` + `.typography(_:customFont:)` modifier | `Typography` slots; `TextStyle` carries `lineHeight` and `letterSpacing` natively |
 | `elevation.1…5` | `ShadowTokens.level1 … level5` + `.elevation(_:)`; opacity/blur/y match the core table exactly | `Surface(tonalElevation =, shadowElevation =)`, or `Modifier.shadow(elevation, shape, ambientColor, spotColor)` |
-| `radius.*` | `CornerRadius.none/sm/md/lg/xl/xxl/full` = 0/4/8/12/16/24/999 — this is the core's **compact** column | `PremiumShapes` in `premium-material3-theme.md` = 6/10/16/24/32, the core's **soft** column |
+| `radius.*` | `CornerRadius.none/sm/md/lg/xl/xxl/full` = 0/4/8/12/16/24/999 — this is the core's **compact** column | a custom `Shapes` using the core's **soft** column, 6/10/16/24/32 |
 | `motion.*` + springs | `AnimationTokens.instant/fast/standard/slow`, `.springSmooth/.springLively/.springBouncy` | `spring(dampingRatio, stiffness)` — different parameterization, map by character (see below) |
 | layer / z-order | no registry; layers are the presentation API you choose (below) | same |
 
@@ -40,44 +28,44 @@ Three platform notes on tokens:
   or `.clipShape(.rect(cornerRadius: r, style: .continuous))`. A circular-arc corner on an iOS
   surface is a small, constant "not native" signal. Compose has no continuous corner; `RoundedCornerShape`
   is circular by design and that is correct there.
-- **Radius column.** Pick one column product-wide, per `tokens.md` section 6. iOS ships compact,
-  Material ships soft. A ported app that keeps iOS radii on Compose looks undersized.
+- **Radius column.** Pick one column product-wide, per `tokens.md` section 6. Use compact on
+  iOS and soft on Material. A ported app that keeps iOS radii on Compose looks undersized.
 - **Concentric nesting** (outer radius minus padding) is manual on both platforms. Compute it, do
   not eyeball it.
 
-## Typography: the one rule SwiftUI cannot express directly
+## Typography: line height needs care
 
-`tokens.md` specifies an absolute line height per style. SwiftUI has no absolute line-height API —
-`.lineSpacing` adds *leading between* lines. The working translation:
+`tokens.md` specifies an absolute line height per style. From iOS 26, `.lineHeight(.exact(points:))`
+sets it directly, but an exact value does not scale with Dynamic Type; `.lineHeight(.multiple(factor:))`
+does. On earlier systems only `.lineSpacing` exists, and it adds space *between* lines on top of the
+font's own line height. Subtract that height, not the font size:
 
+```swift
+let natural = UIFont(name: fontName, size: size)?.lineHeight ?? size * 1.2
+text.lineSpacing(max(0, lineHeight - natural))
 ```
-.lineSpacing(style.lineHeight - style.size)
-```
 
-This produces the correct inter-line rhythm and an incorrect block height: the text block gains
-roughly `(lineHeight - size)` of extra height overall, so a body block sits about half a leading
-lower than its container implies. Where block-edge alignment matters (cards, list rows, tight
-headers), compensate with `.padding(.vertical, -(lineHeight - size) / 2)`. For exact metrics, back
-the text with `AttributedString` carrying an `NSParagraphStyle`. Compose expresses this natively
-via `TextStyle(lineHeight = 24.sp)`; no workaround needed there.
+The first and last lines get no extra space, so the block is shorter than the token implies. Where
+block edges must align (cards, list rows, tight headers), add `.padding(.vertical, (lineHeight -
+natural) / 2)`. Compose expresses this directly with `TextStyle(lineHeight = 24.sp)`.
 
 Two more:
 
 - **Dynamic Type.** Fixed point sizes break accessibility text sizes. Register custom fonts and use
   `Font.custom(name, size:, relativeTo:)`, and `@ScaledMetric` for any spacing that must scale with
   them. Treat the token sizes as the values at the `.large` content size.
-- **Never the system font as the brand voice.** `.system(...)` is the fallback path in
-  `TypographyModifier`, not the product's face. Register the family in `Info.plist` `UIAppFonts`
-  (Tuist-generated config) and pass it through `WhiteLabelConfig(fontFamily:)`.
+- **Never the system font as the brand voice.** `.system(...)` is the fallback, not the
+  product's face, unless the brief asks for the system font. Register the family under `UIAppFonts` in
+  `Info.plist` and set its name once, in the type tokens.
 
 ## Strategy
 
-`strategies.md` names Editorial / Spatial / Cinematic. On iOS these are the `VisualStrategy` enum,
-and their consequences are `StrategyTokens` (`header`, `card`, `navChrome`, `transition`, `search`,
-`tab`, `collection`), injected alongside colors:
+`strategies.md` names Editorial / Spatial / Cinematic. Put the consequences of the chosen one (header,
+card, chrome, transition, search, tab treatment) in one `StrategyTokens` value and inject it alongside
+colors through custom environment keys:
 
 ```
-.environment(\.colors, themeManager.colorTokens)
+.environment(\.colors, colorTokens)
 .environment(\.strategyTokens, strategyTokens)
 ```
 
@@ -86,13 +74,12 @@ Rules that carry over unchanged, with their SwiftUI consequence:
 - **The shell is single-strategy.** Inject `strategyTokens` once at the root. A screen that reads
   `@Environment(\.strategyTokens)` and then substitutes a different set has broken the rule.
 - **Stock screens stay stock.** Settings, auth, permission prompts, errors, and legal use `Form`,
-  `List`, and the system alerts/dialogs. `visual-strategies.md` marks each pattern with a "When
-  Native … Is Acceptable" section — those sections are the default, not the fallback.
+  `List`, and the system alerts/dialogs. That is the default there, not a fallback.
 - **Chrome.** Editorial receding chrome = `.toolbarBackground(.hidden, for: .navigationBar)` plus a
   scroll-offset preference key driving the title crossfade over the first 120pt. Spatial persistent
   bar = default `UINavigationBarAppearance` configured with `configureWithDefaultBackground()` so
   the system material (and Liquid Glass on iOS 26) survives. Cinematic auto-hide = a timer plus
-  `.opacity` on an overlay, at 200ms in and out. See `native-chrome-theming.md`.
+  `.opacity` on an overlay, at 200ms in and out.
 - **Search.** `.searchable` inherits `.tint(colors.primary)` and is the right answer on utility
   lists and settings filters. Custom search overlays are Editorial/Cinematic-only, and never mixed
   into native chrome on the same screen.
@@ -117,8 +104,8 @@ the wrong presentation API was chosen.
   raise the surface instead: dark `ColorTokens` must define distinct `surface` and `surfaceVariant`
   values, and levels 1-3 in dark should read as fill differences. SwiftUI has no tonal-elevation
   primitive, so this is explicit token work; Compose gets it free from `Surface(tonalElevation =)`.
-- **Shadow color is not black.** `ShadowTokens` uses `.black.opacity(...)` as shipped. Override the
-  color to the palette's darkest neutral on any tinted background.
+- **Shadow color is not black.** SwiftUI's default shadow color is black with opacity. Pass the
+  palette's darkest neutral instead.
 - **Materials over hand-rolled blur.** `.background(.ultraThinMaterial)` / `.thinMaterial` /
   `.regularMaterial` adapt contrast automatically; `.blur(radius:)` does not. Cap at two translucent
   surfaces per screen and give each a hairline border at 0.08-0.12 opacity. On iOS 26, let
@@ -140,12 +127,11 @@ lively ≈ 0.6-0.7 / 300-400, bouncy ≈ 0.4-0.5 / 400+).
 - **Press feedback** is a `ButtonStyle` reading `configuration.isPressed` — scale 0.97, spring
   response 0.25 / damping 0.70. This is the only state feedback an iPhone user gets, so it is not
   optional.
-- **Stagger** uses the helper in `native-animations.md`: 50ms per item, capped at 8.
+- **Stagger** with `.delay(Double(min(index, 7)) * 0.05)` on each item's animation: 50ms per item,
+  capped at 8.
 - **Haptics** at commit points only: `.sensoryFeedback(.selection, trigger:)`,
   `.success`, `.error`. Not on every animation.
-- **Two-pattern budget.** `native-animations.md` and `premium-design-system.md` list far more
-  effects (`riseEffect`, `irisTransition`, `shakeEffect`, `confettiEffect`, `WaveAnimation`,
-  `FloatingParticles`) than any one product may ship. Pick one primary-path transition plus one
+- **Two-pattern budget.** Pick one primary-path transition plus one
   fallback; celebration effects appear at exactly one moment.
 - **Reduced motion.** `@Environment(\.accessibilityReduceMotion)`. Substitute per the core table —
   cross-fade at 200ms, no translation, no overshoot — never merely shorten the duration. Android has
@@ -155,7 +141,7 @@ lively ≈ 0.6-0.7 / 300-400, bouncy ≈ 0.4-0.5 / 400+).
 
 ## The six interaction states on a touch platform
 
-`principles.md` section 6 requires rest, hover, focus, active, disabled, loading. Two of the six are
+`design-principles.md` section 6 requires rest, hover, focus, active, disabled, loading. Two of the six are
 platform-conditional and the honest position is:
 
 - **Hover exists only with a pointer** — iPadOS with a trackpad, macOS, visionOS. Use `.onHover` and
@@ -172,23 +158,21 @@ not at each call site.
 ## Iconography
 
 Core rule: zero emoji, one icon collection, system glyphs only in expected positions. On iOS the
-system collection is SF Symbols, and it is the single loudest native AI tell. `premium-design-system.md`
-holds the full allowlist. Short form: SF Symbols are acceptable for back/forward, share, search,
+system collection is SF Symbols, and using it for everything is a loud native tell. SF Symbols are acceptable for back/forward, share, search,
 compose, delete, and settings; they must be replaced with custom vector artwork in the tab bar,
-feature and section icons, onboarding steps, settings rows, and empty states. Generate the whole set
-in one batch, export as PDF vector, size at 16/20/24/32. Compose: the same rule against
+feature and section icons, onboarding steps, settings rows, and empty states. Draw or choose the whole set
+together, export as vector (SVG or PDF), size at 16/20/24/32. Compose: the same rule against
 `Icons.Default.*`.
 
 ## Checks
 
-Runnable against a SwiftUI codebase. Every count should be zero unless noted. Graded versions of
-these live in `plugins/premium-ios/references/detection-rules.md` (areas: design-tokens, typography,
-animations, icons, ai-ui-patterns, ios-accessibility-antipatterns) and are driven by `audit.md`.
+Runnable against a SwiftUI codebase. Every count should be zero unless noted. Replace
+`Sources` with the app's source folder, and the `Tokens` folder with wherever its tokens live.
 
 ```
 rg 'Color\(hex:|Color\(red:'  Sources --glob '!**/Tokens/**'   # raw color literals
 rg '\.padding\([0-9]|\.frame\((width|height): [0-9]' Sources   # off-token spacing
-rg '\.font\(\.system\(' Sources                                 # bypassing .typography()
+rg '\.font\(\.system\(' Sources                                 # bypassing the type tokens
 rg '\.shadow\(' Sources --glob '!**/Tokens/**'                  # ad-hoc elevation
 rg 'Animation\.(easeIn|easeOut|easeInOut|linear|spring)\(' Sources --glob '!**/Tokens/**'
 rg 'Image\(systemName:|systemImage:' Sources                    # compare against the allowlist

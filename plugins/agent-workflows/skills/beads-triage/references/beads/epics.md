@@ -26,7 +26,8 @@ bd epic status --json                    # epics with children only
 
 ## 2. Linear project to epic
 
-bd does not map Linear projects. Build the map from linear-cli:
+bd does not map Linear projects. Build the map from `linear-cli`. Without it, ask the user which
+project each root bead belongs to, or treat the beads as orphans (section 3).
 
 ```bash
 linear-cli projects list --output json --compact --no-pager --all       # id, name, url, state, dates
@@ -58,7 +59,7 @@ sits under a project epic is untested: report any such bead to the user.
 
 Alternative: `bd linear sync --pull --milestones` makes project **milestones** into epics with
 refs `linear:project-milestone:<id>`. Use it when the team plans by milestone. Pick one model per
-repo and record it with `think({ type: "decision" })`.
+repo and record the decision (`conventions.md`).
 
 ## 3. Orphans
 

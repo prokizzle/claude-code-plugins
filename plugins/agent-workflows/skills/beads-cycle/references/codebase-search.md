@@ -1,96 +1,71 @@
-# Codebase Search Integration
+# Codebase Search
 
-Semantic search over the current project, used to ground reasoning in what the codebase actually
-does before framing any problem. This file describes a **capability**, not a vendor. Use whatever
-the harness already exposes; never require an install to proceed.
+How to find out what a codebase already does before you change it or reason about it. Use what is
+available in this session. Never require an install, and never skip this step because one tool is
+missing.
 
-## Rule: prefer what is already in the harness
+## Which tool to use
 
-Check the tools available in this session and take the first match. An in-harness MCP tool costs
-nothing extra to call. A provider needing a binary on `PATH` or a separate daemon is a fallback, not
-a default.
+If you already know the exact text (an identifier, import path or error string), use a text search
+and stop here. Otherwise take the first option that is available:
 
-MCP tool names are namespaced by how the server was installed — the same server can appear as
-`mcp__lumen__semantic_search` or `mcp__plugin_lumen_lumen__semantic_search`. **Match on the suffix**
-(`semantic_search`, `codebase-retrieval`), not the full string.
+| Order | Option | How to recognize it |
+|---|---|---|
+| 1 | Semantic search tool | An MCP tool whose name ends in `semantic_search` (Lumen) or `codebase_search` (Socraticode), or any similar tool that takes a plain-language query |
+| 2 | The agent's own code search | A built-in codebase search, or a read-only subagent that can explore the repository |
+| 3 | Language server | Go to definition, find references, symbol search. Good for "what calls this" once you have one symbol |
+| 4 | `rg` (ripgrep) | `rg` is on `PATH` |
+| 5 | `git grep`, or plain `grep -rn` | Always available |
 
-| Order | Provider | Tool (match by suffix) | Notes |
-|---|---|---|---|
-| 1 | **Lumen** | `…__semantic_search` | In-harness MCP. Auto-indexes when the index is stale or empty. Often promoted by a session hook — if the harness is telling you to use it, that settles it. |
-| 2 | **Socraticode** | its semantic-search tool | In-harness MCP where present. Same capability, same usage shape. |
-| 3 | **Auggie** | `codebase-retrieval` | Needs the `auggie` binary on `PATH`. Only reach for it when no in-harness provider is connected. |
-| 4 | none connected | — | Say so explicitly, then fall back to Grep/Glob over known literals. Do not silently skip grounding. |
+MCP tool names carry a prefix that depends on how the server was installed, so match on the end of
+the name, not the full string.
 
-Call **one** provider per question. They answer the same query; a second call is duplicated cost,
-not corroboration.
+Ask each question with one semantic search tool. A second tool answering the same query adds cost,
+not evidence. Moving down the list is right when a tool fails or returns nothing useful.
 
-## Usage
+## Semantic search
 
-Lumen and Socraticode take a natural-language query:
+Pass a plain-language query and the project root. Parameter names differ between tools, so read the
+tool's own schema. For Lumen:
 
 ```
 semantic_search({
-  query: "<natural language query>",
+  query: "how are failed uploads retried",
   cwd: "<project root>",
   limit: 8
 })
 ```
 
-Parameters worth knowing:
-- `summary: true` returns path, symbol, kind and line range with no code body — the cheap way to
-  answer "where does X live" without pulling source into context.
-- `min_score: 0` (or `-1`) widens a search that returned nothing. Retry with a lower threshold
-  before concluding a pattern is absent — an empty result is often a threshold artifact.
-- Raise `limit` for broader coverage when mapping an unfamiliar area.
+- Lumen: `summary: true` returns locations without code, which is the cheap way to answer "where
+  does X live". Set `min_score: -1` to widen a search that returned nothing.
+- Socraticode: the project must be indexed first. Check with `codebase_status`. If it is not
+  indexed, use the next option instead of waiting for an index.
+- Before you conclude that a pattern is absent, retry with a lower score threshold or a higher
+  `limit`. An empty result is often caused by the threshold.
 
-Auggie, only when it is the sole provider available:
+## Text search
 
-```
-codebase-retrieval({
-  information_request: "<natural language query about the codebase>",
-  directory_path: "<project root>"
-})
-```
+Without semantic search, turn the question into words the code is likely to contain:
 
-## What semantic search is for, and what it is not
+1. List the likely names: the feature, its synonyms, its user-visible text, its error messages, its
+   route, table or event names.
+2. Find the files: `rg -il "retry|backoff|reattempt"`, or
+   `grep -rnilE "retry|backoff|reattempt" . --exclude-dir=node_modules --exclude-dir=.git`.
+3. Read the entry points and follow imports and callers from there.
+4. Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and any architecture notes for stated
+   conventions.
 
-Use it for: how a feature works, where a concept is implemented, what calls what, which files a
-change would touch, and — most importantly for reasoning — **what convention the project already
-follows**.
+Say that the grounding is weaker:
 
-Do not use it for an identifier, import path, or error string you already know verbatim. That is a
-Grep. One question decides it: *do I already know the exact literal I am looking for?* Yes → Grep.
-No → semantic search.
+> No semantic search is available. I searched by text only, so conclusions about project
+> conventions are less certain.
 
-## Recording what you find
+## What to ask
 
-Findings become `code_fact` nodes so later steps can depend on them:
+- How does this area work today: entry points, main flow, key types?
+- What convention does this project already follow for this kind of thing: error handling, state,
+  persistence, naming, tests?
+- What else would a change here touch?
 
-```
-think({
-  thought: "<observation about the codebase>",
-  type: "code_fact",
-  thoughtNumber: 2,
-  totalThoughts: <estimate>,
-  nextThoughtNeeded: true,
-  relates: [
-    { type: "located_in", targetId: "<problem frame nodeId>" }
-  ]
-})
-```
-
-Valid edge types are `depends_on`, `contradicts`, `supports`, `refines`, `supersedes`, `similar_to`,
-`located_in`, `violates`, `addresses`, `detected_by`, `invoked_by`. Valid node types are `thought`,
-`decision`, `insight`, `code_fact`, `assumption`, `detection`, `tech_debt`, `principle`, `pattern`,
-`skill_result`, `research`. Anything outside those sets is rejected.
-
-## When nothing is connected
-
-State it rather than proceeding as though the codebase were understood:
-
-> No semantic codebase search is connected. Grounding on Grep/Glob over known literals only;
-> conclusions about project conventions are correspondingly weaker.
-
-Then still make the effort: Grep the obvious identifiers, read the entry points, and check for a
-`CLAUDE.md` / `AGENTS.md` recording conventions. Ungrounded reasoning is the failure this step
-exists to prevent, and a degraded search beats no search.
+Cite the file, and the symbol where possible, for every finding. A claim about the codebase with no
+citation is an assumption, so label it as one.

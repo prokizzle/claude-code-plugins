@@ -3,9 +3,10 @@
 Platform-neutral rulebook for building an interface that does not read as machine-generated. Each
 section names a *tell* — a visible property that signals "an AI built this" — says why it reads that
 way, gives the rule that replaces it, and gives a check runnable against a codebase or a screenshot.
-Nothing here is preference: every rule is a threshold, a count, or a ratio. Adapters supply syntax;
-this file supplies the judgement. Governing idea: **premium is not more effects. It is stronger
-taste, clearer hierarchy, better product fit, and more restraint.** If the product still feels
+Every rule is a threshold, a count, or a ratio, so it can be checked. They are defaults: the user's
+brief and an established brand or design system outrank them, except for the accessibility floors.
+Platform files supply syntax; this file supplies the judgement. Governing idea: **quality is not more
+effects. It is stronger taste, clearer hierarchy, better product fit, and more restraint.** If the product still feels
 intentional after you delete every gradient, blur, and decorative animation, the system is working.
 
 ## 1. Default component-library look
@@ -77,7 +78,7 @@ settings screen.
   compose, delete, settings gear, accessibility-critical affordances.
 - System icons must be replaced with custom artwork in every identity-defining position: tab bar,
   feature and section icons, onboarding steps, settings row icons, empty-state art, and anything
-  appearing in a store screenshot. Generate the set in one batch so weight, corner treatment, and
+  appearing in a store screenshot. Draw or choose the set together so weight, corner treatment, and
   optical size stay consistent. Export as vector. Sizes: 16 inline, 20 default, 24 prominent,
   32 feature.
 
@@ -149,7 +150,7 @@ weight 500 or 600, one line height everywhere. **Why AI** — safe, legible, and
 comes from position only, so the eye has nowhere to land.
 
 **Rule**
-- **Largest text on a screen >= 2.5x body size**; on impact screens (hero, onboarding, empty state,
+- **Largest text on a screen >= 2.5x body size** (2x is enough on dense utility screens); on impact screens (hero, onboarding, empty state,
   celebration) >= 3.5x — a 57/16 display-to-body relationship is a good anchor. **If your largest
   text is under 2x your body text, the screen reads flat** no matter how correct the spacing is.
 - At least two weights separated by 200 or more. 400 against 700 reads as contrast; 500 against 600
@@ -160,13 +161,13 @@ comes from position only, so the eye has nowhere to land.
 - Two families maximum absent a stated reason. Never ship the platform's default UI font as the
   brand voice. Body measure 45-75 characters; full-width paragraphs on a wide screen are a bug.
 
-**Check** — compute largest-rendered / body per screen (flag < 2.5). Weight spread >= 200. At least
+**Check** — compute largest-rendered / body per screen (flag < 2.5, or < 2 on dense utility screens). Weight spread >= 200. At least
 two distinct line-height ratios. Font family is not the platform default.
 
 ## 9. Motion that decorates instead of clarifying
 
 **Tell** — everything fades and rises on scroll, every card lifts on hover, particles or confetti as
-generic premium dust, parallax with no narrative reason. **Why AI** — motion added because motion is
+generic polish, parallax with no narrative reason. **Why AI** — motion added because motion is
 available. It advertises that the animation library is installed rather than explaining what changed.
 
 **Rule**
@@ -174,9 +175,9 @@ available. It advertises that the animation library is installed rather than exp
   it.
 - Duration ladder: 100ms instant (state acknowledgement), 200ms fast (small transitions), 300ms
   standard (view changes), 500ms slow (deliberate reveals). Nothing responding to direct input
-  exceeds 300ms; nothing at all exceeds 500ms.
+  exceeds 300ms; no transition exceeds 500ms. Looping loading indicators are the exception.
 - Springs: response ~0.4 with damping ~0.8 is the default. Bouncy (damping ~0.4) is a
-  celebration-only tool. Entrance stagger <= 60ms per item, capped around 6 items, then the rest
+  celebration-only tool. Entrance stagger is 50ms per item, capped at 8 items, then the rest
   appear together.
 - Pick a **small motion vocabulary** — two or three effects — and repeat it. Rich, hand-crafted
   motion is reserved for high-leverage moments: onboarding, first success, milestone. Do not stack
@@ -261,7 +262,8 @@ definitions, and numeric durations. All four counts zero.
 
 ## Audit checklist
 
-Run against a codebase and its rendered screens. Any unchecked box is a defect, not a preference.
+Run against a codebase and its rendered screens. Treat an unchecked box as a defect
+unless the brief or the brand explains it.
 
 **Strings and iconography**
 - [ ] Zero emoji in any user-facing string
@@ -283,7 +285,7 @@ Run against a codebase and its rendered screens. Any unchecked box is a defect, 
 - [ ] Grayscale test passes on the three most important screens
 
 **Typography**
-- [ ] Largest-to-body ratio >= 2.5x every screen, >= 3.5x on impact screens
+- [ ] Largest-to-body ratio >= 2.5x, >= 3.5x on impact screens, never < 2x on dense utility screens
 - [ ] Weight spread >= 200; at least two line-height ratios (body 1.4-1.6, display 1.0-1.15)
 - [ ] Not the platform default UI font; <= 2 families; body measure 45-75 characters
 
@@ -298,7 +300,7 @@ Run against a codebase and its rendered screens. Any unchecked box is a defect, 
 - [ ] Six states per interactive element: rest, hover, focus, active, disabled, loading
 - [ ] Keyboard tab pass never loses the focus indicator; touch press feedback visible without hover
 - [ ] Every animation names what changed; distinct effects <= 3
-- [ ] Direct-input responses <= 300ms; nothing exceeds 500ms; stagger <= 60ms capped near 6 items
+- [ ] Direct-input responses <= 300ms; no transition exceeds 500ms; stagger 50ms, capped at 8 items
 - [ ] Reduced-motion path exists and was tested
 
 **States**

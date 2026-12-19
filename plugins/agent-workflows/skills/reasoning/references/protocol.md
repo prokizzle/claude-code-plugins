@@ -1,414 +1,235 @@
----
-name: reasoning
-description: Use when making sense of a problem, debugging, choosing between approaches, planning a feature, evaluating trade-offs, or any multi-step reasoning that benefits from structured thinking. Triggers on uncertainty, comparison, investigation, or strategy.
----
+# Reasoning Protocol
 
-# Structured Reasoning with Thinking Graph
+Seven steps for a problem that is not immediately clear: Recall, Search, Frame, Reason, Research,
+Decide, Learn. Do not use it for simple lookups or single-file edits with an obvious fix.
 
-This skill uses the thinking-graph MCP tools (`think`, `relate`, `recall`, `learn`, `research`, `export`) to reason through problems systematically. Every non-trivial reasoning task follows this flow.
+| Step | Question |
+|---|---|
+| 1. Recall | What do we already know? |
+| 2. Search | What does the codebase do today, and what convention does it follow? |
+| 3. Frame | What are we trying to find out? |
+| 4. Reason | What follows from what? |
+| 5. Research | What do we still not know, and who does? |
+| 6. Decide | What is the conclusion, and does it fit with earlier ones? |
+| 7. Learn | What should outlast this session? |
 
-## When to Use This Skill
+Not every task needs every step:
 
-- Debugging: investigating a bug, narrowing causes, testing hypotheses
-- Decisions: choosing between libraries, architectures, approaches
-- Features: designing how something should work before building it
-- Strategy: evaluating trade-offs, planning migrations, prioritizing work
-- Investigation: understanding unfamiliar code, systems, or domains
+| Scenario | Minimum steps |
+|---|---|
+| Quick debug | recall, search, reason (2-3 notes), decide |
+| Bug investigation | recall, search, frame, reason, decide |
+| Architecture decision | all seven |
+| Strategy or trade-off | all seven |
+| Learning a new codebase | recall, search, reason (link the facts), learn |
+| Audit or specialized task | recall, search, frame, use a matching skill (step 5), learn |
 
-Do NOT use for: simple lookups, single-file edits with obvious fixes, or tasks where the answer is immediately clear.
+## Keeping notes
 
-## The Flow
-
-```
-┌──────────────────────────────────────────────────────────┐
-│  1. RECALL — What do we already know?                     │
-│     Check thinking-graph + knowledge vault + mem0         │
-│     for prior knowledge on this topic.                    │
-│     Three layers: session, durable, cloud.                │
-├──────────────────────────────────────────────────────────┤
-│  2. SEARCH CODEBASE — What does the project tell us?      │
-│     Semantic search the current codebase for relevant     │
-│     files, patterns, and conventions. See                 │
-│     references/shared/codebase-search.md.                 │
-│     Record findings as code_fact nodes.                   │
-├──────────────────────────────────────────────────────────┤
-│  3. FRAME — What are we trying to figure out?             │
-│     Record the problem as a typed thought.                │
-├──────────────────────────────────────────────────────────┤
-│  4. REASON — Build the argument step by step.             │
-│     Each step is a typed node. Connect them.              │
-├──────────────────────────────────────────────────────────┤
-│  5. RESEARCH — Fill gaps with external sources.           │
-│     Use the research tool when you hit unknowns.          │
-│  5b. FIND SKILLS — Leverage installed tools.              │
-│      Use recommend-skills when you need a workflow.       │
-├──────────────────────────────────────────────────────────┤
-│  6. DECIDE — Record the conclusion.                       │
-│     Relate it to what it depends on.                      │
-├──────────────────────────────────────────────────────────┤
-│  7. LEARN — Persist what's worth remembering.             │
-│     Insights and patterns carry to future sessions.       │
-├──────────────────────────────────────────────────────────┤
-│  7.5. INDEX — optional. kg_search() auto-flushes; run     │
-│       kg_index() at session end only as a backstop.       │
-└──────────────────────────────────────────────────────────┘
-```
-
-## Step-by-Step Protocol
-
-### Step 1: Recall
-
-Before thinking, check what the graph already knows.
+Write the notes in the conversation. Each note has a number, a type, the claim, its source and its
+links to earlier notes:
 
 ```
-recall({ query: "<topic>", crossProject: true })
-recall({ type: "decision", query: "<related area>" })
+N1 code_fact: uploads retry three times with no delay (src/upload/client.ts, sendWithRetry)
+N2 detection: uploads fail in bursts after a server restart
+N3 assumption: all clients retry at the same moment (supports N2, depends_on N1)
 ```
 
-Also search the **knowledge vault** for semantically related knowledge from past work:
+Pick the most specific type:
 
-```
-kg_search({ query: "<topic>", type: "semantic", limit: 5 })
-```
+| Type | Use when |
+|---|---|
+| `thought` | General reasoning step |
+| `assumption` | Something you believe but have not verified |
+| `decision` | A choice between alternatives |
+| `code_fact` | Something observed in the codebase, with its file |
+| `detection` | A problem or smell you have identified |
+| `tech_debt` | Something to fix later |
+| `insight` | A realization worth remembering |
+| `pattern` | A recurring approach that works |
+| `research` | A finding from docs or the web, with its source |
 
-`recall()` runs a ranked **hybrid** search over the thinking-graph store — fusing semantic (dense vector) similarity, lexical token coverage, and a recency reward — so a `query` surfaces semantically-related nodes even when they share no exact terms. Returned nodes carry a `score`. It can also include lightweight vault text matches. `kg_search()` is the separate semantic layer over the indexed Obsidian vault. (Set `THINKING_GRAPH_HYBRID_RECALL=false` to force the legacy substring path; pure attribute-filter recalls with no `query` are unaffected.)
+Link notes by what they mean to each other:
 
-`kg_search()` **auto-refreshes** before serving results: if a `learn()` / vault write left a pending-index sentinel, `kg_search()` flushes it (incremental — only changed files are re-embedded) before searching, so it is never stale relative to your writes, in or across sessions. You do **not** need to run `kg_index()` before a Recall.
+| Link | Meaning |
+|---|---|
+| `depends_on` | This requires that to be true |
+| `supports` | This provides evidence for that |
+| `contradicts` | These cannot both be true |
+| `refines` | This is a more specific version of that |
+| `supersedes` | This replaces that |
+| `violates` | This breaks a principle or convention |
+| `addresses` | This fixes or resolves that problem |
 
-If prior knowledge exists, reference it. Don't re-derive what's already been established.
+If the thinking-graph tools are connected, also record the notes there. See
+[With thinking-graph](#with-thinking-graph). Without them, nothing else changes.
 
-Also search **mem0 cloud memory** for session history, auto-captured patterns, and recent decisions:
+## Step 1: Recall
 
-```
-search_memories({
-  query: "<topic>",
-  filters: {
-    AND: [
-      { user_id: "<mem0 user_id>" },
-      { app_id: "<mem0 app_id>" }
-    ]
-  },
-  top_k: 5
-})
-```
+Before thinking, check what is already settled. Look in whichever of these exist, in parallel where
+you can:
 
-Also search **episodic memory** if the harness exposes it (`…__episodic-memory__search`) — it
-indexes past Claude Code and Codex conversations, which is often where a decision was actually
-made even when it never reached the graph:
+- Earlier in this conversation.
+- The project's own notes: `AGENTS.md`, `CLAUDE.md`, decision records, design documents.
+- Git history for the area: `git log --oneline -- <path>`, and the commit or pull request that
+  introduced the behavior.
+- A memory or past-conversation search tool, if the session has one.
+- thinking-graph, if connected.
 
-```
-search({ query: "<topic>", project: "<repo name>", limit: 5 })
-```
+List the earlier decisions that apply. Step 6 checks the conclusion against them. If nothing turns
+up, say so and go on. Do not derive again what is already established.
 
-Run every recall source the harness actually exposes **in parallel**, and skip the ones it does
-not — none of them is required, and a missing provider is not a reason to stall. Sources:
-`recall()` (reasoning chain), `kg_search()` (durable vault knowledge), episodic memory (what was
-actually said and decided in past sessions), `search_memories()` (mem0 session context). Merge results — mem0 contributes session context and recent decisions; recall contributes reasoning chain; kg_search contributes durable vault knowledge. Full integration details in `references/shared/mem0-integration.md`.
+## Step 2: Search the codebase
 
-### Step 2: Ground in the Codebase
+Find out how this codebase handles the area now. The result is the set of **constraints** the
+decision has to answer to. Choose a search tool with `references/codebase-search.md`.
 
-Before framing the problem, find out how this codebase already handles the area in question. The
-output of this step is not trivia — it is the set of **constraints** the decision has to answer to.
+Ask two separate questions:
 
-Use whichever semantic-search provider the harness exposes; do not require a specific one. Preference
-order, detection, and parameters are in `references/shared/codebase-search.md`. In short: an
-in-harness MCP tool (Lumen, Socraticode) first, `auggie` only if nothing in-harness is connected,
-Grep/Glob for exact literals you already know.
+- **2a. How does this area work today?** Entry points, main flow, key types.
+- **2b. What convention does this project already follow for this kind of thing?** Error handling,
+  state, persistence, naming.
 
-Ask two distinct questions, not one:
+2b is usually skipped, and it matters most. Decisions that ignore an established convention produce
+code that is reasonable piece by piece and incoherent as a whole.
 
-**2a. How does this area work today?**
+Record each finding as a `code_fact` with the file, and ideally the symbol, it came from. With no
+citation it is an `assumption`, so label it that way.
 
-```
-semantic_search({
-  query: "how does <problem domain> work — entry points, main flow, key types",
-  cwd: "<project root>",
-  limit: 8
-})
-```
+Before moving on, state the constraints:
 
-**2b. What convention does this project already follow for this kind of thing?**
-
-```
-semantic_search({
-  query: "existing <pattern kind> — error handling / state / persistence / naming in this codebase",
-  cwd: "<project root>",
-  limit: 8
-})
-```
-
-2b is the one that is usually skipped and the one that matters most. A decision that ignores an
-established convention produces code that is individually reasonable and collectively incoherent —
-which is precisely how a codebase starts reading as machine-assembled.
-
-Record each finding as a `code_fact` node before framing anything:
-
-```
-think({
-  thought: "<what the codebase actually does, with the file that proves it>",
-  type: "code_fact",
-  thoughtNumber: 2,
-  totalThoughts: <estimate>,
-  nextThoughtNeeded: true,
-  relates: [{ type: "located_in", targetId: "<problem frame nodeId>" }]
-})
-```
-
-Every `code_fact` must cite the file (and ideally the symbol) it came from. A `code_fact` with no
-citation is an assumption wearing the wrong label — record it as `assumption` instead.
-
-**Carry forward an explicit constraint list.** Before moving on, state:
-
-> Existing conventions this decision must conform to, or explicitly justify departing from:
+> Existing conventions this decision must follow, or explicitly justify departing from:
 > 1. <convention> — `<file:symbol>`
 > 2. ...
 
-Step 6 checks the decision against this list. If Step 2 produced no constraints, say so — that is a
-real finding (greenfield area), not an empty formality.
+If there are none, say so. A greenfield area is a real finding.
 
-### Step 3: Frame the Problem
+## Step 3: Frame
 
-Record what you're trying to figure out. Use the right node type:
+Write down the problem or question in one or two sentences, with the most specific type. If the
+framing itself is unverified, type it as an `assumption`.
 
-```
-think({
-  thought: "<the problem or question>",
-  type: "thought",           // or "assumption" if it's unverified
-  thoughtNumber: 1,
-  totalThoughts: <estimate>,
-  nextThoughtNeeded: true
-})
-```
+## Step 4: Reason
 
-**Node type guide — pick the most specific type:**
+Build the argument one note at a time, and link each note to the ones it rests on. After every two
+or three notes, check that the last ones are linked to something. An unlinked chain of thoughts is a
+diary, not an argument.
 
-| Type | Use when |
-|------|----------|
-| `thought` | General reasoning step |
-| `assumption` | Something you believe but haven't verified |
-| `decision` | A choice between alternatives |
-| `code_fact` | Something observed in the codebase |
-| `detection` | A problem or smell you've identified |
-| `tech_debt` | Something that needs fixing later |
-| `insight` | A realization worth remembering |
-| `pattern` | A recurring approach that works |
-| `research` | Use the `research` tool instead |
+Name the design principle when a note is about breaking one, for example `violates DRY` or
+`violates SRP`.
 
-### Step 4: Reason — Build Connected Arguments
+Try to disprove your leading explanation before you accept it: ask what you would expect to see if
+it were wrong, then look for that.
 
-Each reasoning step is a `think` call. **After each step, connect it:**
+## Step 5: Research
 
-```
-think({
-  thought: "<next reasoning step>",
-  type: "<type>",
-  thoughtNumber: 2,
-  totalThoughts: 5,
-  nextThoughtNeeded: true,
-  relates: [
-    { type: "supports", targetId: "<previous nodeId>" }
-  ]
-})
-```
+When you reach something you do not know, look it up rather than guess:
 
-**Or connect after the fact with `relate`:**
+- **Library or framework behavior:** a docs lookup tool if the session has one, otherwise the
+  official documentation on the web. Check it against the version the project uses.
+- **Facts, comparisons, current state:** web search. Prefer primary sources.
+- **A specialized job** such as an accessibility audit: look through the skills available in this
+  session. A skill gives you steps to follow; research gives you information. If none fits, do the
+  work directly.
 
-```
-relate({
-  sourceId: "<this nodeId>",
-  targetId: "?<search by content>",   // ? prefix searches by content
-  type: "depends_on",
-  reasoning: "This conclusion requires that assumption to hold"
-})
-```
+Record each finding as a `research` note with its source and your confidence (high, medium, low). If
+you have no web or docs access, keep the claim as an `assumption` and tell the user what to verify.
 
-**Edge type guide — pick the relationship:**
+## Step 6: Decide
 
-| Edge | Meaning |
-|------|---------|
-| `depends_on` | This requires that to be true |
-| `contradicts` | These can't both be true |
-| `supports` | This provides evidence for that |
-| `refines` | This is a more specific version of that |
-| `supersedes` | This replaces that (outdated) |
-| `violates` | This breaks a principle (use `?<principle name>`) |
-| `addresses` | This fixes or resolves that problem |
-
-**Connecting to principles:** The graph has 10 pre-seeded design principles. Reference them:
-
-```
-relate({
-  sourceId: "<detection nodeId>",
-  targetId: "?SRP",          // or ?DRY, ?YAGNI, ?KISS, ?SoC, ?DIP, ?OCP, ?LSP, ?ISP, ?orthogonality
-  type: "violates"
-})
-```
-
-### Step 5: Research — Fill Knowledge Gaps
-
-When you hit something you're unsure about, use the `research` tool:
-
-```
-research({
-  query: "Does SwiftData support CloudKit sharing in iOS 26?",
-  intent: "fact_check"       // or "compare", "explore", "how_to", "current_state", "grounded_qa"
-})
-```
-
-This returns an **action plan** with pre-filled tool calls. Execute the plan, then pipe findings back:
-
-```
-research({
-  query: "...",
-  researchId: "<from phase 1>",
-  findings: [
-    { content: "SwiftData does not support CloudKit sharing as of iOS 26", source: "https://...", confidence: "high" }
-  ]
-})
-```
-
-**Intent guide:**
-
-| Intent | When | parallel-cli command |
-|--------|------|---------------|
-| `fact_check` | Verify a specific claim | `parallel-cli search "<claim>"` |
-| `compare` | Evaluate alternatives | `parallel-cli research run --text "<q>" --text-description "step-by-step reasoning"` |
-| `explore` | Open-ended investigation | `parallel-cli research run "<q>" -o <name>` (slow, thorough; `--processor ultra` for depth) |
-| `how_to` | Find implementation guidance | `parallel-cli search "<q>"` or `parallel-cli research run --text "<q>"` |
-| `current_state` | Check what's current (versions, status) | `parallel-cli search "<q>" --after-date YYYY-MM-DD` |
-
-parallel-cli is the single research provider — install + authenticate it (`parallel-cli login` or `PARALLEL_API_KEY`).
-
-### Step 5b: Find Skills — Leverage installed tools
-
-When you detect a gap, problem, or area that needs specialized work, check if an installed skill can help:
-
-```
-recommend-skills({ area: "accessibility" })
-recommend-skills({ verb: "audit" })
-recommend-skills({ query: "monetization", platform: "ios" })
-recommend-skills({ produces: "detection" })
-```
-
-This queries the **installed skill registry** (not the web) and returns matching skills plus their current `invocation` commands. After invoking a skill, capture its results:
-
-```
-learn({
-  content: "<key findings from the skill>",
-  type: "skill_result",
-  relates: [
-    { type: "invoked_by", targetId: "<detection nodeId that triggered the skill>" }
-  ]
-})
-```
-
-**When to use recommend-skills vs research:**
-- `recommend-skills` — you need a **structured workflow** (audit, refactor, create). The skill has steps to follow.
-- `research` — you need **information** (facts, comparisons, current state). The answer is on the web.
-
-Note: When you create `detection` or `tech_debt` nodes, `think` will automatically suggest matching skills from the registry. You can also search proactively with `recommend-skills`.
-
-### Step 6: Decide
-
-**First, run the consistency gate.** A decision is not finished until it has been checked against
-what Step 1 recalled and what Step 2 grounded. Skipping this is how the graph accumulates decisions
-that quietly contradict each other.
-
-Check the conclusion against two lists:
-
-1. **Prior decisions** surfaced by Step 1 (`recall({ type: "decision", ... })`, `kg_search`,
-   episodic memory).
-2. **Codebase conventions** captured as constraints at the end of Step 2.
-
-Then classify — and the classification changes what you record:
+**Run the consistency gate first.** Check the conclusion against the earlier decisions from Step 1
+and the constraints from Step 2:
 
 | Situation | What to do |
 |---|---|
-| Conclusion **agrees** with prior decisions and conforms to existing conventions | Record normally. Add `supports` edges to the prior decisions it builds on. |
-| Conclusion **conflicts with a prior decision**, and is better | Record it, and add an explicit `supersedes` edge to the superseded decision. Say in the thought text *what changed* since that decision — new constraint, new information, or the old rationale no longer holding. A supersede with no stated reason is indistinguishable from having forgotten. |
-| Conclusion **conflicts with a prior decision**, and the prior one still holds | Do not record a contradicting decision. Adopt the prior one, and note why the alternative was reconsidered and rejected. Re-deriving a settled question is the waste Step 1 exists to prevent. |
-| Conclusion **departs from an existing codebase convention** | Allowed, but never silently. Add a `violates` edge to the `code_fact` capturing that convention and state the justification in the thought text. If you cannot articulate one, conform instead. |
-| Conflict is **genuinely unresolved** — both defensible, evidence insufficient | Do not force it. Record an `assumption` node naming what evidence would settle it, and surface the open question to the user rather than picking arbitrarily. |
+| **Agrees** with earlier decisions and follows conventions | Record it. Link it to the decisions it builds on. |
+| **Conflicts with an earlier decision**, and is better | Record it with a `supersedes` link. Say *what changed* since then: a new constraint, new information, or a reason that no longer holds. Without that, replacing a decision looks the same as forgetting it. |
+| **Conflicts with an earlier decision** that still holds | Keep the earlier decision. Note why the alternative was reconsidered and rejected. |
+| **Departs from a codebase convention** | Allowed, never silently. Add a `violates` link to the `code_fact` and state the justification. If you cannot give one, follow the convention. |
+| **Unresolved**: both sides defensible, not enough evidence | Do not force it. Record an `assumption` naming the evidence that would settle it, and bring the open question to the user. |
 
-Then record the conclusion as a `decision` node, related to everything that informed it:
+Then record the conclusion as a `decision`, with links to everything it depends on:
+
+```
+N9 decision: add jittered backoff in sendWithRetry
+   (addresses N2, depends_on N3 and N7, supersedes the fixed retry count in docs/decisions/004.md)
+```
+
+**Report the gate result to the user** in one line with the decision: which earlier decisions it
+builds on, which it supersedes, and any convention it departs from. That line lets the user review
+the decision without reading every note.
+
+## Step 7: Learn
+
+If a conclusion took effort to reach, keep it where the next session will find it:
+
+- If the project already has a place for this (decision records, a lessons file, or a section for it
+  in `AGENTS.md` or `CLAUDE.md`), add a short entry in the same format: the conclusion, the reason,
+  the date.
+- If it has none, do not create one. Put the lesson in your final answer, so the user can decide
+  where it goes.
+- If thinking-graph is connected, also store it there.
+
+Keep only what will still be true and useful later. Progress notes do not qualify.
+
+## With thinking-graph
+
+Optional. The server runs with `npx -y @feelingmindful/thinking-graph`. Do not install it unasked. It
+is connected if the session has tools whose names end in `think`, `relate`, `recall`, `learn` and
+`research`. If a call fails, go on with the written notes.
+
+By default it stores data in `.premium/thinking` under its working directory, and `learn` also writes
+Markdown files to `~/.premium/vault`. `THINKING_GRAPH_DATA_DIR` and `THINKING_GRAPH_VAULT_PATH`
+change those paths.
+
+| Step | Call |
+|---|---|
+| 1 | `recall({ query: "<topic>", crossProject: true })` and `recall({ type: "decision", query: "<related area>" })` |
+| 2, 3, 4, 6 | `think`, with the note's type |
+| 4 | `relate`, to link notes after the fact |
+| 5 | `research` |
+| 7 | `learn` |
 
 ```
 think({
-  thought: "Use GRDB over SwiftData because we need CloudKit sharing and custom SQL",
+  thought: "<the note>",
   type: "decision",
   thoughtNumber: 5,
   totalThoughts: 5,
   nextThoughtNeeded: false,
-  relates: [
-    { type: "depends_on", targetId: "<research finding nodeId>" },
-    { type: "addresses",  targetId: "<original problem nodeId>" },
-    { type: "supports",   targetId: "<prior decision this builds on>" },
-    { type: "supersedes", targetId: "<prior decision this replaces, if any>" },
-    { type: "violates",   targetId: "<convention code_fact departed from, if any>" }
-  ]
+  relates: [{ type: "depends_on", targetId: "<nodeId returned by an earlier call>" }]
 })
-```
 
-Include only the edges that apply. The edges are what make the next Step 1 recall useful: a decision
-with no relations is a leaf that future reasoning cannot build on, and the whole point of recording
-it is that the next run inherits it.
+relate({
+  sourceId: "<nodeId>",
+  targetId: "?DRY",
+  type: "violates",
+  reasoning: "The same retry loop exists in three clients"
+})
 
-**Report the gate outcome to the user** in one line alongside the decision — which prior decisions it
-builds on, which it supersedes, and any convention it departs from. That line is the audit trail; it
-is what makes an autonomous decision reviewable without re-reading the graph.
-
-### Step 7: Learn
-
-After reaching a conclusion, persist what's worth remembering:
-
-```
 learn({
-  content: "SwiftData cannot do CloudKit sharing — use GRDB + CKSyncEngine for apps needing shared databases",
+  content: "<the lesson>",
   type: "insight",
-  relates: [
-    { type: "refines", targetId: "<decision nodeId>" }
-  ]
+  relates: [{ type: "refines", targetId: "<decision nodeId>" }]
 })
 ```
 
-- `insight` — a realization that applies broadly (persists cross-project)
-- `pattern` — a recurring approach (persists cross-project)
-- `code_fact` — something about this codebase (project-local, include `filePath`)
-- `tech_debt` — something to fix later (include `severity`, `effort`, `impact`)
+- In `relate`, a `?` prefix finds a node by content. Common design principles are already in the
+  graph: `?DRY`, `?YAGNI`, `?KISS`, `?single responsibility`, `?separation of concerns`.
+- The server also accepts the node types `principle` and `skill_result`, and the links `similar_to`,
+  `located_in`, `detected_by` and `invoked_by`. It rejects any other value.
+- `learn` types: `insight` and `pattern` apply across projects. `code_fact` is for this codebase, so
+  include `filePath`. `tech_debt` takes `severity`, `effort` and `impact`.
+- `research({ query, intent })` returns a plan, mostly `parallel-cli` commands, and a `researchId`.
+  Intents: `fact_check`, `compare`, `explore`, `how_to`, `current_state`. If that CLI is not installed, do the search with the tools you have. Then store the results with
+  `research({ query, researchId, findings: [{ content, source, confidence }] })`.
+- `think` may suggest skills by name. Ignore any that are not installed.
 
-`learn()` already writes durable knowledge into the project-scoped vault and returns the `vaultPath` it wrote. Use `kg_create_node()` only when you want to create an extra curated vault note outside the normal `learn()` flow.
+## Mistakes to avoid
 
-### Step 7.5: Index — optional backstop (`kg_search()` auto-flushes)
-
-`kg_search()` already flushes pending vault writes (incrementally — only changed files are re-embedded) before every search, so the durable index is **never stale relative to your `learn()` writes**. You do **not** need a manual index for search freshness.
-
-Run `kg_index()` once at end-of-session only as a cheap backstop — when you want the index refreshed for reads that don't go through `kg_search()` (e.g. graph analytics over freshly-written notes). It re-embeds only changed files, so it's near-free.
-
-```
-kg_index()
-```
-
-Skip it entirely if **zero vault writes happened this session** (no `learn()`, no `kg_create_node()`, no `kg_annotate_node()`).
-
-## Minimum Viable Reasoning
-
-Not every task needs all 6 steps. Here's the minimum for each scenario:
-
-| Scenario | Minimum steps |
-|----------|--------------|
-| Quick debug | recall → search codebase → think(2-3 steps) → decide |
-| Architecture decision | recall → search codebase → frame → reason(3-5) → research → decide → learn |
-| Bug investigation | recall → search codebase → frame → think(code_facts) → reason → decide |
-| Strategy/trade-off | recall → search codebase → frame → research → reason(compare) → decide → learn |
-| Learning new codebase | recall → search codebase → think(code_facts) → relate → learn |
-| Audit / specialized task | recall → search codebase → frame → recommend-skills → invoke skill → learn(skill_result) |
-
-## Anti-Patterns
-
-- **Think-only mode:** Using `think` for everything without `relate` or `learn`. The graph becomes a linear notepad. After every 2-3 thinks, connect something.
-- **Skipping recall:** Starting from scratch when the graph already has relevant knowledge. Always recall first.
-- **Untyped thoughts:** Using `type: "thought"` for everything. If it's a decision, call it a `decision`. If it's unverified, call it an `assumption`.
-- **Orphan research:** Calling parallel-cli directly without the `research` tool. Findings won't be stored in the graph.
-- **Forgetting to learn:** Reaching a conclusion and moving on. If it took effort to figure out, it's worth a `learn` call.
-- **Manually indexing for search freshness:** `kg_search()` already auto-flushes pending vault writes before searching, so a manual `kg_index()` is not needed to keep search fresh. Run it at session end only as a backstop for non-search reads.
-- **Skipping codebase search:** Framing a problem without checking the project first. The codebase has context that recall and research don't. Always search it.
+- Starting from nothing when the project has already settled the question.
+- Framing a problem without looking at the codebase.
+- Typing every note as `thought`. An unverified claim is an `assumption`, and a choice is a
+  `decision`.
+- Using a research result without recording where it came from.
+- Reaching a conclusion and moving on without Step 7.

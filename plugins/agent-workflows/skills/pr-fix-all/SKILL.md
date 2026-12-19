@@ -18,6 +18,19 @@ Gather every unresolved review comment on the current PR (Sentry Seer, Copilot, 
 - Current branch has an open PR
 - At least one review with unresolved comments, OR failing checks/deploys
 
+### Optional helpers
+
+Use each one when it is available. A missing helper never stops the run and is never a reason to defer a fix.
+
+| Helper | When it is not available |
+|---|---|
+| `think`, `learn`, `research`, `recommend-skills` tools (MCP server from the npm package `@feelingmindful/thinking-graph`) | Keep the same facts, root causes and decisions in working notes, and put the ones worth keeping in the § 3.3 summary comment. For `research`, read the library's official docs. |
+| `reasoning` skill | Fetch it with `npx skills use prokizzle/claude-code-plugins@reasoning`, or do the five steps in § 2.1 by hand. |
+| `systematic-debugging`, `dispatching-parallel-agents`, `subagent-driven-development` (superpowers skills) | Fetch one with `npx skills use obra/superpowers@<name>`, or follow the steps written in this file. They are complete without the skill. |
+| Subagents | Work through the tasks one at a time in this session, in severity order, with the same reviews after each. |
+| `coverage-test-writer` agent | Use the fallback in `references/coverage.md`. |
+| Beads (`bd`) | Deferred items go in the § 3.3 summary comment. See § 3.5 in `references/closeout.md`. |
+
 ## Phase 1: Gather All Review Feedback
 
 ### 1.1 Find the PR
@@ -65,7 +78,7 @@ Severity mapping:
 
 ### 1.8 Record in Thinking-Graph
 
-Use the `think` tool to record the gathered state:
+Use the `think` tool to record the gathered state (no such tool: write the same line in your working notes):
 
 ```
 think({
@@ -79,35 +92,7 @@ think({
 
 ### 1.9 Request a Fresh Bot Review (if stale or missing)
 
-A bot review is **stale** when its submission timestamp predates the head commit — the findings describe code that no longer exists, and acting on them wastes a fix cycle.
-
-```bash
-HEAD_TIME=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh pr view $PR_NUM --json commits \
-  --jq '.commits[-1].committedDate')
-
-OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
-
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api "repos/$OWNER_REPO/pulls/$PR_NUM/reviews" \
-  | jq --arg head "$HEAD_TIME" '[.[]
-      | select(.user.login | test("\\[bot\\]$"))
-      | {bot: .user.login, id: .id, at: .submitted_at, stale: (.submitted_at < $head)}]'
-```
-
-Two things this deliberately avoids: `gh --jq` takes exactly one argument (there is no `gh --arg`), so the variable has to reach a real `jq` process; and `gh pr view --json reviews` comes from GraphQL, which strips the `[bot]` suffix from `author.login` and returns a `PRR_…` node ID instead of the numeric review `id`. REST gives both correctly.
-
-If a configured review bot has no review at all, or its latest review is stale, re-request it and wait before fixing:
-
-```bash
-OWNER_REPO=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh repo view --json nameWithOwner --jq '.nameWithOwner')
-NO_COLOR=1 CLICOLOR_FORCE=0 gh api -X POST "repos/$OWNER_REPO/pulls/$PR_NUM/requested_reviewers" \
-  -f 'reviewers[]=<bot-login-WITH-the-[bot]-suffix>'
-```
-
-Keep the `[bot]` suffix — the requestable account is the suffixed login. `users/seer-by-sentry` 404s while `users/seer-by-sentry[bot]` resolves to a Bot account, and dropping the suffix on Copilot's login resolves to an unrelated organization.
-
-If a bot doesn't accept a review request this way, it exposes a comment trigger instead — check that bot's own docs for the phrase rather than guessing one.
-
-Then re-fetch via § 1.2 (in `references/pr-fix-all/gathering.md`). If the bot doesn't respond within a few minutes, proceed with what's already there and note the staleness in the § 1.10 summary — do not block the whole fix cycle on a bot.
+A bot review is **stale** when its submission timestamp predates the head commit — the findings describe code that no longer exists, and acting on them wastes a fix cycle. Check for stale or missing bot reviews, re-request them, and re-fetch: read `references/stale-bot-reviews.md`. If a bot doesn't respond within a few minutes, proceed with what's there and note the staleness in the § 1.10 summary.
 
 ### 1.10 Present and Confirm
 
@@ -130,9 +115,9 @@ Steps 1.5.1-1.5.4 — checking branch status, rebasing onto the default branch, 
 
 ### 2.1 Root-Cause Each Issue via Reasoning
 
-For CRITICAL and HIGH issues, use **`npx skills use obra/superpowers@systematic-debugging`** methodology combined with **`npx skills use prokizzle/claude-code-plugins@reasoning`** (diagnose mode) for structured root-cause analysis:
+For CRITICAL and HIGH issues, use the **`systematic-debugging`** methodology (superpowers) combined with the **`reasoning`** skill (diagnose mode) for structured root-cause analysis:
 
-The reasoning flow will:
+The reasoning flow will (by hand when the skill or thinking-graph is missing; the node types then are just labels in your notes):
 1. **Recall** — check thinking-graph for prior knowledge about these files/patterns
 2. **Frame** — record each issue as a `detection` node
 3. **Reason** — read the affected code, trace the root cause, record as `code_fact` nodes
@@ -149,7 +134,7 @@ If the root cause reveals the issue is a symptom of a deeper problem, expand the
 
 ### 2.2 Check for Relevant Skills
 
-Use `recommend-skills` to find specialized skills that match the issue types:
+Use `recommend-skills`, or scan your agent's own list of installed skills, to find specialized skills that match the issue types:
 
 ```
 recommend-skills({ area: "security" })      # For CodeQL security findings
@@ -157,7 +142,7 @@ recommend-skills({ verb: "audit" })          # For architectural issues
 recommend-skills({ query: "accessibility" }) # For a11y findings
 ```
 
-If a specialized skill exists (e.g., `security-review` for security issues, `axiom:axiom-accessibility` for a11y), invoke it for the relevant subset of issues before applying fixes. For a11y specifically there is also an `axiom:accessibility-auditor` **agent** — dispatch that via the Agent tool rather than invoking it as a skill.
+If a specialized skill exists (e.g., `security-review` for security issues, `axiom:axiom-accessibility` for a11y), invoke it for the relevant subset of issues before applying fixes. If none is installed, fix those issues directly. For a11y specifically there may also be an `axiom:accessibility-auditor` **agent** — dispatch that via the Agent tool rather than invoking it as a skill.
 
 ### 2.3 Create Implementation Plan
 
@@ -174,7 +159,7 @@ Task N: Fix "[issue title]" in [file:line]
 
 ### 2.4 Dispatch Fixes via Subagent-Driven-Development
 
-Use **`npx skills use obra/superpowers@dispatching-parallel-agents`** pattern when fixes are independent (different files, different subsystems). Use `npx skills use obra/superpowers@subagent-driven-development` workflow for the actual dispatch:
+Use the **`dispatching-parallel-agents`** pattern (superpowers) when fixes are independent (different files, different subsystems). Use the `subagent-driven-development` workflow (superpowers) for the actual dispatch:
 
 For each task (in severity order, CRITICAL first):
 
@@ -205,13 +190,13 @@ Trigger an escalation when any of these are true:
 
 Escalation procedure:
 
-1. **Frame the refactor as a plan node** in the thinking-graph (`type: "decision"`) with `addresses` edges to the detections it resolves.
-2. **Dispatch `npx skills use obra/superpowers@subagent-driven-development`** with: the root cause, the target shape after the refactor, the files in scope, and the behavior-preservation contract (which tests must keep passing).
+1. **Frame the refactor as a plan node** in the thinking-graph (`type: "decision"`) with `addresses` edges to the detections it resolves. Without thinking-graph, write the plan and the issues it resolves in your notes.
+2. **Dispatch `subagent-driven-development`** (superpowers) with: the root cause, the target shape after the refactor, the files in scope, and the behavior-preservation contract (which tests must keep passing).
 3. **Require behavior-preservation tests.** Either the existing test suite already covers the refactored behavior (verify by running it), or new characterization tests are written before the refactor lands.
 4. **Update the PR title/description** if scope materially changed. Add a "Scope expanded" note: what was originally asked, what was actually done, why.
 5. **Commit the refactor separately** from the targeted fixes when it's substantial: `refactor: <what>` followed by `fix: <original issue>`. Reviewers can read the refactor and the symptom-level fix as independent units.
 
-Do NOT defer a refactor to a bead because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5 (in `references/pr-fix-all/closeout.md`).
+Do NOT defer a refactor to a bead or any other backlog because it's "broader," "out of scope," or "too risky." Those are precisely the cases where backlog deferral creates the tech debt the user is trying to avoid. Only defer per the narrowed rules in § 3.5 (in `references/closeout.md`).
 
 ### 2.5 Handle Related Issues
 
@@ -233,48 +218,15 @@ After all fixes applied:
 # Go: go test ./...
 ```
 
-If tests fail, apply `npx skills use prokizzle/claude-code-plugins@reasoning` (diagnose mode) to the failure before continuing.
+If tests fail, apply `reasoning` (diagnose mode) to the failure before continuing.
 
 ### 2.7 Execute Coverage Plan (if coverage gate is failing)
 
-**Only run if** a Coverage Plan was built in § 1.4.2 (in `references/pr-fix-all/gathering.md`).
+**Only run if** a Coverage Plan was built in § 1.4.2 (in `references/gathering.md`).
 
-For each file in the Coverage Plan, dispatch the **`coverage-test-writer`** agent in parallel (one per file) with:
+Dispatch the **`coverage-test-writer`** agent in parallel, one per file in the plan, then repeat until the coverage check passes. Read `references/coverage.md` for the task text, the verification loop, and what to do when the agent is not installed.
 
-```
-Task: Close coverage gap for <file>
-
-Context:
-- File: <path>
-- Uncovered new lines: <line ranges from the Coverage Plan>
-- Current coverage: <actual>% (the percentage read in the Coverage Plan)
-- Required threshold: <threshold>% (the CI-configured gate read in the Coverage Plan)
-
-The agent will write minimum tests for those uncovered lines and may refactor the source for testability (extract function, inject dependency, split unit, promote helper visibility) when the refactor unlocks coverage without changing observable behavior. The agent's own constraints apply — no behavior changes, blast-radius cap on refactors.
-```
-
-**Verification loop** — after writing all planned tests:
-
-```bash
-# Run tests and capture coverage
-# TypeScript: npx jest --coverage --coverageReporters=text-summary
-# Python: pytest --cov=<module> --cov-report=term-missing
-# Go: go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
-# Swift: xcodebuild test ... (check coverage report)
-```
-
-Compare the resulting percentage against the threshold recorded in the Coverage Plan. After pushing, confirm the CI coverage check itself flipped green:
-
-```bash
-NO_COLOR=1 CLICOLOR_FORCE=0 gh pr checks $PR_NUM --json name,bucket --jq '.[] | select(.name | test("cov"; "i"))'
-```
-
-If the coverage check is still failing after the first round of tests:
-1. Re-run the coverage tool to see the remaining uncovered lines
-2. Write additional targeted tests for those lines
-3. Repeat until the check passes — no size limit. Auto-write coverage tests to whatever extent is needed to close the gap.
-
-**Coverage tests and supporting refactors are auto-written.** Do NOT ask the user before writing tests OR refactoring source for testability when the Coverage Plan needs it. Dispatch coverage-test-writer per file and let it run. The agent's own boundaries (no behavior changes, refactor blast-radius cap, no test renaming) are the only checks — gap size is not a stopping condition.
+**Coverage tests and supporting refactors are auto-written.** Do NOT ask the user before writing tests OR refactoring source for testability. Gap size is not a stopping condition.
 
 ## Phase 3: Commit and Report
 
@@ -317,11 +269,13 @@ EOF
 )"
 ```
 
-Steps 3.4-3.6 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, filing beads for allowed deferrals, and the final merge-gate verification: read `references/closeout.md`.
+Without thinking-graph, replace the last line with the root causes themselves, one line each. Without beads, a deferred row's status is `⏭️ Deferred → untracked (<allowed reason>)`, with the full context below the table.
+
+Steps 3.4-3.6 — resolving every thread you addressed, dismissing bot CHANGES_REQUESTED reviews via the REST endpoint, recording allowed deferrals (as beads when the repo uses `bd`), and the final merge-gate verification: read `references/closeout.md`.
 
 ### 3.7 Record Learnings in Thinking-Graph
 
-Use `learn` tool to persist patterns found during the fix cycle:
+Use the `learn` tool to persist patterns found during the fix cycle. Without it, skip this step, or add the one or two learnings that matter to the § 3.3 comment:
 
 ```
 learn({

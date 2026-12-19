@@ -1,318 +1,102 @@
-# Next.js Detection Rules
-
-Detection signals for each area. Used by all verb skills to classify project state.
-
-## How to Use
-
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
-
-## Shared Base
-
-This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are web/framework-specific overlays plus existing areas.
-
-When running an audit, load the shared base FIRST, then apply these overlays.
-
-## Area: infra
-
-**Primary signals:**
-- `glob **/turbo.json` — Turborepo configuration
-- `glob **/next.config.*` — Next.js config exists
-- `glob **/apps/web/` — monorepo app directory
-- `glob **/packages/` — shared packages directory
-- `glob **/vercel.json` — Vercel deployment config
-
-**Quality signals:**
-- Run `turbo build` → exit code 0
-- Run `vercel env pull` → `.env.local` populated
-- `grep "workspace" package.json` — workspaces configured
-- Check `packages/api`, `packages/db`, `packages/ui`, `packages/billing`, `packages/email`, `packages/notifications` exist
-
-**Status:**
-- ✗ No `turbo.json`, single-app project with no monorepo structure
-- ⚠ Turborepo exists but missing key packages; `turbo build` fails
-- ✓ Full Turborepo with all packages; build succeeds; Vercel linked
-
-## Area: architecture
-
-**Primary signals:**
-- `grep -r "createTRPCRouter\|createCallerFactory\|trpc" --include="*.ts"` — tRPC API layer
-- `glob **/packages/api/` — API package exists
-- `grep -r "drizzle\|DrizzleProvider" --include="*.ts"` — Drizzle ORM usage
-- `glob **/packages/db/` — database package exists
-
-**Quality signals:**
-- `grep -r "export async function" apps/web/app/**/route.ts` — logic in route handlers (bad)
-- `grep -r "prisma\.\|db\.\|drizzle\." apps/web/app/**/*.tsx` — DB calls in components (bad)
-- Check: service layer pattern (`grep -r "Service\|service" packages/api/src/`)
-- Check: server actions use service layer, not direct DB calls
-
-**Status:**
-- ✗ No API layer, logic in route handlers or components
-- ⚠ tRPC or API routes exist but business logic scattered; no service layer
-- ✓ tRPC + service layer; all business logic in services; route handlers thin
-
-## Area: multi-tenant
-
-**Primary signals:**
-- `grep -r "tenantId\|tenant_id\|organizationId\|org_id" --include="*.ts"` — tenant awareness
-- `grep -r "RLS\|row.level\|.where.*tenantId" --include="*.ts"` — row-level isolation
-- `grep -r "currentOrg\|activeOrganization" --include="*.ts"` — Clerk org usage
-
-**Quality signals:**
-- Check: all DB queries scoped to tenant
-- Check: middleware validates tenant context
-- Check: no cross-tenant data leaks in API routes
-
-**Status:**
-- ✗ No tenant awareness in codebase
-- ⚠ Tenant column exists but not enforced on all queries; no middleware scoping
-- ✓ RLS or middleware-enforced tenant isolation; all queries scoped
-
-## Area: design-tokens
-
-**Primary signals:**
-- `glob **/packages/ui/` — UI component library package
-- `grep -r "@theme\|--color-\|--radius-\|--spacing-" --include="*.css"` — CSS design tokens
-- `grep -r "daisyui\|@daisyui" package.json` — DaisyUI 5 installed
-- `grep -r "tailwindui\|@headlessui" package.json` — Tailwind UI / Headless UI installed
-
-**Quality signals:**
-- `grep -r "bg-blue-500\|text-red-600\|border-gray" --include="*.tsx"` — hardcoded Tailwind colors (bad)
-- `grep -r "style={{" --include="*.tsx"` — inline styles (bad)
-- Check: custom CSS variables defined in `globals.css` or theme file
-- Check: consistent use of design tokens via `cn()` utility
-
-**Status:**
-- ✗ No component library; default DaisyUI 5 or raw Tailwind
-- ⚠ Some custom tokens but hardcoded colors remain; no shared UI package
-- ✓ Full token system in `packages/ui`; views use tokens, not raw colors
-
-## Area: typography
-
-**Primary signals:**
-- `grep -r "next/font\|localFont\|Google.*Font" --include="*.ts" --include="*.tsx"` — font loading
-- `grep -r "font-family\|--font-" --include="*.css"` — font CSS variables
-- `glob **/fonts/*.woff2 **/fonts/*.ttf **/fonts/*.otf` — font files
-
-**Quality signals:**
-- Check: `next/font` used (not CDN `<link>` tags)
-- Check: font-display swap configured
-- Check: typography scale defined (heading, body, caption sizes)
-
-**Status:**
-- ✗ System font only, no custom fonts loaded
-- ⚠ Fonts loaded but via CDN; no typography scale; inconsistent sizing
-- ✓ `next/font` + local files + typography scale + consistent usage
-
-## Area: animations
-
-**Primary signals:**
-- `grep -r "framer-motion\|motion\|useAnimate\|AnimatePresence" --include="*.tsx"` — Framer Motion
-- `grep -r "transition\|animate-\|@keyframes" --include="*.css"` — CSS animations
-- `grep -r "useSpring\|useInView\|useScroll" --include="*.tsx"` — scroll animations
-
-**Quality signals:**
-- Check: reduced-motion media query respected (`prefers-reduced-motion`)
-- Check: custom easing curves, not just `ease-in-out`
-- Count: pages with loading/transition animations vs static
-
-**Status:**
-- ✗ No animation library; static page transitions only
-- ⚠ Some CSS transitions but no orchestrated animations; no reduced-motion
-- ✓ Framer Motion + page transitions + micro-interactions + reduced-motion
-
-## Area: icons
-
-**Primary signals:**
-- `grep -r "lucide-react\|@radix-ui/react-icons\|heroicons" --include="*.tsx"` — icon library
-- `glob **/icons/*.svg **/public/icons/*` — custom SVG icons
-- Check: consistent icon library (not mixing multiple)
-
-**Quality signals:**
-- Count: icon libraries in use (should be 1 standard + custom brand)
-- Check: custom brand icons for navigation and features
-- Check: tree-shaking configured (not importing entire icon library)
-
-**Status:**
-- ✗ No icons or mixing 3+ icon libraries
-- ⚠ Single library but no custom brand icons; nav uses generic icons
-- ✓ One icon library for utility + custom brand icons for nav/features
-
-## Area: copy
-
-**Primary signals:**
-- `grep -r "\".*\"" --include="*.tsx"` — inline string literals count
-- `glob **/messages/*.json **/locales/*.json` — i18n files
-- `grep -r "next-intl\|i18next\|react-intl" --include="*.ts"` — i18n library
-
-**Quality signals:**
-- Run AI-ism scan (see `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) detection patterns)
-- Count flagged strings
-
-**Status:**
-- ✗ No app copy written yet
-- ⚠ Copy exists but AI-isms detected
-- ✓ Humanizer has run, zero AI-isms
-
-## Area: monetization
-
-**Primary signals:**
-- `grep -r "stripe\|Stripe\|STRIPE_" --include="*.ts" --include="*.env*"` — Stripe integration
-- `glob **/packages/billing/` — billing package exists
-- `grep -r "PricingPage\|PaywallPage\|SubscriptionPage" --include="*.tsx"` — paywall UI
-- `grep -r "checkout\.sessions\|subscriptions\.\|billingPortal" --include="*.ts"` — Stripe API usage
-
-**Quality signals:**
-- Check: webhook handler for `checkout.session.completed`, `customer.subscription.*`
-- Check: entitlement checking middleware or server-side guard
-- Check: billing portal link for subscription management
-- Check: free trial support configured
-
-**Status:**
-- ✗ No Stripe, no billing package, no paywall
-- ⚠ Stripe keys configured but no paywall; or paywall exists but no webhook handling
-- ✓ Billing package + Stripe webhooks + paywall + entitlement checks + portal
-
-## Area: observability
-
-**Primary signals:**
-- `grep -r "@sentry/nextjs\|Sentry\.init" --include="*.ts" --include="*.tsx"` — Sentry SDK
-- `grep -r "posthog\|PostHog\|NEXT_PUBLIC_POSTHOG" --include="*.ts" --include="*.env*"` — PostHog analytics
-- `grep -r "vercel/analytics\|vercel/speed-insights" --include="*.ts"` — Vercel observability
-
-**Quality signals:**
-- Check: Sentry error boundary wraps app
-- Check: PostHog identify called on auth
-- Check: custom events tracked for key user actions
-- Check: source maps uploaded to Sentry
-
-**Status:**
-- ✗ No error tracking, no analytics
-- ⚠ Sentry installed but not configured; or analytics but no error tracking
-- ✓ Sentry + PostHog + Vercel Analytics + custom event tracking
-
-## Area: security
-
-**Primary signals:**
-- `grep -r "NEXT_PUBLIC_.*SECRET\|NEXT_PUBLIC_.*KEY.*secret" --include="*.ts"` — secrets in client code (bad)
-- `grep -r "rateLimit\|upstash.*ratelimit\|@upstash/ratelimit" --include="*.ts"` — rate limiting
-- `grep -r "cors\|CORS\|Access-Control" --include="*.ts"` — CORS configuration
-- `grep -r "csp\|Content-Security-Policy" --include="*.ts"` — CSP headers
-
-**Quality signals:**
-- Check: no secrets in `NEXT_PUBLIC_` env vars
-- Check: API routes have rate limiting
-- Check: CORS configured for API routes
-- Check: security headers in `next.config` or middleware
-- Check: input validation on all API routes (zod schemas)
-
-**Status:**
-- ✗ Secrets exposed in client code; no rate limiting; no CORS
-- ⚠ Some security measures but gaps (e.g., rate limiting on some routes, not all)
-- ✓ Rate limiting + CORS + CSP + input validation + no secret exposure
-
-## Area: seo
-
-**Primary signals:**
-- `grep -r "generateMetadata\|metadata.*=\|MetadataRoute" --include="*.ts" --include="*.tsx"` — Next.js metadata API
-- `glob **/app/sitemap.ts **/app/robots.ts` — SEO files
-- `grep -r "generateStaticParams" --include="*.ts"` — static generation
-- `grep -r "opengraph-image\|og\|ImageResponse" --include="*.tsx"` — OG images
-
-**Quality signals:**
-- Check: dynamic metadata on all public pages
-- Check: structured data (JSON-LD) on key pages
-- Check: canonical URLs configured
-- Check: dynamic OG images, not static fallbacks
-
-**Status:**
-- ✗ No metadata API usage; no sitemap; no OG images
-- ⚠ Static metadata only; sitemap exists but incomplete
-- ✓ Dynamic metadata + sitemap + robots + OG images + structured data
-
-## Area: cms
-
-**Primary signals:**
-- `grep -r "payload\|sanity\|tinacms\|contentlayer" --include="*.ts"` — CMS integration
-- `grep -r "draftMode\|Draft\|preview" --include="*.ts"` — draft/preview mode
-- `grep -r "Content Link\|vercel-content-link" --include="*.ts"` — Vercel Content Link
-
-**Quality signals:**
-- Check: draft mode handler exists
-- Check: content revalidation configured (ISR or on-demand)
-- Check: Content Link integration for visual editing (if Vercel)
-
-**Status:**
-- ✗ No CMS integration; content hardcoded
-- ⚠ CMS connected but no draft mode; no revalidation
-- ✓ CMS + draft mode + revalidation + Content Link
-
-## Area: events
-
-**Primary signals:**
-- `grep -r "inngest\|Inngest\|createFunction" --include="*.ts"` — Inngest event bus
-- `grep -r "cron\|schedule\|interval" --include="*.ts"` — scheduled tasks
-- `grep -r "webhook\|handleWebhook" --include="*.ts"` — webhook handlers
-
-**Quality signals:**
-- Check: background jobs use Inngest (not in-process setTimeout)
-- Check: webhook handlers are idempotent
-- Check: event replay capability
-
-**Status:**
-- ✗ No event bus; background work done in route handlers
-- ⚠ Some Inngest functions but critical flows still synchronous
-- ✓ Inngest for all background work; webhooks routed through event bus
-
-## Area: nextjs-antipatterns
-
-### What to check
-- `"use client"` on components that could be Server Components (no useState/useEffect/event handlers)
-- `useEffect` for data fetching instead of Server Components or Route Handlers
-- Client-side `fetch` in `useEffect` when server actions would work
-- `useState` + `useEffect` for data that should live in server component props
-- Nested `layout.tsx` files creating unnecessary layout nesting
-- `next/dynamic` with `ssr: false` on components that don't need client-only rendering
-
-### Status grades
-- ✗ Next.js antipatterns detected: [count]
-- ✓ Idiomatic Next.js App Router usage
-
-## Area: ai-ui-patterns
-
-### What to check
-The "AI demo app" look for web:
-
-- **SaaS template order**: Hero → Features grid → Pricing → CTA always in that exact order
-- **shadcn/ui cargo-cult**: Components used with zero customization — default Zinc palette, default radii
-- **Dark mode = inverted**: No separate dark palette, just `dark:` variants flipping light values
-- **Tailwind soup**: `className` strings >100 characters — extract to component or `cn()` utility
-- **Magic numbers**: `w-[237px]`, `mt-[13px]` — arbitrary values defeating the design system
-- **Copy-paste responsive**: `md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` on every grid
-- **Inter/Figtree everywhere**: System font with no typographic personality
-- **Pastel gradient sameness**: Backgrounds using purple-to-blue or pink-to-orange gradients
-- **Missing states**: No loading, error, or empty states — just the happy path
-- **Div soup**: `<div role="button">` instead of `<button>`, `<div>` list items instead of `<li>`
-
-### Status grades
-- ✗ AI UI patterns detected: [count] — run makeover
-- ✓ UI has distinct personality and follows web standards
-
-## Area: web-accessibility-antipatterns
-
-### What to check
-- ARIA theater: `aria-label` on decorative divs, roles on wrong elements
-- Missing alt text on `<img>` or generic alt="image"
-- Tab order following DOM not logical flow
-- Color-only status indicators
-- Touch/click targets below 44x44px on interactive elements
-- Missing `<label>` elements on form inputs (using placeholder as label)
-- Heading level skips (h1 → h3)
-- Missing skip-to-content link
-
-### Status grades
-- ✗ AI web accessibility antipatterns detected: [count]
-- ✓ WCAG 2.1 AA compliant
+# Web rules
+
+Apply after the general rules. Read `package.json` first to learn the framework and its version. Use the general web sections for every site, and only the framework section that matches. No framework, styling library, database or host is required.
+
+A match is a candidate, not a finding: read the code before you report it.
+
+## Slop tells
+
+```bash
+# Default gradient look
+git grep -nE --untracked '(from|via|to)-(purple|violet|indigo|fuchsia|pink|blue)-[0-9]+|linear-gradient\(' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html' '*.css'
+# Raw palette classes that bypass the project's tokens
+git grep -nE --untracked '(bg|text|border)-(blue|gray|slate|zinc|red|green)-[0-9]{2,3}' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# One-off pixel values
+git grep -nE --untracked '[a-z]-\[[0-9.]+(px|rem)\]' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# The same responsive grid everywhere
+git grep -nE --untracked 'md:grid-cols-2.*lg:grid-cols-3' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# Blur and glow
+git grep -nE --untracked 'backdrop-blur|blur-(2|3)xl|bg-clip-text' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# Clickable elements that are not buttons or links
+git grep -nE --untracked '<(div|span)[^>]*(onClick|on:click|@click|role="button")' -- '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+```
+
+- The template page order: centered hero with two buttons, logo row, three feature cards, testimonials, pricing, final call to action.
+- A component library with its default colors, radius and font.
+- Dark mode made by inverting light values, with borders and shadows that disappear.
+- Badge, gradient text, glass bar and glow on one screen.
+- Dashboard tiles or a bento grid for content that is not data and not a set of unequal parts.
+- Everything fades up on scroll, and every card lifts on hover.
+- Emoji as icons, or several icon libraries together.
+- Invented proof: placeholder logos, round numbers without a source, quotes from nobody. Do not rewrite these. Report them and ask for real content or removal.
+- Only the successful state is designed. Loading, empty, error and disabled are missing.
+
+## Modernization
+
+**React**
+
+```bash
+# Data fetched in effects: check whether the framework can load it
+git grep -nE --untracked -A6 'useEffect\(' -- '*.tsx' '*.jsx' '*.ts'
+```
+
+- State copied from props or computed in an effect belongs in render.
+- `useMemo` and `useCallback` around cheap values add noise. Remove them only where no memoized child or dependency list relies on them.
+
+**Next.js**
+
+```bash
+git grep -nE --untracked '^["'\'']use client|ssr: *false|suppressHydrationWarning|<img ' -- '*.tsx' '*.jsx'
+```
+
+- `"use client"` on a page or layout that only needs one interactive child. Move the directive down to that child.
+- From version 15, `params`, `searchParams`, `cookies()` and `headers()` are asynchronous. Version 16 removes synchronous access.
+- In version 16, `middleware` is renamed `proxy`, and the image `priority` property is replaced by `preload`.
+- A server action is a public endpoint. Check authorization and input inside it, not only on the page.
+
+**Astro**
+
+```bash
+git grep -nE --untracked 'client:(load|only|idle|visible)|ViewTransitions|Astro\.glob|output: *["'\'']hybrid' -- '*.astro' '*.mdx' '*.mjs' '*.ts'
+```
+
+- A hydrated component with no interaction should be an `.astro` component. Use `client:load` only for what must work at once.
+- `output: 'hybrid'` was removed in version 5, where `static` covers it. `ViewTransitions` became `ClientRouter` and was removed in version 6.
+- Build the site and check that pages meant to be static ship no unexpected scripts.
+
+**React Router (framework mode)**
+
+```bash
+git grep -nE --untracked 'react-router-dom|[^A-Za-z.](json|defer)\(|useNavigate\(' -- '*.tsx' '*.ts'
+```
+
+- Load data in `loader` and change it in `action`, not in effects and click handlers.
+- In version 7, return plain objects instead of `json()` and `defer()`. To stream slow data, return the promise and render it with `<Await>`.
+- Use a link, not `useNavigate`, for a navigation the user clicks. Check authorization in the loader or action.
+
+## Quality checks
+
+```bash
+# Focus removed, and zoom blocked
+git grep -nE --untracked 'outline: *(none|0)|outline-none|user-scalable=no|maximum-scale=1' -- '*.css' '*.scss' '*.tsx' '*.jsx' '*.astro' '*.vue' '*.svelte' '*.html'
+# Unsanitized HTML
+git grep -nE --untracked 'dangerouslySetInnerHTML|\.innerHTML *=|set:html|v-html|\{@html' -- '*.tsx' '*.jsx' '*.ts' '*.js' '*.astro' '*.vue' '*.svelte'
+# Secrets in variables that reach the browser
+git grep -nE --untracked '(NEXT_PUBLIC|VITE|PUBLIC)_[A-Z_]*(SECRET|PRIVATE|PASSWORD|SERVICE_ROLE)' -- .
+# Tokens readable by any script on the page
+git grep -nEi --untracked 'localStorage\.setItem\(.*(token|jwt|session)' -- '*.tsx' '*.jsx' '*.ts' '*.js'
+```
+
+- **Accessibility (WCAG 2.2 AA):** real buttons, links, labels and headings in order; a visible focus indicator; keyboard access to menus and dialogs, with focus returned on close; contrast 4.5:1 for text and 3:1 for large text and control edges; targets at least 24x24 CSS px, and preferably 44x44; useful `alt` text, empty for decoration; `prefers-reduced-motion` respected; ARIA only where HTML has no equivalent.
+- **Performance:** largest contentful paint at most 2.5 s, interaction to next paint at most 200 ms, layout shift at most 0.1. Images have dimensions and suitable sizes; the main image is not lazy; fonts are few, with a fallback; heavy widgets load when needed; scripts from other sites are justified.
+- **Security:** authorization and validation on the server for each request; parameterized queries; no open redirects; cookies with `HttpOnly`, `Secure` and `SameSite`; a content security policy; limits on login and costly endpoints.
+- **Responsive:** no horizontal scroll at 320 px; check 768, 1024 and 1440 px, and 200% zoom.
+- **Search and sharing (public pages):** unique title and description, canonical URL, sitemap, one main heading, real content in the initial HTML.
+- **States:** forms keep input after an error and show the message beside the field; repeated submission is safe.
+
+## Usually not a finding
+
+- Long utility-class strings. Extract a component only if the markup repeats.
+- `outline-none` with a visible `focus-visible` replacement.
+- A default component library in an internal tool.
+- One `useEffect` that connects to an external system.

@@ -1,128 +1,94 @@
-# macOS Detection Rules
+# macOS rules
 
-Detection signals for each area. Used by all verb skills (init, create, refactor, audit) to classify project state.
+Apply after the general rules. Read the deployment target first (`MACOSX_DEPLOYMENT_TARGET`, or `platforms:` in `Package.swift`). SwiftUI, AppKit and a mix of both are all valid.
 
-## How to Use
+The main tell is a phone interface in a window: large touch-sized controls, no menus, no shortcuts, one fixed size.
 
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
+## Slop tells
 
-## Area: window-management
+```bash
+# One fixed window size
+git grep -nE --untracked '\.frame\(width: *[0-9]+, *height: *[0-9]+\)' -- '*.swift'
+# Phone navigation in a desktop window
+git grep -nE --untracked 'NavigationStack|\.tabItem|line\.3\.horizontal' -- '*.swift'
+# Tap gestures used as buttons: no keyboard access
+git grep -nE --untracked '\.onTapGesture' -- '*.swift'
+# Custom glass, blur and hidden title bars
+git grep -nE --untracked '\.glassEffect\(|NSGlassEffectView|NSVisualEffectView|\.(ultraThin|thin|regular)Material|titlebarAppearsTransparent|hiddenTitleBar' -- '*.swift'
+# Stock colors and raw color values in views
+git grep -nE --untracked 'Color\.(blue|red|green|purple|orange)|Color\((red|hex|hue):' -- '*.swift'
+```
 
-**Primary signals:**
-- `grep -r "WindowGroup" --include="*.swift"` — SwiftUI window scene defined
-- `grep -r "NSWindow\|NSWindowController" --include="*.swift"` — AppKit window management
-- `grep -r "defaultSize\|windowResizability" --include="*.swift"` — Window sizing configured
+- Push navigation where a sidebar and a detail pane belong.
+- Settings inside the main window, or as a card gallery, instead of a Settings window.
+- Cards for tabular data. Use a table with sortable columns and selection.
+- Sheets for everything. Inspectors, popovers and separate windows keep the context visible.
+- Full-width buttons and phone-sized padding. Desktop controls are compact.
+- Window buttons hidden or rebuilt for style.
+- Actions that exist only as an icon in the window, with no menu item, tooltip or shortcut.
 
-**Quality signals:**
-- `grep -r "minSize\|maxSize\|contentMinSize" --include="*.swift"` — Resize constraints set
-- `grep -r "openWindow\|WindowGroup.*id:" --include="*.swift"` — Multi-window support
-- `grep -r "windowResizeAnchor" --include="*.swift"` — Tahoe resize animations
-- Window state persists across launches (automatic for SwiftUI WindowGroup)
-- Full screen support configured
+## Modernization
 
-**Status:**
-- ✗ No WindowGroup, no NSWindow — app has no window management
-- ⚠ WindowGroup exists but no resize constraints, no multi-window, no state persistence
-- ✓ WindowGroup + resize constraints + multi-window (if applicable) + full screen support
+```bash
+# Observation: @Observable needs macOS 14
+git grep -nE --untracked '@StateObject|@ObservedObject|@EnvironmentObject|ObservableObject|@Published' -- '*.swift'
+# Replaced API
+git grep -nE --untracked 'NavigationView|activate\(ignoringOtherApps|\.foregroundColor\(|\.cornerRadius\(' -- '*.swift'
+```
 
-## Area: appkit-integration
+- On macOS 26 and later, standard toolbars and sidebars take the system glass appearance. Custom backgrounds behind them usually fight it. Try removing the custom background first.
+- `NSVisualEffectView` is not deprecated. Replace it only where it clashes with the current system look.
+- Rewriting AppKit in SwiftUI is not modernization by itself. Suggest it only if it removes a real problem.
 
-**Primary signals:**
-- `grep -r "NSHostingView\|NSViewRepresentable\|NSViewControllerRepresentable" --include="*.swift"` — Scene bridging
-- `grep -r "NSSplitViewController\|NavigationSplitView" --include="*.swift"` — Split view layout
-- `grep -r "NSGestureRecognizerRepresentable" --include="*.swift"` — Gesture bridging
+## Quality checks
 
-**Quality signals:**
-- `grep -r "NSGlassEffectView\|\.glassEffect" --include="*.swift"` — Liquid Glass adopted
-- `grep -r "NSBackgroundExtensionView" --include="*.swift"` — Content extends under sidebar
-- `grep -r "NSToolbar" --include="*.swift"` — Toolbar present (auto-glass in Tahoe)
-- `grep -r "NSVisualEffectView" --include="*.swift"` — Deprecated visual effect (should migrate)
+```bash
+# Menus, shortcuts and Settings
+git grep -nE --untracked 'CommandMenu|CommandGroup|\.commands|keyboardShortcut|Settings[[:space:]]*\{|NSMenuItem' -- '*.swift'
+# Window sizing
+git grep -nE --untracked 'minWidth|minSize|defaultSize|windowResizability' -- '*.swift'
+# Entitlements that widen access
+git grep -nE --untracked 'temporary-exception|disable-library-validation|allow-unsigned-executable-memory|files\.all' -- '*.entitlements'
+# Sensitive values in UserDefaults
+git grep -nEi --untracked '(UserDefaults|@AppStorage).*(token|password|secret|credential)' -- '*.swift'
+# Shell commands built from strings
+git grep -nE --untracked 'Process\(\)|/bin/(sh|bash|zsh)|NSAppleScript' -- '*.swift'
+```
 
-**Status:**
-- ✗ No AppKit bridging, no split view — pure SwiftUI without macOS patterns
-- ⚠ Bridging exists but `NSVisualEffectView` still used, no Liquid Glass, no glass sidebar
-- ✓ Scene bridging + Liquid Glass + NSSplitView/NavigationSplitView with glass sidebar
+**Menus and keyboard**
 
-## Area: menu-bar
+- [ ] Every important action is in the menu bar, and the menu item is disabled when it does not apply.
+- [ ] Standard shortcuts do the standard thing: Command-comma for Settings, Command-N, Command-F, Command-W, Command-Z.
+- [ ] Undo works for edits and deletions.
+- [ ] The whole interface works from the keyboard, with a visible focus ring.
 
-**Primary signals:**
-- `grep -r "\.commands\|CommandGroup\|CommandMenu" --include="*.swift"` — Menu commands defined
-- `grep -r "\.keyboardShortcut" --include="*.swift"` — Keyboard shortcuts present
-- `grep -r "MenuBarExtra" --include="*.swift"` — Menu bar app (if applicable)
+**Windows**
 
-**Quality signals:**
-- Cmd+, opens Settings (Settings scene defined)
-- Standard shortcuts implemented (Cmd+N, Cmd+S, Cmd+F where applicable)
-- Custom keyboard shortcuts for app-specific actions
-- `grep -r "NSMenu\|NSMenuItem" --include="*.swift"` — AppKit menus (if hybrid)
+- [ ] Windows have a sensible minimum size and the content reflows between minimum and full screen.
+- [ ] Position, size and sidebar state survive a relaunch.
+- [ ] Closing the last window behaves as the app type suggests: document and utility apps differ.
+- [ ] No critical controls sit at the very bottom of a window, where they are often off screen.
 
-**Status:**
-- ✗ No .commands, no keyboard shortcuts — macOS app without menu bar integration
-- ⚠ Some shortcuts but missing standards (no Settings, no Cmd+F for searchable content)
-- ✓ Full .commands + standard shortcuts + Settings scene + custom shortcuts for key actions
+**Pointer**
 
-## Area: distribution
+- [ ] Icon-only buttons have a tooltip (`.help`) and an accessibility label.
+- [ ] Lists and tables support multiple selection, double-click and a context menu where people expect them.
+- [ ] Files and text can be dragged in and out if the app handles them.
 
-**Primary signals:**
-- `glob **/*.entitlements` — Entitlements file exists
-- `grep -r "com.apple.security.app-sandbox" --include="*.entitlements"` — Sandbox configured
-- Code signing configured (check build settings or Tuist project)
+**Access and safety**
 
-**Quality signals:**
-- `grep -r "com.apple.security.network.client" --include="*.entitlements"` — Network entitlement
-- Hardened Runtime enabled
-- `grep -r "PrivacyInfo" --include="*.xcprivacy"` — Privacy manifest present
-- `grep -r "SUFeedURL\|SPUStandardUpdaterController\|import Sparkle" --include="*.swift" --include="*.plist"` — Sparkle configured (direct distribution)
-- Universal Binary target (arm64 + x86_64)
+- [ ] Entitlements match features that exist. Each temporary exception has a written reason.
+- [ ] File access goes through the open panel or a saved bookmark, not a broad entitlement.
+- [ ] Tokens are in the Keychain. No user text reaches a shell command.
 
-**Status:**
-- ✗ No entitlements, no signing — cannot distribute
-- ⚠ Entitlements exist but sandbox misconfigured, or missing privacy manifest, or Intel-only
-- ✓ Signed + entitlements + sandbox (if App Store) + notarized (if direct) + Universal Binary
+**Text and cost**
 
-## Area: liquid-glass
+- [ ] Text is at least 10 pt; the default body size is 13 pt. Check light, dark and increased contrast.
+- [ ] A menu bar or background app does not poll while idle.
 
-**Primary signals:**
-- `grep -r "\.glassEffect\|NSGlassEffectView" --include="*.swift"` — Liquid Glass usage
-- `grep -r "NSToolbar\|\.toolbar" --include="*.swift"` — Toolbar present (auto-glass)
-- `grep -r "NavigationSplitView" --include="*.swift"` — Split view with glass sidebar
+## Usually not a finding
 
-**Quality signals:**
-- `grep -r "NSVisualEffectView\|\.background(.ultraThinMaterial)\|\.background(.regularMaterial)" --include="*.swift"` — Old materials (should migrate)
-- `grep -r "presentationBackground\|presentationCornerRadius" --include="*.swift"` — Conflicts with glass
-- `grep -r "prefersCompactControlSizeMetrics" --include="*.swift"` — Density configured
-- `grep -r "NSItemBadge" --include="*.swift"` — Toolbar badges (Tahoe API)
-
-**Status:**
-- ✗ No Liquid Glass, no toolbar, no glass sidebar — pre-Tahoe appearance
-- ⚠ Toolbar exists (auto-glass) but old materials remain, or `presentationBackground` conflicts
-- ✓ Liquid Glass adopted, old materials removed, no conflicts, density configured
-
-## Area: sandbox
-
-**Primary signals:**
-- `glob **/*.entitlements` — Entitlements file exists
-- `grep -r "com.apple.security.app-sandbox" --include="*.entitlements"` — Sandbox enabled
-
-**Quality signals:**
-- File access scoped to user-selected only (no `com.apple.security.files.all` unless justified)
-- Network entitlement only if app makes network requests
-- Camera/microphone entitlements only if used
-- `grep -r "com.apple.security.temporary-exception" --include="*.entitlements"` — Temporary exceptions (red flag)
-- No unnecessary entitlements (principle of least privilege)
-
-**Status:**
-- ✗ No sandbox configured — cannot submit to App Store
-- ⚠ Sandbox enabled but over-permissioned (temporary exceptions, broad file access)
-- ✓ Sandbox enabled + minimal entitlements + scoped file access + no temporary exceptions
-
-## Axiom Skills Reference
-
-- `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref` — Detect SwiftUI 26 API adoption gaps
-- `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass` — Audit Liquid Glass adoption completeness
-- `npx skills use CharlesWiltgen/Axiom@axiom-uikit-bridging` — Evaluate AppKit/SwiftUI bridging quality
-- `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission` — Distribution readiness checks
-- `npx skills use CharlesWiltgen/Axiom@axiom-shipping` — Release pipeline and signing validation
+- A small utility with one window of fixed size, if the content is fixed too.
+- A menu bar app with no main window.
+- No sandbox in an app distributed outside the Mac App Store. Note it under security, with the reason to consider it.
+- The system font and accent color.

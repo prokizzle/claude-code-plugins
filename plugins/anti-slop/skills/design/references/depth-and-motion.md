@@ -6,7 +6,7 @@ of what" and "where did that come from" — and they answer them without a word 
 badly they are the loudest AI-built tell in the product: a shadow on every surface, a spring on
 every tap, four transition styles in one flow. This file defines the elevation scale, the layer
 model, the motion timing tokens, what is allowed to animate, and what has to happen when the user
-asks for reduced motion. It is platform-neutral; adapters carry the syntax.
+asks for reduced motion. It is platform-neutral; the platform files carry the syntax.
 
 Units are bare numbers: read as pt (iOS), dp (Android), or px at 1x (web). Durations are ms.
 
@@ -14,7 +14,7 @@ Units are bare numbers: read as pt (iOS), dp (Android), or px at 1x (web). Durat
 
 ## 1. The Layer Model
 
-Depth is a hierarchy of five layers, not a continuous space. Every element belongs to exactly one.
+Depth is a hierarchy of six layers (0 to 5), not a continuous space. Every element belongs to exactly one.
 If you cannot name an element's layer, it does not need a shadow.
 
 | Layer | Contains | Elevation | Dismissible by |
@@ -54,7 +54,7 @@ Rules:
   driven toward black. Pure black shadows on a tinted background read as dirty.
 - **X offset is always 0.** A single light source directly above. Directional shadows require a
   designed light model and almost nothing here has one.
-- **Blur radius is roughly 1.5x the Y offset at low levels, converging to 1.5x at high.** Keep the
+- **Blur radius is 2x the Y offset at low levels, narrowing to about 1.5x at high.** Keep the
   ratio; a large offset with a small blur reads as a hard sticker.
 - **Dark mode does not use bigger shadows.** Shadows are nearly invisible on dark canvases.
   Substitute surface lightening: raise the surface fill by roughly 4-5% lightness per level and
@@ -72,7 +72,7 @@ Two independent mechanisms; pick one per surface.
   content beneath: Layers 4 and 5.
 
 Never apply both at the same level. A card with a tint overlay *and* a shadow at Level 1 is the
-canonical "premium-looking" mistake and reads as noise.
+classic "make it look expensive" mistake and reads as noise.
 
 ### Materials, blur, and glass
 
@@ -171,7 +171,7 @@ Ship with at most **two** distinct transition patterns: one for the primary cont
 (container transform or shared element) and one for everything else (fade, or fade-through between
 unrelated destinations). Four patterns in one app is not richness, it is an absence of decision.
 Particles, confetti, glow, and shake are single-moment tools — one of them, once, at the app's
-genuine success moment. Used as ambient "premium dust" they are a forbidden pattern.
+genuine success moment. Used as ambient decoration they are a forbidden pattern.
 
 ### Choreography
 
@@ -216,7 +216,7 @@ Rules:
 ## 6. Performance Budget
 
 - Every animation holds 60 fps on the lowest-tier supported device. If it cannot, cut it — a
-  janky premium effect reads worse than no effect.
+  janky effect reads worse than no effect.
 - Promote to a compositor layer only for the duration of the animation, then release. Permanent
   layer-promotion hints on many elements cost more memory than they save frames.
 - Blur is the most expensive effect in the system. Never animate blur radius; cross-fade between
@@ -230,7 +230,7 @@ Rules:
 
 ## 7. Checklist
 
-- [ ] Every elevated surface maps to one of the five layers and one of the five levels
+- [ ] Every elevated surface maps to one of the six layers and one of the five levels
 - [ ] No surface carries both tonal and cast elevation at the same level
 - [ ] Adjacent stacked surfaces differ by exactly one level
 - [ ] Shadow color is the palette's dark neutral, X offset 0

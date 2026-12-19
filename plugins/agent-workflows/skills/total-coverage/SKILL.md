@@ -1,6 +1,6 @@
 ---
 name: total-coverage
-description: "Use when a coverage gate is failing, a PR drops coverage below the ratchet, code resists testing because of hidden side effects, or you are explicitly asked to reach 100% branch coverage — treats untestable code as a design defect and layers coverage, mutation testing, property-based testing, and fuzzing. For ordinary red-green test writing, use test-driven-development instead."
+description: "Use when a coverage gate is failing, a PR drops coverage below the ratchet, code resists testing because of hidden side effects, or you are explicitly asked to reach 100% branch coverage — treats untestable code as a design defect and layers coverage, mutation testing, property-based testing, and fuzzing. For ordinary red-green test writing, use test-driven-development instead if it is installed."
 ---
 
 # Total Coverage
@@ -144,13 +144,19 @@ coverage:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0   # the diff needs origin/main
     - run: npm ci
-    - run: npx vitest run --coverage --coverage.reporter=json
+    - run: npx vitest run --coverage --coverage.reporter=cobertura
     - name: Check coverage on diff
       run: |
-        npx coverage-diff --base origin/main --threshold 100
-        # Fails if any changed line reduces coverage below 100%
+        # Fails if any changed line, or any branch on it, is uncovered
+        pipx run diff-cover coverage/cobertura-coverage.xml \
+          --compare-branch=origin/main --branch-coverage --fail-under=100
 ```
+
+`diff-cover` is a Python tool that reads Cobertura XML or `lcov.info`, so the same gate works for other
+languages. `--branch-coverage` needs a recent release (12.0.0 has it, 9.7.2 does not).
 
 ### Merge Policy
 
@@ -164,11 +170,15 @@ coverage:
 ### Baseline Pattern
 
 ```bash
-# On main, after first pass:
-npx vitest run --coverage --coverage.reporter=json-summary > coverage-baseline.json
+# On main, after first pass, then commit coverage-baseline.json:
+npx vitest run --coverage --coverage.reporter=json-summary
+cp coverage/coverage-summary.json coverage-baseline.json
 
-# In CI, on PR:
-npx coverage-diff --base origin/main --baseline coverage-baseline.json --threshold 100
+# In CI, on PR: exits non-zero if any total drops below the baseline
+npx vitest run --coverage --coverage.reporter=json-summary
+jq -ne --slurpfile base coverage-baseline.json --slurpfile head coverage/coverage-summary.json '
+  ["lines", "branches", "functions", "statements"]
+  | all(. as $k | $head[0].total[$k].pct >= $base[0].total[$k].pct)'
 ```
 
 New code must match or exceed the baseline. Legacy code stays at baseline until touched.
@@ -185,9 +195,8 @@ Every module should show 100/100/100/100 (statements/branches/functions/lines). 
 
 ## Integration with other skills
 
-- Use with `tdd-workflow` for the RED-GREEN-REFACTOR cycle
-- Use with `npx skills use obra/superpowers@test-driven-development` for the discipline layer
-- Use with `vitest-testing-patterns` for property-based test generation (fast-check integration)
+- Use with `test-driven-development` (superpowers) for the RED-GREEN-REFACTOR cycle. Not installed: fetch it with `npx skills use obra/superpowers@test-driven-development`, or write each test first, watch it fail, then make it pass
+- For property-based test generation with fast-check, `references/mutation-and-pbt.md` is enough on its own
 - Pair mutation testing (Stryker) with CI enforcement to gate on test quality, not just line count
 
 Per-language patterns (TypeScript/Vitest, Swift, Python, React Server Components): read `references/language-patterns.md`.

@@ -32,10 +32,10 @@ Merge both tiers on `id`. Tag each row with its source from `external_ref`:
 
 Facts that shape the queue:
 
-- Linear triage issues arrive labelled `triage` (`beads-cycle/linear-import.md` section 7).
+- Linear triage issues arrive labelled `triage` (`references/beads/linear-import.md` section 7).
 - Sentry beads arrive with priority and labels `sentry,sentry-<slug>,triage` but no acceptance
   criteria. They enter through Tier 1. A regressed Sentry bead is reopened with `triage` re-added
-  (`beads-cycle/sentry-intake.md` section 4).
+  (`references/beads/sentry-intake.md` section 4).
 - bd defaults priority to `2`. A default 2 and a chosen 2 look the same, so confirm priority on
   every queue item.
 - `deferred` beads are not in the queue. A snooze (`--until`) wakes to `open` and re-enters.
@@ -61,8 +61,8 @@ bd update <id> --remove-label triage --add-label wontfix --actor "<me>" --json
 bd close <id> -r "Won't fix: <reason>" --actor "<me>" --json
 ```
 
-Sentry-backed, with a separate yes: `update_issue` with `status: "ignored"`,
-`ignoreMode: "untilEscalating"` (`beads-cycle/sentry-intake.md` section 6).
+Sentry-backed, with a separate yes and the Sentry MCP server: `update_issue` with `status: "ignored"`,
+`ignoreMode: "untilEscalating"` (`references/beads/sentry-intake.md` section 6).
 Linear-backed: local only. Tell the user the Linear issue is still open there.
 
 ### Duplicate
@@ -78,7 +78,7 @@ bd comment <dup> "Duplicate of <keep>: <evidence>" --actor "<me>"
 
 `bd duplicate` closes the bead and adds a `duplicates` dependency. It sets no close reason and
 keeps the labels, hence the comment and the label removal. Keep rule when both are external-backed:
-`beads-cycle/linear-import.md` section 6.
+`references/beads/linear-import.md` section 6.
 
 ### Snooze
 
@@ -102,7 +102,7 @@ No `--until`: indefinite icebox. `beads-cycle` fill and promotion consider defer
 ### Ready (accepted, pull-able)
 
 After the spec is written: leave it `open`. Do not add `cycle:<start>`; cycle fill and promotion
-in `beads-cycle/cycle-planning.md` sections 4 and 6 own that.
+in `references/beads/cycle-planning.md` sections 4 and 6 own that.
 
 ## 4. Write the approved spec
 
@@ -138,9 +138,9 @@ The JSON this `bd update` returns shows `"parent": null` even when the re-parent
 Confirm with `bd show <id> --json | jq '.[0].parent'`. Never retry on the update output alone.
 
 Optional: `--design "<approach>"`, `-e <minutes>` (estimate rules in
-`beads-cycle/cycle-planning.md` section 8). Dependencies: `bd dep add <id> <blocker>`.
+`references/beads/cycle-planning.md` section 8). Dependencies: `bd dep add <id> <blocker>`.
 
-No suitable epic: follow `beads-cycle/epics.md` section 3 (show the plan, approval). Never create
+No suitable epic: follow `references/beads/epics.md` section 3 (show the plan, approval). Never create
 an epic without the dedup check there.
 
 A Linear-backed bead edited locally after the last sync keeps the local edit on the next pull
@@ -157,7 +157,8 @@ bd defer <id> --reason "needs-spec: <the exact question>" --actor "<me>" --json
 
 ## 6. Decompose
 
-Follow `beads-cycle/cycle-planning.md` section 8 "Decompose" with `superpowers:brainstorming`.
+Follow `references/beads/cycle-planning.md` section 8 "Decompose" with `superpowers:brainstorming`,
+or plan the split with the user.
 Pass `--no-inherit-labels` on every child, or children copy `triage` from the parent.
 
 ## 7. After a later Linear pull (UNVERIFIED risk)

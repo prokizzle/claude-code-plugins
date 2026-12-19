@@ -34,7 +34,8 @@ A full work-cycle lifecycle, with beads as the source of truth. It bootstraps be
 - Any flag not listed in the references: run `bd <cmd> --help` before using it. Do not guess.
 - Prefix every JSON `gh` call with `NO_COLOR=1 CLICOLOR_FORCE=0`.
 - Never print a token (Linear, Sentry, GitHub).
-- Execution skills come from the upstream `superpowers` plugin: `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`, `test-driven-development`, `verification-before-completion`, `receiving-code-review`, `systematic-debugging`, `using-git-worktrees`. Bead triage is `beads-triage`. Decomposition and multi-bead creation is `beads-plan`.
+- Other skills and tools named here are recommended, not required. See If A Skill Or Tool Is Missing.
+- `<scratchpad>` is any temporary folder outside the repo.
 - **Linear is a one-way import source.** After import, beads is the source of truth. Never write to Linear: no `linear-cli issues update`, no `linear-cli issues comment`, no `bd linear sync --push` or bare `bd linear sync`. Read-only `linear-cli` calls are fine. A PR body may cite `Linear: <ID>` as a plain reference, never `Fixes`/`Closes`/`Resolves <LINEAR-ID>`: Linear's GitHub integration would write back.
 
 ## Approval Gates
@@ -53,9 +54,27 @@ A full work-cycle lifecycle, with beads as the source of truth. It bootstraps be
 | Any write to Linear | Never. Linear is one-way. No gate unlocks it. |
 | Installing a dependency, a destructive or irreversible command, a schema or data migration, a broad refactor | Ask. |
 
-**Hard stop** (unclaim per `pr-and-close.md` section 7, then tell the user): verification fails twice on the same bead; scope grows past the approved packet; access or credentials are missing; the code contradicts the plan or spec; a Dolt sync exits 2 or 4.
+**Hard stop** (unclaim per `pr-and-close.md` section 7, then tell the user): verification fails twice on the same bead; scope grows past the approved packet; access or credentials the bead needs are missing; the code contradicts the plan or spec; a Dolt sync exits 2 or 4.
 
-## Thinking-Graph
+## If A Skill Or Tool Is Missing
+
+Only `bd`, `git` and `gh` are required. If one is missing, stop and ask the user to install it. For the rest, check what is installed, use the fallback, and keep every gate in this file.
+
+| Missing | Do instead |
+|---|---|
+| `beads-triage` | Triage each bead yourself with the user: accept, reject, duplicate, snooze or backlog. Show a spec draft per `cycle-planning.md` section 7, write on approval, remove `triage`. |
+| `beads-plan` | Decompose per `cycle-planning.md` section 8. |
+| `pr-fix-all` | Read the failing checks and unresolved review threads with `gh`, fix each cause, push, re-check. |
+| `babysit-prs` | Go through the open PRs one at a time the same way. |
+| `reasoning` | Write down the options, evidence from the code, the choice and why. Show it to the user. |
+| `superpowers:receiving-code-review` | Check each comment against the code. Fix the valid ones, answer the others with evidence. |
+| `superpowers:subagent-driven-development`, `superpowers:executing-plans` | Write a short task list and work through it in this session, tests first. The same applies when the agent has no subagents. |
+| `superpowers:verification-before-completion` | Run the tests, build and lint for the change now, and check each acceptance criterion against the output. |
+| Linear or Sentry access | Skip Step 0.1 or 0.3. Say so in the Step 0.4 summary. |
+
+## Thinking-Graph (optional)
+
+Without these tools, record the same facts with `bd comment` on the bead, epic or cycle milestone. For `recall`, read the comments on the last cycle milestone. Skip `recommend-skills`.
 
 | Tool | When |
 |---|---|
@@ -88,7 +107,7 @@ Every check runs every cycle, top to bottom. Every write runs only when its chec
 
 ### Step 0.1: Linear sync
 
-Skip if the repo has no Linear team. Detail: `linear-import.md`.
+Skip if the repo has no Linear team or there is no Linear access. Detail: `linear-import.md`.
 
 1. Imported already? Only when `bd config get linear.team_id --json | jq -r .value` equals the team the user wants. Empty string = not set. Never test plain `bd config get` output: unset prints `(not set)` and exits 0. A different or empty team is a first import.
 2. First import: `bd linear sync --pull --team <uuid> --dry-run`, show `stats.created`/`updated`/`skipped`, ask, run without `--dry-run`, then `bd config set linear.team_id <uuid>`.
@@ -103,11 +122,11 @@ Linear sub-issues already arrive as parent-child. Linear projects do not. Map ea
 
 ### Step 0.3: Sentry intake
 
-Resolve the repo's Sentry project(s), fetch unresolved and regressed issues, prefetch existing Sentry beads once, diff by exact external ref, show new candidates with proposed priority, create on approval under the project's Sentry epic. A closed bead whose issue regressed is reopened, not duplicated. Detail: `sentry-intake.md`.
+Skip without Sentry access. Resolve the repo's Sentry project(s), fetch unresolved and regressed issues, prefetch existing Sentry beads once, diff by exact external ref, show new candidates with proposed priority, create on approval under the project's Sentry epic. A closed bead whose issue regressed is reopened, not duplicated. Detail: `sentry-intake.md`.
 
 ### Step 0.4: Status
 
-Run `bd status --json`, `bd count --by-status --json`, `bd list -s in_progress --json`. Record a `think({ type: "code_fact" })` snapshot, then show the user a short summary.
+Run `bd status --json`, `bd count --by-status --json`, `bd list -s in_progress --json`. Record the snapshot, then show the user a short summary.
 
 ### Step 0.5: Cycle plan
 
@@ -156,7 +175,7 @@ Invoke **`reasoning`** in `decide` mode. Ground it with codebase search per `ref
 
 Inputs: `bd list -s open,deferred --sort priority --json -n 50`, active epics, what Steps 2 and 3 just closed, capacity from Step 0.5. Run `bd find-duplicates --json`, `bd lint` and `bd dep cycles`.
 
-Outputs, applied with bd: reprioritize (`bd priority <id> <n>`), note spec gaps for Step 7 (record them in the decision; never label `needs-spec` here), add ordering deps (`bd dep add <blocked> <blocker>`), close obsolete beads (`bd close <id> -r "<why>"`, ask above 2). Record a `think({ type: "decision" })`.
+Outputs, applied with bd: reprioritize (`bd priority <id> <n>`), note spec gaps for Step 7 (record them in the decision; never label `needs-spec` here), add ordering deps (`bd dep add <blocked> <blocker>`), close obsolete beads (`bd close <id> -r "<why>"`, ask above 2). Record the decision.
 
 ### Step 6: Pull next
 
@@ -178,12 +197,12 @@ Right-sized = one branch, one PR, at most about one working day (480 minutes). U
 
 ### Step 9: Approval gate
 
-Run `recommend-skills({ query: "<bead domain>" })`. Then invoke `reasoning` with the bead (`bd show <id> --json`), codebase context and in-flight work. It returns an execution packet. Present the packet to the user:
+Run `recommend-skills({ query: "<bead domain>" })` if available. Then invoke `reasoning` with the bead (`bd show <id> --json`), codebase context and in-flight work. Turn the result into an execution packet and present it to the user:
 
 ```
 Bead: <id> - <title>   (Linear: <ID or none>, Sentry: <SHORTID or none>)
 Why now: <one sentence>
-Route: superpowers:subagent-driven-development | superpowers:executing-plans
+Route: superpowers:subagent-driven-development | superpowers:executing-plans | this session
 Verification: <how AC is proven>
 Risky actions: <list or none>
 Sync plan: bd sync, Sentry update (approval). Linear: none (one-way)
@@ -204,7 +223,7 @@ One bead = one branch = one PR. Branch `<type>/<bead-id>-<slug>` off the repo de
 - **PR not merged yet** (the normal case): leave the bead `in_progress` with `pr` metadata. Run 11b and 11e, skip 11c and 11d. Step 2 or 3 closes it on a later pass. Its dependents stay out of `bd ready` until then.
 - **11d.** Sentry follow-up per `pr-and-close.md`, with approval. No Linear follow-up: Linear is one-way.
 - **11e.** `bd sync --json --no-adopt`. Success needs exit 0 with `.status=="ok"` and `.pushed==true`. Show any `auto-merged issue` lines from stderr. Exit codes: `pr-and-close.md` section 6.
-- **11f.** `learn({ type: "insight" })` for this bead. Feed the `unblocked` list from 11c into Step 6.
+- **11f.** `learn({ type: "insight" })` for this bead. Without it, put the lesson in the 11b comment so 11e syncs it. Feed the `unblocked` list from 11c into Step 6.
 
 ### Cycle complete
 
@@ -212,7 +231,7 @@ One bead = one branch = one PR. Branch `<type>/<bead-id>-<slug>` off the repo de
 2. Close the old milestone (approval): `bd close <cycle-id> -f -r "cycle ended"`. It is pinned, so it needs `-f`.
 3. `bd epic close-eligible --dry-run --json`, then close with approval.
 4. `bd comment <epic> "<cycle summary>"` on each active epic.
-5. Show velocity (this cycle vs capacity, same unit), `bd sync --json --no-adopt`, then `learn({ type: "pattern" })`.
+5. Show velocity (this cycle vs capacity, same unit), and record any pattern worth keeping. Then `bd sync --json --no-adopt`.
 
 ---
 

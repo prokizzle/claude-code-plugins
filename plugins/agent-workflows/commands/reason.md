@@ -1,16 +1,14 @@
 ---
-description: Structured reasoning — debug a problem, make an architecture decision, or run an anti-AI quality makeover. Pass a sub-command: "diagnose", "decide", "makeover", or "makeover dry-run".
+description: Structured reasoning - make sense of a problem, debug it, or make an architecture decision. Pass "diagnose" or "decide" to choose the mode, or just describe the problem.
 ---
 
 # Reason
 
 Invoke the **reasoning** skill with these arguments: $ARGUMENTS
 
-Sub-commands:
-- (none) — standalone thinking-graph reasoning: Recall → Frame → Reason → Research → Decide → Learn
-- `diagnose` — structured bug investigation with the same 6-step flow
-- `decide` — architecture decision with Auggie impact analysis and Context7 docs
-- `makeover` — anti-AI quality makeover: detect, classify, fix, verify, and report antipatterns
-- `makeover dry-run` — detect and report only, no fixes applied
+Modes:
+- `diagnose` — structured bug investigation that ends in a root cause and a fix
+- `decide` — architecture decision checked against earlier decisions and the codebase's conventions
+- (none) — the skill picks `diagnose`, `decide` or standalone reasoning from the request, and says which
 
-If no argument is given, defaults to standalone reasoning mode.
+For a cleanup of AI-looking code, design or text, use the `makeover` skill from the `anti-slop` plugin.

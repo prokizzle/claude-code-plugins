@@ -1,16 +1,18 @@
-# Expo / React Native Adapter
+# Expo / React Native
 
-How the platform-neutral core (`principles.md`, `tokens.md`, `strategies.md`, `depth-and-motion.md`)
-is expressed in an Expo app on the New Architecture. This file does not restate the rules — it says
+How the core files (`references/design-principles.md`, `references/tokens.md`,
+`references/strategies.md`, `references/depth-and-motion.md`) are expressed in an Expo app on the New Architecture. This file does not restate the rules — it says
 where each token category physically lives, which library owns it, which core rules React Native can
 hold exactly, which it can only approximate, and which require a native module. Read the core file
 for the *why* and the number; read this for the *where*.
 
-**Assumed stack** (from `premium-mobile/references/expo-strategy.md`): Expo SDK 54+, New
+**Stack used in the examples**: Expo SDK 54+, New
 Architecture, Expo Router, `react-native-unistyles` (tokens/themes/variants),
 `react-native-reanimated` (motion), `react-native-gesture-handler` (gestures),
 `react-native-screens` via Expo Router (native chrome), `expo-font`, `expo-haptics`,
-`react-native-svg` (icons), `@shopify/flash-list` (long lists), Zustand (state).
+`react-native-svg` (icons), `@shopify/flash-list` (long lists). This is not an install list. If the
+project styles with something else, such as NativeWind or plain `StyleSheet`, keep it and apply the
+same rules there. Ask before adding a dependency.
 
 ---
 
@@ -45,10 +47,9 @@ must ship size, weight, lineHeight and letterSpacing together or call sites reco
   one-off branching only; theme resolution belongs to Unistyles' adaptive themes.
 - Set `userInterfaceStyle: "automatic"` in `app.json`, and set the root window background with
   `expo-system-ui` `setBackgroundColorAsync` to the theme's `background`. Without it, every screen
-  transition and every cold start flashes white in dark mode — the single most common premium-feel
-  regression in an Expo app.
-- Android system bars are separate surfaces: drive them with `expo-navigation-bar` and
-  `expo-status-bar`, from the same tokens. An unthemed Android nav bar undoes the palette.
+  transition and every cold start flashes white in dark mode — a common and very visible defect in Expo apps.
+- Android system bars need theming too: set their icon style with `expo-navigation-bar` and
+  `expo-status-bar` to suit the active theme, and check what shows behind them in both themes.
 - No contrast checker exists at runtime. Write a Node script that walks `tokens.ts` and asserts the
   `tokens.md` §2.3 ratios for both themes, and run it in CI. This is the only mechanical guard.
 
@@ -149,8 +150,9 @@ Reanimated owns all of it. `Animated` from `react-native` core is not an accepta
 - **Reduced motion needs deliberate handling.** Reanimated respects the OS setting by default by
   *skipping* the animation and jumping to the final value — which is the "delete the motion" outcome
   the core explicitly rejects. To implement the substitution table, read `useReducedMotion()` and
-  branch to an explicit cross-fade, and use `ReducedMotionConfig` with `ReduceMotion.Never` on the
-  animations you are substituting so the runtime does not pre-empt your fade. Verify with the OS
+  branch to an explicit cross-fade, and pass `reduceMotion: ReduceMotion.Never` in that fade's own
+  config so the runtime does not skip it. Do not use `ReducedMotionConfig` for this: it applies to the
+  whole app and would re-enable every other animation. Verify with the OS
   toggle on a device, not the simulator setting alone.
 - Haptics: `expo-haptics` at commit points only (`impactAsync` for selection, `notificationAsync`
   for success/error), per the core's commit-points-only rule.
@@ -174,8 +176,8 @@ Unistyles variants and use it everywhere.
 
 ## 9. Strategy expression (chrome, navigation, lists)
 
-The strategy is chosen once per `strategies.md` and recorded to `.premium/design/visual-strategy.md`.
-It lands in the Expo Router layout tree:
+The strategy is chosen once per `strategies.md` and recorded with the project's design
+decisions. It lands in the Expo Router layout tree:
 
 - **Prefer native chrome.** `react-native-screens` exposes real UIKit navigation through Expo Router
   screen options — `headerLargeTitle`, `headerTransparent`, `headerBlurEffect`, `headerShadowVisible`.
@@ -188,18 +190,18 @@ It lands in the Expo Router layout tree:
   it needs matching `contentInsetAdjustmentBehavior` / bottom content padding or the last row is
   permanently unreachable. Check that before shipping the pill.
 - **Lists:** `FlashList` for anything unbounded. Skeletons must reserve the row height the real
-  content will take (core: within 10%), which for FlashList also means the estimated item size must
-  be right — a wrong estimate produces exactly the layout jump the skeleton existed to prevent.
+  content will take (core: within 10%). FlashList v1 also needs an accurate `estimatedItemSize`; v2
+  measures items itself and no longer uses that prop.
   Shimmer is an opacity oscillation between 0.4 and 0.8 over 1.2-1.5s in Reanimated; do not pull in a
   gradient-sweep library, the sweep reads faster than the core allows and adds a gradient per row.
 
 ## 10. Icons
 
 `@expo/vector-icons` ships with Expo and is therefore the highest-probability choice, which makes it
-the exact tell `principles.md` §4 describes. Rules for this stack:
+the exact tell `design-principles.md` §4 describes. Rules for this stack:
 
-- Custom set as SVG components via `react-native-svg` + `react-native-svg-transformer`, generated in
-  one batch, exported at the core's 16/20/24/32 sizes. This is the identity-defining path: tab bar,
+- Custom set as SVG components via `react-native-svg` + `react-native-svg-transformer`, drawn or
+  chosen as one set, exported at the core's 16/20/24/32 sizes. This is the identity-defining path: tab bar,
   onboarding, feature rows, empty states.
 - `expo-symbols` (`SymbolView`) is acceptable *only* in the core's system-glyph allowlist positions on
   iOS, and needs an SVG fallback for Android — a mixed SF-Symbols-on-iOS / vector-icons-on-Android app
@@ -211,11 +213,11 @@ the exact tell `principles.md` §4 describes. Rules for this stack:
 Write JS/Reanimated for: every token category, all transitions and gestures, press physics, layout
 animation, skeletons, scroll-linked chrome. This covers the great majority of the core.
 
-Reach for `react-native-skia` *before* a native module for: mesh and multi-stop gradients, progressive
+Reach for `@shopify/react-native-skia` *before* a native module for: mesh and multi-stop gradients, progressive
 or variable blur, custom shaders, path-based decorative marks, blend modes, and any texture the core's
 "atmosphere" allowance calls for. Skia is a single dependency and stays cross-platform.
 
-Write an Expo Module (see `premium-mobile/references/native-module-authoring.md`) only for:
+Write a native module with the Expo Modules API only for:
 
 - **System materials and iOS 26 Liquid Glass beyond what `expo-glass-effect` / `@expo/ui` expose** —
   specific `UIBlurEffect` styles, glass containers with custom morphing between elements.
@@ -254,7 +256,7 @@ Run from the repo root; each maps to a core checklist item.
 # raw color literals outside the token file
 rg -n "#[0-9a-fA-F]{3,8}\b" app components --glob '!**/tokens.ts'
 # off-grid spacing and inline shadows in components
-rg -n "(padding|margin|gap)\w*:\s*(?!4|8|12|16|24|32|48|64)\d+" components -P
+rg -n "(padding|margin|gap)\w*:\s*(?!(?:0|2|4|8|12|16|24|32|48|64)\b)\d+" components -P
 rg -n "shadow(Color|Opacity|Radius|Offset)|boxShadow" components
 # duration literals outside the motion token
 rg -n "duration:\s*\d+" app components --glob '!**/tokens.ts'
@@ -265,5 +267,5 @@ rg -nP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" app components lib
 ```
 
 Then, on device: toggle OS dark mode, OS reduce-motion, and the largest accessibility text size, and
-re-run the `principles.md` audit checklist against the result. All three toggles must be checked on
+re-run the `design-principles.md` audit checklist against the result. All three toggles must be checked on
 both an iOS and an Android build — a token set that only holds on one platform is not done.

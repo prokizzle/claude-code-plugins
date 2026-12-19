@@ -1,14 +1,18 @@
 # Sentry Intake
 
-Detail for `beads-cycle` Step 0.3 and Step 11d. Primary path is the Sentry MCP
-(`mcp__claude_ai_Sentry__*`; load schemas with ToolSearch). Fallback is `sentry-cli`. Never print a
-token.
+Detail for `beads-cycle` Step 0.3 and Step 11d. Never print a token.
+
+| Available | Do |
+|---|---|
+| Sentry MCP server | Primary path. Calls below use its tool names without a prefix; your agent may add one. |
+| `sentry-cli` only | Use the fallback in section 2. It cannot resolve or ignore an issue as section 6 needs. |
+| Neither, or no Sentry project | Skip Sentry intake. Tell the user it was skipped. |
 
 ## 1. Repo to Sentry project
 
 Try in order; stop at the first hit:
 
-1. `SENTRY_ORG` / `SENTRY_PROJECT` env, or `.premium/sentry.json` `{ "org": "...", "projects": [...] }`.
+1. `SENTRY_ORG` / `SENTRY_PROJECT` env, or a `.premium/sentry.json` file if the repo has one: `{ "org": "...", "projects": [...] }`.
    Monorepos need this (one repo, several projects).
 2. `sentry.properties`, `ios/sentry.properties`, `android/sentry.properties`: `defaults.org`,
    `defaults.project`.

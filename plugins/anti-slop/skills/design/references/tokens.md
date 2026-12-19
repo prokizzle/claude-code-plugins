@@ -1,9 +1,9 @@
 # Design Tokens
 
-The platform-neutral token taxonomy every premium app builds on, regardless of whether it ships as
+A platform-neutral token taxonomy for an app's design system, regardless of whether it ships as
 SwiftUI, Compose, React Native, or the web. This file defines what a token set must *contain*, what
 numeric relationships hold between steps, and how to check a set for missing pieces. It contains no
-platform syntax — adapters translate these names and numbers into `Color`/`TextStyle`/CSS custom
+platform syntax — the platform files translate these names and numbers into `Color`/`TextStyle`/CSS custom
 properties. The reason tokens matter at all: an app that reads as AI-built almost always fails here
 first, using arbitrary padding, one weight of one font, one radius everywhere, and a gray-on-white
 palette with a single accent.
@@ -54,7 +54,7 @@ contrast failure the first time a button is themed.
 
 **Accents (3).** `accent.primary`, `accent.secondary`, `accent.tertiary`. Three is the working
 number: primary drives action, secondary carries a second interaction class, tertiary provides a
-non-competing highlight. One accent on gray is the single most recognizable AI-slop signature.
+non-competing highlight. One accent on gray is a very recognizable AI-slop signature.
 
 **Semantic status (4).** `status.success`, `status.warning`, `status.error`, `status.info`. Each
 needs its own `content.on.*`. Status colors are not accents and must not be reused for branding.
@@ -152,8 +152,8 @@ and form labels need weight and tracking that body text must not have.
 - **Step contrast:** consecutive sizes differ by at least 1.125x. Below that, the two steps read as
   a rendering inconsistency rather than a hierarchy level. The scale above ranges from 1.125x
   (18 to 16) to 1.41x (45 to 32).
-- **Hierarchy depth:** the largest text on a screen should be at least 3.5x body
-  (57 / 16 = 3.56). If the largest text on the screen is under 2x body, the screen reads flat, and
+- **Hierarchy depth:** the largest text on a screen should be at least 2.5x body, and 3.5x on
+  impact screens (57 / 16 = 3.56). Dense utility screens may go down to 2x. If the largest text on the screen is under 2x body, the screen reads flat, and
   no amount of color or shadow will fix it.
 - **Line height falls as size rises:** display at or below 1.2, headings 1.25 to 1.35, body 1.40 to
   1.60, caption 1.30 to 1.35. Body set at 1.2 is the classic tell of a scale generated without
@@ -180,13 +180,14 @@ everything.
 |---|---|---|---|---|---|
 | `elevation.1` | 0.08 | 4 | 2 | 0 | resting cards, list rows with separation |
 | `elevation.2` | 0.12 | 8 | 4 | 0 | raised cards, hovered/pressed resting elements |
-| `elevation.3` | 0.16 | 12 | 8 | 0 | sticky chrome, floating action affordances |
-| `elevation.4` | 0.20 | 16 | 12 | 0 | popovers, menus, sheets |
-| `elevation.5` | 0.24 | 24 | 16 | 0 | modals and full overlays |
+| `elevation.3` | 0.16 | 12 | 8 | 0 | sticky chrome |
+| `elevation.4` | 0.20 | 16 | 12 | 0 | floating actions, popovers, menus |
+| `elevation.5` | 0.24 | 24 | 16 | 0 | sheets, dialogs, full overlays |
 
 Each level must also define a **surface-tint delta** — how much the surface lightens (dark) or
 picks up tone (light) at that level. Shadows carry almost no information on dark backgrounds; the
-tint is what communicates depth there. A level defined only as a shadow is half a token.
+tint is what communicates depth there. A level defined only as a shadow is half a token. Define
+both, then apply one per surface: tint for content and chrome, shadow for floating and modal layers.
 
 **Rules (checkable):**
 - At most three distinct levels visible on one screen. Four or more and depth stops meaning
@@ -214,12 +215,13 @@ Seven steps, one of which is the pill.
 | `radius.full` | 9999 | 9999 | pills, avatars, toggles |
 
 Two baselines are given because platform conventions differ (the compact column matches the iOS and
-web-default lineage, the soft column the Material-3 premium lineage). Pick one column for the whole
+web-default lineage, the soft column the Material 3 lineage). Pick one column for the whole
 product and stay in it. Mixing columns is what produces the "some corners look wrong" feeling.
 
 **Rules (checkable):**
-- At least three distinct radii in active use. A product where every surface is the same radius
-  reads as a component-library default, which is exactly the thing this system exists to avoid.
+- Define the full set, but use two or three in the product, each bound to a role; the pill counts as
+  one, and concentric inner radii do not count. A single radius everywhere reads as a
+  component-library default.
 - **Concentric corners:** a nested surface's radius equals the outer radius minus the padding
   between them. A 16-radius card with 8 padding holds an 8-radius child. Equal inner and outer
   radii always look wrong at the corner.
@@ -256,7 +258,7 @@ Linear is only ever correct for continuous indeterminate loops (a spinner, a shi
 ### 7.3 Spring presets
 
 Springs are parameterized differently per platform, so the token carries *character*, and the
-adapter maps it. Do not claim exactness across the two parameterizations.
+platform file maps it. Do not claim exactness across the two parameterizations.
 
 | Token | Character | Response/damping form | Stiffness/damping-ratio form |
 |---|---|---|---|
@@ -266,7 +268,7 @@ adapter maps it. Do not claim exactness across the two parameterizations.
 
 Guidance carried from both lineages: damping ratio 0.6 to 0.8 reads playful, 0.9 to 1.0 reads
 professional; stiffness 100 to 300 reads smooth, 400 and above reads snappy. Press feedback scales
-to roughly 0.95 to 0.98, never below 0.9.
+to 0.97, never below 0.95.
 
 **Rules (checkable):**
 - One motion vocabulary per product: pick two or three of these presets and repeat them. A product
@@ -283,7 +285,7 @@ to roughly 0.95 to 0.98, never below 0.9.
 Names must survive translation to a Swift enum, a Kotlin theme object, and a CSS custom property
 without editing.
 
-Shape: `category.role.variant.state` — lowercase, dot-separated in the neutral layer. Adapters may
+Shape: `category.role.variant.state` — lowercase, dot-separated in the neutral layer. Platforms may
 flatten to camelCase, PascalCase, or kebab-case; the segments must stay in the same order.
 
 - **Name the intent, never the value.** `color.accent.primary`, not `color.blue`. `space.lg`, not
@@ -294,7 +296,7 @@ flatten to camelCase, PascalCase, or kebab-case; the segments must stay in the s
   perceptual, and **integers** (`elevation.1 … elevation.5`) where the scale is ordinal and must be
   compared numerically. Do not mix the two within one category.
 - **No platform words in the neutral layer:** no `dp`, `pt`, `rem`, `sp`, no `NSColor`, no
-  `Modifier`. Numbers are unitless in this file; adapters attach the unit.
+  `Modifier`. Numbers are unitless in this file; platform files attach the unit.
 - **No component-library names:** a token called `card` is fine; one called `daisy-card` or
   `m3-surface-container-high` has leaked an implementation into the shared layer.
 - **Themes vary values, never names.** Light, dark, and every brand preset expose an identical key
@@ -305,7 +307,7 @@ flatten to camelCase, PascalCase, or kebab-case; the segments must stay in the s
 
 ## 9. Audit Checklist
 
-An adapter or reviewer can run this directly against a token file.
+Run this directly against a token file.
 
 - [ ] All seven categories from section 1 exist
 - [ ] Light and dark expose identical key sets, with no missing role
@@ -315,11 +317,11 @@ An adapter or reviewer can run this directly against a token file.
 - [ ] `border.focus` is visually distinct from `border`, at 3:1 or better
 - [ ] Spacing resolves to the 8 grid; no arbitrary values in components
 - [ ] Type scale has 10 styles and every consecutive pair differs by 1.125x or more
-- [ ] Largest text on a screen is at least 3.5x body
+- [ ] Largest text is at least 2.5x body (3.5x on impact screens, 2x floor on dense utility screens)
 - [ ] At most three font weights, at most two families, neither the system default
 - [ ] Five elevation levels, each with both a shadow spec and a surface-tint delta
 - [ ] No component defines an ad-hoc shadow
-- [ ] At least three radii in active use, and nested radii are concentric
+- [ ] Two or three radii in active use, each bound to a role; nested radii are concentric
 - [ ] Four durations, four easing curves, three spring presets, all named
 - [ ] Every motion token has a reduced-motion resolution
 - [ ] No hex, no raw pixel value, and no duration literal appears in any component file

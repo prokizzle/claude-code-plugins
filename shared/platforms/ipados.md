@@ -1,147 +1,80 @@
-# iPad Detection Rules
+# iPadOS rules
 
-Detection signals for each iPad-specific area. Used by audit, refactor, and create to classify project state.
+Load these together with `ios.md` when the app supports iPad (`TARGETED_DEVICE_FAMILY` contains `2`). They cover only what iPad adds.
 
-## How to Use
+The main tell is an iPhone app stretched to fill a large screen: the generator built one layout and never looked at it at another size.
 
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
+## Slop tells
 
----
-
-## Area: windowing
-
-**Primary signals:**
-- `grep -r "UIRequiresFullscreen" --include="*.plist"` — deprecated key present (bad)
-- `grep -r "WindowGroup" --include="*.swift"` — SwiftUI scene definition
-- `grep -r "GeometryReader\|ViewThatFits" --include="*.swift"` — adaptive layout code
-
-**Quality signals:**
-- No `UIRequiresFullscreen` key in any plist
-- `grep -r "openWindow\|\.defaultSize" --include="*.swift"` — multi-window support
-- Layout handles width < 400pt (compact) without clipping or horizontal scroll
-- `grep -r "horizontalSizeClass\|verticalSizeClass" --include="*.swift"` — size class awareness
-- No hardcoded widths/heights in primary views (`grep -r "\.frame(width:" --include="*.swift"`)
-
-**Status:**
-- ✗ `UIRequiresFullscreen = YES` present; no adaptive layout; hardcoded frame sizes
-- ⚠ `UIRequiresFullscreen` removed but layouts break at narrow widths; no `ViewThatFits`
-- ✓ No fullscreen restriction; adaptive layouts; handles all window sizes gracefully
-
----
-
-## Area: menu-bar
-
-**Primary signals:**
-- `grep -r "\.commands\b" --include="*.swift"` — menu bar commands defined
-- `grep -r "CommandMenu\|CommandGroup" --include="*.swift"` — menu structure
-- `grep -r "\.keyboardShortcut" --include="*.swift"` — keyboard shortcuts defined
-
-**Quality signals:**
-- Count: keyboard shortcuts vs primary actions (every primary action should have one)
-- `grep -r "CommandGroup(replacing:" --include="*.swift"` — overrides default menu items appropriately
-- Shortcuts discoverable via ⌘-hold overlay
-- File/Edit/View menu structure follows platform conventions
-
-**Status:**
-- ✗ No `.commands {}` block; no keyboard shortcuts
-- ⚠ Some shortcuts exist but no `.commands` menu; or menu defined but sparse
-- ✓ `.commands` with full menu structure; all primary actions have keyboard shortcuts
-
----
-
-## Area: navigation-adaptation
-
-**Primary signals:**
-- `grep -r "NavigationSplitView" --include="*.swift"` — split navigation present
-- `grep -r "columnVisibility\|NavigationSplitViewVisibility" --include="*.swift"` — column management
-- `grep -r "navigationSplitViewStyle" --include="*.swift"` — split style configured
-
-**Quality signals:**
-- `grep -r "@SceneStorage.*sidebar\|@SceneStorage.*column" --include="*.swift"` — sidebar state persisted
-- `grep -r "dismissColumn\|NavigationSplitViewColumn" --include="*.swift"` — programmatic column control
-- Sidebar collapses gracefully in compact width
-- Three-column layout used where content hierarchy warrants it
-
-**Status:**
-- ✗ No `NavigationSplitView`; uses `NavigationStack` only (phone-only navigation)
-- ⚠ `NavigationSplitView` present but no column visibility management; sidebar doesn't persist state
-- ✓ `NavigationSplitView` with visibility management; sidebar state persisted; columns adapt to width
-
----
-
-## Area: pointer-interaction
-
-**Primary signals:**
-- `grep -r "\.onHover\|\.hoverEffect" --include="*.swift"` — hover states defined
-- `grep -r "\.contentShape" --include="*.swift"` — hit target shaping
-
-**Quality signals:**
-- Count: interactive elements with `.onHover` or `.hoverEffect` vs total interactive elements
-- `grep -r "hoverEffect(.lift)\|hoverEffect(.highlight)" --include="*.swift"` — specific hover styles
-- Minimum hit target 44x44pt on all interactive elements
-- No tiny tap targets that assume finger-only input
-
-**Status:**
-- ✗ No `.onHover` or `.hoverEffect` anywhere; touch-only design
-- ⚠ Some hover effects but inconsistent; missing on key interactive elements
-- ✓ All interactive elements have hover effects; pointer-optimized hit targets throughout
-
----
-
-## Area: external-display
-
-**Primary signals:**
-- `grep -r "UIScreen\.screens\|UIScreen\.main" --include="*.swift"` — screen awareness (UIKit)
-- `grep -r "defaultSize.*width.*1[0-9][0-9][0-9]" --include="*.swift"` — large default window sizes
-- `grep -r "WindowGroup.*id.*presentation\|WindowGroup.*id.*external" --include="*.swift"` — dedicated external window
-
-**Quality signals:**
-- Content adapts to larger canvas (more columns, higher density)
-- Not a 1:1 mirror of iPad screen
-- Supports higher resolutions without blurry upscaling
-- Controls stay on iPad, content extends to external display
-
-**Status:**
-- ✗ No external display awareness; would just mirror iPad screen
-- ⚠ Detects external display but content is identical / mirrored
-- ✓ Dedicated external display content; higher density; controls on iPad, content on display
-
----
-
-## Area: drag-drop
-
-**Primary signals:**
-- `grep -r "\.draggable\|\.dropDestination" --include="*.swift"` — SwiftUI drag/drop
-- `grep -r "Transferable" --include="*.swift"` — transfer protocol conformance
-- `grep -r "TransferRepresentation\|CodableRepresentation\|ProxyRepresentation" --include="*.swift"` — transfer representations
-
-**Quality signals:**
-- `grep -r "UIDragInteraction\|UIDropInteraction" --include="*.swift"` — UIKit drag/drop (legacy but valid)
-- Drag between own app windows supported
-- Drag to/from other apps (text, images, URLs) supported
-- Drop previews and insertion animations present
-
-**Status:**
-- ✗ No `.draggable`, no `.dropDestination`, no `Transferable` conformance
-- ⚠ Some drag support but no `Transferable`; or drag within app but not between windows
-- ✓ Full `Transferable` conformance; drag/drop between windows and apps; drop previews
-
----
-
-## Summary Table Template
-
-After running all areas, present results as:
-
+```bash
+# Device checks and screen size used in place of the space the view really has
+git grep -nE --untracked 'userInterfaceIdiom|UIDevice\.current\.model|UIScreen\.(main|screens)' -- '*.swift'
+# Fixed widths that break in a narrow window or waste a wide one
+git grep -nE --untracked '\.frame\((min|max)?[wW]idth: *[0-9]{3,}' -- '*.swift'
+# Whether navigation and layout adapt at all
+git grep -nE --untracked 'NavigationSplitView|sidebarAdaptable|horizontalSizeClass|ViewThatFits' -- '*.swift'
 ```
-| Area                   | Status | Primary Hits | Notes |
-|------------------------|--------|-------------|-------|
-| windowing              | ✓/⚠/✗ | count       | ...   |
-| menu-bar               | ✓/⚠/✗ | count       | ...   |
-| navigation-adaptation  | ✓/⚠/✗ | count       | ...   |
-| pointer-interaction    | ✓/⚠/✗ | count       | ...   |
-| external-display       | ✓/⚠/✗ | count       | ...   |
-| drag-drop              | ✓/⚠/✗ | count       | ...   |
+
+- One column of full-width rows or buttons across a 13-inch screen.
+- Body text that runs the full width. Limit it to a readable measure, about 45 to 75 characters.
+- A sheet or a full-screen push for content that belongs beside the list.
+- An iPhone layout with an `if iPad` branch that only changes padding.
+- Columns that are always three, whatever the window width.
+
+Choose the layout from the size class or the available width, not from the device. An iPad window can be as narrow as a phone.
+
+## Modernization
+
+```bash
+# Deprecated full-screen compatibility mode, in the plist or as a build setting
+git grep -nE --untracked 'UIRequiresFullScreen' -- '*.plist' '*.pbxproj' '*.xcconfig' '*.yml' '*.swift'
+# Supported orientations
+git grep -nE --untracked 'UISupportedInterfaceOrientations' -- '*.plist' '*.pbxproj'
+# Menu commands and shortcuts
+git grep -nE --untracked 'CommandMenu|CommandGroup|\.commands|keyboardShortcut|UIKeyCommand' -- '*.swift'
 ```
+
+- `UIRequiresFullScreen` is deprecated from iPadOS 26. With the iPadOS 27 SDK it no longer stops the system from resizing the app. Make every layout resize, support all orientations, then remove the key.
+- If older systems still need the key, `UIRequiresFullScreenIgnoredStartingWithVersion` tells newer ones to ignore it.
+- `UIScreen.screens` is deprecated from iOS 16 and `UIScreen.main` from iOS 26. Get the screen from the window scene.
+- On iPadOS 26 and later, `.commands` also fills the iPad menu bar, so commands serve more than keyboard users.
+
+## Quality checks
+
+**Windows and resizing**
+
+- [ ] No clipped or overlapping content from a phone-sized width to full screen, in both orientations.
+- [ ] A resize keeps the selection, scroll position and unsaved text.
+- [ ] The sidebar collapses in a narrow window, and the user can always get it back.
+- [ ] If the app supports several windows, each has its own navigation state, and an edit in one appears in the others.
+- [ ] Nothing assumes that the app is full screen or the only app visible.
+
+**Keyboard and pointer**
+
+- [ ] Frequent actions have a keyboard shortcut with a clear title, because titles appear in the menu bar and in the Command-key overlay.
+- [ ] System shortcuts such as Command-C, Command-W and Command-F keep their usual meaning.
+- [ ] Return, Escape, Tab and the arrow keys work in forms and lists.
+- [ ] Custom controls respond to the pointer with `.hoverEffect` or `.onHover`. Standard buttons already do.
+- [ ] Nothing is available only on hover, because touch users cannot reach it.
+- [ ] Targets stay at least 44x44 pt. A pointer does not replace touch.
+
+**Drag and drop**
+
+```bash
+git grep -nE --untracked 'Transferable|\.draggable\(|dropDestination|UIDragInteraction|UIDropInteraction' -- '*.swift'
+```
+
+- [ ] Content that people move between apps, such as text, images, files and links, can be dragged out and dropped in.
+- [ ] A drop gives visible feedback and refuses types the app cannot read.
+- [ ] Each drag action also has a menu or button alternative.
+
+**External displays and Pencil**
+
+- [ ] If the app supports an external display, that display shows something useful and not an accidental stretched copy.
+- [ ] If the app supports Apple Pencil, scrolling and drawing do not compete for the same gesture.
+
+## Usually not a finding
+
+- No external display, Pencil or multi-window support in an app whose content does not need it. Mention it as an idea at most.
+- A centered, width-limited single column for reading or for a short form. That is a correct use of the space.
+- Size-class checks that switch between two real layouts.

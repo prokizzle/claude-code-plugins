@@ -13,6 +13,7 @@ npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Fixed in <SHA>" --resolve
 
 # For deferred issues, use a descriptive message:
 npx agent-reviews --pr $PR_NUM --reply <COMMENT_ID> "Deferred to <bead-id>" --resolve
+# with no bead (see § 3.5 Step A): "Deferred (<allowed reason>), see the PR summary comment"
 ```
 
 Loop over all collected comment IDs. Do not filter by "fixed only" — resolve all of them.
@@ -36,9 +37,9 @@ a **bot**. Follow `references/bot-review-dismissal.md`.
 Two hard rules from that reference, restated because they are easy to get wrong: dismiss only
 after every thread is resolved, and never dismiss a **human** `CHANGES_REQUESTED` review.
 
-### 3.5 Create Beads for Deferred Items and Resolve Their Threads
+### 3.5 Record Deferred Items and Resolve Their Threads
 
-**Deferral is a last resort.** A deferred "tech debt" bead rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
+**Deferral is a last resort.** A deferred "tech debt" item rarely gets paid down — every deferral is a small bet that the right code can land later, and the cumulative loss is bad practice. Default to fixing properly via § 2.4.1 (escalate to refactor), not to filing.
 
 **Allowed deferral reasons (narrow list):**
 
@@ -54,14 +55,17 @@ after every thread is resolved, and never dismiss a **human** `CHANGES_REQUESTED
 
 For every requested change that legitimately falls under the allowed list above, do both steps — in order:
 
-#### Step A: Create a bead
+#### Step A: Record the deferral
 
-Deferrals go to beads (`bd`), never to Linear. Linear is a one-way import into beads.
+Deferrals go to beads (`bd`) when the repo uses it, never to Linear. Linear is a one-way import into beads.
 
-Check that beads is set up: `bd where --json | jq -e 'has("prefix")'`. Not set up: ask the user
-whether to set it up now (`beads-cycle` Step 0,
-`references/beads/setup.md`). On a no, put each deferral's full context
-in the § 3.3 summary comment and mark it `⏭️ Deferred → untracked (<allowed reason>)`.
+Check that beads is in use: `command -v bd && bd where --json | jq -e 'has("prefix")'`.
+
+| Result | Action |
+|---|---|
+| Both succeed | Create a bead per deferral, as below. |
+| `bd` is installed but the repo is not set up | Ask the user whether to set it up now. Yes: run Step 0 of the `beads-cycle` skill, then create the beads. If that skill is not installed, fetch it with `npx skills use prokizzle/claude-code-plugins@beads-cycle`. No: treat as the row below. |
+| `bd` is not installed | Create no bead. Put each deferral's full context (the sections of the bead description below) in the § 3.3 summary comment, mark it `⏭️ Deferred → untracked (<allowed reason>)`, then go to Step B. |
 
 Key each bead on the review thread so a re-run does not file it twice. For a source with no thread
 (CI, deploy), use the check name or comment id in place of `$THREAD_ID`.
@@ -97,19 +101,20 @@ EOF
   --actor "$(git config user.name)" --json | jq -r .id
 ```
 
-The `triage` label puts the bead in `beads-triage` Tier 1, so the next `beads-cycle` run gives it
-acceptance criteria and an epic. `bd create` returns one object; `bd list` returns an array.
+The `triage` label marks the bead for the `beads-triage` and `beads-cycle` skills, if you use them: the next
+`beads-cycle` run gives it acceptance criteria and an epic. `bd create` returns one object; `bd list` returns an array.
 
 After the last create, sync once: `bd sync --json --no-adopt`. Exit 3 is transient: retry once.
 Exit 4: report it and keep going; the beads are saved locally.
 
-**Every deferred requested change MUST get a bead.** No silent skips.
+**Every deferred requested change MUST get a bead**, or an untracked entry in the summary comment when beads is
+not in use. No silent skips.
 
 Record the bead id in the § 3.3 summary comment's **Status** column as `⏭️ Deferred → <bead-id> (<allowed reason>)`.
 
 #### Step B: Resolve the thread
 
-After creating the bead, resolve the GitHub review thread so it does not block auto-merge:
+After recording the deferral, resolve the GitHub review thread so it does not block auto-merge:
 
 ```bash
 NO_COLOR=1 CLICOLOR_FORCE=0 gh api graphql -f query='
@@ -120,7 +125,7 @@ mutation($threadId: ID!) {
 }' -f threadId="$THREAD_ID"
 ```
 
-The thread resolution in step 3.4 covers all bot threads in bulk — this step ensures deferred human reviewer threads are also resolved after their bead is created.
+The thread resolution in step 3.4 covers all bot threads in bulk — this step ensures deferred human reviewer threads are also resolved once they are recorded.
 
 ### 3.6 Final Merge-Gate Verification
 

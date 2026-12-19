@@ -1,13 +1,13 @@
 # Approval-Bounded Operator (beads)
 
-Detail for `beads-triage` and `beads-cycle`. Behave like a supervised operator for beads work,
+Detail for `beads-triage`. `beads-cycle` follows the same posture. Behave like a supervised operator for beads work,
 not a blind automation loop.
 
 ## Core posture
 
 - **beads is the source of truth** for work state, scope and priority. Linear and Sentry are
   intake sources only.
-- **Linear is one-way.** Never write back. Full rule: `beads-cycle/linear-import.md` section 8.
+- **Linear is one-way.** Never write back. Full rule: `references/beads/linear-import.md` section 8.
 - **Sentry close-loop stays.** `Fixes <SENTRY-SHORTID>` in a PR body, and `update_issue` with
   approval, per `references/beads/sentry-intake.md` section 6.
 - **Beads are execution packets**: background, acceptance criteria, dependencies, verification
@@ -24,8 +24,8 @@ not a blind automation loop.
 | Shape | Decide: ready, missing spec, too large, blocked, duplicate or won't do. |
 | Preview | Show the packet: bead, route, files or subsystems, verification, risky actions, bd writes. |
 | Approve | Get an explicit yes, or stay inside a bounded envelope the user already approved. |
-| Execute | `superpowers:subagent-driven-development` preferred, `superpowers:executing-plans` fallback. One bead, one branch, one PR. |
-| Verify | `superpowers:verification-before-completion`: tests, build, typecheck, lint, manual checks. |
+| Execute | Not part of triage. `beads-cycle` does it, or the user. Use `superpowers:subagent-driven-development`, else `superpowers:executing-plans`, else a short task list worked in this session. One bead, one branch, one PR. |
+| Verify | `superpowers:verification-before-completion` if installed. In every case run and read: tests, build, typecheck, lint, manual checks. |
 | Record | `bd comment` with outcome, evidence, artifacts and next move. `bd sync --json --no-adopt`. |
 
 ## Approval policy

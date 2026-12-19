@@ -17,11 +17,14 @@ Turn a plan into a beads epic and child beads. One plan task = one bead = one br
 |---|---|
 | `references/beads/conventions.md` | Titles, description template, type, labels, priority, estimates, comment format, PR wording. Shared with `beads-cycle`. |
 | `references/graph-plan.md` | `bd create --graph` schema, prefetch, diff, build, dry-run, create, verify |
-| `references/callers.md` | Input contracts: direct plan, `beads-cycle` decompose, `ios-to-android-port:port-planner` |
+| `references/callers.md` | Input contracts: direct plan, `beads-cycle` decompose, `port-planner` |
 | `references/beads/setup.md` | Bootstrap when beads is not initialized |
 | `references/beads/epics.md` | How bd treats epics, project epics, orphans |
 | `references/beads/cycle-planning.md` | Spec gate (section 7), size gate and decompose rules (section 8) |
 | `references/beads/pr-and-close.md` | Sync exit codes (section 6) |
+| `references/beads/linear-import.md` | Linear refs and the one-way rule (sections 6 and 8) |
+| `references/beads/sentry-intake.md` | Sentry refs (section 4) |
+| `references/codebase-search.md` | Ground context, files and estimates in the code |
 
 ## Conventions
 
@@ -32,7 +35,9 @@ Turn a plan into a beads epic and child beads. One plan task = one bead = one br
 - `bd create --graph` does **not** dedup. A rerun without the prefetch duplicates every bead (verified). The prefetch in Step 3 is mandatory.
 - Priority: bd `0` is highest, `2` is default. Estimates are integer minutes.
 - Any flag not shown in the references: run `bd <cmd> --help` first. Do not guess.
-- Execution skills come from upstream `superpowers`: `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`.
+- `<scratchpad>` is any temporary folder outside the repo.
+- Skills named here are recommended, not required. Without `superpowers:brainstorming` or `superpowers:writing-plans`, agree the goal and scope with the user, then write the plan yourself as a Markdown task list: per task a title, context, files, steps, acceptance criteria, verification and dependencies. Without `beads-cycle`, the user works the beads from `bd ready`.
+- No `bd`: ask the user to install beads. If they do not want it, keep the plan as a Markdown file with the Step 5 preview table and full task bodies, and stop there. Keep the `plan_ref` keys in it so a later run can import it.
 - Never print a token.
 
 ## Approval Gates
@@ -50,7 +55,9 @@ Turn a plan into a beads epic and child beads. One plan task = one bead = one br
 
 **Hard stop** (tell the user, write nothing): the plan has a task with no verification step; two plan tasks share a key; the graph has a blocking cycle; `bd sync` exits 2 or 4; the user rejects the preview twice without saying what to change.
 
-## Thinking-Graph
+## Thinking-Graph (optional)
+
+Without these tools, skip `recall` and put the decision in a `bd comment` on the epic.
 
 | Tool | When |
 |---|---|
@@ -62,7 +69,7 @@ Turn a plan into a beads epic and child beads. One plan task = one bead = one br
 
 ### Step 0: Bootstrap
 
-`bd where --json | jq -e 'has("prefix")'`. Fails: run `beads-cycle` Step 0 rows 1-6 from `setup.md` (approval). Then `bd sync --json --no-adopt` to pull before reading anything. Exit 2 or 4: hard stop.
+`bd where --json | jq -e 'has("prefix")'`. Fails: follow the bootstrap order at the top of `setup.md` (approval). Then `bd sync --json --no-adopt` to pull before reading anything. Exit 2 or 4: hard stop.
 
 ### Step 1: Load the input
 
@@ -76,7 +83,7 @@ Identify the caller and its contract (`callers.md`):
 
 Read the whole plan. Extract per task: key, title, type, context, steps, files, acceptance criteria, verification, dependencies, estimate hint, priority hint, approval-sensitive actions.
 
-Repair before mapping: a task with no verification or no testable AC means the plan is not execution-ready. Invoke `superpowers:writing-plans` to fix it, or ask the user. Never invent AC to paper over a gap. No plan yet: `superpowers:brainstorming`, then `superpowers:writing-plans`.
+Repair before mapping: a task with no verification or no testable AC means the plan is not execution-ready. Fix it with `superpowers:writing-plans`, or with the user. Never invent AC to paper over a gap. No plan yet: `superpowers:brainstorming`, then `superpowers:writing-plans`.
 
 ### Step 2: Map tasks to beads
 
@@ -169,7 +176,7 @@ bd dep cycles --json                 # must be []
 bd ready --exclude-type epic,milestone --json
 ```
 
-Check: every new bead has AC, 1+ label, a parent, `plan_ref`. The beads you expect to start first appear in `bd ready`. Report any mismatch before syncing.
+Check: every new bead has AC, 1+ label, a parent, `plan_ref`. The beads you expect to start first appear in `bd ready`. Report any mismatch before syncing. Then record the decision, so the sync includes it.
 
 ### Step 8: Sync
 
@@ -177,7 +184,7 @@ Check: every new bead has AC, 1+ label, a parent, `plan_ref`. The beads you expe
 
 ### Step 9: Summary
 
-Return the `ids` map, the epic id, counts (created, updated, skipped, orphans), total estimate, and the first ready beads. Record `think({ type: "decision" })`. Hand-off: `beads-cycle` runs the work. A caller skill continues from its own next step.
+Return the `ids` map, the epic id, counts (created, updated, skipped, orphans), total estimate, and the first ready beads. Hand-off: `beads-cycle` runs the work, or the user starts from `bd ready`. A caller skill continues from its own next step.
 
 ---
 

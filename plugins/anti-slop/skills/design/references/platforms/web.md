@@ -1,12 +1,15 @@
-# Web Adapter — Tailwind v4, DaisyUI 5, Motion
+# Web — Tailwind v4, DaisyUI 5, Motion
 
-How the core design layer (`../principles.md`, `../tokens.md`, `../strategies.md`,
-`../depth-and-motion.md`) is expressed on the web with Tailwind CSS v4, DaisyUI 5, and Motion
+**Check the stack first.** The syntax here assumes Tailwind v4 with DaisyUI 5. On any other stack, do
+not install these: keep the project's own libraries, carry the thresholds over to its tokens, and use
+sections 5 and 7, which apply to any web page. Skip DaisyUI items when the project does not use it.
+
+How the core files (`references/design-principles.md`, `references/tokens.md`,
+`references/strategies.md`, `references/depth-and-motion.md`) are expressed with Tailwind CSS v4, DaisyUI 5, and Motion
 (`motion/react`, formerly Framer Motion). The core files hold the judgement; this file holds the
 translation and the places where the web either cannot express a core rule or actively fights it.
 The dominant risk on this stack is not that the tokens are wrong — it is that DaisyUI's defaults are
-good enough to ship, and a screen that ships DaisyUI defaults looks exactly like the twenty thousand
-other screens that shipped DaisyUI defaults. Most of this file is about not doing that.
+good enough to ship, and a screen that ships them looks like every other screen that did. Most of this file is about not doing that.
 
 Bare numbers in the core are px at 1x. Root font size is assumed 16px, so `16 → 1rem`.
 
@@ -18,7 +21,7 @@ Bare numbers in the core are px at 1x. Root font size is assumed 16px, so `16 �
 | DaisyUI 5 theme block | Component-level wiring of those tokens (`btn`, `card`, `input`) | Taste, palette, radius policy |
 | Tailwind UI / Headless UI refs | Structural blueprints for complex widgets | Visual identity |
 | Motion | Transitions, shared-element continuity, reduced-motion routing | Layout, hover/focus styling |
-| Product CSS | Composition, rhythm, one signature device | Raw values (see `principles.md` §13) |
+| Product CSS | Composition, rhythm, one signature device | Raw values (see `design-principles.md` §13) |
 
 Everything below `@theme` reads tokens. A hex literal, a `p-[13px]`, or a `duration-[420ms]` in a
 component is the token layer being bypassed.
@@ -118,9 +121,10 @@ Constrain measure with `max-w-[65ch]`; full-width paragraphs on a 1440px viewpor
 breakpoint you forgot.
 
 **Radius.** DaisyUI's three slots map exactly onto the core's "at most three, each bound to a role."
-Add `--radius-sm: 0.25rem` and `--radius-xxl: 1.5rem` in `@theme` for chips and hero surfaces.
+Add `--radius-sm` or `--radius-xxl` in `@theme` only when one replaces a slot you do not use, so the
+product still shows three at most.
 Concentric nesting: an inner surface inside `--radius-box` with `p-2` padding takes
-`rounded-[calc(var(--radius-box)-theme(--spacing)*2)]`.
+`rounded-[calc(var(--radius-box)_-_var(--spacing)*2)]`.
 
 **Elevation.** Name the five levels so they are greppable and cannot collide with Tailwind's
 defaults:
@@ -149,20 +153,20 @@ are the four-value allowlist `duration-100 | 200 | 300 | 500`; the asymmetric ex
 
 This is the section that earns the file. Each item is a specific, greppable tell.
 
-1. **`--depth` and `--noise`.** DaisyUI 5's built-in "premium" finish: an inset highlight and a
-   noise texture on every component. It is the same finish on every DaisyUI site in existence. Both
-   to `0`, always. Depth comes from `shadow-e*` and the layer model.
+1. **`--depth` and `--noise`.** DaisyUI 5's built-in finish: a depth effect and a noise texture on
+   components. The stock light theme ships `--depth: 1`, so it is a recognizable look. Set both to
+   `0`. Depth comes from `shadow-e*` and the layer model.
 2. **Built-in theme names.** `themes: light --default, dark --prefersdark` — or worse, `cupcake`,
    `synthwave`, `dracula`, `corporate` — means the palette was never chosen. `themes: false`.
-3. **The default radius trio.** DaisyUI ships `--radius-selector`, `--radius-field`, and
-   `--radius-box` all at `0.5rem`. That is the one-radius-everywhere tell from `principles.md` §2
-   pre-installed. Give the three slots three different values bound to their roles.
+3. **The default radius trio.** The stock light theme ships `--radius-selector` and
+   `--radius-box` both at `0.5rem`, with `--radius-field` at `0.25rem`. Keeping them is keeping the
+   library's look. Give the three slots three different values bound to their roles.
 4. **`card bg-base-100 shadow-xl`.** The canonical DaisyUI card, and `shadow-xl` is not on the
    elevation ladder. A resting card is `shadow-e1`, or tonal with no shadow at all.
 5. **The `hero` / `hero-content` classes.** They are literally the stock centered hero from
-   `principles.md` §3. Do not use them. Compose the one dominant layout idea by hand.
+   `design-principles.md` §3. Do not use them. Compose the one dominant layout idea by hand.
 6. **`text-base-content/60`.** Contrast failure dressed as a design token. See §2.
-7. **`stats` / `stat` / `stat-value`.** Fake sophistication (`principles.md` §10). Allowed only when
+7. **`stats` / `stat` / `stat-value`.** Fake sophistication (`design-principles.md` §10). Allowed only when
    the product's core object genuinely is a metric.
 8. **Using all three accents because all three exist.** `btn-primary`, `btn-secondary`, and
    `btn-accent` on one screen means color carries no information. One primary action per screen.
@@ -176,7 +180,7 @@ deleting the sections the product has no job for, and re-theming what remains.
 
 ## 5. Six states, in CSS
 
-`principles.md` §6 requires rest, hover, focus, active, disabled, loading on every interactive
+`design-principles.md` §6 requires rest, hover, focus, active, disabled, loading on every interactive
 element. Web specifics:
 
 - **Hover.** Tailwind v4 already emits `hover:` inside `@media (hover: hover)`, so a hover style does
@@ -235,19 +239,20 @@ still need `@media (prefers-reduced-motion: reduce)`.
 
 ## 8. Audit — grep-level checks
 
-Run alongside the core checklists in `principles.md` and `tokens.md`.
+Run alongside the core checklists in `design-principles.md` and `tokens.md`.
 
-```
-#(0-9a-fA-F){3,8}|rgba?\(          in components/          → 0 hits
-p-\[|m-\[|gap-\[|text-\[|duration-\[                       → 0 hits
-\b(p|m|gap|space)-(5|7|9|10|11|13|14)\b                    → 0 hits (off-grid)
-shadow-(sm|md|lg|xl|2xl)\b                                 → 0 hits (use shadow-e1..e5)
-base-content/\d+                                           → 0 hits (use content-secondary)
-\bhero\b|\bstat(s|-value)?\b|\bbadge-                      → each justified in one sentence
---depth:\s*[^0]|--noise:\s*[^0]                            → 0 hits
-themes:\s*(light|dark|cupcake|synthwave|corporate|dracula) → 0 hits
-outline-none(?!.*focus-visible)                            → 0 hits
-duration-(?!100|200|300|500|75|150|350)\d+                 → 0 hits
+```bash
+# Set SRC to the folder that holds the components. Each count should be zero unless noted.
+rg -n  -e '#[0-9a-fA-F]{3,8}\b|rgba?\(' "$SRC"                                   # raw colors
+rg -n  -e '\b(p|m|gap|text|duration)[trblxy]?-\[' "$SRC"                         # arbitrary values
+rg -n  -e '\b([pm][trblxy]?|gap(-[xy])?|space-[xy])-(5|7|9|10|11|13|14)\b' "$SRC" # off-grid
+rg -n  -e '\bshadow-(sm|md|lg|xl|2xl)\b' "$SRC"                                  # use shadow-e1..e5
+rg -n  -e 'base-content/\d+' "$SRC"                                              # use content-secondary
+rg -n  -e '\bhero\b|\bstat(s|-value)?\b|\bbadge-' "$SRC"                         # justify each one
+rg -nP -e '--(depth|noise):\s*(?!0\s*;)\S' "$SRC"                                # DaisyUI finish
+rg -n  -e 'themes:\s*(light|dark|cupcake|synthwave|corporate|dracula)' "$SRC"    # built-in themes
+rg -n  -e 'outline-none' "$SRC"                                                  # each needs a visible focus-visible style
+rg -nP -e '\bduration-(?!(?:75|100|150|200|300|350|500)\b)\d+' "$SRC"            # off-ladder
 ```
 
 - [ ] `--radius-selector`, `--radius-field`, `--radius-box` hold three different values
@@ -258,20 +263,3 @@ duration-(?!100|200|300|500|75|150|350)\d+                 → 0 hits
 - [ ] Tab pass never loses the focus ring; every control shows press feedback on touch
 - [ ] CLS < 0.1 on the three most important routes, measured, not assumed
 - [ ] Body copy constrained to 45–75ch at every breakpoint from 320px to 1440px
-
----
-
-## Where the full framework implementations live
-
-This adapter carries the mapping and the thresholds. The copy-pasteable framework setup lives in
-premium-web, which this file does not duplicate:
-
-| Need | File |
-|---|---|
-| Tailwind v4 `@theme` block, colour/type/spacing/radius/shadow scales, theme presets by app category, iconography rules, Motion v12 page + list + gesture patterns | `plugins/premium-web/references/nextjs/premium-design-system.md` (Next.js) · `plugins/premium-web/references/react-router/premium-design-system.md` (React Router 7) |
-| Cross-framework design-system baseline shared by all three web stacks | `plugins/premium-web/references/shared/design-system.md` |
-| Direction-setting and reference gathering before any of the above | `plugins/premium-web/references/web/design.md` |
-
-Read this adapter for *what must be true*; read those for *the code that makes it true*. Where they
-disagree, this adapter and the core files win — they encode the anti-slop thresholds, and the
-framework files predate them.

@@ -3,6 +3,18 @@
 Detail for `beads-cycle` Step 0. Verified against bd v1.3.0 in scratch repos. Items marked
 UNVERIFIED were not tested: check `--help` before relying on them.
 
+No `bd` command: stop and ask the user to install beads v1.3.0 or later. Do not track the work in
+another tool without asking.
+
+**Bootstrap order**, from any skill. Every write needs the approval its section names.
+
+1. Telemetry question, once per machine (section 3, Telemetry).
+2. Detect (section 1). Not initialized: section 6 if the remote has beads history, else sections 2 and 3.
+3. Repair local wiring (section 4).
+4. Dolt remote and first push (section 5).
+5. `bd sync --json --no-adopt`, to pull before any planning or write. Exit 2 or 4: stop and tell the
+   user (`pr-and-close.md` section 6).
+
 ## 1. Detect
 
 ```bash
@@ -57,9 +69,10 @@ Never follow that hint without the user.
 
 - `<prefix>`: short, lowercase, repo-specific (default is the directory name). IDs look like
   `<prefix>-<hash>`.
-- `--skip-agents` keeps bd from writing `AGENTS.md`, `CLAUDE.md` blocks, `.claude/settings.json`
-  SessionStart hook, `.agents/`, `.codex/` and `.cursor/`. Offer `bd setup claude` separately if the
-  user wants the `bd prime` SessionStart hook. Check it with `bd setup claude --check`.
+- `--skip-agents` keeps bd from writing agent files: `AGENTS.md`, `CLAUDE.md` blocks, `.claude/settings.json`
+  SessionStart hook, `.agents/`, `.codex/` and `.cursor/`. In Claude Code, offer `bd setup claude`
+  separately if the user wants the `bd prime` SessionStart hook. Check it with
+  `bd setup claude --check`. In any other agent, run `bd prime` by hand when its output is wanted.
 - Add `--skip-hooks` if the user does not want git hooks. Hooks do not move Dolt data; they are
   optional, and jj repos work without them.
 - Never pass `--force`, `--reinit-local`, `--discard-remote` or `--destroy-token` without the user.

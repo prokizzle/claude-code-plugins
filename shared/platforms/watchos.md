@@ -1,243 +1,94 @@
-# watchOS Detection Rules
+# watchOS rules
 
-Detection signals for each area. Used by all verb skills to classify project state.
+Apply after the general rules, to the watch target only. Read `WATCHOS_DEPLOYMENT_TARGET` first. In the searches, replace `'*.swift'` with the watch target's folder, for example `'Watch App/*.swift'`, so that phone code does not match.
 
-## How to Use
+The main tell is the phone app made smaller. A watch screen is read in a few seconds with the arm raised.
 
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
+## Slop tells
 
-## Area: infra
+```bash
+# Spinners where the last known value would do
+git grep -nE --untracked 'ProgressView\(\)' -- '*.swift'
+# Cards, shadows and gradients that cost space and contrast
+git grep -nE --untracked '\.shadow\(|RoundedRectangle\(cornerRadius|LinearGradient' -- '*.swift'
+# Text entry on the wrist
+git grep -nE --untracked 'TextField\(|TextEditor\(|SecureField\(' -- '*.swift'
+# Haptics on everything
+git grep -nE --untracked 'WKInterfaceDevice.*play\(|\.sensoryFeedback' -- '*.swift'
+```
 
-**Primary signals:**
-- `glob **/*.xcodeproj` or `**/*.xcworkspace` — Xcode project exists
-- `glob **/Project.swift` — Tuist project definition (if using Tuist)
-- Watch target present in project (target with `watchOS` destination or `WKApplication` subclass)
+- More than about four pieces of data on one screen, or a main value that needs scrolling.
+- The phone's full navigation tree, its settings screen, or its sign-up flow.
+- A dashboard of small tiles. Show one large value and at most a few supporting ones.
+- Labels written for the phone. Use one or two words for an action: "Start", "Log", "Done".
+- A light background or gray-on-gray text. The display is black, and outdoor contrast is poor.
+- A haptic for each tap, scroll or refresh. Haptics should mark a result the user cares about.
 
-**Quality signals:**
-- Watch target builds: `xcodebuild -scheme <WatchScheme> -destination 'platform=watchOS Simulator'` → exit 0
-- `grep "import WatchKit" **/*.swift` — WatchKit imported
-- `grep "import SwiftUI" **/*.swift` in watch target sources — SwiftUI used
+## Modernization
 
-**Status:**
-- ✗ No watchOS target in project
-- ⚠ Watch target exists but build fails; OR watch extension without WKApplication lifecycle
-- ✓ Watch target builds, uses WKApplication lifecycle
+```bash
+# ClockKit complications
+git grep -nE --untracked 'import ClockKit|CLKComplication' -- '*.swift'
+# Observation: @Observable needs watchOS 10
+git grep -nE --untracked '@StateObject|@ObservedObject|@EnvironmentObject|ObservableObject|@Published' -- '*.swift'
+# Replaced SwiftUI API
+git grep -nE --untracked 'NavigationView|\.foregroundColor\(|\.cornerRadius\(' -- '*.swift'
+```
 
-## Area: project-config
+- From watchOS 9, build complications with WidgetKit. The ClockKit data source is deprecated.
+- From watchOS 10, `.tabViewStyle(.verticalPage)` moves between peer screens with the Digital Crown.
 
-**Primary signals:**
-- `glob **/CLAUDE.md` — Claude Code configuration
-- Watch-specific build commands documented
+## Quality checks
 
-**Quality signals:**
-- CLAUDE.md mentions watchOS target and build scheme
-- CLAUDE.md mentions WatchConnectivity or companion app relationship
-- Deployment target documented (watchOS 11+)
+```bash
+# Dimmed always-on state and redaction
+git grep -nE --untracked 'isLuminanceReduced|privacySensitive|redactionReasons' -- '*.swift'
+# Phone connection
+git grep -nE --untracked 'WCSession|sendMessage|transferUserInfo|updateApplicationContext|isReachable' -- '*.swift'
+# Background work
+git grep -nE --untracked 'scheduleBackgroundRefresh|setTaskCompleted|WKExtendedRuntimeSession|HKWorkoutSession|Timer\.' -- '*.swift'
+```
 
-**Status:**
-- ✗ No CLAUDE.md or no watch references
-- ⚠ CLAUDE.md exists but missing watch build commands or architecture
-- ✓ CLAUDE.md + watch build commands + architecture + connectivity notes
+**Reading and reaching**
 
-## Area: architecture
+- [ ] The main value is visible without scrolling, and the main action is one tap from the first screen.
+- [ ] Text is at least 12 pt; the default body size is 16 pt. Larger text sizes do not clip.
+- [ ] Navigation is at most about three levels deep, and no flow needs many taps.
+- [ ] Anything the Digital Crown does can also be done by touch.
+- [ ] Check the smallest and the largest supported case sizes.
 
-**Primary signals:**
-- `grep -r "@Observable\|@Injected" --include="*.swift"` in watch target — state management + DI
-- Feature folder structure in watch target sources
-- Separation of views from business logic
+**Always-on display**
 
-**Quality signals:**
-- Count features with view-model separation vs logic-in-views
-- Check for `@StateObject` / `@ObservableObject` (old patterns)
-- Check watch models are lightweight (no heavy computed properties)
+- [ ] The dimmed state shows useful content, with no animation and no seconds that stop updating.
+- [ ] Balances, messages and health values are hidden when the wrist is down.
 
-**Status:**
-- ✗ No clear architecture, logic in views, no DI
-- ⚠ Some separation but inconsistent; old observation patterns
-- ✓ Consistent MVI/MVVM + DI; all features follow pattern
+**Phone connection**
 
-## Area: design-tokens
+- [ ] The app shows the last known data when the phone is away, and says how old it is.
+- [ ] `sendMessage` checks that the other side is reachable and handles the error.
+- [ ] State that only matters in its latest form uses `updateApplicationContext`. Records that must all arrive use `transferUserInfo`.
+- [ ] Frequent small messages are batched.
 
-**Primary signals:**
-- `grep -r "Color\.\|\.foregroundColor\|\.background" --include="*.swift"` in watch target
-- Token files or theme constants specific to watch
+**Battery and background**
 
-**Quality signals:**
-- `grep -r "Color\.\(blue\|red\|green\|primary\)" --include="*.swift"` in watch target — system colors (acceptable on watch but check for consistency)
-- High-contrast colors used (watchOS needs brighter colors than iOS)
-- Dark-background-first palette (watch is always dark mode)
+- [ ] Background refresh requests are modest. The system limits them, so nothing depends on an exact time.
+- [ ] Every background task is marked complete, on the failure path too.
+- [ ] Workouts use a workout session. Extended runtime sessions are used only for the purposes Apple allows.
+- [ ] No timers or sensor updates continue after the screen that needs them closes.
 
-**Status:**
-- ✗ No color system, random hardcoded colors
-- ⚠ Some custom colors but no consistent token system; low-contrast colors
-- ✓ Token system with high-contrast dark-mode-first palette
+**Complications and notifications**
 
-## Area: typography
+- [ ] Complications show real data, not a static icon, and handle having no data.
+- [ ] Each supported family was checked. Text does not truncate to nothing.
+- [ ] Notifications have useful actions, so the user does not need to open the app.
 
-**Primary signals:**
-- `grep -r "Font\.\|\.font(" --include="*.swift"` in watch target
-- Custom font files registered for watch target
+**Accessibility and security**
 
-**Quality signals:**
-- SF Compact or SF Rounded usage (preferred for watchOS)
-- Minimum body size ≥12pt
-- Hero/metric numbers ≥36pt
-- No more than 3 font weights used across the watch app
+- [ ] Controls have VoiceOver labels, and status does not depend on color alone.
+- [ ] Tokens are in the Keychain, not in shared defaults or in messages that are logged.
 
-**Status:**
-- ✗ Default system font with no intentional type scale
-- ⚠ Some custom sizing but inconsistent; text too small for glanceability
-- ✓ Intentional type scale, SF Compact/Rounded, minimum sizes respected
+## Usually not a finding
 
-## Area: complications
-
-**Primary signals:**
-- `grep -r "WidgetKit\|TimelineProvider\|CLKComplicationDescriptor" --include="*.swift"` — complication/widget defined
-- `glob **/*Widget.swift **/*Complication.swift` — complication files
-- Widget extension target in project
-
-**Quality signals:**
-- Timeline refresh strategy appropriate (not too aggressive for battery)
-- Multiple complication families supported (circular, rectangular, corner)
-- Complication shows live/relevant data (not static placeholder)
-
-**Status:**
-- ✗ No complications defined
-- ⚠ Complication exists but only one family; or static data only
-- ✓ Multiple families + dynamic timeline + appropriate refresh
-
-## Area: glanceability
-
-**Primary signals:**
-- Inspect watch views for information density
-- `grep -r "List\|ForEach\|ScrollView" --include="*.swift"` in watch target — scroll usage
-
-**Quality signals:**
-- No screen shows >4 data points simultaneously
-- Hero metric visible without scrolling on main screen
-- Text truncation handled (no clipped labels)
-- Loading states use last-known data, not spinners
-
-**Status:**
-- ✗ Screens are dense, require reading; spinners for loading
-- ⚠ Some screens glanceable, others overloaded; some spinner usage
-- ✓ All screens follow 1–4 metric rule; last-known data for loading
-
-## Area: haptics
-
-**Primary signals:**
-- `grep -r "WKInterfaceDevice.*play\|\.sensoryFeedback\|WKHapticType" --include="*.swift"` — haptic usage
-- Haptic calls tied to user actions
-
-**Quality signals:**
-- Appropriate haptic types (success for confirmations, failure for errors)
-- Not over-haptic (≤3 per 10s window)
-- No haptics on passive events (data refresh, background update)
-
-**Status:**
-- ✗ No haptic feedback implemented
-- ⚠ Some haptics but wrong types or over-used
-- ✓ Intentional haptic map with appropriate types and frequency
-
-## Area: connectivity
-
-**Primary signals:**
-- `grep -r "WCSession\|WatchConnectivity" --include="*.swift"` — Watch Connectivity framework
-- `grep -r "transferUserInfo\|sendMessage\|updateApplicationContext" --include="*.swift"` — data transfer methods
-
-**Quality signals:**
-- Bidirectional communication (watch ↔ phone)
-- Error handling for disconnected states
-- Batched transfers (not chatty individual messages)
-- Graceful degradation when phone is unreachable
-
-**Status:**
-- ✗ No WatchConnectivity, watch app is isolated
-- ⚠ WCSession exists but no error handling; or only one-direction
-- ✓ Bidirectional + error handling + batched transfers + offline fallback
-
-## Area: icons
-
-**Primary signals:**
-- Watch app icon in asset catalog (multiple sizes for watch)
-- `grep -r "Image(systemName:" --include="*.swift"` in watch target — SF Symbols
-
-**Quality signals:**
-- SF Symbols used at appropriate weight (medium/semibold for watch)
-- Custom icons sized for watch (≥24pt tap targets)
-- Complication icons provided for all supported families
-
-**Status:**
-- ✗ No watch app icon; placeholder or missing complication icons
-- ⚠ App icon exists but complication icons missing; SF Symbols at wrong weight
-- ✓ Full icon set + complication icons + appropriate SF Symbol weights
-
-## Area: copy
-
-**Primary signals:**
-- `grep -r 'Text("' --include="*.swift"` in watch target — inline strings
-- String length check (watch copy should be ultra-concise)
-
-**Quality signals:**
-- No label exceeds ~20 characters (watch screen width limit)
-- Action labels are 1–2 words ("Start", "Log", "Done")
-- No AI-isms in watch copy
-- Localization files exist for watch strings
-
-**Status:**
-- ✗ No app copy written yet
-- ⚠ Copy exists but verbose for watch; AI-isms detected
-- ✓ Ultra-concise copy, 1–2 word actions, zero AI-isms
-
-## Area: monetization
-
-**Primary signals:**
-- `grep -r "StoreKit\|Product\.products\|StoreManager" --include="*.swift"` in watch target
-- Paywall or upgrade prompt in watch app
-
-**Quality signals:**
-- Watch respects iOS entitlements (shared container or API check)
-- No full paywall flow on watch (defers to iOS for purchase)
-- Feature gating works correctly on watch
-
-**Status:**
-- ✗ No monetization awareness on watch
-- ⚠ StoreKit referenced but entitlement sync broken or full paywall on watch
-- ✓ Entitlements synced from iOS; watch gates features correctly; purchase defers to phone
-
-## Area: security
-
-**Primary signals:**
-- `grep -r "sk_live\|api_key\|secret\|password\|Bearer" --include="*.swift"` in watch target — hardcoded secrets
-- `grep -r "Keychain" --include="*.swift"` in watch target — secure storage
-
-**Quality signals:**
-- No secrets hardcoded in watch target source
-- Sensitive data redacted in always-on display
-- Authentication state synced from iOS (not duplicated)
-
-**Status:**
-- ✗ API keys hardcoded; sensitive data visible in always-on
-- ⚠ No hardcoded secrets but always-on display leaks data
-- ✓ No secrets in source; AOD redaction; auth synced from iOS
-
-## Area: notifications
-
-**Primary signals:**
-- `grep -r "UNUserNotificationCenter\|UNNotificationCategory" --include="*.swift"` in watch target
-- Notification category actions defined for watch
-- Custom notification view (WKUserNotificationHostingController or SwiftUI)
-
-**Quality signals:**
-- Short-look and long-look notification layouts defined
-- Actionable notifications with quick-reply or confirm/dismiss
-- Notification grouping configured
-- Not over-notifying (respects user's wrist-tap tolerance)
-
-**Status:**
-- ✗ No notification handling on watch
-- ⚠ Notifications arrive but no custom layout or actions
-- ✓ Custom layouts + actionable categories + appropriate frequency
+- System fonts and SF Symbols. On a watch they are usually the most readable choice.
+- No complication in an app with nothing to show at a glance.
+- Paid features that send the user to the phone to buy.

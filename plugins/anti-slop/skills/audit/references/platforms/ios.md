@@ -1,345 +1,95 @@
-# iOS Detection Rules
-
-Detection signals for each area. Used by all verb skills to classify project state.
-
-## How to Use
-
-For each area, run the glob/grep patterns. Classify as:
-- **✗ Missing** — primary signals not found
-- **⚠ Needs Work** — primary signals found but quality signals fail
-- **✓ Good** — primary + quality signals pass
-
-## Shared Base
-
-This file extends the universal anti-AI detection rules at `premium-core/references/shared/anti-ai-detection-rules.md` (categories 1-11). The areas below are iOS-specific overlays (categories 12-15) plus the existing platform-specific areas.
-
-When running an audit, load the shared base FIRST, then apply these overlays.
-
-## Area: infra
-
-**Primary signals:**
-- `glob **/Project.swift` — Tuist project definition
-- `glob **/Tuist/Package.swift` — Tuist package dependencies
-- `glob **/*.xcodeproj` or `**/*.xcworkspace` — Xcode project exists
-
-**Quality signals:**
-- Run `tuist generate` → exit code 0
-- Run `tuist build` → exit code 0
-- `grep "import Factory" **/*.swift` — DI dependency present
-- `grep "import NukeUI" **/*.swift` — image loading present
-
-**Status:**
-- ✗ No `Project.swift` AND no `.xcodeproj`
-- ⚠ `.xcodeproj` exists but no Tuist `Project.swift` (needs migration); OR Tuist exists but build fails
-- ✓ `tuist generate && tuist build` succeeds
-
-**Migration trigger:** If `.xcodeproj` exists without `Project.swift`, flag for Tuist migration in refactor Step 1.5.
-
-## Area: project-config
-
-**Primary signals:**
-- `glob **/CLAUDE.md` — Claude Code configuration
-- `glob **/.cursorrules` — Cursor rules
-- `glob **/.github/copilot-instructions.md` — Copilot instructions
-- `glob **/.gemini/context.md` — Gemini context
-- `glob **/AGENTS.md` — Agent configuration
-
-**Quality signals:**
-- CLAUDE.md contains build commands section
-- CLAUDE.md mentions architecture pattern (MVI)
-- CLAUDE.md mentions iOS 26 / deployment target
-- CLAUDE.md mentions Tuist (not raw xcodebuild)
-- Multi-editor configs exist and are consistent with CLAUDE.md
-
-**Status:**
-- ✗ No CLAUDE.md or empty/stale
-- ⚠ CLAUDE.md exists but missing build commands, architecture, or conventions
-- ✓ CLAUDE.md + build commands + architecture + conventions; multi-editor configs synced
-
-## Area: architecture
-
-**Primary signals:**
-- `grep -r "@Injected" --include="*.swift"` — Factory DI usage
-- `glob **/*Model.swift` + `**/*Intent.swift` + `**/*View.swift` + `**/*Container.swift` — MVI 4-file pattern
-- `grep -r "import Factory" --include="*.swift"` — Factory framework
-
-**Quality signals:**
-- Count features with full MVI pattern vs partial
-- Check for logic in view bodies (`grep -r "func.*{" **/*View.swift` beyond body)
-- Check for `@StateObject` / `@ObservableObject` (MVVM indicators)
-
-**Status:**
-- ✗ No DI, no clear architecture pattern, logic in views
-- ⚠ MVVM/MVC detected (`@StateObject`, `@ObservableObject`); some separation but no Factory; mixed patterns
-- ✓ MVI 4-file structure consistent; `@Injected` used; all features follow pattern
-
-## Area: design-tokens
-
-**Primary signals:**
-- `grep -r "ThemeProvider\|ThemeManager\|@Environment.*colors" --include="*.swift"` — theme system
-- `grep -r "ColorTokens\|TypographyTokens\|ShadowTokens" --include="*.swift"` — token definitions
-- `glob **/*Tokens.swift` or `**/*Theme.swift` — token files
-
-**Quality signals:**
-- `grep -r "Color\.\(blue\|red\|green\|primary\|secondary\)" --include="*.swift"` — system colors in views (bad)
-- `grep -r "#[0-9a-fA-F]\{6\}" --include="*.swift"` — hardcoded hex in views (bad)
-- Count: token references vs hardcoded colors
-
-**Status:**
-- ✗ System colors only, no token files
-- ⚠ Some custom colors but hardcoded in views; no ThemeProvider
-- ✓ Token files + ThemeProvider + views reference tokens, not raw colors
-
-## Area: typography
-
-**Primary signals:**
-- `grep -r "UIAppFonts" **/*Info.plist*` — fonts registered
-- `glob **/*.ttf **/*.otf` — font files present
-- `grep -r "WhiteLabelConfig.*fontFamily\|Font\.custom" --include="*.swift"` — custom font usage
-
-**Quality signals:**
-- Count: `Font.system` vs `Font.custom` usage
-- Check: typography token scale defined (heading, body, caption sizes)
-
-**Status:**
-- ✗ System font only, no font files, no `UIAppFonts`
-- ⚠ Fonts present but not mapped to type scale; inconsistent usage
-- ✓ Font files + UIAppFonts + typography tokens + consistent usage
-
-## Area: animations
-
-**Primary signals:**
-- `grep -r "sprayEffect\|riseEffect\|glowEffect\|shakeEffect\|bounceEffect\|confettiEffect" --include="*.swift"` — premium micro-interactions
-- `grep -r "PulseAnimation\|WaveAnimation\|FloatingParticles\|SuccessCheckmark" --include="*.swift"` — complex animations
-- `grep -r "matchedGeometryEffect\|navigationTransition" --include="*.swift"` — transitions
-
-**Quality signals:**
-- Count: `.animation(.default)` or `.animation(.easeInOut)` (stock defaults)
-- Check: custom spring curves defined
-
-**Status:**
-- ✗ No animation code beyond `.animation(.default)`
-- ⚠ Some animations but stock curves; no micro-interactions
-- ✓ Premium effects + custom transitions + micro-interactions
-
-## Area: icons
-
-**Primary signals:**
-- `grep -r "Image(systemName:" --include="*.swift"` — SF Symbols usage count
-- `glob **/*.xcassets/**/Contents.json` — custom image assets
-- Check: tab bar / bottom nav icon source
-
-**Quality signals:**
-- Count: SF Symbols in navigation (tab bar, primary nav)
-- Count: custom assets vs SF Symbols ratio
-
-**Status:**
-- ✗ SF Symbols for everything including tab bar
-- ⚠ Mix of SF Symbols and custom; tab bar still uses SF Symbols
-- ✓ Custom icons for nav + features; SF Symbols only for system actions (back, share, search)
-
-## Area: copy
-
-**Primary signals:**
-- `grep -r 'Text("' --include="*.swift"` — inline string literals count
-- `glob **/*.strings **/*.stringsdict` — localization files
-
-**Quality signals:**
-- Run AI-ism scan (see `npx skills use prokizzle/claude-code-plugins@premium-core` (humanize mode) detection patterns)
-- Count flagged strings
-
-**Status:**
-- ✗ No app copy written yet
-- ⚠ Copy exists but AI-isms detected
-- ✓ Humanizer has run, zero AI-isms
-
-## Area: monetization
-
-**Primary signals:**
-- `glob **/*.storekit` — StoreKit configuration file
-- `grep -r "StoreManager\|StoreKit\|Product\.products" --include="*.swift"` — StoreKit 2 usage
-- `grep -r "PaywallView\|SubscriptionView" --include="*.swift"` — paywall UI
-
-**Quality signals:**
-- Check: restore purchases implemented
-- Check: entitlement checking present
-- Check: purchase error handling
-
-**Status:**
-- ✗ No `.storekit` file, no StoreManager
-- ⚠ `.storekit` exists but products misconfigured or no paywall
-- ✓ StoreKit 2 + StoreManager + paywall + restore + error handling
-
-## Area: components
-
-**Primary signals:**
-- `grep -r "PremiumButton\|PremiumCard\|PremiumTextField\|ToastManager" --include="*.swift"` — design-system components
-- `glob **/*Components.swift` or `**/DesignSystem/**/*.swift` — component library files
-
-**Quality signals:**
-- Count: stock `Button {` vs `PremiumButton` usage in feature views
-- Count: manual card styling (`.background(Color.` + `.cornerRadius`) vs `PremiumCard`
-- Count: stock `TextField(` vs `PremiumTextField` usage
-- Check: components reference tokens, not raw colors
-
-**Status:**
-- ✗ No design-system components exist
-- ⚠ Components exist but stock controls still used for primary UI
-- ✓ All primary UI uses design-system components; stock only for system controls
-
-## Area: security
-
-**Primary signals:**
-- `grep -r "sk_live\|api_key\|secret\|password\|Bearer" --include="*.swift"` — hardcoded secrets
-- `grep -r "Keychain\|KeychainWrapper" --include="*.swift"` — secure storage usage
-- Check `*.entitlements` files exist
-
-**Quality signals:**
-- Check: App Transport Security not disabled in Info.plist
-- Check: no `NSAllowsArbitraryLoads = YES`
-
-**Status:**
-- ✗ API keys hardcoded in source
-- ⚠ Keys in config but not Keychain; missing entitlements
-- ✓ Keychain for secrets; proper entitlements; ATS enabled
-
-## Area: ios26-modernization
-
-**Primary signals:**
-- `grep -r "@StateObject\|@ObservableObject\|@EnvironmentObject\|@Published" --include="*.swift"` — old observation patterns
-- `grep -r "WKWebView\|UITextView" --include="*.swift"` — UIKit bridges with SwiftUI replacements
-- `grep -r "UIRequiresFullscreen" --include="*.plist"` — deprecated iPad key
-- `grep -r "presentationBackground\|presentationCornerRadius" --include="*.swift"` — Liquid Glass conflicts
-- `grep -r "animatableData\|AnimatablePair" --include="*.swift"` — manual animation data
-- `find . -name "*.strings" -o -name "*.stringsdict"` — old localization format
-- `grep -r "NSPersistentContainer\|NSManagedObject\|import CoreData" --include="*.swift"` — Core Data
-- `grep -r "DispatchQueue\.main\.\(async\|sync\)" --include="*.swift"` — old concurrency
-
-**Quality signals:**
-- Count: total deprecated pattern instances
-- Check: `.glassEffect()` used on custom floating views
-- Check: toolbar morphing (per-view `.toolbar {}` inside NavigationStack)
-- Check: `.searchToolbarBehavior(.minimize)` on searchable views
-
-**Status:**
-- ✗ Multiple deprecated patterns, no iOS 26 API adoption
-- ⚠ Some migration done but deprecated code remains
-- ✓ Zero deprecated patterns; iOS 26 APIs adopted throughout
-
-See `references/ios26-modernization.md` for full deprecated → modern mapping.
-
-## Area: platform-integration
-
-**Primary signals:**
-- `grep -r "AppIntent\|AppShortcutsProvider\|@Parameter" --include="*.swift"` — App Intents
-- `grep -r "WidgetKit\|TimelineProvider\|Widget {" --include="*.swift"` — Widgets
-- `grep -r "ActivityKit\|ActivityAttributes" --include="*.swift"` — Live Activities
-- `grep -r "CSSearchableItem\|NSUserActivity.*isEligibleForSearch" --include="*.swift"` — Spotlight
-- `grep -r "\.onOpenURL\|URLComponents.*scheme" --include="*.swift"` — Deep linking
-
-**Quality signals:**
-- Count: App Intents defined vs features that should have them
-- Check: AppShortcutsProvider with phrases
-- Check: Widget timeline refresh strategy appropriate
-- Check: Deep links handle all major screens
-
-**Status:**
-- ✗ No App Intents, no widgets, no deep links
-- ⚠ Some integration but incomplete (widgets without Live Activities, intents without phrases)
-- ✓ App Intents + Shortcuts + Widgets + deep links covering key features
-
-## Area: observability
-
-**Primary signals:**
-- `grep -r "import Sentry\|SentrySDK" --include="*.swift"` — Sentry SDK imported
-- `grep -r "SentrySDK.start" --include="*.swift"` — SDK initialized
-- `grep -r "SentrySDK.capture\|addBreadcrumb" --include="*.swift"` — error capture + breadcrumbs
-
-**Quality signals:**
-- Count: `try?` without `SentrySDK.capture` (silent failures)
-- Count: empty `catch {}` blocks
-- Check: `tracesSampleRate` > 0 (performance tracing enabled)
-- Check: `enableAutoSessionTracking` = true
-- Check: DSN not hardcoded in source (build config or Keychain)
-- Count: breadcrumbs at key decision points (navigation, purchases, auth)
-
-**Status:**
-- ✗ No Sentry SDK, no error tracking
-- ⚠ SDK installed but silent failures present; missing breadcrumbs; no tracing
-- ✓ SDK + tracing + breadcrumbs at all key points + zero silent failures
-
-## Area: rendering-complexity
-
-Detects whether the app uses custom rendering beyond stock SwiftUI components.
-
-### ✗ stock
-- Only standard SwiftUI views (List, Form, NavigationStack, etc.)
-- No Canvas, Metal, SpriteKit, or RealityKit usage
-- No Rive files, few designer assets in asset catalog
-
-### ⚠ mixed
-- Some Canvas usage for custom views
-- A few designer illustrations in asset catalog
-- Standard navigation with occasional custom drawing
-
-### ✓ graphics-rich
-- Canvas views for core UI surfaces
-- Metal .metal shader files present
-- SpriteKit scenes or RealityKit entities in use
-- Rive .riv files in bundle
-- 50+ designer illustration assets in asset catalog
-- Custom CALayer subclasses
-
-## Area: swiftui-antipatterns
-
-### What to check
-- `NavigationStack` nested >2 levels when flat path-based navigation would work
-- `GeometryReader` used for responsive layout (should use `ViewThatFits`, `Layout` protocol, or `containerRelativeFrame`)
-- `.sheet()` and `.fullScreenCover()` on every screen without differentiation
-- `@State` managing shared state across multiple views (should be `@Observable` model)
-- Manual `onAppear { Task { ... } }` data loading instead of `.task {}` modifier
-- `List { ForEach { ... } }` where plain `ForEach` in `ScrollView` would perform better
-- Inline `Color(red:green:blue:)` instead of design token colors
-
-### Status grades
-- ✗ SwiftUI antipatterns detected: [count] findings
-- ⚠ Some patterns acceptable in context (justified in code comments)
-- ✓ Idiomatic SwiftUI throughout
-
-## Area: ai-ui-patterns
-
-### What to check
-Extends the existing Generic Native AI UI Audit. Full "AI demo app" detection:
-
-- **Card-ification**: Every content piece in a rounded-corner card with shadow — check `RoundedRectangle` and `.shadow()` frequency vs distinct visual treatments
-- **Glass overuse**: `.glassEffect` or `.ultraThinMaterial` on >30% of surfaces
-- **Dashboard tiles**: `LazyVGrid` with metric cards on non-dashboard apps
-- **Hero headers**: Large title + subtitle + image at top of non-landing screens
-- **Decorative empty states**: Illustration-heavy empty states with no clear CTA
-- **Particle/confetti/glow**: Animation effects that don't celebrate a user achievement
-- **Uniform spacing**: Every gap is the same value (no visual hierarchy via spacing variation)
-- **Inter/SF Pro monotony**: No typographic personality — just system font at different weights
-- **Perfect symmetry**: Grid-locked layouts with no organic visual flow
-- **Settings card gallery**: Settings screen where every option is a card instead of grouped list
-
-### Status grades
-- ✗ AI UI patterns detected: [count] findings — run makeover
-- ⚠ Some patterns present but intentional (justified)
-- ✓ UI feels intentional and human-designed
-
-## Area: ios-accessibility-antipatterns
-
-### What to check
-AI-generated accessibility issues (beyond standard a11y audits):
-
-- Hardcoded font sizes instead of Dynamic Type (`.font(.system(size: 16))` vs `.font(.body)`)
-- Missing `accessibilityLabel` on custom interactive elements
-- Touch targets below 44x44pt (check frame sizes on Button, tap gesture views)
-- Color-only status indicators (no icon or text fallback)
-- Decorative images marked as informative (missing `accessibilityHidden(true)`)
-- Focus order following view hierarchy not logical flow
-- Missing `accessibilityAction` alternatives for gesture-only interactions
-
-### Status grades
-- ✗ AI accessibility antipatterns detected: [count]
-- ✓ Accessibility follows HIG throughout
+# iOS rules
+
+Apply after the general rules. Read the deployment target first (`IPHONEOS_DEPLOYMENT_TARGET`, or `platforms:` in `Package.swift`). Report a modernization item only if the target allows the replacement. Follow the architecture the project already uses; none of these rules requires a particular one.
+
+The searches use `git grep` so that ignored and vendored files are skipped. A match is a candidate, not a finding: read the code before you report it.
+
+## Slop tells
+
+```bash
+# Stock colors and raw color values in views, bypassing the project's tokens
+git grep -nE --untracked 'Color\.(blue|red|green|purple|orange|pink|gray)|Color\((red|hex|hue):' -- '*.swift'
+# The same card on every surface
+git grep -cE --untracked 'RoundedRectangle\(cornerRadius|\.cornerRadius\(|\.shadow\(' -- '*.swift'
+# Glass and blur used as decoration
+git grep -nE --untracked '\.glassEffect\(|\.(ultraThin|thin|regular)Material' -- '*.swift'
+# Gradients and celebration effects
+git grep -nEi --untracked 'LinearGradient|confetti|particle|sparkles' -- '*.swift'
+# Implicit stock animation with no value to animate
+git grep -nE --untracked '\.animation\(\.[A-Za-z]+(\([^)]*\))?\)' -- '*.swift'
+# Work started by hand where .task would cancel itself
+git grep -nE --untracked -A3 '\.onAppear' -- '*.swift'
+```
+
+- Every content block is a rounded card with a shadow, including settings rows. Use `List` or `Form` sections when the content is a list or a form.
+- Glass or material covers content instead of floating controls, so nothing stands above anything else.
+- Metric tiles in a `LazyVGrid` in an app whose subject is not metrics.
+- A large title, subtitle and image at the top of every screen, including lists and settings.
+- One spacing value and one corner radius everywhere, so related items do not group.
+- `sparkles`, `star` and `bolt` symbols as decoration, or a different symbol style on each screen.
+- Empty states with an illustration and no action.
+- A protocol, a manager and a service for a type with one implementation and no test double.
+- `GeometryReader` for layouts that stacks, `ViewThatFits`, `containerRelativeFrame` or `Layout` can express.
+- `AnyView`, or views split into dozens of one-use subviews that only pass parameters along.
+- `MainActor.run`, `@unchecked Sendable` or `nonisolated(unsafe)` added to silence the compiler, with no reason given.
+
+## Modernization
+
+```bash
+# Observation: @Observable needs iOS 17
+git grep -nE --untracked '@StateObject|@ObservedObject|@EnvironmentObject|ObservableObject|@Published' -- '*.swift'
+# Replaced SwiftUI API
+git grep -nE --untracked 'NavigationView|\.foregroundColor\(|\.cornerRadius\(|\.navigationBarItems\(' -- '*.swift'
+# UIScreen.main is deprecated from iOS 26
+git grep -nE --untracked 'UIScreen\.main' -- '*.swift'
+# Main-queue hops inside code that is already async
+git grep -nE --untracked 'DispatchQueue\.main\.(async|sync)' -- '*.swift'
+# Custom sheet and bar backgrounds that can hide the system appearance on iOS 26
+git grep -nE --untracked 'presentationBackground\(|toolbarBackground\(' -- '*.swift'
+# Full-screen compatibility key, in the plist or as a build setting
+git grep -nE --untracked 'UIRequiresFullScreen' -- '*.plist' '*.pbxproj' '*.xcconfig' '*.yml' '*.swift'
+```
+
+| Old | Replacement | Needs |
+|---|---|---|
+| `ObservableObject`, `@Published` | `@Observable`, held in `@State` or read with `@Environment(Type.self)` | iOS 17 |
+| `NavigationView` | `NavigationStack` or `NavigationSplitView` | iOS 16 |
+| `.foregroundColor`, `.cornerRadius` | `.foregroundStyle`, `.clipShape` | iOS 15 |
+| `WKWebView` wrapper for a simple page | SwiftUI `WebView` | iOS 26 |
+| `UIRequiresFullScreen` | Layouts that resize. The key is deprecated from iOS 26 and no longer prevents resizing for apps built with the iOS 27 SDK | remove when layouts resize |
+
+- Migrate one observable type and all of its views together. A half-migrated type stops updating its views without an error.
+- `ObservableObject`, Core Data, UIKit and `.strings` files still work. Note them as options, not defects, unless the project has started to move away from them.
+- Mixed old and new patterns in one app are a stronger finding than consistent old ones.
+
+## Quality checks
+
+```bash
+# Errors discarded, or turned into crashes
+git grep -nE --untracked 'try\?|try!|as!|catch[[:space:]]*\{[[:space:]]*\}' -- '*.swift'
+# Fixed text sizes that ignore Dynamic Type
+git grep -nE --untracked '\.system\(size:|UIFont\.systemFont\(ofSize:' -- '*.swift'
+# Tap gestures used as buttons: no button trait, no press state
+git grep -nE --untracked '\.onTapGesture' -- '*.swift'
+# Sensitive values in UserDefaults
+git grep -nEi --untracked '(UserDefaults|@AppStorage).*(token|password|secret|credential)' -- '*.swift'
+# Transport security switched off
+git grep -nE --untracked 'NSAllowsArbitraryLoads' -- '*.plist'
+# Formatters created again on each render
+git grep -nE --untracked '(Date|Number)Formatter\(\)' -- '*.swift'
+```
+
+- **Accessibility:** icon-only buttons have an `accessibilityLabel`; decorative images are hidden from VoiceOver; targets are at least 44x44 pt; text is at least 11 pt and still readable at the largest accessibility size; gesture-only actions have an `accessibilityAction`; motion respects `accessibilityReduceMotion`.
+- **Appearance:** check light and dark mode, and increased contrast. Status never depends on color alone.
+- **Errors:** `try?` is fine for `Task.sleep` and truly optional reads. It is a finding on network, storage and purchase code.
+- **Memory:** look for stored closures, timers and notification observers that keep `self` alive.
+- **Performance:** no sorting, filtering or decoding in `body`; long lists are lazy; `ForEach` identifiers are stable, not array indices or random values.
+- **Security:** tokens are in the Keychain. An API key in the app binary is public, wherever the source keeps it.
+- **Layout:** check the smallest supported phone, landscape if it is enabled, and the keyboard open over text fields.
+- **Navigation:** deep links and restored state reach the right screen, and back always works.
+
+## Usually not a finding
+
+- SF Symbols for system actions such as back, share and search.
+- System colors and fonts in an app that chose the system look on purpose and uses it everywhere.
+- `@Observable` view models, or none at all. Both are normal.

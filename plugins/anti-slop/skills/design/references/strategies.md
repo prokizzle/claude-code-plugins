@@ -5,8 +5,8 @@ framework demo. It is chosen once, before any screen is built, and it determines
 hierarchy, the role of imagery, chrome posture, and motion character. Everything downstream —
 type scale, spacing rhythm, depth, navigation, empty states — derives from it. Without a strategy,
 each screen gets designed on its own and the app reads as assembled rather than authored: that is
-the single loudest signal of AI-built software. This file is platform-neutral; adapters translate
-it into SwiftUI, Compose, React Native, or CSS.
+a loud signal of AI-built software. This file is platform-neutral; the platform files translate it
+into SwiftUI, Compose, React Native, or CSS.
 
 Units below are written as bare numbers. Read them as pt (iOS), dp (Android), or px at 1x (web).
 
@@ -81,7 +81,7 @@ Score all three against the table. If two tie, apply these tie-breakers in order
 
 Record the decision with: the chosen strategy, the two signals that decided it, which screens are
 explicitly exempt, two competitor apps the product must **not** resemble, and whether the first
-shipped pass is restrained or expressive. Persist it so later sessions inherit it rather than
+shipped pass is restrained or expressive. Write it down where the project keeps design decisions so later sessions inherit it rather than
 re-deriving a different answer.
 
 ---
@@ -92,17 +92,17 @@ The strategy is only real if it changes numbers. This is the delta table.
 
 | Token axis | Editorial | Spatial | Cinematic |
 |---|---|---|---|
-| Display size (largest text) | 36-45 | 28-32 | 45-57 |
+| Display size (largest text) | 40-45 | 32 | 45-57 |
 | Body size | 16-17 | 15-16 | 15-16 |
-| Display-to-body ratio | 2.5:1 to 3:1 | 1.8:1 to 2:1 | 3:1 to 3.8:1 |
+| Display-to-body ratio | 2.5:1 to 2.8:1 | about 2:1 | 3:1 to 3.8:1 |
 | Distinct type sizes per screen | 4-5 | 3 | 2-3 |
 | Section spacing | 32-48 | 16-24 | 48-64 |
 | Item spacing within a group | 16-24 | 8-12 | 12-16 |
 | Screen horizontal inset | 0 for media, 16-20 for text | 16 | 0 for media, 24 for text |
-| Card corner radius | 12 (media containers 0-4) | 8-12, uniform | 0 or 24-28, polarized |
-| Card elevation | Level 1, flat | Level 1-2, M3 defaults | Level 0 on content, chrome only |
+| Card corner radius | 12 (media containers 0-4) | 12, buttons and inputs 8 | 0 or 24-28, polarized |
+| Card elevation | Level 1, flat | Level 1-2 | Level 0 on content, chrome only |
 | Motion character | Container-transform hero expand | Directional push, short | Cross-dissolve, slow |
-| Primary transition duration | 350-400 ms | 250-300 ms | 400-500 ms |
+| Primary transition duration | 300 ms | 200-300 ms | 500 ms |
 | Chrome posture | Recedes on scroll, transparent over hero | Persistent, legible, glass bar optional | Auto-hides, reappears on tap |
 | Imagery aspect | 3:2 and 16:9 mixed, variable heights | 1:1 thumbnails, fixed | 16:9 and 2:3 full-bleed |
 | Color role | Neutral canvas, photos carry color | Accent carries state and hierarchy | Dark canvas, color from content |
@@ -113,7 +113,7 @@ Three rules that fall out of this table:
   your body text, the screen reads flat regardless of what you called the strategy. Editorial and
   Cinematic that fail this test have not actually been applied.
 - **Spacing rhythm must be non-uniform.** Section gap should be at least 2x item gap. Uniform
-  padding everywhere is the single most recognizable template signal.
+  padding everywhere is one of the most recognizable template signals.
 - **Radius must be consistent within a strategy.** Editorial and Spatial use one radius family;
   only Cinematic is allowed to polarize (0 for full-bleed, large for floating controls). Mixing
   four radii across one screen reads as low polish.
@@ -230,7 +230,7 @@ Run this before calling a strategy applied.
 - [ ] One strategy named, recorded, and inherited by future sessions
 - [ ] Display-to-body ratio meets the strategy's target on the primary screen
 - [ ] Section spacing is at least 2x item spacing; padding is not uniform
-- [ ] Radius family consistent; no more than two radii in normal use
+- [ ] Radius family consistent; no more than two radii plus the pill in normal use
 - [ ] Elevation follows one scale; no card carries a shadow it did not earn
 - [ ] Chrome posture matches strategy and is not custom-for-custom's-sake
 - [ ] Every per-screen override has a one-sentence justification on record

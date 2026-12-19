@@ -22,13 +22,18 @@ Process the beads triage queue. Every item leaves with a clear title, background
 | `references/beads/sentry-intake.md` | Sentry beads, won't-fix in Sentry |
 | `references/beads/epics.md` | Parent epic choice, orphan epics |
 | `references/beads/cycle-planning.md` | Spec gate (section 7), size gate and decompose (section 8) |
+| `references/beads/conventions.md` | Title rule, type, label registry, priority, comment format |
+| `references/beads/pr-and-close.md` | Sync exit codes (section 6) |
+| `references/codebase-search.md` | Ground each draft in the code |
 
 ## Conventions
 
-Same as `beads-cycle`: bd v1.3.0+, `--json` on reads, `--actor "<git user.name>"` on writes, bd priority `0` highest, estimates in minutes, `bd <cmd> --help` before any flag not in the references. Never print a token.
+bd v1.3.0+, `--json` on reads, `--actor "<git user.name>"` on writes, bd priority `0` highest, estimates in minutes, `bd <cmd> --help` before any flag not in the references. Never print a token.
 
 - **Linear is a one-way import.** beads is the source of truth. Never run `linear-cli issues update`, `linear-cli issues comment`, `bd linear push`, or `bd linear sync` without `--pull`. Reads are fine.
-- Execution skills come from `superpowers:<skill>`.
+- No `bd`: stop and ask the user to install beads. Triage reads and writes beads only.
+- `superpowers:brainstorming` is recommended, not required. Without it, ask the Step 3 questions and draft the packet directly.
+- `<scratchpad>` is any temporary folder outside the repo.
 - Format results as tables for the user. Never dump raw JSON.
 
 ## Entry
@@ -36,7 +41,7 @@ Same as `beads-cycle`: bd v1.3.0+, `--json` on reads, `--actor "<git user.name>"
 | Caller | Do |
 |---|---|
 | `beads-cycle` Step 1 | Skip bootstrap and sync, Step 0 just ran them. Take `cycle:<start>` and capacity as context. Return the summary from Step 7. |
-| Standalone | Run the `beads-cycle` Step 0 bootstrap checks (`setup.md`). If `bd config get linear.team_id --json | jq -r .value` is non-empty, `bd linear sync --pull`, then the triage labelling in `linear-import.md` section 7. Then `bd sync --json --no-adopt`. Exit 2 or 4: hard stop. |
+| Standalone | Follow the bootstrap order at the top of `setup.md`. If `bd config get linear.team_id --json | jq -r .value` is non-empty, `bd linear sync --pull`, then the triage labelling in `linear-import.md` section 7. Then `bd sync --json --no-adopt`. Exit 2 or 4: hard stop. |
 
 ## Approval Gates
 
@@ -108,7 +113,7 @@ Source comes from `external_ref`. Missing comes from the field checks plus `bd l
 
 ### Step 2: Decide per item
 
-Present one item with its description, comments (`bd show <id> --json --include-comments`) and source detail (Linear issue read-only via `linear-cli issues get`, Sentry via `get_sentry_resource`). Ask for a decision. Commands: `commands.md` section 3.
+Present one item with its description, comments (`bd show <id> --json --include-comments`) and source detail (Linear issue read-only via `linear-cli issues get`, Sentry via the Sentry MCP tool `get_sentry_resource`; without them, use what the bead holds and its link). Ask for a decision. Commands: `commands.md` section 3.
 
 | Decision | Meaning | Result |
 |---|---|---|
@@ -124,8 +129,8 @@ Quick accept never uses `bd update --claim`. Claiming belongs to `beads-cycle` S
 
 A lightweight pass of `superpowers:brainstorming`, not a full design. Conversational and quick:
 
-- Ground in the code per `references/codebase-search.md`. Use an Explore subagent for wide searches.
-- For Sentry beads, read the culprit and stack. `analyze_issue_with_seer` only for P0/P1 or on request.
+- Ground in the code per `references/codebase-search.md`. For wide searches, use a search subagent if the agent has one; otherwise search in this session.
+- For Sentry beads, read the culprit and stack. Use the Sentry MCP tool `analyze_issue_with_seer` only for P0/P1 or on request.
 - Ask the user 1-3 clarifying questions about scope.
 - Draft only what is missing. Show the source files next to each part.
 
@@ -183,8 +188,8 @@ Then the next item. Loop until Tier 1 is empty and the chosen Tier 2 scope is do
 
 ### Step 7: Summary and sync
 
-1. `bd sync --json --no-adopt`. Success needs exit 0, `.status=="ok"` and `.pushed==true`. Exit 2 or 4: hard stop.
-2. `think({ type: "decision" })` with the decisions and reasons.
+1. Record the decisions and reasons with `bd comment` on each bead not already commented. With the optional thinking-graph tools, also `think({ type: "decision" })`.
+2. `bd sync --json --no-adopt`. Success needs exit 0, `.status=="ok"` and `.pushed==true`. Exit 2 or 4: hard stop.
 3. Return this table (to the user, or to `beads-cycle`):
 
 ```markdown

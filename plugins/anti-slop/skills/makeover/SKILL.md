@@ -1,224 +1,125 @@
-# Anti-AI Quality Makeover
+---
+name: makeover
+description: Use when code or an interface looks AI-generated and should be cleaned up, or to de-slop a codebase, folder or branch. Finds, classifies, fixes and verifies the tells, and edits files; a dry run only lists the planned changes. For a read-only report on accessibility, security, performance, structure, tests and copy, use audit instead.
+---
 
-A single invocation that transforms an AI-generated codebase into human-quality code. Scans everything, fixes everything it can, surfaces only novel product decisions.
+# Makeover
 
-## The One Rule
+Find the signs of generated or careless work in code and interfaces, fix what is safe to fix, and prove that nothing broke.
 
-Auto-fix everything unless:
-1. It changes what the end user sees or does, AND
-2. No installed skill (marketing-skills, platform design system, HIG) has a recommendation for it
+## The one rule
 
-If a marketing-skills skill covers the change (onboarding step count, paywall layout, pricing structure), auto-fix per that playbook. The pause-and-ask set should be near-zero.
+Fix it without asking, unless the fix changes what a user sees or does and nothing in the project already decides it. Ask about the rest once, together, at the end.
 
-## Invocation
+## Modes
 
-```
-npx skills use prokizzle/claude-code-plugins@reasoning   # then: makeover      — full makeover, detect + auto-fix
-npx skills use prokizzle/claude-code-plugins@reasoning   # then: makeover dry-run — detect + report only, no fixes
-```
+- **Full** (default): all steps.
+- **Dry run**: when the user says "dry run", "preview" or "just show me". Do steps 1 to 4 and then the report. Edit nothing. The report shows what a full run would do to each finding.
 
-Or invoked automatically as part of `npx skills use prokizzle/claude-code-plugins@premium-ios` (audit mode), `npx skills use prokizzle/claude-code-plugins@premium-android` (audit mode), `npx skills use prokizzle/claude-code-plugins@premium-web` (audit mode) when running the `full` orchestrator.
+## 1. Prepare
 
-## Dry Run Mode
+1. Set the scope: the paths the user named, the branch's changed files, or the whole repository. For a large repository, work through one module at a time.
+2. Read the project's rules (`README`, `AGENTS.md`, `CLAUDE.md`, lint config, design tokens) and two or three files that represent its style. These decide what "better" means here.
+3. Run `git status --short`. Uncommitted work belongs to the user: never discard, stash or reformat it. If a fix would touch a file with uncommitted changes, ask first.
+4. Full mode: run the build, type check, lint and tests, and record the result. Without a baseline you cannot tell which failures are yours. If there are no tests, fix only what you can verify another way, and say so.
+5. Look for earlier decisions: an earlier makeover report, decision records, and commit messages. If `thinking-graph` is connected, call `recall` for this project too. It is optional; without it, keep the findings as a written list in the conversation.
 
-When invoked with `dry-run`, the makeover runs Steps 1-5 (Recall → Frame → Detect → Relate → Classify) but **skips Steps 6-7 (Fix and Verify)**. Steps 8-9 (Learn and Report) still run — patterns are still persisted and the full report is presented.
+## 2. Detect the platform
 
-This lets you preview exactly what the makeover would change before committing to it. The report shows:
-- Every finding with its category, severity, file:line, and description
-- The classification (auto-fix / playbook-fix / novel-decision) each finding would receive
-- Which signal sources contributed (native / vibe-check / factory)
-- Recurrences from prior sessions
+| Platform | Signal |
+|---|---|
+| `expo` | `expo` or `react-native` in `package.json`. Check this first: these projects also contain React, and often iOS and Android folders |
+| `web` | A web framework in `package.json`, HTML pages, or server templates |
+| `android` | The Android Gradle plugin in a build file, or an `AndroidManifest.xml` |
+| `ios` | Xcode target, `Project.swift`, `project.yml` or `Package.swift` that targets iPhone |
+| `ipados` | The same, with iPad in the device family (`TARGETED_DEVICE_FAMILY` contains `2`). Load with `ios` |
+| `macos`, `watchos`, `tvos` | The same, with a target for that system |
 
-After reviewing the dry-run report, run `npx skills use prokizzle/claude-code-plugins@reasoning` (makeover mode) (without `dry-run`) to execute all fixes.
+Load `references/platforms/<platform>.md` for the platforms in scope only.
 
-## Flow
+**If none matches**, use the general rules alone and state in the report: "No platform rules were loaded."
 
-### Step 1: Recall
+## 3. Find
 
-```
-recall({ query: "anti-ai makeover", crossProject: true })
-recall({ type: "pattern", query: "AI antipattern" })
-recall({ type: "decision", query: "makeover" })
-```
+Read `references/anti-ai-detection-rules.md`. If the scope includes an interface, also read `references/design-principles.md`. Then:
 
-Retrieve:
-- Prior makeover findings for this project (recurrence detection)
-- Cross-project patterns (what AI agents always get wrong)
-- Past user decisions (auto-apply same decision if same situation)
+1. Run the searches from the general rules and the platform rules.
+2. Read the code behind each match, with its callers. Drop the matches that are correct in context.
+3. Look for what searches cannot find: layers that only forward, helpers that already exist elsewhere, two patterns for one job. `references/codebase-search.md` says how to use a semantic search tool if one is connected. Otherwise follow the calls by hand from the entry points.
+4. For an interface, run the app and look at it if you can, in the states and sizes that matter. If you cannot, say that the visual findings come from code only.
 
-### Step 2: Frame
+With subagents, give each one category or one folder, read-only. In Claude Code the plugin's `anti-ai-pattern-detector` agent does this. Without subagents, go through the categories one after another.
 
-```
-think({
-  thought: "Anti-AI quality makeover for [platform] project at [path]",
-  type: "thought",
-  thoughtNumber: 1,
-  totalThoughts: 9,
-  nextThoughtNeeded: true
-})
-```
+Record each finding with file and line, category, severity, evidence and proposed fix. Group findings that share a cause: three wrappers in one module are one problem with the module.
 
-### Step 3: Detect (parallel)
+## 4. Classify
 
-Run all signal sources in parallel:
+| Class | When | Action |
+|---|---|---|
+| **Auto-fix** | Behavior stays the same, and the change is easy to check | Fix |
+| **Rule fix** | It is visible, but a project rule, an existing token or component, an accessibility requirement or an earlier decision gives the answer | Fix, and name the rule in the report |
+| **Decision** | It is visible or hard to reverse, and nothing decides it | Do not change it. Ask at the end |
+| **Leave** | It is intentional, or the fix costs more than the problem | List it briefly |
 
-**3a. Native pattern detection:**
-- Load `shared/anti-ai-detection-rules.md` (categories 1-11)
-- Load platform-specific `detection-rules.md` overlay (categories 12-15)
-- Execute detection commands per category
-- Each finding → `think({ type: "detection", ... })`
+These are always decisions, even when the fix looks obvious:
 
-**3b. vibe-check-mcp (if available):**
-- Query architecture drift, complexity growth, structural quality
-- Each finding → `think({ type: "detection", source: "vibe-check", ... })`
+- A new visual direction: palette, typeface, icon set, or the layout of a whole screen.
+- Removing a feature, a flow, or an option that users can reach.
+- Changes to a public API, stored data, a database schema, or authentication.
+- Product claims, prices, quotes and legal text. Never invent the replacement.
+- New dependencies, major upgrades, and moves to a different architecture or library.
+- A secret found in the code. Report the location and kind, never the value. The owner must revoke it; removing the line is not enough.
 
-**3c. Auggie (if MCP or CLI available):**
-- Query codebase architecture, conventions, dependency chains per `shared/auggie-integration.md`
-- Contextualizes native findings (confirms cargo-cult vs intentional patterns)
-- Discovers relationship-based antipatterns grep can't find (redundant layers, unused abstractions)
-- Each finding → `think({ type: "detection", source: "auggie", ... })`
+A dry run stops here. Go to step 7.
 
-**3d. Factory Droids (if `droid` on PATH):**
-- Run `droid exec` prompts per `shared/factory-integration.md`
-- Parse JSON output
-- Each finding → `think({ type: "detection", source: "factory", ... })`
+## 5. Fix
 
-### Step 4: Relate
+Work in this order, so that later fixes rest on correct code: hidden errors and security, then dead code, then structure, then interface, then naming, comments and copy.
 
-Connect findings to principles and to each other:
+- Make small changes of one kind. Run the closest test or type check after each group.
+- Change behavior and structure in separate steps. If a hidden error becomes visible, add a test that shows it first.
+- Prefer deleting to adding. Reuse the project's helper, token or component; do not build a new one beside it.
+- Match the surrounding style. Do not reformat lines you did not need to change.
+- Never delete or weaken a test to get a pass. A test with no real assertion gets one, or is listed for removal with the reason.
+- Before you delete something as unused, search for dynamic uses: strings, config, reflection, templates and other packages.
+- For a new screen direction that the user has approved, use the `design` skill if it is installed. Otherwise work from `references/design-principles.md`.
+- For longer prose, use the `humanize` skill if it is installed. Otherwise apply section 10 of the general rules, and keep every fact.
 
-```
-relate(finding, "violates", "?SRP")      // or DRY, KISS, YAGNI, SoC, DIP, OCP
-relate(finding, "supports", sibling)      // cluster related patterns
-relate(finding, "addresses", priorDebt)   // recurrence from past sessions
-```
+Run fixes in parallel only if no two touch the same file. Commit only if the user asked for commits.
 
-Cluster detection: if >3 findings share the same category in the same module, create a summary `tech_debt` node:
-```
-think({
-  thought: "Module [name] has systematic [category] antipatterns: [list]",
-  type: "tech_debt",
-  severity: "high",
-  effort: "medium"
-})
-```
+## 6. Verify
 
-### Step 5: Classify
+1. Run the same build, type check, lint and tests as in step 1. Compare with the baseline.
+2. Repeat the searches on the changed files. Confirm that each finding is gone and that no new one appeared.
+3. Read the whole diff as a reviewer who did not write it. Revert anything you cannot justify in one sentence.
+4. For interface changes, look at the result: default, hover, focus, disabled, loading, empty and error states; light and dark; small and large sizes. If you cannot run it, mark the change as not visually checked.
 
-For each finding, determine fix behavior:
+If a fix causes a failure you cannot explain, undo that fix only and report it. After two failed attempts at the same finding, stop and move it to decisions.
+
+## 7. Report
 
 ```
-auto-fix:
-  - No user-facing behavior change, OR
-  - Behavior change but a marketing-skills recommendation covers it, OR
-  - Behavior change but a prior user decision in the graph covers it
+# Makeover: <scope> (full | dry run)
 
-novel-decision (pause):
-  - Changes user-facing behavior, AND
-  - No skill recommendation exists, AND
-  - No prior decision in the graph covers it
+Platform: <platform rules loaded, or "No platform rules were loaded.">
+Checks before: <result>   Checks after: <result, or "not run (dry run)">
+
+Found <n>: <n> auto-fixed, <n> fixed by rule, <n> need a decision, <n> left
+
+## Changes
+### <Category>
+- path/file.ts:42 [High] <what was wrong> -> <what it is now> (<rule, if any>)
+
+## Decisions needed
+1. <question>. Options: <a>, <b>. I suggest <a> because <reason>.
+
+## Left as is
+- <finding>: <reason>
+
+## Not checked
+- <what, and why>
 ```
 
-Expected ratio: >95% auto-fix, <5% novel-decision.
+In a dry run, title the list "Planned changes" and use "would fix". Offer to run the full makeover next.
 
-### Step 6: Fix (parallel where independent)
-
-**Auto-fixes:** Execute in dependency order. For each:
-1. Apply the fix
-2. Create decision node:
-   ```
-   think({
-     thought: "Fixed: [description]",
-     type: "decision",
-     relates: [
-       { type: "addresses", targetId: "<detection nodeId>" }
-     ]
-   })
-   ```
-
-**Playbook-fixes:** For findings covered by marketing-skills:
-1. Invoke the relevant skill (e.g., `npx skills use coreyhaines31/marketingskills@paywall-upgrade-cro`, `npx skills use coreyhaines31/marketingskills@onboarding-cro`)
-2. Apply its recommendation
-3. Create decision node with `depends_on` → the skill recommendation
-
-**Novel decisions:** Collect into a list. Present after all auto-fixes complete.
-
-### Step 7: Verify
-
-Re-scan all fixed areas:
-- Run the same detection commands on changed files
-- Each verified fix → `think({ type: "code_fact", thought: "Verified: [fix]" })`
-- Each regression (fix introduced new antipattern) → escalate, re-fix
-
-### Step 8: Learn
-
-Persist what was discovered:
-
-```
-learn({
-  content: "This project's AI agent over-abstracts auth: AuthServiceProtocol → AuthService → AuthManager all collapse to one class",
-  type: "pattern",
-  crossProject: false
-})
-
-learn({
-  content: "AI agents in Swift consistently generate @StateObject instead of @State with @Observable",
-  type: "pattern",
-  crossProject: true
-})
-
-learn({
-  content: "Catch-all error handling in network layers is the most common AI antipattern across all platforms",
-  type: "insight",
-  crossProject: true
-})
-```
-
-### Step 9: Report
-
-Output format:
-
-```
-## Anti-AI Quality Makeover Report
-
-### Signal Sources
-- Native detection: ✓ (11 categories)
-- Auggie: ✓ / ✗ not available
-- vibe-check-mcp: ✓ / ✗ not available
-- Factory Droids: ✓ / ✗ not available
-
-### Summary
-- Total findings: [N]
-- Auto-fixed: [N] ([%])
-- Playbook-fixed: [N] ([%]) (via marketing-skills)
-- Novel decisions: [N] ([%])
-- Recurrences from prior sessions: [N]
-
-### Changelog (by category)
-
-#### Code Structure ([N] findings)
-- [file:line] Inlined single-use AuthServiceProtocol into AuthManager
-- [file:line] Split UserViewModel (847 LOC) into UserProfileVM + UserSettingsVM
-
-#### Error Handling ([N] findings)
-- [file:line] Replaced empty catch with typed NetworkError handling
-- [file:line] Removed try? on UserDefaults read (infallible)
-
-[... continues for each category with findings ...]
-
-### Decisions Needed
-[If any — list with context and options]
-
-### Recurrence Alerts
-[Patterns that reappeared after being fixed in a prior session]
-```
-
-## Subsequent Runs
-
-Each session builds on the previous:
-
-- **Session 1:** Detect 40+ findings → fix ~38 → ask about ~2 → learn patterns
-- **Session 2:** Recall patterns → targeted scan → detect ~10 → fix all → learn refinements
-- **Session 3:** Recall → detect ~2 residual → fix → codebase is clean
-
-The graph's `recall()` makes each subsequent run faster and more targeted.
+Record what should last, if the user agrees: a decision that settles a class of finding belongs in the project's rules file, so that the next run and the next contributor follow it. If `thinking-graph` is connected, also save it with `learn`.

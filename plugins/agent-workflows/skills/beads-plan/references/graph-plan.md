@@ -48,7 +48,7 @@ id as `parent_id`. Caller named none and a same-titled epic exists: show it and 
 
 ## 3. Build the file (Step 6)
 
-Write the file with the Write tool, not shell heredocs: bodies contain quotes and newlines.
+Write the file with your file-editing tool, not shell heredocs: bodies contain quotes and newlines.
 Real newlines in JSON strings must be `\n`.
 
 ```json
@@ -117,7 +117,7 @@ A phase rule like "Tier 1 blocks Tier 2" is N x M edges between beads. Use sub-e
 
 Verified: a child of a blocked sub-epic is blocked too, so Tier 2 beads stay out of `bd ready`
 until the Tier 1 sub-epic closes. The Tier 1 sub-epic closes through
-`bd epic close-eligible` (approval, `epics.md` section 4) once all its children are closed.
+`bd epic close-eligible` (approval, `references/beads/epics.md` section 4) once all its children are closed.
 Tell the user that phase N+1 opens only after that close.
 
 Never put `blocks` edges on the top project epic: every child would be blocked.
@@ -141,7 +141,7 @@ bd update <id> --set-metadata plan_ref=plan:<slug>/<key> --json --actor "<me>"  
 bd update <id> --parent <epic> --json --actor "<me>"                              # no label copy
 ```
 
-- `-d` **replaces** the description. Merge the current body first (`cycle-planning.md` section 7).
+- `-d` **replaces** the description. Merge the current body first (`references/beads/cycle-planning.md` section 7).
 - `--metadata '<json>'` merges keys into existing metadata; it kept `pr` (verified). Prefer
   `--set-metadata key=value`: one key, no JSON quoting.
 - Never change `external_ref` on a bead whose ref contains `linear.app/` or starts with `sentry-`.
