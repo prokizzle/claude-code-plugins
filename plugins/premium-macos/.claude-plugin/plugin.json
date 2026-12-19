@@ -1,7 +1,7 @@
 {
   "name": "premium-macos",
   "description": "Premium macOS Tahoe app skills — AppKit + SwiftUI, Liquid Glass, NSWindow, menu bar, distribution (App Store + direct). Full orchestrator with growth, humanize, screenshots, audit.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": {
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"

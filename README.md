@@ -41,27 +41,27 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **premium-ios** | 4.7.3 | 2 | iOS 26+ orchestrator — Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry |
-| **premium-android** | 3.0.3 | 1 | Android orchestrator — Gradle, Orbit MVI + Hilt, Material 3, Lottie Compose, Play Billing 7+ |
-| **premium-mobile** | 1.0.3 | 1 | iOS + Android via Expo — research, init, configure, create, refactor, audit, paywall orchestration |
-| **premium-web** | 2.4.7 | 6 | Web orchestrator — Next.js, Astro, React Router, TanStack, API services, Tailwind UI + DaisyUI 5 |
-| **premium-ipad** | 1.1.1 | 1 | iPadOS 26 — windowing, multitasking, menu bar, external display, pointer interaction |
-| **premium-macos** | 1.1.1 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
-| **premium-watch** | 2.1.4 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
-| **premium-tvos** | 1.2.1 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
-| **premium-core** | 2.27.0 | 11 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs, beads issue tracking |
+| **premium-ios** | 4.7.4 | 2 | iOS 26+ orchestrator — Tuist, MVI + Factory, Liquid Glass, SwiftData, StoreKit 2, App Intents, Sentry |
+| **premium-android** | 3.0.4 | 1 | Android orchestrator — Gradle, Orbit MVI + Hilt, Material 3, Lottie Compose, Play Billing 7+ |
+| **premium-mobile** | 1.0.4 | 1 | iOS + Android via Expo — research, init, configure, create, refactor, audit, paywall orchestration |
+| **premium-web** | 2.4.8 | 6 | Web orchestrator — Next.js, Astro, React Router, TanStack, API services, Tailwind UI + DaisyUI 5 |
+| **premium-ipad** | 1.1.2 | 1 | iPadOS 26 — windowing, multitasking, menu bar, external display, pointer interaction |
+| **premium-macos** | 1.1.2 | 1 | macOS Tahoe — AppKit + SwiftUI, Liquid Glass, window management, distribution |
+| **premium-watch** | 2.1.5 | 1 | watchOS — Digital Crown, haptics, complications, Smart Stack, Live Activities |
+| **premium-tvos** | 1.2.2 | 1 | tvOS 26 — focus engine, Siri Remote, 10-foot UI, Top Shelf |
+| **premium-core** | 2.28.0 | 11 | Shared services — reasoning, research, growth CRO, humanize, audit, PR fix-all, babysit-prs, beads issue tracking |
 
 ### Cross-Platform
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **ios-to-android-port** | 1.6.0 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates beads epics and issues |
+| **ios-to-android-port** | 1.6.1 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates beads epics and issues |
 
 ### Marketing & Growth
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **marketing-skills** | 1.4.3 | 34 | Onboarding CRO, paywall design, pricing, churn prevention, referral, A/B testing, humanizer |
+| **marketing-skills** | 1.4.4 | 34 | Onboarding CRO, paywall design, pricing, churn prevention, referral, A/B testing, humanizer |
 
 ### Design & Frontend
 
