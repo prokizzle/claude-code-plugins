@@ -46,10 +46,10 @@ Execute checks from `references/audit-checklist.md` for each targeted area.
 
 After running cross-platform checks, suggest platform-specific audits:
 
-- **iOS:** "Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (audit mode) for Axiom checks (concurrency, SwiftUI patterns, memory)"
-- **Android:** "Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (audit mode) for Compose stability, recomposition, ProGuard"
-- **Next.js:** "Run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode) for Core Web Vitals, bundle analysis, Lighthouse"
-- **Astro:** "Run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode) for island hydration, zero-JS verification, Content Collections"
+- **iOS:** "Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (audit mode) for Axiom checks (concurrency, SwiftUI patterns, memory)"
+- **Android:** "Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (audit mode) for Compose stability, recomposition, ProGuard"
+- **Next.js:** "Run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (audit mode) for Core Web Vitals, bundle analysis, Lighthouse"
+- **Astro:** "Run `npx skills use prokizzle/feeling-mindful-plugins@astro` (audit mode) for island hydration, zero-JS verification, Content Collections"
 
 ## Step 3b: External Signal Sources (optional)
 
@@ -124,7 +124,7 @@ Performance:    ✓ Passing
   ✓ Lazy loading implemented
 
 Copy:           ✗ 6 AI-isms detected
-  Run: `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
+  Run: `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)
 
 Monetization:   ✓ Passing
   ✓ StoreKit 2 configured
@@ -140,16 +140,16 @@ For each ⚠ or ✗ finding, suggest the specific verb to fix it:
 
 | Finding | Fix With |
 |---------|----------|
-| Missing accessibility labels | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (refactor mode, accessibility area) |
-| AI-isms in copy | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) |
-| Hardcoded secrets | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (configure mode, security area) |
-| No design tokens | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode, design area) |
-| No paywall | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode, monetization area) |
-| Incomplete onboarding CRO | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) |
+| Missing accessibility labels | `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (refactor mode, accessibility area) |
+| AI-isms in copy | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) |
+| Hardcoded secrets | `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (configure mode, security area) |
+| No design tokens | `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode, design area) |
+| No paywall | `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode, monetization area) |
+| Incomplete onboarding CRO | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) |
 
 ## Full Makeover Mode
 
-When invoked via `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) or as part of a `full` orchestrator run, the audit switches to makeover mode:
+When invoked via `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) or as part of a `full` orchestrator run, the audit switches to makeover mode:
 
 1. All findings are auto-fixed (not just reported)
 2. Thinking-graph records all findings, fixes, and learnings

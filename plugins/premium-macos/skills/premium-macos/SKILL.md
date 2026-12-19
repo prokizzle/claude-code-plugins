@@ -41,7 +41,7 @@ Present to the user:
 
 1. Read the matched reference doc(s) from `references/`
 2. Follow instructions exactly — every verb starts with Step 0: Product Marketing Context
-3. For research, delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with macOS-augmented context
+3. For research, delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with macOS-augmented context
 4. Reference Axiom skills throughout: `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-26-ref`, `npx skills use CharlesWiltgen/Axiom@axiom-liquid-glass`, `npx skills use CharlesWiltgen/Axiom@axiom-uikit-bridging`, `npx skills use CharlesWiltgen/Axiom@axiom-app-store-submission`, `npx skills use CharlesWiltgen/Axiom@axiom-shipping`
 
 ### Key References

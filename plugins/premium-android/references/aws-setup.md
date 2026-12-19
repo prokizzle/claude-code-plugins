@@ -105,7 +105,7 @@ Both MCP servers use the AWS profile from your shell. Run `export AWS_PROFILE=<y
 
 ### Bedrock Image MCP
 
-Generates and edits images via Amazon Bedrock. Used by `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) for icons, illustrations, and onboarding assets.
+Generates and edits images via Amazon Bedrock. Used by `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode) for icons, illustrations, and onboarding assets.
 
 Tools available (21 total):
 - **Nova Canvas:** `generate_image`, `generate_image_with_colors`

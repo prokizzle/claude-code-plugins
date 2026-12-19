@@ -28,7 +28,7 @@ Refactoring opportunities:
     - ...
 
   copy:           ⚠ 6 AI-isms detected
-    (delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode))
+    (delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode))
 
 Refactor all? Or pick areas: [architecture, multi-tenant, design-tokens, copy]
 ```
@@ -127,7 +127,7 @@ If `design-tokens` is ⚠:
 
 If `copy` is ⚠:
 
-Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
+Delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
 
 ## Step 7: Verify
 

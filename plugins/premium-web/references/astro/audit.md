@@ -115,7 +115,7 @@ Run Lighthouse audit (if available) or check build output:
 
 ## Step 4: Cross-Platform Checks
 
-Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (audit mode) for shared checks:
+Delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (audit mode) for shared checks:
 - Copy quality (AI-isms)
 - General security patterns
 - Accessibility (WCAG 2.1 AA)
@@ -147,7 +147,7 @@ View Transitions:   ✓ Working, no flicker, 5 named transitions
 Design Tokens:      ✓ Tailwind v4 tokens, dark mode, DaisyUI 5 theme, Tailwind UI in islands
 Typography:         ✓ Inter font, swap, subsetting
 Copy:               ⚠ 4 AI-isms detected
-  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
+  → Run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)
 Monetization:       ✓ Stripe + paywall + webhooks
 Security:           ✓ Env-based secrets, rate limiting, CORS
 Observability:      ⚠ Sentry configured, PostHog missing
@@ -156,8 +156,8 @@ Build:              ✓ astro build succeeds (0 warnings)
 Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
-  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → convert 2 unnecessary islands
-  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode) islands     → fix client:load on ContactForm
-  run `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode) seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
-  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)                       → fix 4 AI-isms
+  run `npx skills use prokizzle/feeling-mindful-plugins@astro` (refactor mode) islands     → convert 2 unnecessary islands
+  run `npx skills use prokizzle/feeling-mindful-plugins@astro` (refactor mode) islands     → fix client:load on ContactForm
+  run `npx skills use prokizzle/feeling-mindful-plugins@astro` (audit mode) seo            → confirm the remaining SEO surface, then add meta descriptions to the missing pages
+  `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)                       → fix 4 AI-isms
 ```

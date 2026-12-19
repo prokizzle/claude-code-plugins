@@ -30,7 +30,7 @@ The context file feeds every subsequent phase — research, create, refactor, gr
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (research mode) with app context. This:
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (research mode) with app context. This:
 - Runs competitor watch app analysis
 - Researches complication patterns for the category
 - Gathers watch-specific UX differentiators
@@ -77,25 +77,25 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (init mode) for all `✗ missing` infrastructure items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify watchOS target builds on simulator before continuing.
 
 ## Step 5: Configure
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (configure mode) for any `⚠ needs-work` configuration items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
 ## Step 6: Refactor
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (refactor mode) for all `⚠ needs-work` code items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (create mode) for all `✗ missing` creative elements.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (create mode) for all `✗ missing` creative elements.
 
 This includes: design tokens, complication templates, glance layouts, haptic map, navigation structure. Load `references/design-patterns.md` for category-specific guidance.
 
@@ -103,7 +103,7 @@ This includes: design tokens, complication templates, glance layouts, haptic map
 
 ## Step 8: Growth
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 **Skip if:** The companion iOS app already handles all monetization and growth. Watch apps that are pure utility extensions of the iOS app typically don't need their own growth flows.
 
@@ -114,7 +114,7 @@ Run growth only if:
 
 ## Step 9: Reasoning Makeover
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass.
 
 Watch-specific humanize rules:
 - Max 20 characters per label
@@ -124,7 +124,7 @@ Watch-specific humanize rules:
 
 ## Step 10: Audit
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (audit mode) for final verification.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

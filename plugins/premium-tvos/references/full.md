@@ -27,7 +27,7 @@ The context file feeds every subsequent phase.
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (research mode) with app context. This:
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (research mode) with app context. This:
 - Researches competitor tvOS apps
 - Identifies 10-foot UI patterns for the category
 - Gathers content delivery benchmarks
@@ -64,13 +64,13 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (init mode) for all `✗ missing` infrastructure items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `tuist generate && tuist build` succeeds before continuing.
 
 ## Step 5: Create
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (create mode) for all `✗ missing` creative elements.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (create mode) for all `✗ missing` creative elements.
 
 Build focus-aware screens, horizontal shelves, Top Shelf, playback views.
 
@@ -78,13 +78,13 @@ Build focus-aware screens, horizontal shelves, Top Shelf, playback views.
 
 ## Step 6: Refactor
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (refactor mode) for all `⚠ needs-work` code items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Growth
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 **Skip if:** The tvOS app is a companion to an iOS app that handles all monetization. tvOS apps that are pure content players or remote displays typically don't need their own growth flows.
 
@@ -95,7 +95,7 @@ Run growth only if:
 
 ## Step 8: Humanize
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 tvOS-specific humanize rules:
 - Copy must be readable at 10-foot distance — short, punchy, no walls of text
@@ -104,7 +104,7 @@ tvOS-specific humanize rules:
 
 ## Step 9: Screenshots
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (screenshots mode) for App Store screenshot capture and upload.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (screenshots mode) for App Store screenshot capture and upload.
 
 tvOS screenshot requirements:
 - 1920x1080 or 3840x2160 dimensions
@@ -114,7 +114,7 @@ tvOS screenshot requirements:
 
 ## Step 10: Audit
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (audit mode) for final verification.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

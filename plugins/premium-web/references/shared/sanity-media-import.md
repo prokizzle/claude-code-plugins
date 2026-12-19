@@ -16,8 +16,8 @@ Required env vars (pulled in Step 5):
 - `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_WRITE_TOKEN`
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
 
-If schema types are not yet defined, run `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (configure mode) (or
-`npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mode)) and select Sanity — see
+If schema types are not yet defined, run `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (configure mode) (or
+`npx skills use prokizzle/feeling-mindful-plugins@astro` (configure mode)) and select Sanity — see
 `references/shared/sanity.md` for the heroImage, person, gallery, and
 beforeAfter document types.
 

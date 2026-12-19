@@ -149,7 +149,7 @@ When running an audit, load the shared base FIRST, then apply these overlays.
 - `grep -r "next-intl\|i18next\|react-intl" --include="*.ts"` — i18n library
 
 **Quality signals:**
-- Run AI-ism scan (see `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) detection patterns)
+- Run AI-ism scan (see `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) detection patterns)
 - Count flagged strings
 
 **Status:**

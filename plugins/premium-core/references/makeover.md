@@ -13,11 +13,11 @@ If a marketing-skills skill covers the change (onboarding step count, paywall la
 ## Invocation
 
 ```
-npx skills use feeling-mindful/feeling-mindful-plugins@reasoning   # then: makeover      — full makeover, detect + auto-fix
-npx skills use feeling-mindful/feeling-mindful-plugins@reasoning   # then: makeover dry-run — detect + report only, no fixes
+npx skills use prokizzle/feeling-mindful-plugins@reasoning   # then: makeover      — full makeover, detect + auto-fix
+npx skills use prokizzle/feeling-mindful-plugins@reasoning   # then: makeover dry-run — detect + report only, no fixes
 ```
 
-Or invoked automatically as part of `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (audit mode), `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (audit mode), `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (audit mode) when running the `full` orchestrator.
+Or invoked automatically as part of `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (audit mode), `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (audit mode), `npx skills use prokizzle/feeling-mindful-plugins@premium-web` (audit mode) when running the `full` orchestrator.
 
 ## Dry Run Mode
 
@@ -29,7 +29,7 @@ This lets you preview exactly what the makeover would change before committing t
 - Which signal sources contributed (native / vibe-check / factory)
 - Recurrences from prior sessions
 
-After reviewing the dry-run report, run `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) (without `dry-run`) to execute all fixes.
+After reviewing the dry-run report, run `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) (without `dry-run`) to execute all fixes.
 
 ## Flow
 

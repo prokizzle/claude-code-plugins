@@ -36,7 +36,7 @@ Save to `.premium/research/product-context.json`.
 
 ### 1.1 Market Research
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the product context. This produces:
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with the product context. This produces:
 - Competitor analysis (tech stacks, Lighthouse scores, design patterns)
 - Pricing benchmarks for the category
 - Design inspiration from top performers
@@ -134,13 +134,13 @@ Rules:
 - Default to Vercel for the frontend unless compliance/network constraints force AWS hosting.
 - Prefer the simplest efficient backend pairing with Vercel; don't force a Vercel-only solution if Firebase, Supabase, or AWS is cleaner.
 - Prefer Firebase before AWS when both solve the problem and there is no strong relational/compliance reason to choose otherwise.
-- If the user explicitly wants a TanStack-centered platform or asks about TanStack Start, invoke `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before the implementation phases so the framework choice stays deliberate.
+- If the user explicitly wants a TanStack-centered platform or asks about TanStack Start, invoke `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode) before the implementation phases so the framework choice stays deliberate.
 
 ## Phase 2: Design Direction
 
 ### 2.1 Visual Identity
 
-Use `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (design mode) (reads `references/web/design.md`) to establish:
+Use `npx skills use prokizzle/feeling-mindful-plugins@premium-web` (design mode) (reads `references/web/design.md`) to establish:
 - Color palette (light + dark mode) via BM25 design search
 - Typography selection (Google Fonts via `google-font-downloader`)
 - Border radius philosophy
@@ -201,9 +201,9 @@ Establish icon direction with better-icons MCP — pick ONE collection.
 ### 3.1 Infrastructure
 
 Delegate to the chosen framework's init:
-- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (init mode)
-- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (init mode)
-- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (init mode)
+- **Next.js:** invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (init mode)
+- **React Router:** invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (init mode)
+- **Astro:** invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (init mode)
 - **Both:** invoke the app framework init first (Next.js or React Router), then astro init as a separate package if needed
 
 **Gate:** Verify build succeeds.
@@ -211,18 +211,18 @@ Delegate to the chosen framework's init:
 ### 3.2 Configure
 
 Delegate to the chosen framework's configure:
-- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (configure mode)
-- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (configure mode)
-- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (configure mode)
+- **Next.js:** invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (configure mode)
+- **React Router:** invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (configure mode)
+- **Astro:** invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (configure mode)
 
 **Gate:** Verify build still succeeds.
 
 ### 3.3 Create (Design System + Components)
 
 Delegate to the chosen framework's create:
-- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (create mode)
-- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (create mode)
-- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (create mode)
+- **Next.js:** invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (create mode)
+- **React Router:** invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (create mode)
+- **Astro:** invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (create mode)
 
 The create workflow now uses Tailwind UI references (integrated in last update). It will:
 1. Read the selected reference components, from the user's own Tailwind UI license if they have one
@@ -236,9 +236,9 @@ The create workflow now uses Tailwind UI references (integrated in last update).
 ### 3.4 Refactor
 
 If upgrading an existing project:
-- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (refactor mode)
-- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (refactor mode)
-- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (refactor mode)
+- **Next.js:** invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (refactor mode)
+- **React Router:** invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (refactor mode)
+- **Astro:** invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (refactor mode)
 
 **Gate:** Verify build succeeds. User reviews refactored code.
 
@@ -246,8 +246,8 @@ If upgrading an existing project:
 
 If the product needs backend services:
 - First confirm the primary backend path: **Firebase / Supabase / AWS / custom**.
-- Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@api` (full mode) for brainstorm + chain
-- Or invoke specific services: `npx skills use feeling-mindful/feeling-mindful-plugins@api` (notifications mode), `npx skills use feeling-mindful/feeling-mindful-plugins@api` (auth mode), etc.
+- Invoke `npx skills use prokizzle/feeling-mindful-plugins@api` (full mode) for brainstorm + chain
+- Or invoke specific services: `npx skills use prokizzle/feeling-mindful-plugins@api` (notifications mode), `npx skills use prokizzle/feeling-mindful-plugins@api` (auth mode), etc.
 
 ## Phase 4: Marketing + Growth
 
@@ -260,11 +260,11 @@ Write all marketing copy using product-marketing-context as foundation:
 - CTA copy
 - Error messages and empty states
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for a full anti-AI quality pass — covers copy humanization plus code structure, architecture, error handling, testing, naming, comments, dependencies, and UI pattern detection. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if makeover is not available.
 
 ### 4.2 CRO Sequence
 
-Default to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) after product direction is stable so the full `marketing-skills` surface is considered.
+Default to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) after product direction is stable so the full `marketing-skills` surface is considered.
 
 At minimum, ensure the growth pass considers the relevant categories for the product:
 - **Foundation + copy:** `npx skills use coreyhaines31/marketingskills@product-marketing-context`, `npx skills use coreyhaines31/marketingskills@copywriting`, `npx skills use coreyhaines31/marketingskills@copy-editing`, `npx skills use blader/humanizer@humanizer`, `npx skills use coreyhaines31/marketingskills@marketing-psychology`
@@ -302,9 +302,9 @@ Set up monitoring:
 ### 5.2 Final Audit
 
 Invoke the chosen framework's audit:
-- **Next.js:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (audit mode)
-- **React Router:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (audit mode)
-- **Astro:** invoke `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (audit mode)
+- **Next.js:** invoke `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (audit mode)
+- **React Router:** invoke `npx skills use prokizzle/feeling-mindful-plugins@react-router` (audit mode)
+- **Astro:** invoke `npx skills use prokizzle/feeling-mindful-plugins@astro` (audit mode)
 
 ### 5.3 Launch Checklist
 

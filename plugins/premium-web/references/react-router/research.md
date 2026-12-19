@@ -1,8 +1,8 @@
 # React Router v7 Research
 
-Platform-specific research that wraps `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with React Router app context.
+Platform-specific research that wraps `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with React Router app context.
 
-Use this after `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (explore mode) has already selected React Router, or when the user already knows they want the React Router path.
+Use this after `npx skills use prokizzle/feeling-mindful-plugins@premium-web` (explore mode) has already selected React Router, or when the user already knows they want the React Router path.
 
 ## Step 1: Gather app context
 
@@ -31,7 +31,7 @@ Use docs providers to verify current stable versions for:
 
 ## Step 3: Delegate to core research
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with augmented context focused on:
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with augmented context focused on:
 - competitor stack patterns
 - workflow-heavy UI patterns
 - pricing and onboarding patterns

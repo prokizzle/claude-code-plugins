@@ -28,7 +28,7 @@ Missing infrastructure:
 
 Already exists:
   storage:          ✓ CloudKit configured
-  accessibility:    ⚠ (run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (audit mode) to fix)
+  accessibility:    ⚠ (run `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (audit mode) to fix)
 
 Init all missing? Or pick areas.
 ```
@@ -186,4 +186,4 @@ If no CLAUDE.md exists, create one with build commands (`tuist install`, `tuist 
 
 ## Step 7: Verify
 
-Run `tuist generate && tuist build`. Report created targets and next steps: `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (create mode) and `npx skills use feeling-mindful/feeling-mindful-plugins@premium-tvos` (audit mode).
+Run `tuist generate && tuist build`. Report created targets and next steps: `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (create mode) and `npx skills use prokizzle/feeling-mindful-plugins@premium-tvos` (audit mode).

@@ -62,8 +62,8 @@ mkdir -p plugins/premium-mobile/.claude-plugin
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
   },
-  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
   "keywords": [
     "ios", "android", "ios26", "mobile", "cross-platform", "premium",
     "expo", "expo-router", "eas", "react-native", "revenuecat",

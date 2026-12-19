@@ -89,7 +89,7 @@ If Sanity is the chosen CMS, follow `references/shared/sanity.md` for the full s
 - Configure Visual Editing and draft mode (`/api/draft` route handler)
 - Pull env vars from Vercel: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
 
-To import existing photos into Sanity, use `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (sanity-import mode) (see `references/shared/sanity-media-import.md`).
+To import existing photos into Sanity, use `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (sanity-import mode) (see `references/shared/sanity-media-import.md`).
 
 ### 5.3 Draft Mode
 - Create `/api/draft` route handler

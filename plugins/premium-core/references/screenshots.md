@@ -1,6 +1,6 @@
 # Screenshot Pipeline
 
-Automates the full App Store / Play Store screenshot lifecycle. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) for the complete pipeline, or pass a step name to run individually.
+Automates the full App Store / Play Store screenshot lifecycle. Run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode) for the complete pipeline, or pass a step name to run individually.
 
 ## Prerequisites
 
@@ -18,13 +18,13 @@ Fail fast with install instructions if required tools missing.
 
 | Step | Command | Purpose |
 |---|---|---|
-| init | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `init` step) | First-run setup — generate config, templates, detect screens |
-| capture | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `capture` step) | Run screenshot tests, output raw PNGs |
-| compose | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `compose` step) | Apply templates — frames, text, backgrounds |
-| quality | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `quality` step) | Humanize text, validate dimensions, ASO check |
-| metadata | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `metadata` step) | Generate store listing text |
-| upload | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode, `upload` step) | Push to App Store Connect / Play Console |
-| (none) | `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) | Run all 6 steps in sequence |
+| init | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `init` step) | First-run setup — generate config, templates, detect screens |
+| capture | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `capture` step) | Run screenshot tests, output raw PNGs |
+| compose | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `compose` step) | Apply templates — frames, text, backgrounds |
+| quality | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `quality` step) | Humanize text, validate dimensions, ASO check |
+| metadata | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `metadata` step) | Generate store listing text |
+| upload | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode, `upload` step) | Push to App Store Connect / Play Console |
+| (none) | `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode) | Run all 6 steps in sequence |
 
 ## Step 1: Initialize
 
@@ -145,7 +145,7 @@ Validates all composed screenshots and auto-fixes failures.
 
 1. **Humanize text:**
    - Extract all headline text from composed screenshots
-   - Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) detection
+   - Run through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) detection
    - If AI-isms found: regenerate headlines, recompose affected screenshots
 
 2. **Dimension validation:**
@@ -165,13 +165,13 @@ Validates all composed screenshots and auto-fixes failures.
 
 ## Step 5: Metadata Sync
 
-Generates store listing text in fastlane format. Every user-facing text field passes through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) before writing to disk.
+Generates store listing text in fastlane format. Every user-facing text field passes through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) before writing to disk.
 
 ### 5a. App Store Description
 
 1. Invoke `npx skills use coreyhaines31/marketingskills@copywriting` with: app name, category, top 3 keywords, key features from Auggie
 2. Structure as: hook sentence → benefit list → social proof / credibility → CTA
-3. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — detect and fix AI-isms across all 11 categories
+3. **Run through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)** — detect and fix AI-isms across all 11 categories
 4. Write to `.screenshots/metadata/en-US/description.txt`
 5. Humanize pass must resolve all HIGH/CRITICAL findings before saving. Re-run if issues remain.
 
@@ -187,7 +187,7 @@ Generates store listing text in fastlane format. Every user-facing text field pa
 1. Run `git log --oneline [last-tag]...HEAD` to extract commits since last release
 2. Filter to user-facing changes: `feat`, `fix`, `perf` — exclude `chore`, `refactor`, `ci`, `docs`
 3. Summarize each commit as a plain benefit statement ("Fixed a crash when...", "Added support for...")
-4. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — strip changelog tone, bullet-list robotic phrasing, passive voice
+4. **Run through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)** — strip changelog tone, bullet-list robotic phrasing, passive voice
 5. Tone target: conversational, direct, written like a developer updating their users personally
 6. Write to `.screenshots/metadata/en-US/release_notes.txt`
 
@@ -195,7 +195,7 @@ Generates store listing text in fastlane format. Every user-facing text field pa
 
 1. Invoke `npx skills use coreyhaines31/marketingskills@copywriting` for a single-line benefit tagline (max 170 chars)
 2. Must not repeat the app name; must focus on the core value proposition
-3. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — promotional text fails hardest on buzzwords and vague superlatives
+3. **Run through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)** — promotional text fails hardest on buzzwords and vague superlatives
 4. Key humanize checks: no "seamless", "effortless", "powerful", "revolutionize", "game-changing"
 5. Write to `.screenshots/metadata/en-US/promotional_text.txt`
 
@@ -204,7 +204,7 @@ Generates store listing text in fastlane format. Every user-facing text field pa
 1. Extract the same `feat` and `fix` commits used for What's New
 2. Add any known edge cases, new flows, or areas of regression risk from commit messages / PR bodies
 3. Frame as: "In this build: [what changed]. Please test: [specific flows to exercise]."
-4. **Run through `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)** — strip bullet-list AI structure, make it sound like a dev wrote it in Slack
+4. **Run through `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)** — strip bullet-list AI structure, make it sound like a dev wrote it in Slack
 5. Tone target: brief, direct, developer-to-tester. Not formal. Not a spec.
 6. Write to `.screenshots/metadata/en-US/review_information.txt` (used by `fastlane deliver` as test notes)
 

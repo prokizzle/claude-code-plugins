@@ -196,7 +196,7 @@ Present the complete audit:
 
 ## Comparison (if research available)
 
-If `npx skills use feeling-mindful/feeling-mindful-plugins@premium-watch` (research mode) was run earlier, compare:
+If `npx skills use prokizzle/feeling-mindful-plugins@premium-watch` (research mode) was run earlier, compare:
 - Complication families vs top competitors
 - Feature parity with competitive watch apps
 - Pricing model alignment

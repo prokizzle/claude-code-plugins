@@ -24,7 +24,7 @@ Ask the user:
 
 If `.premium/research/` doesn't exist with recent results:
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (research mode) with app context. This:
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (research mode) with app context. This:
 - Runs competitor analysis
 - Researches design patterns for the category
 - Gathers pricing benchmarks
@@ -75,19 +75,19 @@ Proceed? [yes / adjust plan]
 
 ## Step 4: Init
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (init mode) for all `✗ missing` infrastructure items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (init mode) for all `✗ missing` infrastructure items.
 
 **Gate:** Verify `./gradlew build` succeeds before continuing.
 
 ## Step 5: Configure
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (configure mode) for any `⚠ needs-work` configuration items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (configure mode) for any `⚠ needs-work` configuration items.
 
 **Gate:** Verify build still succeeds.
 
 ## Step 5.5: Notifications
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (notifications mode) to set up push and local notification infrastructure.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (notifications mode) to set up push and local notification infrastructure.
 
 - Brainstorm notification provider and channel strategy with user
 - Implement notification helper, permission flow, and scheduling
@@ -97,13 +97,13 @@ Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (no
 
 ## Step 6: Refactor
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) for all `⚠ needs-work` code items.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (refactor mode) for all `⚠ needs-work` code items.
 
 **Gate:** User reviews refactored code. Verify build succeeds.
 
 ## Step 7: Create
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) for all `✗ missing` creative elements.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode) for all `✗ missing` creative elements.
 
 This is the longest step — design system, animations, typography, icons, paywall. The create workflow should record one `android-design-direction` and reuse it across all creative outputs.
 
@@ -111,17 +111,17 @@ This is the longest step — design system, animations, typography, icons, paywa
 
 ## Step 8: Growth
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (growth mode) for CRO sequence.
 
 Skips any marketing-skills steps already completed. Uses research data for personalization.
 
 ## Step 9: Reasoning Makeover
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass across all categories. Falls back to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) if reasoning makeover unavailable.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode) for comprehensive anti-AI quality pass across all categories. Falls back to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) if reasoning makeover unavailable.
 
 ## Step 10: Screenshots
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload Play Store screenshots.
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (screenshots mode) to capture and upload Play Store screenshots.
 
 Reference `${CLAUDE_PLUGIN_ROOT}/references/screenshots-capture.md` for the full workflow:
 - Add Compose screenshot tests for key screens
@@ -133,7 +133,7 @@ Reference `${CLAUDE_PLUGIN_ROOT}/references/screenshots-capture.md` for the full
 
 ## Step 11: Audit
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (audit mode) for final verification.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (audit mode) for final verification.
 
 Present final report with:
 - What was done in this session

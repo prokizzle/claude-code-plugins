@@ -24,7 +24,7 @@ Use thinking-graph MCP to map connections between features, audiences, and reven
 
 ## Step 3: Quick Research
 
-Invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (research mode) with the idea context. Focus on:
+Invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (research mode) with the idea context. Focus on:
 - Top 3-5 competitors (tech stacks, design quality, pricing)
 - Category design patterns
 - SEO landscape (keyword difficulty, content gaps)
@@ -51,7 +51,7 @@ Also decide whether TanStack should be used as:
 - **Query + Table/Form/Virtual** — when the app is dense, data-driven, and URL-state heavy
 - **TanStack-first stack** — only when the team explicitly wants a TanStack-centered app platform
 
-If the user explicitly wants TanStack Router, TanStack Start, or a TanStack-centered architecture review, invoke `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) before finalizing the framework recommendation.
+If the user explicitly wants TanStack Router, TanStack Start, or a TanStack-centered architecture review, invoke `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode) before finalizing the framework recommendation.
 
 **Recommendation:** {framework + stack profile} because {reasoning}. Include 1-2 rejected alternatives and why they lost.
 
@@ -79,16 +79,16 @@ Build Plan:
   4. Marketing — Copy, CRO, launch strategy
   5. Launch — Monitoring, audit, ship
 
-Ready to build? Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (full mode) to start.
+Ready to build? Run `npx skills use prokizzle/feeling-mindful-plugins@premium-web` (full mode) to start.
 ```
 
 ## Output
 
 This skill produces a **decision document** only. To execute, the user runs:
-- `npx skills use feeling-mindful/feeling-mindful-plugins@premium-web` (full mode) — full orchestration
-- `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` (full mode) — if they chose Next.js
-- `npx skills use feeling-mindful/feeling-mindful-plugins@react-router` (full mode) — if they chose React Router v7
-- `npx skills use feeling-mindful/feeling-mindful-plugins@astro` (full mode) — if they chose Astro
-- `npx skills use feeling-mindful/feeling-mindful-plugins@tanstack` (full mode) — if they want a TanStack-specific adoption packet first
+- `npx skills use prokizzle/feeling-mindful-plugins@premium-web` (full mode) — full orchestration
+- `npx skills use prokizzle/feeling-mindful-plugins@nextjs` (full mode) — if they chose Next.js
+- `npx skills use prokizzle/feeling-mindful-plugins@react-router` (full mode) — if they chose React Router v7
+- `npx skills use prokizzle/feeling-mindful-plugins@astro` (full mode) — if they chose Astro
+- `npx skills use prokizzle/feeling-mindful-plugins@tanstack` (full mode) — if they want a TanStack-specific adoption packet first
 
 If the framework is already chosen and the user wants deeper framework-specific prep before implementation, run that framework's `research` verb first.

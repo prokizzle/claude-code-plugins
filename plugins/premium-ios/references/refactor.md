@@ -193,7 +193,7 @@ If `animations` is ⚠:
 1. Find stock animations: `grep -r ".animation(.default)\|.animation(.easeInOut)" --include="*.swift"`
 2. Replace with premium spring curves from `references/native-animations.md`
 3. Add micro-interactions to interactive elements (buttons, cards, toggles)
-4. **Complex animations** (onboarding, empty states) — queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
+4. **Complex animations** (onboarding, empty states) — queue for `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode)
 
 Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-animation-ref` for animation API patterns:
 - Spring parameters, custom timing curves
@@ -217,7 +217,7 @@ If `components` is ⚠:
    - `Button` → `PremiumButton` (primary, secondary, destructive variants)
    - `TextField` → `PremiumTextField` (floating label, validation states)
    - Manual card styling → `PremiumCard` (elevated, outlined)
-3. If design-system components don't exist yet, queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
+3. If design-system components don't exist yet, queue for `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode)
 
 Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-layout` for adaptive layout patterns:
 - Ensure components adapt across device sizes
@@ -229,8 +229,8 @@ If `icons` is ⚠:
 
 1. Identify SF Symbols used for non-system-action purposes
 2. List what needs custom replacement (tab bar, feature headers, settings)
-3. **Do not generate icons here** — queue them for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
-4. Report: "Found {N} icons needing custom replacement. Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode) to generate via Bedrock Image MCP."
+3. **Do not generate icons here** — queue them for `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode)
+4. Report: "Found {N} icons needing custom replacement. Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode) to generate via Bedrock Image MCP."
 
 Invoke `npx skills use CharlesWiltgen/Axiom@axiom-sf-symbols` — for SF Symbols that remain (system actions), ensure:
 - Correct rendering mode (monochrome, hierarchical, palette, multicolor)
@@ -331,7 +331,7 @@ Invoke `npx skills use CharlesWiltgen/Axiom@axiom-app-intents-ref` for App Inten
 1. Identify features that should be Siri/Shortcuts accessible
 2. Create `AppIntent` for each (with `@Parameter` and `perform()`)
 3. Add `AppShortcutsProvider` with suggested phrases
-4. Queue any missing intents for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
+4. Queue any missing intents for `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode)
 
 ### Deep Links
 
@@ -344,7 +344,7 @@ Invoke `npx skills use CharlesWiltgen/Axiom@axiom-swiftui-nav` for deep link han
 
 Invoke `npx skills use CharlesWiltgen/Axiom@axiom-extensions-widgets`:
 1. If widget target exists but is incomplete, fix timeline provider
-2. If no widget target, queue for `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode)
+2. If no widget target, queue for `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode)
 
 ## Step 12: Error Handling & Sentry Refactor
 
@@ -388,7 +388,7 @@ Invoke `npx skills use getsentry/sentry-for-ai@sentry-setup-logging` to add brea
 
 If `copy` is ⚠:
 
-Delegate to `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
+Delegate to `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) for copy. For a full anti-AI quality pass across all categories (code structure, architecture, error handling, naming, comments, etc.), invoke `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode). See `premium-core/references/makeover.md`.
 
 ## Step 14: Update Project Configuration Files
 

@@ -102,4 +102,4 @@ Checklist:
 - [ ] Push notifications still work
 - [ ] IAP flows work (via RevenueCat)
 
-Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-mobile` (audit mode) after each phase.
+Run `npx skills use prokizzle/feeling-mindful-plugins@premium-mobile` (audit mode) after each phase.

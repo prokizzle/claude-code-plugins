@@ -49,8 +49,8 @@
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
   },
-  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
   "keywords": ["react", "hooks", "rooks", "debounce", "state", "events", "performance"],
   "license": "MIT"
 }

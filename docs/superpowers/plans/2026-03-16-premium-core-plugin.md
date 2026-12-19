@@ -59,8 +59,8 @@ plugins/premium-core/
     "name": "feeling-mindful",
     "url": "https://github.com/feeling-mindful"
   },
-  "homepage": "https://github.com/feeling-mindful/feeling-mindful-plugins",
-  "repository": "https://github.com/feeling-mindful/feeling-mindful-plugins",
+  "homepage": "https://github.com/prokizzle/feeling-mindful-plugins",
+  "repository": "https://github.com/prokizzle/feeling-mindful-plugins",
   "keywords": [
     "research", "firecrawl", "perplexity", "tavily",
     "growth", "cro", "marketing", "humanizer",

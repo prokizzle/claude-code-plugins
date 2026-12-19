@@ -23,13 +23,13 @@ Missing infrastructure:
 
 Already exists:
   architecture:  ✓ MVI pattern detected
-  typography:    ⚠ (run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (configure mode) to fix)
+  typography:    ⚠ (run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (configure mode) to fix)
 
 Init all missing? Or pick areas.
 ```
 
 If notifications are missing and the app would benefit from them, recommend:
-"Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (notifications mode) to set up push and local notification architecture."
+"Run `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (notifications mode) to set up push and local notification architecture."
 
 ## Step 2: Infrastructure Init
 
@@ -70,7 +70,7 @@ Must exit 0 before proceeding.
 
 If `design-tokens` is missing:
 
-Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `npx skills use feeling-mindful/feeling-mindful-plugins@premium-ios` (create mode).
+Create the **scaffold only** — empty token files and ThemeProvider wrapper. Actual design choices are made by `npx skills use prokizzle/feeling-mindful-plugins@premium-ios` (create mode).
 
 From `references/native-theme-engine.md`:
 - `ThemeProvider.swift` — wrapper view

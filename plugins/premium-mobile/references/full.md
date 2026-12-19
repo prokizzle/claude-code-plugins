@@ -13,7 +13,7 @@ Chains all verb skills. Detection-first, gates on approval, resumes cleanly.
 New app or existing native?
 
 Greenfield -> continue to Step 1
-Brownfield -> run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-mobile` (brownfield mode) first, then return here
+Brownfield -> run `npx skills use prokizzle/feeling-mindful-plugins@premium-mobile` (brownfield mode) first, then return here
 
 ## Step 1: Product Marketing Context
 
@@ -21,7 +21,7 @@ Check .agents/product-marketing-context.md. If missing, invoke `npx skills use c
 
 ## Step 2: Research
 
-If .premium/research/ is stale, run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-mobile` (research mode).
+If .premium/research/ is stale, run `npx skills use prokizzle/feeling-mindful-plugins@premium-mobile` (research mode).
 
 ## Step 3: Full Detection
 

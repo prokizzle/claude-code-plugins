@@ -111,7 +111,7 @@ Animations:        ⚠ 2 buttons missing micro-interactions
   → SaveButton (no feedback), DeleteButton (no animation)
 Icons:             ✓ Custom set, Material Icons for system only
 Copy:              ✗ 6 AI-isms detected
-  → Run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)
+  → Run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)
 Compose Stability: ✓ All state classes are data classes
 Recomposition:     ⚠ 1 broad state read
   → HomeScreen.kt:34 — reads entire state in parent
@@ -123,15 +123,15 @@ Security:          ✓ EncryptedSharedPreferences, ProGuard enabled
 Overall: 8/12 passing, 4 warnings, 0 failing
 
 Recommendations:
-  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (create mode) design           → simplify surface hierarchy and record clearer design direction
-  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) design-tokens  → fix 3 hardcoded colors
-  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-android` (refactor mode) animations     → add 2 micro-interactions
-  `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode)                        → fix 6 AI-isms
+  `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (create mode) design           → simplify surface hierarchy and record clearer design direction
+  `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (refactor mode) design-tokens  → fix 3 hardcoded colors
+  `npx skills use prokizzle/feeling-mindful-plugins@premium-android` (refactor mode) animations     → add 2 micro-interactions
+  `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode)                        → fix 6 AI-isms
 ```
 
 ## Step 7: Makeover Mode (when invoked via reasoning makeover)
 
-If this audit was invoked through `npx skills use feeling-mindful/feeling-mindful-plugins@reasoning` (makeover mode):
+If this audit was invoked through `npx skills use prokizzle/feeling-mindful-plugins@reasoning` (makeover mode):
 1. Auto-fix all findings per the shared detection rules' auto-fix behavior
 2. Consult marketing-skills for UX-affecting changes (onboarding, paywall, pricing)
 3. Record all findings and fixes in thinking-graph

@@ -34,4 +34,4 @@ Present to the user:
 3. Default to Query-only unless denser data UX or typed route-state needs justify more TanStack surface area
 4. Treat TanStack Start as opt-in, not default
 5. Keep the plugin posture intact: Vercel-primary frontend, one primary backend owner, Firebase before AWS when both solve the product cleanly
-6. After the decision packet is approved, route implementation to `npx skills use feeling-mindful/feeling-mindful-plugins@nextjs` or `npx skills use feeling-mindful/feeling-mindful-plugins@react-router`
+6. After the decision packet is approved, route implementation to `npx skills use prokizzle/feeling-mindful-plugins@nextjs` or `npx skills use prokizzle/feeling-mindful-plugins@react-router`

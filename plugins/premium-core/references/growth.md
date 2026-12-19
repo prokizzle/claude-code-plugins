@@ -79,11 +79,11 @@ Invoke relevant marketing-skills in order, skipping ✓ done items and omitting 
 
 ## Step 5: Humanize
 
-After all CRO skills have run, invoke `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (humanize mode) to audit and fix all generated copy.
+After all CRO skills have run, invoke `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (humanize mode) to audit and fix all generated copy.
 
 ## Step 6: Summary
 
 Present what was completed:
 - Which skills ran and key decisions made
 - Any items still needing user input (pricing numbers, launch dates)
-- Recommend: run `npx skills use feeling-mindful/feeling-mindful-plugins@premium-core` (audit mode) to verify quality
+- Recommend: run `npx skills use prokizzle/feeling-mindful-plugins@premium-core` (audit mode) to verify quality
