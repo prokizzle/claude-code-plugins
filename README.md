@@ -6,19 +6,24 @@ A Claude Code plugin marketplace with **14 plugins** and **72 skills** for premi
 
 ### Install the Marketplace
 
-Add this marketplace to your Claude Code settings (`~/.claude/settings.json`):
+In a Claude Code session, add the marketplace, then install the plugins you want:
 
-```json
-{
-  "plugins": {
-    "marketplaces": [
-      "https://github.com/prokizzle/feeling-mindful-plugins"
-    ]
-  }
-}
+```text
+/plugin marketplace add prokizzle/feeling-mindful-plugins
+/plugin install premium-core@feeling-mindful-plugins
+/plugin install premium-web@feeling-mindful-plugins
 ```
 
-Then restart Claude Code. All 14 plugins will appear in your plugin list.
+Or from your shell:
+
+```bash
+claude plugin marketplace add prokizzle/feeling-mindful-plugins
+claude plugin install premium-core@feeling-mindful-plugins
+```
+
+Adding the marketplace does not install anything by itself. Run `/plugin` to browse all 14 plugins, and `/reload-plugins` if a newly installed plugin is not active yet.
+
+The platform plugins (`premium-ios`, `premium-web`, and so on) call skills from `premium-core`, so install that one first. `marketing-skills` links into git submodules, which Claude Code fetches when it clones the marketplace (v2.1.295 or later).
 
 ### Clone for Development
 
@@ -50,7 +55,7 @@ git submodule update --init --recursive
 
 | Plugin | Version | Skills | Description |
 |--------|---------|--------|-------------|
-| **ios-to-android-port** | 1.5.3 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates beads epics and issues |
+| **ios-to-android-port** | 1.6.0 | 1 | Plans iOS-to-Android ports: scans iOS codebase, maps to Android patterns, creates beads epics and issues |
 
 ### Marketing & Growth
 
@@ -95,7 +100,6 @@ it automatically — there is no plugin-side wiring.
 ```bash
 # In ~/.zshrc, ~/.bashrc, or your shell rc of choice:
 export GEMINI_API_KEY="..."
-export GITHUB_PAT="ghp_..."
 ```
 
 Research is powered by [`parallel-cli`](https://parallel.ai) (a standalone CLI, not an MCP server).
