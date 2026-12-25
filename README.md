@@ -130,6 +130,10 @@ claude mcp add thinking-graph -- npx -y @feelingmindful/thinking-graph
 
 With [`knowledge-graph`](https://github.com/prokizzle/knowledge-graph), my fork of obra/knowledge-graph, it can also search an Obsidian vault by meaning and keyword. These are the only MCP servers the skills refer to, and both are optional.
 
+## Optional: codebase search
+
+Skills that need to understand a codebase use [Graphify](https://github.com/Graphify-Labs/graphify) when the project has a graph (`graphify-out/graph.json`), then any semantic search tool in the session, then text search.
+
 ## Coming from the old plugins?
 
 The repository used to hold 14 plugins. The `premium-*` plugins, `ios-to-android-port` and `jj-workflow` were condensed into the two above. Their app setup, signing and paywall guides are gone, as are the bundled third-party skills and MCP servers; Git history has them. For marketing skills, go to the source: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills).

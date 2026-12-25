@@ -11,14 +11,31 @@ and stop here. Otherwise take the first option that is available:
 
 | Order | Option | How to recognize it |
 |---|---|---|
-| 1 | Semantic search tool | Any tool in this session that takes a plain-language query and searches the code by meaning |
-| 2 | The agent's own code search | A built-in codebase search, or a read-only subagent that can explore the repository |
-| 3 | Language server | Go to definition, find references, symbol search. Good for "what calls this" once you have one symbol |
-| 4 | `rg` (ripgrep) | `rg` is on `PATH` |
-| 5 | `git grep`, or plain `grep -rn` | Always available |
+| 1 | [Graphify](https://github.com/Graphify-Labs/graphify) | `graphify` is on `PATH` and the project has `graphify-out/graph.json` |
+| 2 | Semantic search tool | Any tool in this session that takes a plain-language query and searches the code by meaning |
+| 3 | The agent's own code search | A built-in codebase search, or a read-only subagent that can explore the repository |
+| 4 | Language server | Go to definition, find references, symbol search. Good for "what calls this" once you have one symbol |
+| 5 | `rg` (ripgrep) | `rg` is on `PATH` |
+| 6 | `git grep`, or plain `grep -rn` | Always available |
 
-Ask each question with one semantic search tool. A second tool answering the same query adds cost,
+Ask each question with one graph or semantic search tool. A second tool answering the same query adds cost,
 not evidence. Moving down the list is right when a tool fails or returns nothing useful.
+
+## Graphify
+
+Graphify reads the project into a graph of files, symbols and the links between them. Ask it from the
+project root:
+
+- `graphify query "how are failed uploads retried"` returns the connected code, with a file and line for each link.
+- `graphify explain "UploadQueue"` says what one symbol is, what calls it and what it calls.
+- `graphify path "UploadQueue" "StorageClient"` shows how two parts connect.
+
+Read `graphify-out/GRAPH_REPORT.md` first for the main parts of an unfamiliar project. A link marked
+`EXTRACTED` was read from the code; one marked `INFERRED` or `AMBIGUOUS` is a lead, so open the file
+before you rely on it. The graph can be older than the code: confirm a finding in the file you cite.
+
+If the project has no graph, do not build one unasked. Building can take a while and can call a
+model. Use the next option.
 
 ## Semantic search
 
