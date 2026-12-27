@@ -61,7 +61,8 @@ function skipHeredocs(source, start, heredocs) {
 }
 
 /**
- * Reads commands from `start`, each a list of {text, hasGlob}. Inside `$(`, stops after the `)` that
+ * Reads commands from `start`, each a list of {text, globs}. `globs` has the index in `source` of each
+ * character that the shell would expand as a pattern. Inside `$(`, stops after the `)` that
  * closes it. Returns the commands, including nested ones, and the index where reading stopped.
  */
 function scan(source, start, isSubstitution = false) {
@@ -72,8 +73,8 @@ function scan(source, start, isSubstitution = false) {
   let depth = 0;
   let i = start;
 
-  const append = (text, hasGlob = false) => {
-    word = { text: (word?.text ?? '') + text, hasGlob: (word?.hasGlob ?? false) || hasGlob };
+  const append = (text, globs = []) => {
+    word = { text: (word?.text ?? '') + text, globs: [...(word?.globs ?? []), ...globs] };
   };
   const endWord = () => {
     if (word) commands.at(-1).push(word);
@@ -88,7 +89,7 @@ function scan(source, start, isSubstitution = false) {
   const readExpansion = () => {
     if (source[i] === '`') {
       const end = findUnescaped(source, '`', i + 1);
-      nested.push(...scan(source.slice(i + 1, end), 0).commands);
+      nested.push(...scan(source.slice(0, end), i + 1).commands);
       i = end + 1;
     } else if (source.startsWith('$(', i)) {
       const arithmeticEnd = endOfArithmetic(source, i + 1);
@@ -179,7 +180,8 @@ function scan(source, start, isSubstitution = false) {
       endCommand();
       i++;
     } else {
-      append(char, '*?['.includes(char));
+      const isGlob = '*?['.includes(char) && source[i - 1] !== '$';
+      append(char, isGlob ? [i] : []);
       i++;
     }
   }
@@ -214,8 +216,12 @@ function inlineScript({ program, args }) {
   return flag === -1 ? null : (args[flag + 1]?.text ?? null);
 }
 
-/** Returns every command in `source` as {program, args}, where each arg is {text, hasGlob}. */
+/**
+ * Returns every command in `source` as {program, args}, where each arg is {text, globs}. A command from a
+ * `bash -c` script has `isInline` set: its `globs` are indexes in that script, not in `source`.
+ */
 export function parseCommands(source) {
   const parsed = scan(source, 0).commands.map(toCommand);
-  return [...parsed, ...parsed.map(inlineScript).filter((script) => script !== null).flatMap(parseCommands)];
+  const scripts = parsed.map(inlineScript).filter((script) => script !== null);
+  return [...parsed, ...scripts.flatMap(parseCommands).map((command) => ({ ...command, isInline: true }))];
 }

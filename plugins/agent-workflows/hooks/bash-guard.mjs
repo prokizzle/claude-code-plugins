@@ -1,14 +1,19 @@
 /**
- * PreToolUse:Bash guard, second stage: blocks commands that fail SILENTLY.
+ * PreToolUse:Bash guard, second stage: blocks commands that fail SILENTLY, and repairs one that fails loudly.
  *
  * Design rule, from evidence: block what fails silently, ignore what fails loudly. A loud failure
  * (command not found, non-zero exit) teaches the model to correct itself in one turn; a hook there
  * only adds latency and trains bypass. Each rule below stops a wrong answer that looks like a right one.
  *
+ * The repair is for `--include=*.ts`, which zsh rejects with an error. It saves the agent a turn. When
+ * several hooks rewrite one command, Claude Code keeps only the rewrite that finishes last, so a repair can
+ * be lost. That is harmless here, because the error comes back. A silent failure must be blocked instead.
+ *
  * Rules see parsed commands, not text, so a commit message or a heredoc that mentions a bad command
  * passes. docs/failures/ in the repository has the evidence behind each rule.
  *
- * Reads the tool call as JSON on stdin. Exit 0 allows, exit 2 blocks with a message on stderr.
+ * Reads the tool call as JSON on stdin. Exit 0 allows, with the repaired input as JSON on stdout if there
+ * is one. Exit 2 blocks with a message on stderr.
  * Bypass: BASH_GUARD=off in the command, or in the environment.
  * Fails OPEN: an internal error prints a note and allows the command.
  */
@@ -49,10 +54,23 @@ function readsReviewsFromGraphql({ program, args }) {
 function hasUnquotedGlob({ program, args }) {
   if (program === 'noglob') return false;
   return args.some((word, i) => {
-    if (!word.hasGlob) return false;
+    if (word.globs.length === 0) return false;
     const option = args[i - 1]?.text ?? '';
-    return GLOB_OPTION_WITH_VALUE.test(word.text) || GLOB_OPTION.test(option) || (option === '-g' && GLOB_SEARCH_TOOLS.has(program));
+    return GLOB_OPTION.test(option) || (option === '-g' && GLOB_SEARCH_TOOLS.has(program));
   });
+}
+
+/**
+ * Escapes the globs in `--include=*.ts` and similar. A backslash, unlike quotes around the value, leaves
+ * `$DIR` and `{ts,tsx}` working.
+ */
+function escapeGlobValues(command, commands) {
+  const indexes = commands
+    .filter(({ program, isInline }) => program !== 'noglob' && !isInline)
+    .flatMap(({ args }) => args.filter(({ text }) => GLOB_OPTION_WITH_VALUE.test(text)).flatMap(({ globs }) => globs))
+    .sort((a, b) => a - b);
+  const starts = [0, ...indexes];
+  return starts.map((start, i) => command.slice(start, starts[i + 1])).join('\\');
 }
 
 const RULES = [
@@ -79,22 +97,30 @@ const RULES = [
 With one matching file the pattern silently collapses to that filename and scopes the search to it;
 with none, zsh aborts the command. Either way the result is wrong, not empty.
 
-  Quote it:   --include='*.md'   --glob='*.ts'   -g '*.py'`,
+  Quote it:   --include '*.md'   --glob '*.ts'   -g '*.py'`,
   },
 ];
 
-function findViolation(input) {
-  const command = JSON.parse(input).tool_input?.command ?? '';
-  if (command.includes('BASH_GUARD=off') || process.env.BASH_GUARD === 'off') return null;
+/** Returns {violation} to block, {updatedInput} to run something else, or {} to leave the command alone. */
+function check(input) {
+  const toolInput = JSON.parse(input).tool_input ?? {};
+  const command = toolInput.command ?? '';
+  if (command.includes('BASH_GUARD=off') || process.env.BASH_GUARD === 'off') return {};
   const commands = parseCommands(command);
-  return RULES.find((rule) => commands.some(rule.matches)) ?? null;
+  const violation = RULES.find((rule) => commands.some(rule.matches));
+  if (violation) return { violation };
+  const escaped = escapeGlobValues(command, commands);
+  return escaped === command ? {} : { updatedInput: { ...toolInput, command: escaped } };
 }
 
 try {
-  const violation = findViolation(readFileSync(0, 'utf-8'));
+  const { violation, updatedInput } = check(readFileSync(0, 'utf-8'));
   if (violation) {
     process.stderr.write(`${violation.message}\nOverride for this one call by prefixing BASH_GUARD=off\n`);
     process.exitCode = 2;
+  } else if (updatedInput) {
+    // No permissionDecision: the user's permission rules still decide.
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput } }));
   }
 } catch (error) {
   process.stderr.write(`bash-guard: could not check this command, so it was allowed (${error.message})\n`);
