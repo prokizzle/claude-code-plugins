@@ -11,35 +11,38 @@ and stop here. Otherwise take the first option that is available:
 
 | Order | Option | How to recognize it |
 |---|---|---|
-| 1 | Semantic search tool | An MCP tool whose name ends in `semantic_search` (Lumen) or `codebase_search` (Socraticode), or any similar tool that takes a plain-language query |
-| 2 | The agent's own code search | A built-in codebase search, or a read-only subagent that can explore the repository |
-| 3 | Language server | Go to definition, find references, symbol search. Good for "what calls this" once you have one symbol |
-| 4 | `rg` (ripgrep) | `rg` is on `PATH` |
-| 5 | `git grep`, or plain `grep -rn` | Always available |
+| 1 | [Graphify](https://github.com/Graphify-Labs/graphify) | `graphify` is on `PATH` and the project has `graphify-out/graph.json` |
+| 2 | Semantic search tool | Any tool in this session that takes a plain-language query and searches the code by meaning |
+| 3 | The agent's own code search | A built-in codebase search, or a read-only subagent that can explore the repository |
+| 4 | Language server | Go to definition, find references, symbol search. Good for "what calls this" once you have one symbol |
+| 5 | `rg` (ripgrep) | `rg` is on `PATH` |
+| 6 | `git grep`, or plain `grep -rn` | Always available |
 
-MCP tool names carry a prefix that depends on how the server was installed, so match on the end of
-the name, not the full string.
-
-Ask each question with one semantic search tool. A second tool answering the same query adds cost,
+Ask each question with one graph or semantic search tool. A second tool answering the same query adds cost,
 not evidence. Moving down the list is right when a tool fails or returns nothing useful.
+
+## Graphify
+
+Graphify reads the project into a graph of files, symbols and the links between them. Ask it from the
+project root:
+
+- `graphify query "how are failed uploads retried"` returns the connected code, with a file and line for each link.
+- `graphify explain "UploadQueue"` says what one symbol is, what calls it and what it calls.
+- `graphify path "UploadQueue" "StorageClient"` shows how two parts connect.
+
+Read `graphify-out/GRAPH_REPORT.md` first for the main parts of an unfamiliar project. A link marked
+`EXTRACTED` was read from the code; one marked `INFERRED` or `AMBIGUOUS` is a lead, so open the file
+before you rely on it. The graph can be older than the code: confirm a finding in the file you cite.
+
+If the project has no graph, do not build one unasked. Building can take a while and can call a
+model. Use the next option.
 
 ## Semantic search
 
-Pass a plain-language query and the project root. Parameter names differ between tools, so read the
-tool's own schema. For Lumen:
+Pass a plain-language query, such as "how are failed uploads retried", and the project root if the tool
+takes one. Parameter names differ between tools, so read the tool's own schema.
 
-```
-semantic_search({
-  query: "how are failed uploads retried",
-  cwd: "<project root>",
-  limit: 8
-})
-```
-
-- Lumen: `summary: true` returns locations without code, which is the cheap way to answer "where
-  does X live". Set `min_score: -1` to widen a search that returned nothing.
-- Socraticode: the project must be indexed first. Check with `codebase_status`. If it is not
-  indexed, use the next option instead of waiting for an index.
+- If the tool needs an index and the project has none, use the next option instead of waiting for one.
 - Before you conclude that a pattern is absent, retry with a lower score threshold or a higher
   `limit`. An empty result is often caused by the threshold.
 

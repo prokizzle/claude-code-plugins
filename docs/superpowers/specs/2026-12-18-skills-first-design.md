@@ -48,7 +48,7 @@ The repository presents itself as plugins and MCP servers. The parts that get us
 ### Tools
 
 - No MCP server is required. `thinking-graph` is documented as optional, and `reasoning` falls back to written notes without it.
-- `context7`, `better-icons`, `vibe-check`, `auggie`, `bedrock-image` and `knowledge-graph` are no longer bundled.
+- `context7`, `better-icons`, `vibe-check`, `auggie`, `bedrock-image` and `knowledge-graph` are no longer bundled. Skills refer only to the author's own servers, `thinking-graph` and `knowledge-graph`, and both stay optional.
 
 ### Removed
 

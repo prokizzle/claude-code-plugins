@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 
 /** Plugins and servers this repository used to ship. A skill must not send anyone to them. */
 const REMOVED_NAMES =
-  /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos|nextjs|astro)\b|\bmarketing-skills\b|\brooks\b|\bfont-tools\b|\bios-to-android-port\b|\bfeeling-mindful\b|\bknowledge-graph\b|\bbetter-icons\b|\bvibe-check\b|\bauggie\b|\bmem0\b|\bbedrock-image\b/gi;
+  /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos|nextjs|astro)\b|\bmarketing-skills\b|\brooks\b|\bfont-tools\b|\bios-to-android-port\b|\bfeeling-mindful\b|\bbetter-icons\b|\bvibe-check\b|\bauggie\b|\bmem0\b|\bbedrock-image\b/gi;
+/** Other people's MCP servers. Skills name only the author's own; for the rest, use a CLI or describe the kind of tool. */
+const THIRD_PARTY_MCP =
+  /\b(?:context7|lumen|socraticode|serena|firecrawl|exa|perplexity)\b|\b(?:sentry|vercel|linear|github|supabase|figma|playwright|chrome[ -]devtools|posthog) mcp\b|\bmcp__\w+/gi;
 const TEXT_FILE = /\.(?:md|sh|mjs|cjs|js|ts|py|json|ya?ml|toml)$/;
 /** Folders that belong to a skill or a plugin, so a path into one must exist in the skill. */
 const OWN_PATH = /(?<![\w/.~$}-])(?:\.\/)?((?:references|scripts|assets|templates|hooks|agents|commands)\/[\w./-]+\.\w+)\b/g;
@@ -80,6 +83,7 @@ function checkFile(root, file, files) {
   const issues = [
     ...(text.includes('CLAUDE_PLUGIN_ROOT') ? ['uses CLAUDE_PLUGIN_ROOT'] : []),
     ...(text.match(REMOVED_NAMES) ?? []).map((name) => `mentions removed name ${name}`),
+    ...(text.match(THIRD_PARTY_MCP) ?? []).map((name) => `names a third-party MCP server: ${name}`),
     ...links.map((link) => checkLink(root, link)).filter(Boolean),
     ...parents.map((path) => `${path} leaves the skill folder`),
     ...templates.filter((t) => t.matches.length === 0).map((t) => `${t.name} matches no file`),

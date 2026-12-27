@@ -33,8 +33,9 @@ Commands, agents and hooks belong to the Claude Code plugin. They may call a ski
 1. Choose the plugin: `agent-workflows` is for how work gets done, `anti-slop` is for the quality of the result.
 2. Create `plugins/<plugin>/skills/<name>/SKILL.md` following the rules above.
 3. If another skill needs one of its files, move that file to `shared/` and list both skills in `shared/manifest.json`.
-4. Add the skill to the table in `README.md` and raise the plugin's version.
-5. Run the checks, then install the skill alone in an empty folder and confirm that its files came with it: `npx skills add <path to this repository> --skill <name> -a codex -y --copy`.
+4. Name no MCP server except `thinking-graph` and `knowledge-graph`. For other services use a CLI, or describe the kind of tool.
+5. Add the skill to the table in `README.md` and raise the plugin's version.
+6. Run the checks, then install the skill alone in an empty folder and confirm that its files came with it: `npx skills add <path to this repository> --skill <name> -a codex -y --copy`.
 
 Do not add skills under `.claude/skills/`: the installer offers them to everyone.
 

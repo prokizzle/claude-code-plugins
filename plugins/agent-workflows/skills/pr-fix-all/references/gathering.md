@@ -228,13 +228,12 @@ DEPLOY_ID=$(gh api "repos/{owner}/{repo}/deployments?sha=$COMMIT_SHA" \
 
 if [ -n "$DEPLOY_ID" ]; then
   gh api "repos/{owner}/{repo}/deployments/$DEPLOY_ID/statuses" \
-    --jq '.[0] | select(.state == "failure" or .state == "error") | {state, description, log_url}'
+    --jq '.[0] | select(.state == "failure" or .state == "error") | {state, description, log_url, environment_url}'
 fi
 ```
 
-If Vercel MCP is available, also use:
-- `get_deployment` — fetch deployment details for the PR's latest commit
-- `get_deployment_build_logs` — get the full build log output
+For a Vercel deployment, get the full build log with the Vercel CLI if it is installed and signed in:
+`vercel inspect <deployment url> --logs`. Otherwise open `log_url`, or ask the user for the log.
 
 For each failed deploy, extract:
 - **Deploy environment** (Preview, Production)

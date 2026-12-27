@@ -41,6 +41,14 @@ test('reports removed names but allows the npm scope', () => {
   assert.match(issues[0], /premium-core/);
 });
 
+test('reports third-party MCP servers but allows the author\'s own', () => {
+  const own = 'Use the thinking-graph MCP server, or `kg_search` from knowledge-graph. Sentry and Vercel have CLIs.';
+  assert.deepEqual(checkSkillDir(tree({ 'SKILL.md': own })), []);
+  for (const other of ['With Context7, look it up.', 'Use the Sentry MCP server.', 'Call mcp__foo__bar.']) {
+    assert.match(checkSkillDir(tree({ 'SKILL.md': other })).join('\n'), /third-party MCP server/, other);
+  }
+});
+
 test('reports reference files nothing links to', () => {
   const dir = tree({ 'SKILL.md': 'Nothing here.', 'references/lost.md': 'x' });
   assert.match(checkSkillDir(dir).join('\n'), /lost\.md.*never linked/);

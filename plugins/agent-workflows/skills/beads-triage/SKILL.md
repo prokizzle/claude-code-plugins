@@ -113,7 +113,7 @@ Source comes from `external_ref`. Missing comes from the field checks plus `bd l
 
 ### Step 2: Decide per item
 
-Present one item with its description, comments (`bd show <id> --json --include-comments`) and source detail (Linear issue read-only via `linear-cli issues get`, Sentry via the Sentry MCP tool `get_sentry_resource`; without them, use what the bead holds and its link). Ask for a decision. Commands: `commands.md` section 3.
+Present one item with its description, comments (`bd show <id> --json --include-comments`) and source detail (Linear issue read-only via `linear-cli issues get`, Sentry via `sentry issue view <org>/<SHORTID>`; without them, use what the bead holds and its link). Ask for a decision. Commands: `commands.md` section 3.
 
 | Decision | Meaning | Result |
 |---|---|---|
@@ -130,7 +130,7 @@ Quick accept never uses `bd update --claim`. Claiming belongs to `beads-cycle` S
 A lightweight pass of `superpowers:brainstorming`, not a full design. Conversational and quick:
 
 - Ground in the code per `references/codebase-search.md`. For wide searches, use a search subagent if the agent has one; otherwise search in this session.
-- For Sentry beads, read the culprit and stack. Use the Sentry MCP tool `analyze_issue_with_seer` only for P0/P1 or on request.
+- For Sentry beads, read the culprit and stack. Run `sentry issue explain` only for P0/P1 or on request.
 - Ask the user 1-3 clarifying questions about scope.
 - Draft only what is missing. Show the source files next to each part.
 

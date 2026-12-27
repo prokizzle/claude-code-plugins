@@ -74,7 +74,7 @@ you can:
 - Git history for the area: `git log --oneline -- <path>`, and the commit or pull request that
   introduced the behavior.
 - A memory or past-conversation search tool, if the session has one.
-- thinking-graph, and the `kg_search` tool over its vault, if connected.
+- thinking-graph, and knowledge-graph over the same vault, if connected.
 
 List the earlier decisions that apply. Step 6 checks the conclusion against them. If nothing turns
 up, say so and go on. Do not derive again what is already established.
@@ -188,7 +188,7 @@ change those paths.
 |---|---|
 | 1 | `recall({ query: "<topic>", crossProject: true })` and `recall({ type: "decision", query: "<related area>" })` |
 | 2, 3, 4, 6 | `think`, with the note's type |
-| 1, optional | `kg_search({ query: "<topic>", limit: 5 })`, a semantic search over the same vault. It comes from a separate server, so skip it if no tool has that name |
+| 1, optional | `kg_search({ query: "<topic>", limit: 5 })`, a search by meaning and keyword over the same vault, from the separate [knowledge-graph](https://github.com/prokizzle/knowledge-graph) server. Skip it if no tool has that name |
 | 4 | `relate`, to link notes after the fact |
 | 5 | `research` |
 | 5, optional | `recommend-skills({ query: "<the job>" })`, to find a skill for a specialized job. Use only skills that are installed |

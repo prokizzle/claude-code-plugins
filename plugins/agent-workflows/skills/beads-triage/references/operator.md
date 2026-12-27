@@ -8,7 +8,7 @@ not a blind automation loop.
 - **beads is the source of truth** for work state, scope and priority. Linear and Sentry are
   intake sources only.
 - **Linear is one-way.** Never write back. Full rule: `references/beads/linear-import.md` section 8.
-- **Sentry close-loop stays.** `Fixes <SENTRY-SHORTID>` in a PR body, and `update_issue` with
+- **Sentry close-loop stays.** `Fixes <SENTRY-SHORTID>` in a PR body, and `sentry issue resolve` with
   approval, per `references/beads/sentry-intake.md` section 6.
 - **Beads are execution packets**: background, acceptance criteria, dependencies, verification
   focus and approval-sensitive actions, all stored on the bead.
