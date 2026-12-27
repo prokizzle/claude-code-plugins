@@ -1,8 +1,8 @@
-/** Behavior of the two PreToolUse guards shipped with agent-workflows. Exit 2 blocks, 0 allows. */
+/** Behavior of the two PreToolUse guards shipped with agent-workflows. Exit 2 blocks, 0 allows or rewrites. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,8 +59,8 @@ test('bash-guard blocks commands that fail silently', () => {
   const blocked = [
     'linear-cli issues list --filter state.type=backlog',
     'gh pr view 1 --json title,reviews',
-    'grep -rn --include=*.md foo .',
     'rg foo -g *.md',
+    'grep -rn --include=*.ts foo . && rg foo -g *.md',
     'rg foo --glob "*.ts" --glob *.md',
     'cd /tmp && FOO=1 rg foo --glob *.md | head',
     'if true; then gh -R o/r pr view 1 --json=reviews; fi',
@@ -101,6 +101,61 @@ test('bash-guard allows globs that the shell will not expand', () => {
     'noglob rg foo --glob *.md',
   ];
   for (const c of allowed) assert.equal(bash(c), 0, c);
+});
+
+/** The tool input that bash-guard puts in place of the original, or null if it leaves the command alone. */
+function rewrite(command, rest = {}) {
+  const input = JSON.stringify({ tool_name: 'Bash', tool_input: { command, ...rest } });
+  const { status, stdout } = spawnSync('sh', [join(plugin, 'hooks/bash-guard.sh')], { input, encoding: 'utf-8' });
+  assert.equal(status, 0, command);
+  return stdout ? JSON.parse(stdout).hookSpecificOutput : null;
+}
+
+test('bash-guard escapes a glob after = and lets the command run', () => {
+  const rewritten = [
+    ['grep -rn --include=*.md foo .', 'grep -rn --include=\\*.md foo .'],
+    ['grep -r --include=*.{ts,tsx} foo .', 'grep -r --include=\\*.{ts,tsx} foo .'],
+    ['grep -r --include=*.ts --exclude=?[ab]*.ts foo *.md', 'grep -r --include=\\*.ts --exclude=\\?\\[ab]\\*.ts foo *.md'],
+    ['rg --glob="$DIR"/*.ts foo', 'rg --glob="$DIR"/\\*.ts foo'],
+    ['echo "é $(grep -r --include=*.ts foo .)"', 'echo "é $(grep -r --include=\\*.ts foo .)"'],
+    ['X=`grep -r --include=*.ts foo .`', 'X=`grep -r --include=\\*.ts foo .`'],
+    ["cat <<'EOF'\n--include=*.md\nEOF\ngrep --include=*.md x .", "cat <<'EOF'\n--include=*.md\nEOF\ngrep --include=\\*.md x ."],
+  ];
+  for (const [from, to] of rewritten) assert.equal(rewrite(from)?.updatedInput.command, to, from);
+});
+
+test('bash-guard keeps the other tool inputs and leaves the permission decision alone', () => {
+  const output = rewrite('grep -r --include=*.ts foo .', { description: 'd', timeout: 5000 });
+  assert.deepEqual(output, {
+    hookEventName: 'PreToolUse',
+    updatedInput: { command: 'grep -r --include=\\*.ts foo .', description: 'd', timeout: 5000 },
+  });
+});
+
+test('bash-guard rewrites nothing that is quoted, bypassed or inside a script for another shell', () => {
+  const unchanged = [
+    "grep -r --include='*.ts' foo .",
+    'grep -r --include=\\*.ts foo .',
+    'noglob grep -r --include=*.ts foo .',
+    'BASH_GUARD=off grep -r --include=*.ts foo .',
+    "bash -c 'grep -r --include=*.ts foo .'",
+    'grep -r --include=$* foo .',
+    'git commit -m "use --include=*.ts"',
+  ];
+  for (const c of unchanged) assert.equal(rewrite(c), null, c);
+});
+
+test('a rewritten command searches every matching file', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'glob-'));
+  mkdirSync(join(dir, 'sub'));
+  for (const file of ['a.ts', 'sub/b.ts', 'sub/c.md']) writeFileSync(join(dir, file), 'needle\n');
+  const { command } = rewrite('grep -rl --include=*.ts needle . | sort').updatedInput;
+  const shells = ['bash', 'zsh'].filter((shell) => spawnSync(shell, ['-c', ':']).status === 0);
+  assert.ok(shells.length > 0);
+  for (const shell of shells) {
+    const { stdout } = spawnSync(shell, ['-c', command], { cwd: dir, encoding: 'utf-8' });
+    assert.equal(stdout, './a.ts\n./sub/b.ts\n', shell);
+  }
 });
 
 test('bash-guard allows text that only mentions a bad command', () => {

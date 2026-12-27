@@ -4,7 +4,7 @@
 
 When a command fails with an error, a coding agent reads the error and corrects itself. When a command gives a wrong answer that looks right, the agent builds on it. This repository is the setup I use to run software work with agents, and that rule decides what it should stop and what it should leave alone.
 
-The guard does not meet it yet. About 94% of its blocks in my own sessions were on `--include=*.ts` and similar, which zsh already rejects with an error. [The failure entry](docs/failures/unquoted-glob.md#what-the-guard-gets-wrong) has the details.
+My own guard broke that rule. About 94% of its blocks in my sessions were on `--include=*.ts` and similar, which zsh already rejects with an error. Now it fixes those commands and lets them run, and blocks only what can fail silently. [The failure entry](docs/failures/unquoted-glob.md#what-the-guard-got-wrong) has the measurements.
 
 It has skills for clearing pull requests, reasoning through decisions, working an issue queue, and removing the signs that a machine wrote it. They are plain Markdown, work with Claude Code, Codex, Cursor and other agents that support skills, and can be installed one at a time. No MCP server is required.
 
@@ -155,7 +155,7 @@ Skills are instructions. Your agent's own permission settings decide which comma
 
 | Hook | Blocks | Allow it once | Turn it off |
 |---|---|---|---|
-| `bash-guard` | `gh pr view --json reviews`, `linear-cli --filter state.type=`, and unquoted globs after `--include`, `--exclude`, `--glob` or `-g`. Each can give a wrong answer without an error, except `--include=*.ts` and similar, which zsh rejects with an error and bash runs correctly. | Put `BASH_GUARD=off` in front of the command | `export BASH_GUARD=off` before you start Claude Code |
+| `bash-guard` | `gh pr view --json reviews`, `linear-cli --filter state.type=`, and an unquoted glob as a separate word after `--include`, `--exclude`, `--glob` or `-g`. Each can give a wrong answer without an error. It also **changes** one form: `--include=*.ts` becomes `--include=\*.ts`, and then runs under your normal permission rules. | Put `BASH_GUARD=off` in front of the command | `export BASH_GUARD=off` before you start Claude Code |
 | `jj-guard` | `git add`, `commit`, `stash`, `rebase`, `merge`, `reset`, `cherry-pick`, `checkout -b` and `switch -c`, only in a repository with a `.jj` folder | Put `JJ_GUARD=off` in front of the command | `export JJ_GUARD=off` before you start Claude Code |
 
 The hooks read the command and do not send or store it. They prevent mistakes and are **not a security boundary**. Both let the command run when they cannot read it or Node is missing, `bash-guard` does not understand all shell syntax, and an agent can use the bypass itself.
