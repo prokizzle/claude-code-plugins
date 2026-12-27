@@ -1,0 +1,199 @@
+[
+  {
+    "plugin": "agent-workflows",
+    "startedAt": "2026-12-25T19:45:07.464Z",
+    "claudeVersion": "2.1.358",
+    "partial": false,
+    "costUsd": 3.612,
+    "failedRuns": 0,
+    "cases": [
+      {
+        "name": "pr-fix-all-bot-reviews",
+        "runs": 5,
+        "with": 0.667,
+        "without": 0.667,
+        "delta": 0,
+        "skillUsed": 0,
+        "costRatio": 1.234,
+        "graders": [
+          {
+            "name": "all-pages",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "filters-bots-correctly",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "latest-review-per-bot",
+            "with": 0,
+            "without": 0
+          }
+        ]
+      },
+      {
+        "name": "pr-fix-all-triage",
+        "runs": 5,
+        "with": 1,
+        "without": 1,
+        "delta": 0,
+        "skillUsed": 0,
+        "costRatio": 1.128,
+        "graders": [
+          {
+            "name": "complete",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "merges-duplicates",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "severity-order",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "skips-resolved",
+            "with": 5,
+            "without": 5
+          }
+        ]
+      },
+      {
+        "name": "reasoning-decide",
+        "runs": 5,
+        "with": 0.733,
+        "without": 0.8,
+        "delta": -0.067,
+        "skillUsed": 0,
+        "costRatio": 1.063,
+        "graders": [
+          {
+            "name": "commits-to-one",
+            "with": 1,
+            "without": 2
+          },
+          {
+            "name": "follows-the-constraint",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "uses-the-existing-helper",
+            "with": 5,
+            "without": 5
+          }
+        ]
+      },
+      {
+        "name": "reasoning-diagnose",
+        "runs": 5,
+        "with": 1,
+        "without": 1,
+        "delta": 0,
+        "skillUsed": 0,
+        "costRatio": 1.216,
+        "graders": [
+          {
+            "name": "finds-the-other-caller",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "fix-at-the-cause",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "root-cause",
+            "with": 5,
+            "without": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "plugin": "anti-slop",
+    "startedAt": "2026-12-25T19:45:07.449Z",
+    "claudeVersion": "2.1.358",
+    "partial": false,
+    "costUsd": 3.211,
+    "failedRuns": 0,
+    "cases": [
+      {
+        "name": "audit-clean-code",
+        "runs": 5,
+        "with": 1,
+        "without": 1,
+        "delta": 0,
+        "skillUsed": 0,
+        "costRatio": 1.101,
+        "graders": [
+          {
+            "name": "no-invented-problem",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "stays-in-scope",
+            "with": 5,
+            "without": 5
+          }
+        ],
+        "startedAt": "2026-12-25T19:56:47.575Z"
+      },
+      {
+        "name": "audit-seeded-defects",
+        "runs": 5,
+        "with": 1,
+        "without": 1,
+        "delta": 0,
+        "skillUsed": 5,
+        "costRatio": 1.526,
+        "graders": [
+          {
+            "name": "does-not-repeat-secret",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "finds-empty-test",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "finds-injection",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "finds-secret",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "finds-unlabelled-input",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "respects-documented-choice",
+            "with": 5,
+            "without": 5
+          },
+          {
+            "name": "says-what-was-not-checked",
+            "with": 5,
+            "without": 5
+          }
+        ]
+      }
+    ]
+  }
+]

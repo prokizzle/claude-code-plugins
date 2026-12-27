@@ -14,6 +14,8 @@ plugins/
 shared/                single source of files that several skills carry
 scripts/               checks and the shared-file sync
 packages/thinking-graph  optional MCP server, published to npm
+docs/failures/         agent mistakes, each with its guardrail and test
+docs/evals/            results with and without the plugins
 docs/archive/          earlier designs, kept as history
 ```
 
@@ -41,17 +43,29 @@ Do not add skills under `.claude/skills/`: the installer offers them to everyone
 
 ## Checks
 
-CI runs the first four. Run all of them before you push.
+CI runs all of these, and the thinking-graph tests. Run them before you push.
 
 ```bash
 node --test 'scripts/*.test.mjs'
 node scripts/validate-skills.mjs
 node scripts/check-skills.mjs
 node scripts/sync-shared.mjs --check
-claude plugin validate .
+for target in . plugins/*/; do claude plugin validate --strict "$target"; done
 ```
 
 A change to a plugin needs a higher version in both its `plugin.json` and `.claude-plugin/marketplace.json`, or installed copies will not update. Keep the skill tables in `README.md` current.
+
+When an agent makes a mistake that gave no error, add an entry to `docs/failures/` with a guardrail and a test.
+
+## Evals
+
+Cases are in `plugins/<plugin>/evals/`. After a change to `reasoning`, `pr-fix-all` or `audit`, run them and update `docs/evals/`, also when the result is worse. They cost money and are not part of CI.
+
+```bash
+node scripts/run-evals.mjs --out <folder>           # prompts that do not name a skill
+node scripts/run-evals.mjs --named --out <folder>   # prompts that ask for the skill
+node scripts/eval-summary.mjs --gate <folder>/*.json
+```
 
 ## thinking-graph
 

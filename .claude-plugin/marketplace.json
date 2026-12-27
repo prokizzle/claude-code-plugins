@@ -12,7 +12,7 @@
       "name": "agent-workflows",
       "source": "./plugins/agent-workflows",
       "description": "Skills and orchestrators for agent-driven development: fix and babysit pull requests, reason through decisions, reach full coverage, and run issue cycles with beads.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "development",
       "keywords": [
         "skills",
@@ -28,7 +28,7 @@
       "name": "anti-slop",
       "source": "./plugins/anti-slop",
       "description": "Skills that find and remove AI-generated tells from code, interfaces and writing, with rules for web, Apple and Android platforms.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "development",
       "keywords": [
         "skills",

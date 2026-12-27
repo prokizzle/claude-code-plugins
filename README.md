@@ -120,6 +120,34 @@ Skills then carry the plugin's name, for example `/agent-workflows:pr-fix-all`.
 
 The pull request skills need the [GitHub CLI](https://cli.github.com), signed in. The beads skills need `bd`; importing from Sentry also needs the [Sentry CLI](https://cli.sentry.dev). `jj-workflow` needs `jj`.
 
+## What it does to your machine and your repository
+
+Skills are instructions. Your agent's own permission settings decide which commands they may run. Two things need more care.
+
+**The Claude Code plugin adds two hooks** that run before each shell command. Installing single skills adds none.
+
+| Hook | Blocks | Allow it once | Turn it off |
+|---|---|---|---|
+| `bash-guard` | `gh pr view --json reviews`, `linear-cli --filter state.type=`, and unquoted globs after `--include`, `--exclude`, `--glob` or `-g`. Each gives a wrong answer without an error. | Put `BASH_GUARD=off` in front of the command | `export BASH_GUARD=off` before you start Claude Code |
+| `jj-guard` | `git add`, `commit`, `stash`, `rebase`, `merge`, `reset`, `cherry-pick`, `checkout -b` and `switch -c`, only in a repository with a `.jj` folder | Put `JJ_GUARD=off` in front of the command | `export JJ_GUARD=off` before you start Claude Code |
+
+The hooks read the command and do not send or store it. They prevent mistakes and are **not a security boundary**. Both let the command run when they cannot read it or Node is missing, `bash-guard` does not understand all shell syntax, and an agent can use the bypass itself.
+
+**`babysit-prs` acts without asking.** It:
+
+- commits code changes of any size to pull requests, including refactors in files the pull request did not touch
+- force-pushes pull request branches, with a lease, so it does not overwrite commits it has not seen
+- replies to review comments by bots and people, and resolves their threads
+- dismisses "changes requested" reviews by bots, but not by people
+- merges pull requests, or turns auto-merge on or off
+- downloads and runs the npm package `agent-reviews`
+
+It does not push to a protected branch or to your repository's default branch, and it does not merge with `--admin`. If a pull request comes from a fork's own `main`, it can push to that branch when the author allows it. These limits are instructions and a script, so protect your default branch on GitHub as well. To choose what is fixed and approve the push, use `pr-fix-all`.
+
+## Does it help?
+
+[`docs/evals`](docs/evals/README.md) has the measurements, with and without the plugins, including the cases where they made no difference or did worse. [`docs/failures`](docs/failures/README.md) lists agent mistakes from this work and what now stops each one.
+
 ## Optional: reasoning that lasts between sessions
 
 `reasoning` keeps written notes by default. To keep decisions between sessions, add my [`thinking-graph`](packages/thinking-graph) MCP server. In Claude Code:
