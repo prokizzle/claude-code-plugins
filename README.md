@@ -1,12 +1,37 @@
 # Agent skills and orchestrators
 
-Skills I use to run software work with coding agents: clearing pull requests, reasoning through decisions, working an issue queue, and removing the signs that a machine wrote it.
+**Block what fails silently. Ignore what fails loudly.**
 
-They are plain Markdown instructions. They work with Claude Code, Codex, Cursor and other agents that support skills, and each one can be installed on its own. No MCP server is required.
+When a command fails with an error, a coding agent reads the error and corrects itself. When a command gives a wrong answer that looks right, the agent builds on it. This repository is the setup I use to run software work with agents, and that rule decides what it stops and what it leaves alone.
+
+It has skills for clearing pull requests, reasoning through decisions, working an issue queue, and removing the signs that a machine wrote it. They are plain Markdown, work with Claude Code, Codex, Cursor and other agents that support skills, and can be installed one at a time. No MCP server is required.
 
 ```bash
 npx skills add prokizzle/claude-code-plugins --skill pr-fix-all
 ```
+
+| | What it does | Here |
+|---|---|---|
+| **Guides** | Steer the agent before it acts | The [skills](#all-skills), such as `reasoning` and `beads-plan` |
+| **Sensors** | Show it what went wrong afterwards | `pr-fix-all` collects reviews, failed checks and coverage gaps; `audit` and `makeover` inspect the result |
+| **Enforcement** | Stops a command before it runs | Two [hooks](#what-it-does-to-your-machine-and-your-repository) in the Claude Code plugin |
+
+"Guides" and "sensors" are Birgitta Böckeler's terms, from [Harness engineering](https://martinfowler.com/articles/harness-engineering.html). When an agent makes a silent mistake here, I record it in [`docs/failures`](docs/failures/README.md) with what now stops it.
+
+## Does it help?
+
+Sometimes, if you ask for the skill by name. I ran six cases five times with the plugins and five times without:
+
+| Prompt | Better | Same | Worse | Average cost |
+|---|---|---|---|---|
+| Names the skill | 2 | 4 | 0 | 1.8x |
+| Does not name it | 0 | 5 | 1, within noise | 1.2x |
+
+- **Name the skill you want.** Without that, Claude used one in only one of the six cases.
+- **Four cases were too easy.** The model alone already got full marks, so they could not show a gain.
+- **Only `reasoning`, `pr-fix-all` and `audit` were tested**, on one model. `babysit-prs` was not.
+
+[`docs/evals`](docs/evals/README.md) has every case, the method and how to run it yourself.
 
 ## Start here
 
@@ -144,9 +169,20 @@ The hooks read the command and do not send or store it. They prevent mistakes an
 
 It does not push to a protected branch or to your repository's default branch, and it does not merge with `--admin`. If a pull request comes from a fork's own `main`, it can push to that branch when the author allows it. These limits are instructions and a script, so protect your default branch on GitHub as well. To choose what is fixed and approve the push, use `pr-fix-all`.
 
-## Does it help?
+## What it costs in context
 
-[`docs/evals`](docs/evals/README.md) has the measurements, with and without the plugins, including the cases where they made no difference or did worse. [`docs/failures`](docs/failures/README.md) lists agent mistakes from this work and what now stops each one.
+Claude Code loads the name and description of every installed skill and agent into each session, used or not. The rest of a skill loads only when it runs.
+
+| Installed | Tokens in every session |
+|---|---|
+| `agent-workflows` | about 1,550 |
+| `anti-slop` | about 540 |
+| Both | about 2,090 |
+| The 14 plugins that were here before | about 9,170 |
+
+Most of the difference, about 5,630 tokens, is one plugin that bundled 34 marketing skills. Installing a single skill adds only its own description, about 60 to 220 tokens.
+
+These are estimates by `claude plugin details <plugin>` in Claude Code 2.1.358, all from a new, signed-out configuration. My own signed-in setup shows about 40% more for the same plugins, so use them to compare, not to budget.
 
 ## Optional: reasoning that lasts between sessions
 
