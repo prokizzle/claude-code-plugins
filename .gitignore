@@ -6,3 +6,4 @@ coverage/
 *.log
 logs/
 .premium/
+plugins/*/evals/results/

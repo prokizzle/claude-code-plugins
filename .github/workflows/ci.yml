@@ -1,12 +1,12 @@
-# The `ci` status check that `main` requires.
+# The `ci` status check.
 #
-# Branch protection has required a context named `ci` for some time while no workflow
-# produced one, so every pull request sat BLOCKED indefinitely — a required check that never
-# reports is indistinguishable from one that never passes, and the only way to land anything
-# was an admin override. This is that check.
+# `main` once required a check named `ci` that no workflow produced, so every pull request sat
+# BLOCKED — a required check that never reports is indistinguishable from one that never passes.
+# See docs/failures/required-check-never-reported.md. Whether `main` requires it now is a
+# repository setting; keep this workflow safe to require.
 #
-# The job name below MUST stay `ci`: branch protection matches on the job's name, so renaming
-# it silently reinstates the same deadlock.
+# The job name below MUST stay `ci`: a required check matches on the job's name, so renaming
+# it can silently reinstate the same deadlock.
 name: CI
 
 on:
@@ -15,7 +15,7 @@ on:
     branches:
       - main
 
-# Deliberately NOT path-filtered. `ci` is a required check, and GitHub never reports a check
+# Deliberately NOT path-filtered. GitHub never reports a check
 # whose workflow a path filter skipped, so filtering would block every PR that missed the
 # filter — exactly the state this workflow exists to end.
 
@@ -63,3 +63,20 @@ jobs:
 
       - name: Check that shared copies match their source
         run: node scripts/sync-shared.mjs --check
+
+      # Reads manifests, skills, agents, commands and hooks. Needs no account. The version is pinned so
+      # that a new release of the validator cannot turn an unrelated pull request red.
+      - name: Validate with Claude Code
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.358
+          for target in . plugins/*/; do
+            claude plugin validate --strict "$target"
+          done
+
+      # Steps of this job rather than a second job: `ci` stays the only check to require.
+      - name: Test and build thinking-graph
+        working-directory: packages/thinking-graph
+        run: |
+          npm ci
+          npm test
+          npm run build
