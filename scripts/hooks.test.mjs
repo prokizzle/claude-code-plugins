@@ -89,6 +89,46 @@ test('bash-guard blocks commands that fail silently', () => {
   for (const c of blocked) assert.equal(bash(c), 2, c);
 });
 
+test('bash-guard blocks an exit status that belongs to tail or head', () => {
+  const blocked = [
+    'npm test | tail -5; echo "exit=$?"',
+    'npm test 2>&1 | tail -5\necho $?',
+    'npm test |& tail -5; rc=$?; echo $rc',
+    'npm test | head -5; exit $?',
+    'npm test |\n  tail -5; [ $? -eq 0 ] && git push',
+    'npm test | tail -5; if [ $? -ne 0 ]; then echo failed; fi',
+    'npm test | grep -v warn | tail -5 > log # keep it short\necho $?',
+    '(cd app && npm test | tail -5); echo $?',
+    '(cd app && npm test) | tail -5; echo $?',
+    'diff <(sort a) <(sort b) | head; echo $?',
+    'for d in a b; do npm test | tail -1; echo "$d $?"; done',
+    "bash -c 'npm test | tail -5; echo $?'",
+    'echo "$(npm test | tail -5; echo $?)"',
+  ];
+  for (const c of blocked) assert.equal(bash(c), 2, c);
+});
+
+test('bash-guard allows an exit status that belongs to the right command', () => {
+  const allowed = [
+    'set -o pipefail; npm test | tail -5; echo $?',
+    'set -euo pipefail\nnpm test | tail -5\necho $?',
+    'setopt PIPE_FAIL; npm test | tail -5; echo $?',
+    'npm test | tail -5; echo "${PIPESTATUS[0]}"',
+    'npm test | tail -5; echo "tail=$? test=${pipestatus[1]}"',
+    'npm test > log 2>&1; rc=$?; tail -5 log; echo $rc',
+    'npm test > log; tail -5 log; echo $?',
+    'npm test | grep -q passed; echo $?',
+    'npm test | tail -5; npm run lint; echo $?',
+    'false || tail -5 log; echo $?',
+    'npm test | tail -5; echo \'$?\' "\\$?" \\$?',
+    'npm test | tail -5; echo done',
+    'git commit -m "npm test | tail -5; echo $? prints 0"',
+    "cat > x.sh <<'EOF'\nnpm test | tail -5; echo $?\nEOF",
+    'BASH_GUARD=off npm test | tail -5; echo $?',
+  ];
+  for (const c of allowed) assert.equal(bash(c), 0, c);
+});
+
 test('bash-guard allows globs that the shell will not expand', () => {
   const allowed = [
     'rg foo --glob "*.md"',
