@@ -20,6 +20,8 @@ npx skills add prokizzle/claude-code-plugins --skill pr-fix-all
 
 "Guides" and "sensors" are Birgitta Böckeler's terms, from [Harness engineering](https://martinfowler.com/articles/harness-engineering.html). When an agent makes a silent mistake here, I record it in [`docs/failures`](docs/failures/README.md) with what now stops it.
 
+[`docs/silent-failures`](docs/silent-failures/README.md) lists 20 common commands that can give a wrong answer without an error, such as `npm test | tail -5; echo $?`. Each has a script that proves it, and CI runs the scripts every week.
+
 ## Does it help?
 
 Sometimes, if you ask for the skill by name. I ran six cases five times with the plugins and five times without:

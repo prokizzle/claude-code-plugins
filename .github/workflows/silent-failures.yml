@@ -1,0 +1,48 @@
+# Runs the proofs in docs/silent-failures. Separate from `ci`, and not meant to be a required check: the
+# proofs use the network and the newest tools, and this workflow has a path filter, so on most pull
+# requests it never reports.
+name: Silent failures
+
+on:
+  pull_request:
+    paths:
+      - "docs/silent-failures/**"
+      - ".github/workflows/silent-failures.yml"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install the missing tools
+        run: |
+          if [ "$(uname)" = Darwin ]; then
+            brew install ripgrep
+          else
+            sudo apt-get update -q
+            sudo apt-get install -yq ripgrep zsh
+          fi
+
+      - name: Prove every case
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUIRE_TOOLS: "1"
+        run: bash docs/silent-failures/prove.sh
