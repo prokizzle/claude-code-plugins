@@ -61,13 +61,21 @@ function skipHeredocs(source, start, heredocs) {
 }
 
 /**
- * Reads commands from `start`, each a list of {text, globs}. `globs` has the index in `source` of each
- * character that the shell would expand as a pattern. Inside `$(`, stops after the `)` that
- * closes it. Returns the commands, including nested ones, and the index where reading stopped.
+ * Reads commands from `start`, each as {words, before, previous, readsStatus}:
+ *   words        list of {text, globs}. `globs` has the index in `source` of each character that the
+ *                shell would expand as a pattern.
+ *   before       the separators between this command and the previous one, such as `|` or `;`.
+ *   previous     the command before it at the same level, or null.
+ *   readsStatus  whether the shell expands `$?` in it.
+ * Inside `$(`, stops after the `)` that closes it. Returns the commands, including nested ones, and the
+ * index where reading stopped.
  */
 function scan(source, start, isSubstitution = false) {
   const nested = [];
-  const commands = [[]];
+  const commands = [];
+  let words = [];
+  let separators = '';
+  let readsStatus = false;
   let heredocs = [];
   let word = null;
   let depth = 0;
@@ -77,17 +85,26 @@ function scan(source, start, isSubstitution = false) {
     word = { text: (word?.text ?? '') + text, globs: [...(word?.globs ?? []), ...globs] };
   };
   const endWord = () => {
-    if (word) commands.at(-1).push(word);
+    if (word) words.push(word);
     word = null;
   };
-  const endCommand = () => {
+  const endCommand = (separator) => {
     endWord();
-    commands.push([]);
+    if (words.length > 0) {
+      commands.push({ words, before: separators, previous: commands.at(-1) ?? null, readsStatus });
+      words = [];
+      separators = '';
+      readsStatus = false;
+    }
+    separators += separator;
   };
 
   /** Reads an expansion at `i`, inside or outside double quotes. Returns false if there is none. */
   const readExpansion = () => {
-    if (source[i] === '`') {
+    if (source.startsWith('$?', i)) {
+      readsStatus = true;
+      i += 2;
+    } else if (source[i] === '`') {
       const end = findUnescaped(source, '`', i + 1);
       nested.push(...scan(source.slice(0, end), i + 1).commands);
       i = end + 1;
@@ -168,7 +185,7 @@ function scan(source, start, isSubstitution = false) {
       endWord();
       i++;
     } else if (char === '\n') {
-      endCommand();
+      endCommand(char);
       i = skipHeredocs(source, i + 1, heredocs);
       heredocs = [];
     } else if (char === ')' && isSubstitution && depth === 0) {
@@ -177,7 +194,7 @@ function scan(source, start, isSubstitution = false) {
     } else if (';|&()'.includes(char)) {
       if (char === '(') depth++;
       if (char === ')') depth--;
-      endCommand();
+      endCommand(char);
       i++;
     } else {
       const isGlob = '*?['.includes(char) && source[i - 1] !== '$';
@@ -185,8 +202,8 @@ function scan(source, start, isSubstitution = false) {
       i++;
     }
   }
-  endWord();
-  return { commands: [...commands.filter((words) => words.length > 0), ...nested], end: Math.min(i, source.length) };
+  endCommand('');
+  return { commands: [...commands, ...nested], end: Math.min(i, source.length) };
 }
 
 /** Index of the first word after a wrapper's own options and leading words. */
@@ -217,11 +234,17 @@ function inlineScript({ program, args }) {
 }
 
 /**
- * Returns every command in `source` as {program, args}, where each arg is {text, globs}. A command from a
+ * Returns every command in `source` as {program, args, before, previous, readsStatus}, where each arg is
+ * {text, globs} and `previous` is {program, args, before}. See `scan` for the last three. A command from a
  * `bash -c` script has `isInline` set: its `globs` are indexes in that script, not in `source`.
  */
 export function parseCommands(source) {
-  const parsed = scan(source, 0).commands.map(toCommand);
+  const parsed = scan(source, 0).commands.map(({ words, before, previous, readsStatus }) => ({
+    ...toCommand(words),
+    before,
+    previous: previous && { ...toCommand(previous.words), before: previous.before },
+    readsStatus,
+  }));
   const scripts = parsed.map(inlineScript).filter((script) => script !== null);
   return [...parsed, ...scripts.flatMap(parseCommands).map((command) => ({ ...command, isInline: true }))];
 }

@@ -24,6 +24,13 @@ import { parseCommands } from './shell-words.mjs';
 /** Search tools where `-g` goes before a glob. For compilers it means debug symbols. */
 const GLOB_SEARCH_TOOLS = new Set(['rg', 'ugrep', 'ug', 'fd', 'fdfind']);
 const REPO_OPTIONS = new Set(['-R', '--repo']);
+const OUTPUT_TRIMMERS = new Set(['tail', 'head']);
+/** `|` or `|&`, also after the `)` of a subshell. */
+const PIPE = /^\)*\|&?\n*$/;
+/** `;` or a new line, also after the `)` of a subshell. */
+const ENDS_PIPELINE = /^\)*[;\n][;\n(]*$/;
+/** pipefail, pipe_fail, PIPESTATUS (bash) and pipestatus (zsh), anywhere in the command. */
+const HANDLES_PIPE_STATUS = /pipe_?(?:fail|status)/i;
 const GLOB_OPTION = /^(?:--include|--exclude|--glob)$/;
 const GLOB_OPTION_WITH_VALUE = /^(?:--include|--exclude|--glob)=/;
 
@@ -58,6 +65,18 @@ function hasUnquotedGlob({ program, args }) {
     const option = args[i - 1]?.text ?? '';
     return GLOB_OPTION.test(option) || (option === '-g' && GLOB_SEARCH_TOOLS.has(program));
   });
+}
+
+// After `test | tail -5`, `$?` is the status of tail, which is 0 whether the tests passed or not. Only tail
+// and head: the status of a last command such as grep or node is often the one that is wanted.
+function readsStatusOfTail({ readsStatus, before, previous }, source) {
+  return (
+    readsStatus &&
+    ENDS_PIPELINE.test(before) &&
+    OUTPUT_TRIMMERS.has(previous?.program) &&
+    PIPE.test(previous.before) &&
+    !HANDLES_PIPE_STATUS.test(source)
+  );
 }
 
 /**
@@ -99,6 +118,15 @@ with none, zsh aborts the command. Either way the result is wrong, not empty.
 
   Quote it:   --include '*.md'   --glob '*.ts'   -g '*.py'`,
   },
+  {
+    matches: readsStatusOfTail,
+    message: String.raw`BLOCKED: '$?' after '| tail' or '| head' is the status of tail or head, not of the command before it.
+It is 0 also when that command failed, so a failed test or build looks like a pass.
+
+  Keep the status:   <command> > out.log 2>&1; rc=$?; tail -5 out.log; echo "exit=$rc"
+  Or use pipefail:   set -o pipefail; <command> | tail -5; echo "exit=$?"
+  With head, pipefail can report 141 when head stops reading early.`,
+  },
 ];
 
 /** Returns {violation} to block, {updatedInput} to run something else, or {} to leave the command alone. */
@@ -107,7 +135,7 @@ function check(input) {
   const command = toolInput.command ?? '';
   if (command.includes('BASH_GUARD=off') || process.env.BASH_GUARD === 'off') return {};
   const commands = parseCommands(command);
-  const violation = RULES.find((rule) => commands.some(rule.matches));
+  const violation = RULES.find((rule) => commands.some((parsed) => rule.matches(parsed, command)));
   if (violation) return { violation };
   const escaped = escapeGlobValues(command, commands);
   return escaped === command ? {} : { updatedInput: { ...toolInput, command: escaped } };

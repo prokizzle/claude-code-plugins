@@ -9,7 +9,7 @@
 
 INPUT=$(cat 2>/dev/null) || exit 0
 case "$INPUT" in
-  *state.type=*|*"pr "*view*|*--include*|*--exclude*|*--glob*|*"-g "*) ;;
+  *state.type=*|*"pr "*view*|*--include*|*--exclude*|*--glob*|*"-g "*|*tail*'$?'*|*head*'$?'*) ;;
   *) exit 0 ;;
 esac
 command -v node >/dev/null 2>&1 || exit 0

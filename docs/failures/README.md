@@ -8,6 +8,7 @@ Mistakes that agents made here, and what now stops each one from coming back. Al
 | [Bot reviews that matched nothing](bot-suffix-dropped.md) | `bash-guard` |
 | [A Linear filter that always returned nothing](linear-state-type-filter.md) | `bash-guard` |
 | [A glob that shrank to one file](unquoted-glob.md) | `bash-guard` |
+| [An exit status that belonged to `tail`](exit-status-of-tail.md) | `bash-guard` |
 | [A guard that read quotes wrong](guard-read-raw-json.md) | A parser in place of text matching |
 | [An eval judge that failed correct answers](eval-judge-misread.md) | A stronger judge, and reading the judged replies |
 

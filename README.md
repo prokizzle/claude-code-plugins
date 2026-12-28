@@ -155,7 +155,7 @@ Skills are instructions. Your agent's own permission settings decide which comma
 
 | Hook | Blocks | Allow it once | Turn it off |
 |---|---|---|---|
-| `bash-guard` | `gh pr view --json reviews`, `linear-cli --filter state.type=`, and an unquoted glob as a separate word after `--include`, `--exclude`, `--glob` or `-g`. Each can give a wrong answer without an error. It also **changes** one form: `--include=*.ts` becomes `--include=\*.ts`, and then runs under your normal permission rules. | Put `BASH_GUARD=off` in front of the command | `export BASH_GUARD=off` before you start Claude Code |
+| `bash-guard` | `gh pr view --json reviews`, `linear-cli --filter state.type=`, an unquoted glob as a separate word after `--include`, `--exclude`, `--glob` or `-g`, and `$?` read right after `\| tail` or `\| head`. Each can give a wrong answer without an error. It also **changes** one form: `--include=*.ts` becomes `--include=\*.ts`, and then runs under your normal permission rules. | Put `BASH_GUARD=off` in front of the command | `export BASH_GUARD=off` before you start Claude Code |
 | `jj-guard` | `git add`, `commit`, `stash`, `rebase`, `merge`, `reset`, `cherry-pick`, `checkout -b` and `switch -c`, only in a repository with a `.jj` folder | Put `JJ_GUARD=off` in front of the command | `export JJ_GUARD=off` before you start Claude Code |
 
 The hooks read the command and do not send or store it. They prevent mistakes and are **not a security boundary**. Both let the command run when they cannot read it or Node is missing, `bash-guard` does not understand all shell syntax, and an agent can use the bypass itself.
