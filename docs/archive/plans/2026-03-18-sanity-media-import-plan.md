@@ -718,7 +718,7 @@ git push
 **Step 5: Clear plugin cache**
 
 ```bash
-rm -rf ~/.claude/plugins/cache/feeling-mindful-plugins/
+rm -rf ~/.claude/plugins/cache/<marketplace>/
 ```
 
 Then run `/reload-plugins` to pick up the new sub-commands.

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED: Use superpowers:subagent-driven-development (if subagents available) or superpowers:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Create a `premium-nextjs` orchestrator plugin for the feeling-mindful-plugins marketplace that transforms vibe-coded Next.js 16 apps into production-grade web applications.
+**Goal:** Create a `premium-nextjs` orchestrator plugin for this marketplace that transforms vibe-coded Next.js 16 apps into production-grade web applications.
 
 **Architecture:** Single master SKILL.md orchestrator with 12 reference documents, forked BM25 design search engine from ui-ux-pro-max, and 4 declared MCPs. Follows the exact same plugin structure as premium-ios and premium-android.
 

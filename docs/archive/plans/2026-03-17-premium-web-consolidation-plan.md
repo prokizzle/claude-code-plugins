@@ -681,7 +681,7 @@ git push
 - [ ] **Step 6: Clear plugin caches and reload**
 
 ```bash
-rm -rf ~/.claude/plugins/cache/feeling-mindful-plugins/
+rm -rf ~/.claude/plugins/cache/<marketplace>/
 ```
 
 Then run `/reload-plugins` to verify all plugins load correctly.

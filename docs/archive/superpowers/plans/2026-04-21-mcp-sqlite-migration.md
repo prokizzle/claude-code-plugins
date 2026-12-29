@@ -620,7 +620,7 @@ Expected: All tests pass.
 
 Run:
 ```bash
-cd /path/to/feeling-mindful-plugins
+cd /path/to/claude-code-plugins
 THINKING_GRAPH_PROJECT_DB=.premium/thinking.db npx tsx packages/thinking-graph/src/index.ts 2>&1 | head -10
 ```
 

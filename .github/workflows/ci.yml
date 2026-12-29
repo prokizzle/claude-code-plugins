@@ -58,7 +58,12 @@ jobs:
         run: node scripts/validate-skills.mjs
 
       # Installers for agents other than Claude Code copy only the skill's own folder.
+      # BRAND_DENYLIST is an optional secret: private names, one per line, that no skill may
+      # mention. It is kept out of the repository so the names are not published; when it is
+      # unset (forks, or no secret configured) that part of the check is skipped.
       - name: Check that every skill is self-contained
+        env:
+          BRAND_DENYLIST: ${{ secrets.BRAND_DENYLIST }}
         run: node scripts/check-skills.mjs
 
       - name: Check that shared copies match their source

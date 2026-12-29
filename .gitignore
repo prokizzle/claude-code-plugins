@@ -7,3 +7,6 @@ coverage/
 logs/
 .premium/
 plugins/*/evals/results/
+
+# Private names for scripts/brand-denylist.mjs. Never commit this file.
+.brand-denylist

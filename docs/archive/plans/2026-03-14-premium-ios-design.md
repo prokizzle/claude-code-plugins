@@ -2,7 +2,7 @@
 
 ## Overview
 
-A single orchestrator plugin for the feeling-mindful marketplace that transforms any iOS project into a premium, production-ready app. Handles infrastructure (Tuist), architecture (MVI + Factory), design system (tokens, theming, animations), monetization (StoreKit 2), and asset generation (AWS Bedrock Nova Canvas/Titan).
+A single orchestrator plugin for this marketplace that transforms any iOS project into a premium, production-ready app. Handles infrastructure (Tuist), architecture (MVI + Factory), design system (tokens, theming, animations), monetization (StoreKit 2), and asset generation (AWS Bedrock Nova Canvas/Titan).
 
 Works for both new and existing projects.
 

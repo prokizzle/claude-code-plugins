@@ -72,7 +72,7 @@ plugins/premium-core/mcp-servers/thinking-graph/
 {
   "name": "@feeling-mindful/thinking-graph",
   "version": "1.0.0",
-  "description": "Persistent graph-based MCP thinking server for the feeling-mindful plugin marketplace",
+  "description": "Persistent graph-based MCP thinking server",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

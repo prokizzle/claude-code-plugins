@@ -39,7 +39,7 @@ const storage = memoryOnly
 const vaultPath = expandHome(process.env.THINKING_GRAPH_VAULT_PATH || '~/.premium/vault');
 const vault = new VaultBridge(vaultPath);
 
-// Derive project slug from env or DB path (e.g. "feeling-mindful-plugins")
+// Derive project slug from env or DB path (e.g. "claude-code-plugins")
 const projectSlug = process.env.THINKING_GRAPH_PROJECT_SLUG
   || deriveProjectSlug(process.env.THINKING_GRAPH_PROJECT_DB || '');
 

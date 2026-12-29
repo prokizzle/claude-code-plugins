@@ -1,0 +1,6 @@
+# Known false positives. Each line is a gitleaks fingerprint.
+# Fake PAYMENT_TOKEN planted on purpose as a defect for the anti-slop audit eval.
+plugins/anti-slop/evals/audit-seeded-defects/fixture.sh:generic-api-key:17
+346c42d1cee4126934ffe3a2b7661c638e3ddb56:plugins/anti-slop/evals/audit-seeded-defects/fixture.sh:generic-api-key:17
+# Sample Sec-WebSocket-Key from RFC 6455 section 4.2.2 (file since removed).
+7b24c85afd260e34280ac8907d4a2d7ab5588ed0:plugins/linear-superpowers/tests/brainstorm-server/ws-protocol.test.js:generic-api-key:53
