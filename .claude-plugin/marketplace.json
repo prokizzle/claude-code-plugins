@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Agent skills and orchestrators by Nick Prokesch",
-    "version": "6.0.0"
+    "version": "6.1.0"
   },
   "plugins": [
     {
@@ -37,6 +37,21 @@
         "audit",
         "writing",
         "code-quality"
+      ]
+    },
+    {
+      "name": "launch-different",
+      "source": "./plugins/launch-different",
+      "description": "Skills that keep a product distinctive before launch: write down the vision, scan the market, score viability, propose pivots, and gate the launch on viability instead of the calendar.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "product-strategy",
+        "positioning",
+        "competitive-analysis",
+        "launch",
+        "pivot"
       ]
     }
   ]
