@@ -4,12 +4,13 @@ Guidance for agents and people working in this repository.
 
 ## What this is
 
-Agent skills and orchestrators, published two ways: as single skills for any agent (`npx skills add`), and as two Claude Code plugins in the `prokizzle-skills` marketplace.
+Agent skills and orchestrators, published two ways: as single skills for any agent (`npx skills add`), and as three Claude Code plugins in the `prokizzle-skills` marketplace.
 
 ```text
 plugins/
   agent-workflows/     pull requests, reasoning, beads, coverage, planning
   anti-slop/           makeover, design, humanize, audit
+  launch-different/    vision, market-scan, viability, pivot, launch-gate
     skills/<name>/     SKILL.md plus its own references/ and scripts/
 shared/                single source of files that several skills carry
 scripts/               checks and the shared-file sync
@@ -32,7 +33,7 @@ Commands, agents and hooks belong to the Claude Code plugin. They may call a ski
 
 ## Adding a skill
 
-1. Choose the plugin: `agent-workflows` is for how work gets done, `anti-slop` is for the quality of the result.
+1. Choose the plugin: `agent-workflows` is for how work gets done, `anti-slop` is for the quality of the result, `launch-different` is for keeping a product distinctive before launch.
 2. Create `plugins/<plugin>/skills/<name>/SKILL.md` following the rules above.
 3. If another skill needs one of its files, move that file to `shared/` and list both skills in `shared/manifest.json`.
 4. Name no MCP server except `thinking-graph` and `knowledge-graph`. For other services use a CLI, or describe the kind of tool.

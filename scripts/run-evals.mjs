@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const PLUGINS = ['agent-workflows', 'anti-slop'];
+const PLUGINS = ['agent-workflows', 'anti-slop', 'launch-different'];
 const MODEL = 'claude-sonnet-5-6';
 /** Haiku misread several rubrics: it failed replies that met them word for word. */
 const JUDGE_MODEL = 'claude-sonnet-5-6';

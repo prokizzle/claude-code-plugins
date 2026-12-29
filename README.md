@@ -6,7 +6,7 @@ When a command fails with an error, a coding agent reads the error and corrects 
 
 My own guard broke that rule. About 94% of its blocks in my sessions were on `--include=*.ts` and similar, which zsh already rejects with an error. Now it fixes those commands and lets them run, and blocks only what can fail silently. [The failure entry](docs/failures/unquoted-glob.md#what-the-guard-got-wrong) has the measurements.
 
-It has skills for clearing pull requests, reasoning through decisions, working an issue queue, and removing the signs that a machine wrote it. They are plain Markdown, work with Claude Code, Codex, Cursor and other agents that support skills, and can be installed one at a time. No MCP server is required.
+It has skills for clearing pull requests, reasoning through decisions, working an issue queue, removing the signs that a machine wrote it, and keeping a product distinctive until it launches. They are plain Markdown, work with Claude Code, Codex, Cursor and other agents that support skills, and can be installed one at a time. No MCP server is required.
 
 ```bash
 npx skills add prokizzle/claude-code-plugins --skill pr-fix-all
@@ -86,6 +86,20 @@ It recalls earlier decisions, reads how the code works today, frames the problem
  before you ship         makeover · audit · humanize
 ```
 
+Before launch, the `launch-different` skills run their own loop:
+
+```text
+ what it is              vision ──▶ VISION.md with a frozen mission
+                              │
+ what shipped lately     market-scan ──▶ dated scan, every signal cited
+                              │
+ does it stand out       viability ──▶ score from 0 to 100, with evidence
+                              │
+ under the bar           pivot ──▶ ranked changes; the owner chooses
+                              │
+ the planned date        launch-gate ──▶ ready, extend or decide
+```
+
 Use any of them alone. When a skill suggests another that you have not installed, it says what to do instead.
 
 ## All skills
@@ -115,6 +129,18 @@ Use any of them alone. When a skill suggests another that you have not installed
 | [`humanize`](plugins/anti-slop/skills/humanize/SKILL.md) | Rewrite AI-sounding prose without changing its facts |
 | [`audit`](plugins/anti-slop/skills/audit/SKILL.md) | Get a read-only report on accessibility, security, performance, structure, tests and copy |
 
+### Launch Different
+
+| Skill | Use it to |
+|---|---|
+| [`vision`](plugins/launch-different/skills/vision/SKILL.md) | Write down who the product is for and what makes it different, with a mission that pivots cannot change |
+| [`market-scan`](plugins/launch-different/skills/market-scan/SKILL.md) | Find what launched or changed in the market in the last 30 days, from public pages, with a link for every signal |
+| [`viability`](plugins/launch-different/skills/viability/SKILL.md) | Score how distinctive the product is from 0 to 100, with the evidence for each part |
+| [`pivot`](plugins/launch-different/skills/pivot/SKILL.md) | Get ranked changes to positioning, pricing or features, with their cost; nothing changes until you choose |
+| [`launch-gate`](plugins/launch-different/skills/launch-gate/SKILL.md) | Decide whether to launch on the planned date, push the date, or rethink the idea |
+
+The skills keep their state in the product's repository: `VISION.md` and a `.launch-different/` folder. Nothing runs in the background; to check weekly, run `market-scan` and `viability` on a schedule. `market-scan` needs a web search tool.
+
 `makeover` and `audit` detect the platform and load only its rules: web, iOS, iPadOS, macOS, watchOS, tvOS, Android or Expo.
 
 ## Install
@@ -135,12 +161,13 @@ Copy a folder from `plugins/<plugin>/skills/` into the folder your agent reads s
 
 ### Claude Code
 
-Installing as a plugin adds slash commands, two subagents, and hooks that catch shell mistakes, including some that give no error.
+Installing as a plugin adds slash commands, three subagents, and hooks that catch shell mistakes, including some that give no error.
 
 ```text
 /plugin marketplace add prokizzle/claude-code-plugins
 /plugin install agent-workflows@prokizzle-skills
 /plugin install anti-slop@prokizzle-skills
+/plugin install launch-different@prokizzle-skills
 ```
 
 Skills then carry the plugin's name, for example `/agent-workflows:pr-fix-all`.
@@ -181,7 +208,8 @@ Claude Code loads the name and description of every installed skill and agent in
 |---|---|
 | `agent-workflows` | about 1,550 |
 | `anti-slop` | about 540 |
-| Both | about 2,090 |
+| `launch-different` | about 620 |
+| All three | about 2,710 |
 | The 14 plugins that were here before | about 9,170 |
 
 Most of the difference, about 5,630 tokens, is one plugin that bundled 34 marketing skills. Installing a single skill adds only its own description, about 60 to 220 tokens.

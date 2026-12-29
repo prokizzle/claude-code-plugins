@@ -97,5 +97,12 @@
   "platforms/web.md": [
     "plugins/anti-slop/skills/makeover",
     "plugins/anti-slop/skills/audit"
+  ],
+  "launch-different/state.md": [
+    "plugins/launch-different/skills/vision",
+    "plugins/launch-different/skills/market-scan",
+    "plugins/launch-different/skills/viability",
+    "plugins/launch-different/skills/pivot",
+    "plugins/launch-different/skills/launch-gate"
   ]
 }
