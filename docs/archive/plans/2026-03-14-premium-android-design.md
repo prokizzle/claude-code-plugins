@@ -2,7 +2,7 @@
 
 ## Overview
 
-A single orchestrator plugin for the feeling-mindful marketplace that transforms any Android project into a premium, production-ready app. Handles infrastructure (Tuist for Gradle + Gradle config), architecture (MVI with Orbit + Hilt), design system (custom Material 3 tokens, Lottie, Compose animations), monetization (Google Play Billing 7+), and asset generation (AWS Bedrock Nova Canvas/Titan).
+A single orchestrator plugin for this marketplace that transforms any Android project into a premium, production-ready app. Handles infrastructure (Tuist for Gradle + Gradle config), architecture (MVI with Orbit + Hilt), design system (custom Material 3 tokens, Lottie, Compose animations), monetization (Google Play Billing 7+), and asset generation (AWS Bedrock Nova Canvas/Titan).
 
 Works for both new and existing projects.
 

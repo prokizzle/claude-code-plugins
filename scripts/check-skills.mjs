@@ -8,10 +8,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DENYLIST_FILE, denylistHits, loadDenylist } from './brand-denylist.mjs';
 
 /** Plugins and servers this repository used to ship. A skill must not send anyone to them. */
 const REMOVED_NAMES =
-  /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos|nextjs|astro)\b|\bmarketing-skills\b|\brooks\b|\bfont-tools\b|\bios-to-android-port\b|\bfeeling-mindful\b|\bbetter-icons\b|\bvibe-check\b|\bauggie\b|\bmem0\b|\bbedrock-image\b/gi;
+  /\bpremium-(?:core|ios|android|web|mobile|ipad|macos|watch|tvos|nextjs|astro)\b|\bmarketing-skills\b|\brooks\b|\bfont-tools\b|\bios-to-android-port\b|\bbetter-icons\b|\bvibe-check\b|\bauggie\b|\bmem0\b|\bbedrock-image\b/gi;
 /** Other people's MCP servers. Skills name only the author's own; for the rest, use a CLI or describe the kind of tool. */
 const THIRD_PARTY_MCP =
   /\b(?:context7|lumen|socraticode|serena|firecrawl|exa|perplexity)\b|\b(?:sentry|vercel|linear|github|supabase|figma|playwright|chrome[ -]devtools|posthog) mcp\b|\bmcp__\w+/gi;
@@ -66,7 +67,7 @@ function checkLink(root, { path, anchor }) {
 }
 
 /** Checks one file and returns its problems and the files it leads to. */
-function checkFile(root, file, files) {
+function checkFile(root, file, files, denylist) {
   const text = read(file);
   const isMarkdown = file.endsWith('.md');
   const fromLinks = isMarkdown ? markdownLinks(file, text) : [];
@@ -84,6 +85,7 @@ function checkFile(root, file, files) {
     ...(text.includes('CLAUDE_PLUGIN_ROOT') ? ['uses CLAUDE_PLUGIN_ROOT'] : []),
     ...(text.match(REMOVED_NAMES) ?? []).map((name) => `mentions removed name ${name}`),
     ...(text.match(THIRD_PARTY_MCP) ?? []).map((name) => `names a third-party MCP server: ${name}`),
+    ...denylistHits(text, denylist).map((entry) => `mentions entry ${entry} of the private brand denylist`),
     ...links.map((link) => checkLink(root, link)).filter(Boolean),
     ...parents.map((path) => `${path} leaves the skill folder`),
     ...templates.filter((t) => t.matches.length === 0).map((t) => `${t.name} matches no file`),
@@ -99,11 +101,14 @@ function reachable(file, results, seen = new Set()) {
   return (results.get(file)?.leadsTo ?? []).reduce((acc, next) => reachable(next, results, acc), new Set([...seen, file]));
 }
 
-/** Returns one message per problem; an empty array means the skill is self-contained. */
-export function checkSkillDir(dir) {
+/**
+ * Returns one message per problem; an empty array means the skill is self-contained.
+ * `denylist` holds private names that no skill may mention (see brand-denylist.mjs).
+ */
+export function checkSkillDir(dir, { denylist = [] } = {}) {
   const root = resolve(dir);
   const files = walk(root);
-  const results = new Map(files.filter((f) => TEXT_FILE.test(f)).map((f) => [f, checkFile(root, f, files)]));
+  const results = new Map(files.filter((f) => TEXT_FILE.test(f)).map((f) => [f, checkFile(root, f, files, denylist)]));
   const reached = reachable(join(root, 'SKILL.md'), results);
   return [
     ...[...results.values()].flatMap((r) => r.issues),
@@ -119,7 +124,7 @@ function skillDirs(root) {
 }
 
 /** Checks every skill, and that README.md lists exactly the skills that exist. */
-export function checkRepository(root) {
+export function checkRepository(root, { denylist = [] } = {}) {
   const dirs = skillDirs(root);
   if (dirs.length === 0) return ['no skills found'];
   const listed = [...read(join(root, 'README.md')).matchAll(/\]\((plugins\/[^)]+\/SKILL\.md)\)/g)].map((m) => m[1]);
@@ -127,7 +132,7 @@ export function checkRepository(root) {
     ...dirs.flatMap((dir) => {
       const name = relative(root, dir);
       if (!existsSync(join(dir, 'SKILL.md'))) return [`${name}: no SKILL.md`];
-      const issues = checkSkillDir(dir).map((issue) => `${name}: ${issue}`);
+      const issues = checkSkillDir(dir, { denylist }).map((issue) => `${name}: ${issue}`);
       return listed.includes(`${name}/SKILL.md`) ? issues : [...issues, `${name}: not in README.md`];
     }),
     ...listed.filter((path) => !existsSync(join(root, path))).map((path) => `README.md: ${path} does not exist`),
@@ -136,7 +141,8 @@ export function checkRepository(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const failures = checkRepository(root);
+  const denylist = loadDenylist({ file: join(root, DENYLIST_FILE) });
+  const failures = checkRepository(root, { denylist });
   if (failures.length > 0) {
     console.error(`${failures.length} problem(s):\n${failures.join('\n')}`);
     process.exit(1);

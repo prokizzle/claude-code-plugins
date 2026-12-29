@@ -2,7 +2,7 @@
 
 ## Overview
 
-A single orchestrator plugin for the feeling-mindful marketplace that transforms a vibe-coded Next.js 16 app into a production-grade, scalable web application — or scaffolds one from scratch. Handles infrastructure (Turborepo + Vercel), architecture (service layer + tRPC + Server Actions + multi-tenant), design system (DaisyUI 5 primitives + Tailwind UI reference patterns + Tailwind v4 + Motion + Nova assets), CMS (Content Link), monetization (Stripe/Clerk billing abstraction), email marketing (Loops/Inngest+Resend), observability (Sentry + PostHog + Vercel Analytics), and realtime/push notifications.
+A single orchestrator plugin for this marketplace that transforms a vibe-coded Next.js 16 app into a production-grade, scalable web application — or scaffolds one from scratch. Handles infrastructure (Turborepo + Vercel), architecture (service layer + tRPC + Server Actions + multi-tenant), design system (DaisyUI 5 primitives + Tailwind UI reference patterns + Tailwind v4 + Motion + Nova assets), CMS (Content Link), monetization (Stripe/Clerk billing abstraction), email marketing (Loops/Inngest+Resend), observability (Sentry + PostHog + Vercel Analytics), and realtime/push notifications.
 
 **Philosophy:** "There is no later. AI later is 24 hours." Optimize now, plan for now. Own your stack. Forecast debt before it's created.
 

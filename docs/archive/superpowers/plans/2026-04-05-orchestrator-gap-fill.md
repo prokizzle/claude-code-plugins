@@ -24,7 +24,7 @@ Replace `/premium-growth` with `/premium-core growth` on line 121.
 Replace `/premium-humanize` with `/premium-core humanize` on line 127.
 
 ```bash
-cd /path/to/feeling-mindful-plugins
+cd /path/to/claude-code-plugins
 grep -n 'premium-growth\|premium-humanize' plugins/premium-ios/references/full.md
 ```
 
